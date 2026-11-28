@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Navbar } from "@/components/navbar";
 import { OrganizationView } from "@/components/organization/organization-view";
 import { getPublicOrganization } from "@/features/organizations/public-api.server";
@@ -11,9 +12,6 @@ export const instant = false;
 interface OrganizationPageProps {
   params: Promise<{ orgname: string }>;
 }
-
-const ORGANIZATION_DESCRIPTION =
-  "Organização no Blklight: documentos publicados pela equipe.";
 
 /**
  * Server Component shell for /org/:orgname.
@@ -28,17 +26,19 @@ export async function generateMetadata({
 }: OrganizationPageProps): Promise<Metadata> {
   const { orgname } = await params;
   const organization = await getPublicOrganization(orgname);
+  const t = await getTranslations("meta");
 
   if (!organization) {
-    return { title: "Organização não encontrada" };
+    return { title: t("organizationNotFound") };
   }
 
+  const description = organization.description ?? t("organizationDescription");
   return {
     title: organization.name,
-    description: organization.description ?? ORGANIZATION_DESCRIPTION,
+    description,
     openGraph: {
       title: organization.name,
-      description: organization.description ?? ORGANIZATION_DESCRIPTION,
+      description,
     },
   };
 }

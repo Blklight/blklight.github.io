@@ -42,14 +42,15 @@ export async function generateMetadata({
 }: DocumentPageProps): Promise<Metadata> {
   const { username, slug } = await params;
   const document = await getPublicDocument(username, slug);
+  const t = await getTranslations("meta");
 
   if (!document) {
-    return { title: "Documento não encontrado" };
+    return { title: t("documentNotFound") };
   }
 
   const description =
     document.abstract ??
-    `Documento publicado por ${authorLabel(document)} no Blklight.`;
+    t("documentDescription", { author: authorLabel(document) });
 
   return {
     title: document.title,

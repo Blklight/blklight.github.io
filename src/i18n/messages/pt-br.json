@@ -991,5 +991,18 @@
         "description": "Remove no hover"
       }
     }
+  },
+  "meta": {
+    "siteTitle": "Blklight",
+    "siteDescription": "Plataforma Blklight",
+    "feedTitle": "Feed",
+    "feedDescription": "Documentos publicados pela comunidade.",
+    "authTitle": "Entrar · Blklight",
+    "documentNotFound": "Documento não encontrado",
+    "documentDescription": "Documento publicado por {author} no Blklight.",
+    "profileNotFound": "Perfil não encontrado",
+    "profileDescription": "Perfil público, documentos publicados e informações do autor.",
+    "organizationNotFound": "Organização não encontrada",
+    "organizationDescription": "Organização no Blklight: documentos publicados pela equipe."
   }
 }

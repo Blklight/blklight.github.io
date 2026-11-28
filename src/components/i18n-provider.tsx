@@ -1,9 +1,9 @@
 "use client";
 import { NextIntlClientProvider } from "next-intl";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import enUs from "@/i18n/messages/en-us.json";
 import ptBr from "@/i18n/messages/pt-br.json";
-import { useLanguageStore } from "@/store/useLanguageStore";
+import { type Language, useLanguageStore } from "@/store/useLanguageStore";
 
 const MESSAGES = { "pt-br": ptBr, "en-us": enUs };
 
@@ -25,7 +25,37 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       messages={MESSAGES[locale]}
       timeZone="America/Sao_Paulo"
     >
+      <LocalizedTitle locale={locale} />
       {children}
     </NextIntlClientProvider>
   );
+}
+
+type MetaKey = keyof typeof ptBr.meta;
+
+// A tab title in any language, mapped back to its meta key.
+const TITLE_KEYS = new Map<string, MetaKey>(
+  Object.values(MESSAGES).flatMap((m) =>
+    Object.entries(m.meta).map(([key, value]) => [value, key as MetaKey]),
+  ),
+);
+
+/** Metadata is pre-rendered in pt-br; retitle the tab when Next (re)writes <title>. */
+function LocalizedTitle({ locale }: { locale: Language }) {
+  useEffect(() => {
+    const sync = () => {
+      const key = TITLE_KEYS.get(document.title);
+      const next = key && MESSAGES[locale].meta[key];
+      if (next && next !== document.title) document.title = next;
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    return () => observer.disconnect();
+  }, [locale]);
+  return null;
 }

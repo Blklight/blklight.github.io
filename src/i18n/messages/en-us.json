@@ -991,5 +991,18 @@
         "description": "Off on hover"
       }
     }
+  },
+  "meta": {
+    "siteTitle": "Blklight",
+    "siteDescription": "Blklight platform",
+    "feedTitle": "Feed",
+    "feedDescription": "Documents published by the community.",
+    "authTitle": "Sign in · Blklight",
+    "documentNotFound": "Document not found",
+    "documentDescription": "Document published by {author} on Blklight.",
+    "profileNotFound": "Profile not found",
+    "profileDescription": "Public profile, published documents and author information.",
+    "organizationNotFound": "Organization not found",
+    "organizationDescription": "Organization on Blklight: documents published by the team."
   }
 }

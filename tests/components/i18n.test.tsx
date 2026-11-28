@@ -1,8 +1,9 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { createTranslator } from "next-intl";
 import { beforeEach, describe, expect, it } from "vitest";
 import { AuthLinks } from "@/components/auth-links";
 import { I18nProvider } from "@/components/i18n-provider";
+import { LanguageToggle } from "@/components/language-toggle";
 import enUs from "@/i18n/messages/en-us.json";
 import ptBr from "@/i18n/messages/pt-br.json";
 import { useLanguageStore } from "@/store/useLanguageStore";
@@ -59,5 +60,35 @@ describe("i18n", () => {
     expect(
       screen.getByRole("link", { name: "Create account" }),
     ).toBeInTheDocument();
+  });
+
+  it("lets visitors switch language from the toggle", async () => {
+    render(
+      <I18nProvider>
+        <LanguageToggle />
+        <AuthLinks />
+      </I18nProvider>,
+    );
+    const english = screen.getByRole("button", { name: "English" });
+    expect(english).toHaveAttribute("aria-pressed", "false");
+    act(() => english.click());
+    expect(useLanguageStore.getState().language).toBe("en-us");
+    expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "English" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  it("retitles the tab for pre-rendered pt-br metadata", async () => {
+    document.title = ptBr.meta.authTitle;
+    render(<I18nProvider>{null}</I18nProvider>);
+    act(() => useLanguageStore.getState().setLanguage("en-us"));
+    expect(document.title).toBe(enUs.meta.authTitle);
+    document.title = ptBr.meta.profileNotFound;
+    await waitFor(() => expect(document.title).toBe(enUs.meta.profileNotFound));
+    document.title = "Meu documento";
+    act(() => useLanguageStore.getState().setLanguage("pt-br"));
+    expect(document.title).toBe("Meu documento");
   });
 });
