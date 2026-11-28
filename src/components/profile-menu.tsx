@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import {
   type KeyboardEvent,
@@ -24,6 +24,7 @@ import {
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
+import { LANGUAGES, useLanguageStore } from "@/store/useLanguageStore";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 
 interface Props {
@@ -193,6 +194,7 @@ export const ProfileMenu = ({
               </div>
 
               <ThemeSwitch />
+              <LanguageSwitch />
 
               <div className="border-t border-border p-1">
                 <Item icon={<LayoutDashboard />} onSelect={go("/dashboard")}>
@@ -289,6 +291,56 @@ const ThemeSwitch = () => {
                 />
               )}
               <Icon className="relative size-3.5" />
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+const LanguageSwitch = () => {
+  const t = useTranslations("language");
+  const language = useLocale();
+  const setLanguage = useLanguageStore((s) => s.setLanguage);
+  return (
+    <div className="flex items-center justify-between gap-3 px-3 pb-2.5">
+      <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+        {t("label")}
+      </span>
+      <div
+        role="radiogroup"
+        aria-label={t("label")}
+        className="flex rounded-xs border border-border p-0.5"
+      >
+        {LANGUAGES.map((lang) => {
+          const active = language === lang;
+          return (
+            <button
+              key={lang}
+              type="button"
+              role="menuitemradio"
+              aria-checked={active}
+              aria-label={t(lang)}
+              title={t(lang)}
+              lang={lang}
+              data-pm-item
+              onClick={() => setLanguage(lang)}
+              className={cn(
+                "relative flex h-7 min-w-9 items-center justify-center rounded-[2px] px-1.5 font-mono text-xs uppercase outline-none cursor-pointer focus-visible:outline-2 focus-visible:outline-foreground",
+                active
+                  ? "text-background"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {active && (
+                <motion.span
+                  layoutId="profile-language"
+                  className="absolute inset-0 rounded-[2px] bg-foreground"
+                  transition={{ type: "spring", stiffness: 600, damping: 40 }}
+                />
+              )}
+              <span className="relative">{lang.slice(0, 2)}</span>
             </button>
           );
         })}

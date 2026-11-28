@@ -6,6 +6,7 @@ import {
   ArrowRight,
   BookOpen,
   Hammer,
+  Languages,
   LayoutDashboard,
   LogIn,
   Monitor,
@@ -37,6 +38,7 @@ import { getPublicFeed } from "@/features/documents/api";
 import { kindByType } from "@/features/documents/document-kinds";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/useAuthStore";
+import { LANGUAGES, useLanguageStore } from "@/store/useLanguageStore";
 
 interface Entry {
   id: string;
@@ -112,6 +114,8 @@ export function CommandBar({ className }: { className?: string }) {
   const t = useTranslations("commandBar");
   const tAuth = useTranslations("auth");
   const tk = useTranslations("kinds");
+  const tLang = useTranslations("language");
+  const setLanguage = useLanguageStore((s) => s.setLanguage);
   const router = useRouter();
   const pathname = usePathname();
   const { setTheme } = useTheme();
@@ -316,6 +320,18 @@ export function CommandBar({ className }: { className?: string }) {
     },
   ];
 
+  const languages: Entry[] = LANGUAGES.map((lang) => ({
+    id: `language-${lang}`,
+    title: tLang(lang),
+    icon: <Languages />,
+    tile: TILE_INK,
+    keywords: ["idioma", "language", "língua"],
+    run: () => {
+      setLanguage(lang);
+      close();
+    },
+  }));
+
   return (
     <div ref={rootRef} className={cn("relative w-full", className)}>
       <Command
@@ -430,6 +446,11 @@ export function CommandBar({ className }: { className?: string }) {
                 </Group>
                 <Group heading={t("appearance")}>
                   {appearance.map((entry) => (
+                    <Row key={entry.id} entry={entry} />
+                  ))}
+                </Group>
+                <Group heading={tLang("label")}>
+                  {languages.map((entry) => (
                     <Row key={entry.id} entry={entry} />
                   ))}
                 </Group>

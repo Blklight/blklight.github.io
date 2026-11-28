@@ -8,16 +8,10 @@ import { flushSync } from "react-dom";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { type Language, useLanguageStore } from "@/store/useLanguageStore";
 
 type Theme = "light" | "dark" | "book" | "system";
 
@@ -28,15 +22,11 @@ const OPTIONS: { theme: Theme; Icon: typeof Sun }[] = [
   { theme: "system", Icon: Laptop },
 ];
 
-const LANGUAGES: Language[] = ["pt-br", "en-us"];
-
 export const AnimatedThemeToggler = ({ className }: { className?: string }) => {
   const { setTheme } = useTheme();
-  const t = useTranslations();
-  const language = useLanguageStore((s) => s.language);
-  const setLanguage = useLanguageStore((s) => s.setLanguage);
+  const t = useTranslations("theme");
   const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const label = t("theme.toggle");
+  const label = t("toggle");
 
   const handleChangeTheme = async (theme: Theme) => {
     if (!buttonRef.current || !document.startViewTransition) {
@@ -116,28 +106,9 @@ export const AnimatedThemeToggler = ({ className }: { className?: string }) => {
             onClick={() => handleChangeTheme(theme)}
           >
             <Icon className="mr-1 h-4 w-4" />
-            {t(`theme.${theme}`)}
+            {t(theme)}
           </DropdownMenuItem>
         ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>{t("language.label")}</DropdownMenuLabel>
-          <DropdownMenuRadioGroup
-            value={language}
-            onValueChange={(value) => setLanguage(value as Language)}
-          >
-            {LANGUAGES.map((lang) => (
-              <DropdownMenuRadioItem
-                key={lang}
-                value={lang}
-                lang={lang}
-                className="cursor-pointer rounded-xs"
-              >
-                {t(`language.${lang}`)}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

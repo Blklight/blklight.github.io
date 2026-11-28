@@ -3,6 +3,8 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 export type Language = "pt-br" | "en-us";
 
+export const LANGUAGES: Language[] = ["pt-br", "en-us"];
+
 interface LanguageState {
   language: Language;
   setLanguage: (language: Language) => void;
