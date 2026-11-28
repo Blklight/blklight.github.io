@@ -5,8 +5,8 @@ import type { Editor } from "@tiptap/react";
 import Suggestion, { type SuggestionProps } from "@tiptap/suggestion";
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
-import enUs from "@/i18n/messages/en-us.json";
-import ptBr from "@/i18n/messages/pt-br.json";
+import { MESSAGES } from "@/i18n/active-messages";
+import type ptBr from "@/i18n/messages/pt-br.json";
 import {
   type Block,
   type BlockGroup,
@@ -22,7 +22,7 @@ const normalize = (text: string) =>
 
 // The suggestion plugin runs outside React, so it matches the query against
 // every locale's names: "/titulo" and "/heading" both find the headings.
-const NAMES = [ptBr.blocks, enUs.blocks];
+const NAMES = Object.values(MESSAGES).map((m) => m.blocks);
 const matches = (q: string, pick: (blocks: typeof ptBr.blocks) => string) =>
   NAMES.some((blocks) => normalize(pick(blocks)).includes(q));
 

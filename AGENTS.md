@@ -36,6 +36,7 @@ Sempre rode `bun run typecheck`, `bun run lint` e `bun run test` antes de finali
 - **Data fetching:** TanStack Query via `getQueryClient()` (`src/lib/query-client.ts`); o `QueryProvider` já está no `layout.tsx`.
 - **Auth:** estado em `src/store/useAuthStore.ts` (Zustand persistido). Não leia o token direto em componentes.
 - **`cacheComponents: true`:** valores instáveis (`new Date()`, `Math.random()`) não podem rodar no pré-render de Client Components — envolva em `<Suspense>`. Leia `node_modules/next/dist/docs/` antes de mexer em APIs do Next.
+- **i18n:** next-intl, pt-br é a fonte das chaves (`src/i18n/messages/`). Texto de UI nunca fixo no componente. Regras e passo a passo para novo idioma em `docs/I18N.md`.
 - **Testes:** `tests/**/*.test.{ts,tsx}` (jsdom). `tests/setup.ts` já traz jest-dom, `cleanup` e polyfills de `matchMedia`/`PointerEvent`. Teste comportamento via papéis/`aria`.
 
 ## Não faça

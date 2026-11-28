@@ -1,11 +1,9 @@
 "use client";
 import { NextIntlClientProvider } from "next-intl";
 import { useEffect, useSyncExternalStore } from "react";
-import enUs from "@/i18n/messages/en-us.json";
-import ptBr from "@/i18n/messages/pt-br.json";
+import { MESSAGES } from "@/i18n/active-messages";
+import type ptBr from "@/i18n/messages/pt-br.json";
 import { type Language, useLanguageStore } from "@/store/useLanguageStore";
-
-const MESSAGES = { "pt-br": ptBr, "en-us": enUs };
 
 const subscribe = (cb: () => void) =>
   useLanguageStore.persist.onFinishHydration(cb);

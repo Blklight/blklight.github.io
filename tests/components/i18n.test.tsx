@@ -4,9 +4,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { AuthLinks } from "@/components/auth-links";
 import { I18nProvider } from "@/components/i18n-provider";
 import { LanguageToggle } from "@/components/language-toggle";
+import { MESSAGES } from "@/i18n/active-messages";
 import enUs from "@/i18n/messages/en-us.json";
 import ptBr from "@/i18n/messages/pt-br.json";
-import { useLanguageStore } from "@/store/useLanguageStore";
+import { LANGUAGES, useLanguageStore } from "@/store/useLanguageStore";
 
 const keys = (o: object, prefix = ""): string[] =>
   Object.entries(o).flatMap(([k, v]) =>
@@ -17,15 +18,16 @@ describe("i18n", () => {
   beforeEach(() => useLanguageStore.setState({ language: "pt-br" }));
 
   it("has the same keys in every locale", () => {
-    expect(keys(enUs).sort()).toEqual(keys(ptBr).sort());
+    const base = keys(ptBr).sort();
+    for (const messages of Object.values(MESSAGES)) {
+      expect(keys(messages).sort()).toEqual(base);
+    }
   });
 
-  it("parses every message in both locales", () => {
+  it("parses every message in every locale", () => {
     const invalid: string[] = [];
-    for (const [locale, messages] of [
-      ["pt-br", ptBr],
-      ["en-us", enUs],
-    ] as const) {
+    for (const locale of LANGUAGES) {
+      const messages = MESSAGES[locale];
       const t = createTranslator({
         locale,
         messages,
