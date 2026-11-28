@@ -1,8 +1,6 @@
 {
   "language": {
-    "label": "Idioma",
-    "pt-br": "Português",
-    "en-us": "English"
+    "label": "Idioma"
   },
   "theme": {
     "toggle": "Alternar modos de luz e escuro",

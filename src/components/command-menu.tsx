@@ -38,7 +38,11 @@ import { getPublicFeed } from "@/features/documents/api";
 import { kindByType } from "@/features/documents/document-kinds";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/useAuthStore";
-import { LANGUAGES, useLanguageStore } from "@/store/useLanguageStore";
+import {
+  LANGUAGE_NAMES,
+  LANGUAGES,
+  useLanguageStore,
+} from "@/store/useLanguageStore";
 
 interface Entry {
   id: string;
@@ -322,10 +326,10 @@ export function CommandBar({ className }: { className?: string }) {
 
   const languages: Entry[] = LANGUAGES.map((lang) => ({
     id: `language-${lang}`,
-    title: tLang(lang),
+    title: LANGUAGE_NAMES[lang],
     icon: <Languages />,
     tile: TILE_INK,
-    keywords: ["idioma", "language", "língua"],
+    keywords: ["idioma", "language", "língua", lang],
     run: () => {
       setLanguage(lang);
       close();

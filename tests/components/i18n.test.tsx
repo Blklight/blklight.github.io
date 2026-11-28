@@ -1,4 +1,5 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { createTranslator } from "next-intl";
 import { beforeEach, describe, expect, it } from "vitest";
 import { AuthLinks } from "@/components/auth-links";
@@ -64,22 +65,25 @@ describe("i18n", () => {
     ).toBeInTheDocument();
   });
 
-  it("lets visitors switch language from the toggle", async () => {
+  it("lets visitors pick any language from the menu", async () => {
+    const user = userEvent.setup();
     render(
       <I18nProvider>
         <LanguageToggle />
         <AuthLinks />
       </I18nProvider>,
     );
-    const english = screen.getByRole("button", { name: "English" });
-    expect(english).toHaveAttribute("aria-pressed", "false");
-    act(() => english.click());
-    expect(useLanguageStore.getState().language).toBe("en-us");
-    expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "English" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
+    await user.click(screen.getByRole("button", { name: "Idioma: Português" }));
+    await user.click(
+      await screen.findByRole("menuitemradio", { name: /Español/ }),
     );
+    expect(useLanguageStore.getState().language).toBe("es-419");
+    expect(
+      screen.getByRole("link", { name: "Iniciar sesión" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Idioma: Español" }),
+    ).toBeInTheDocument();
   });
 
   it("retitles the tab for pre-rendered pt-br metadata", async () => {

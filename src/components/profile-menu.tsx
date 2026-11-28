@@ -2,7 +2,10 @@
 
 import {
   BookOpen,
+  Check,
+  ChevronDown,
   ChevronsUpDown,
+  Languages,
   LayoutDashboard,
   LogOut,
   Monitor,
@@ -24,7 +27,11 @@ import {
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
-import { LANGUAGES, useLanguageStore } from "@/store/useLanguageStore";
+import {
+  LANGUAGE_NAMES,
+  LANGUAGES,
+  useLanguageStore,
+} from "@/store/useLanguageStore";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 
 interface Props {
@@ -299,52 +306,54 @@ const ThemeSwitch = () => {
   );
 };
 
+// Expands in place: a nested popup would sit outside the panel and close it on pointerdown.
 const LanguageSwitch = () => {
   const t = useTranslations("language");
   const language = useLocale();
   const setLanguage = useLanguageStore((s) => s.setLanguage);
+  const [open, setOpen] = useState(false);
   return (
-    <div className="flex items-center justify-between gap-3 px-3 pb-2.5">
-      <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-        {t("label")}
-      </span>
-      <div
-        role="radiogroup"
-        aria-label={t("label")}
-        className="flex rounded-xs border border-border p-0.5"
+    <div className="px-1 pb-1">
+      <button
+        type="button"
+        role="menuitem"
+        aria-haspopup="true"
+        aria-expanded={open}
+        data-pm-item
+        onClick={() => setOpen((o) => !o)}
+        className={ROW}
       >
-        {LANGUAGES.map((lang) => {
-          const active = language === lang;
-          return (
+        <Languages />
+        {t("label")}
+        <span className="ml-auto flex items-center gap-1.5 text-muted-foreground">
+          {LANGUAGE_NAMES[language]}
+          <ChevronDown
+            className={cn(
+              "transition-transform motion-reduce:transition-none",
+              open && "rotate-180",
+            )}
+          />
+        </span>
+      </button>
+      {open && (
+        <div className="pl-6">
+          {LANGUAGES.map((lang) => (
             <button
               key={lang}
               type="button"
               role="menuitemradio"
-              aria-checked={active}
-              aria-label={t(lang)}
-              title={t(lang)}
+              aria-checked={language === lang}
               lang={lang}
               data-pm-item
               onClick={() => setLanguage(lang)}
-              className={cn(
-                "relative flex h-7 min-w-9 items-center justify-center rounded-[2px] px-1.5 font-mono text-xs uppercase outline-none cursor-pointer focus-visible:outline-2 focus-visible:outline-foreground",
-                active
-                  ? "text-background"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
+              className={ROW}
             >
-              {active && (
-                <motion.span
-                  layoutId="profile-language"
-                  className="absolute inset-0 rounded-[2px] bg-foreground"
-                  transition={{ type: "spring", stiffness: 600, damping: 40 }}
-                />
-              )}
-              <span className="relative">{lang.slice(0, 2)}</span>
+              {LANGUAGE_NAMES[lang]}
+              {language === lang && <Check className="ml-auto" />}
             </button>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

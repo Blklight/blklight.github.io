@@ -1,47 +1,62 @@
 "use client";
 
+import { Languages } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { LANGUAGES, useLanguageStore } from "@/store/useLanguageStore";
+import {
+  LANGUAGE_NAMES,
+  LANGUAGES,
+  type Language,
+  useLanguageStore,
+} from "@/store/useLanguageStore";
 
-/** PT / EN switch for visitors; signed-in users pick it in the account menu or ⌘K. */
+/** Language menu for visitors; signed-in users pick it in the account menu or ⌘K. */
 export const LanguageToggle = ({ className }: { className?: string }) => {
   const t = useTranslations("language");
   const language = useLocale();
   const setLanguage = useLanguageStore((s) => s.setLanguage);
   return (
-    <fieldset
-      aria-label={t("label")}
-      className={cn("flex items-center font-mono text-xs", className)}
-    >
-      {LANGUAGES.map((lang, i) => {
-        const active = language === lang;
-        return (
-          <span key={lang} className="flex items-center">
-            {i > 0 && (
-              <span aria-hidden className="text-muted-foreground">
-                /
-              </span>
-            )}
-            <button
-              type="button"
-              aria-pressed={active}
-              aria-label={t(lang)}
-              title={t(lang)}
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger
+        aria-label={`${t("label")}: ${LANGUAGE_NAMES[language]}`}
+        className={cn(
+          "flex h-10 cursor-pointer items-center gap-1.5 rounded-xs px-2.5 font-mono text-xs uppercase text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground",
+          className,
+        )}
+      >
+        <Languages aria-hidden className="size-4" />
+        {language.slice(0, 2)}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        className="w-auto min-w-40 rounded-xs border-foreground"
+      >
+        <DropdownMenuRadioGroup
+          value={language}
+          onValueChange={(value) => setLanguage(value as Language)}
+        >
+          {LANGUAGES.map((lang) => (
+            <DropdownMenuRadioItem
+              key={lang}
+              value={lang}
               lang={lang}
-              onClick={() => setLanguage(lang)}
-              className={cn(
-                "h-10 rounded-xs px-1.5 uppercase outline-none cursor-pointer focus-visible:outline-2 focus-visible:outline-foreground",
-                active
-                  ? "font-bold text-foreground underline underline-offset-4"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
+              className="cursor-pointer rounded-xs"
             >
-              {lang.slice(0, 2)}
-            </button>
-          </span>
-        );
-      })}
-    </fieldset>
+              {LANGUAGE_NAMES[lang]}
+              <span className="ml-auto pl-4 font-mono text-[0.65rem] uppercase text-muted-foreground">
+                {lang}
+              </span>
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };
