@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-export const metadata: Metadata = {
-  title: "Feed",
-  description: "Documentos publicados pela comunidade.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("feedTitle"), description: t("feedDescription") };
+}
 
 export default function FeedLayout({
   children,

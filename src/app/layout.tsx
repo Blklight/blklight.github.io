@@ -1,7 +1,9 @@
 import { GeistPixelCircle, GeistPixelSquare } from "geist/font/pixel";
 import type { Metadata } from "next";
 import { EB_Garamond, Inter, JetBrains_Mono } from "next/font/google";
+import { getTranslations } from "next-intl/server";
 import { Html } from "@/components/html";
+import { I18nProvider } from "@/components/i18n-provider";
 import { LayoutBase } from "@/components/layout-base";
 import { QueryProvider } from "@/components/query-provider";
 import { SessionBootstrap } from "@/components/session-bootstrap";
@@ -28,10 +30,10 @@ const jetBrainsMono = JetBrains_Mono({
 
 const AUTH_REDIRECT_SCRIPT = `try{if((location.pathname==="/"||location.pathname==="/auth")){var s=JSON.parse(localStorage.getItem("blklight-auth")||"null");s=s&&s.state;if(s&&s.isAuthenticated&&s.user){document.documentElement.style.visibility="hidden";location.replace(s.user.onboardingComplete?"/dashboard":"/onboarding")}}}catch(e){}`;
 
-export const metadata: Metadata = {
-  title: "Blklight",
-  description: "Plataforma Blklight",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("siteTitle"), description: t("siteDescription") };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -61,13 +63,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           enableSystem
           disableTransitionOnChange
         >
-          <QueryProvider>
-            <SessionBootstrap />
-            <TooltipProvider>
-              <LayoutBase>{children}</LayoutBase>
-            </TooltipProvider>
-            <Toaster />
-          </QueryProvider>
+          <I18nProvider>
+            <QueryProvider>
+              <SessionBootstrap />
+              <TooltipProvider>
+                <LayoutBase>{children}</LayoutBase>
+              </TooltipProvider>
+              <Toaster />
+            </QueryProvider>
+          </I18nProvider>
         </ThemeProvider>
       </body>
     </Html>

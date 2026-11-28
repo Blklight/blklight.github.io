@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Navbar } from "@/components/navbar";
 import { ProfileView } from "@/components/profile/profile-view";
 import { getPublicProfile } from "@/features/documents/public-api.server";
@@ -11,9 +12,6 @@ export const instant = false;
 interface ProfilePageProps {
   params: Promise<{ username: string }>;
 }
-
-const PROFILE_DESCRIPTION =
-  "Perfil público, documentos publicados e informações do autor.";
 
 /**
  * Server Component shell for /:username.
@@ -31,9 +29,10 @@ export async function generateMetadata({
 }: ProfilePageProps): Promise<Metadata> {
   const { username } = await params;
   const profile = await getPublicProfile(username);
+  const t = await getTranslations("meta");
 
   if (!profile) {
-    return { title: "Perfil não encontrado" };
+    return { title: t("profileNotFound") };
   }
 
   const label = profile.displayName || profile.username;
@@ -42,10 +41,10 @@ export async function generateMetadata({
     title: profile.displayName
       ? `${label} (@${profile.username})`
       : `@${username}`,
-    description: profile.bio ?? PROFILE_DESCRIPTION,
+    description: profile.bio ?? t("profileDescription"),
     openGraph: {
       title: label,
-      description: profile.bio ?? PROFILE_DESCRIPTION,
+      description: profile.bio ?? t("profileDescription"),
       ...(profile.avatarUrl ? { images: [profile.avatarUrl] } : {}),
     },
   };
