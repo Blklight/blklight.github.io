@@ -109,7 +109,35 @@ Relatórios completos: `.impeccable/critique/` e `.impeccable/audit/` (última a
 
 Decisões e rumo (dono, desconto e imposto, contratos, futuro): `docs/FATURAS.md`.
 
-- **Revisão de design separada:** passar `/faturas`, `/faturas/[id]`, `/faturas/clientes`, `/faturas/marca` e `/f/[token]` por uma crítica e auditoria de design, como as de `.impeccable/`. A interface foi ajustada à mão a partir de capturas, sem skill de design. Focar no uso de espaço dos campos, na hierarquia dos cards numerados e nos temas escuro e sépia (só o claro foi conferido).
+### Crítica de design (2026-11-30): 23/40
+
+Feita com o Impeccable. O snapshot não foi gravado em `.impeccable/critique/`, porque a sessão estava em modo de plano.
+
+Resolvido nesta rodada (os três P1):
+
+- **Barra de ações:** "Enviar" virou "Gerar link". Há uma ação primária por estado (`ChamferButton` escuro), e o resto fica em "Mais ações".
+- **Confirmações:** marcar como paga, cancelar e excluir pedem confirmação (`ConfirmDialog`), inclusive no menu de linha do painel.
+- **Documento travado:** não repete o formulário desabilitado; a atividade fica ao lado do documento. Só os painéis do formulário têm número (01–04).
+- **DESIGN.md:** os títulos e valores de faturas passaram para display mono, e o status das ações vai para `aria-live` em vez de toast.
+- **ChamferPop:** sombra sólida nos painéis numerados (`src/components/ui/chamfer-pop.tsx`, ver `docs/CHAMFER-POP.md`).
+
+Fica para depois:
+
+- **Decisão da plataforma:** títulos em Inter (`font-sans`) no resto da plataforma (/dashboard, /conta) contra display mono no DESIGN.md. Faturas já segue o DESIGN.md; decidir entre alinhar o resto ou corrigir o DESIGN.md.
+- **[P2] Cores e contraste:**
+  - status em `emerald`, `amber` e `red-600` (`status-badge.tsx`), onde o sistema usa `crimson`;
+  - o badge "paga" tem texto branco de 11px sobre `emerald-600`, cerca de 3,8:1, abaixo do AA;
+  - 10 textos têm 10–11px (detector `design-system-font-size`), entre eles o código PIX em 10px (`pix-block.tsx`).
+- **[P2] Estados de borda:**
+  - o `AppGate` não renderiza nada enquanto carrega (`ui.tsx`) e não diz como pedir convite;
+  - o 404 do `/f/[token]` não diz se o link expirou ou foi revogado;
+  - a aba do navegador mostra só "Blklight" em `/f/[token]` e `/faturas/*` (falta `generateMetadata`);
+  - `/faturas/novo` cria um rascunho só de abrir a página.
+- **[P2] Documento a 390px:** a tabela de 4 colunas estoura a largura ("Valor" fica cortado), no editor e no link do cliente.
+- **[P2] Acessibilidade:** o select "Cliente" do formulário não tem nome acessível (o rótulo não está ligado ao combobox).
+- **Duplicidade:** no link público, a linha "Este orçamento foi aprovado." e o aviso da ação dizem a mesma coisa.
+- **Conferido:** temas claro, escuro e livro, a 1440px e 390px. Ainda não conferido: Safari e `prefers-reduced-motion`.
+- **Bug em `/conta/apps`:** "Ativar" aparece para um app em beta sem convite, e a API responde 400 (`Invalid app slugs`). O botão deveria sumir ou dizer "Precisa de convite".
 - **API:** pronta em `blklight-api/src/features/invoices` (ver `docs/FATURAS.md`). Falta: tipo de upload `logo` (a marca ainda usa `editor`) e listagens paginadas no SQL quando um dono passar de alguns milhares de documentos.
 - **Cotação:** a conversão dos totais do painel para a moeda padrão entra com a API (Frankfurter via proxy da API e cache diário). O CSP do front bloqueia a chamada direta.
 
