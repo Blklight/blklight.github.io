@@ -945,6 +945,20 @@
     border-color: hsl(var(--ink));
   }
 
+  /* Static: the end state of .shadow-pop-*, without the entrance animation. */
+  .shadow-pop-bl-static {
+    box-shadow:
+      -1px 1px var(--shadow-pop-color, currentColor),
+      -2px 2px var(--shadow-pop-color, currentColor),
+      -3px 3px var(--shadow-pop-color, currentColor),
+      -4px 4px var(--shadow-pop-color, currentColor),
+      -5px 5px var(--shadow-pop-color, currentColor),
+      -6px 6px var(--shadow-pop-color, currentColor),
+      -7px 7px var(--shadow-pop-color, currentColor),
+      -8px 8px var(--shadow-pop-color, currentColor);
+    transform: translate(8px, -8px);
+  }
+
   .shadow-pop-bl {
     animation: shadow-pop-bl 0.3s cubic-bezier(0.47, 0, 0.745, 0.715) both;
   }
@@ -1075,6 +1089,20 @@
 
 @layer utilities {
   /* Base */
+  /* Static: the end state of .shadow-pop-*, without the entrance animation. */
+  .shadow-pop-bl-static {
+    box-shadow:
+      -1px 1px var(--shadow-pop-color, currentColor),
+      -2px 2px var(--shadow-pop-color, currentColor),
+      -3px 3px var(--shadow-pop-color, currentColor),
+      -4px 4px var(--shadow-pop-color, currentColor),
+      -5px 5px var(--shadow-pop-color, currentColor),
+      -6px 6px var(--shadow-pop-color, currentColor),
+      -7px 7px var(--shadow-pop-color, currentColor),
+      -8px 8px var(--shadow-pop-color, currentColor);
+    transform: translate(8px, -8px);
+  }
+
   .shadow-pop-bl {
     animation: shadow-pop-bl 0.3s cubic-bezier(0.47, 0, 0.745, 0.715) both;
   }

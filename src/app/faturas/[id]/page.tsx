@@ -246,6 +246,10 @@ function InvoiceEditor({
 
   const code = documentCode(invoice.kind, invoice.number);
   const title = `${tDoc(invoice.kind)} ${code}`;
+  const pageTitle = `${values.projectName || tDoc("untitled")} · ${code} · Blklight`;
+  useEffect(() => {
+    document.title = pageTitle;
+  }, [pageTitle]);
   const mailto = publicUrl
     ? buildMailto({
         to: invoice.clientSnapshot?.email || undefined,

@@ -233,7 +233,7 @@ function InvoicesDashboard() {
 
       <div className="flex min-w-0 flex-col gap-10">
         {/* One strip of numbers; the receivable cell is inverted to lead. */}
-        <dl className="mr-2 grid gap-px border border-foreground bg-foreground shadow-pop-bl [--shadow-pop-color:var(--foreground)] grid-cols-2 lg:grid-cols-4">
+        <dl className="mr-2 grid gap-px border border-foreground bg-foreground shadow-pop-bl-static [--shadow-pop-color:var(--foreground)] grid-cols-2 lg:grid-cols-4">
           <div className="letterhead-grain-noise letterhead-grain-overlay relative col-span-2 overflow-hidden bg-foreground p-4 text-background sm:p-5 lg:col-span-1">
             <dt className="font-mono text-xs uppercase tracking-wider text-background/70">
               {t("receivable")}
@@ -252,7 +252,7 @@ function InvoicesDashboard() {
               </dd>
             )}
             {converted.length > 0 && rates.data && (
-              <dd className="mt-2 font-mono text-[11px] text-background/70">
+              <dd className="mt-2 font-mono text-xs text-background/70">
                 {t("ratesNote", {
                   currencies: converted.join(", "),
                   date: formatDate(rates.data.date, locale),
@@ -351,7 +351,7 @@ function InvoicesDashboard() {
           </div>
 
           {/* Opaque card: the list over the grid texture was hard to read. */}
-          <div className="mr-2 border border-foreground bg-light px-4 shadow-pop-bl [--shadow-pop-color:var(--foreground)] background-texture dark:bg-dark book:bg-sepia">
+          <div className="mr-2 border border-foreground bg-light px-4 shadow-pop-bl-static [--shadow-pop-color:var(--foreground)] background-texture dark:bg-dark book:bg-sepia">
             {list.data && rows.length === 0 ? (
               <div className="flex flex-col items-start gap-3 py-10">
                 <p className="font-mono text-lg font-bold uppercase tracking-wide">

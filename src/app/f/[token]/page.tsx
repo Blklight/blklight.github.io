@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,6 +15,7 @@ import {
   type QuoteDecision,
 } from "@/features/invoices/api";
 import { InvoiceDocument } from "@/features/invoices/components/invoice-document";
+import { useDocumentCode } from "@/features/invoices/components/status-badge";
 import {
   ActionStatus,
   PRIMARY,
@@ -24,11 +25,7 @@ import {
 import { invoiceKeys, usePublicInvoice } from "@/features/invoices/queries";
 import { isExpired } from "@/features/invoices/rules";
 
-/**
- * Public document behind the share link, no login.
- * shortcut: client-side read from the localStorage mock (opens only in the
- * owner's browser); becomes a server fetch via public-api.server.ts with the API.
- */
+/** Public document behind the share link, no login. Reads the frozen copy from the public API. */
 export default function PublicInvoicePage() {
   // useParams is runtime data under cacheComponents: it must stream inside Suspense.
   return (
@@ -44,6 +41,20 @@ function PublicInvoice() {
   const { token } = useParams<{ token: string }>();
   const queryClient = useQueryClient();
   const doc = usePublicInvoice(token);
+  const tDoc = useTranslations("invoices.doc");
+  const documentCode = useDocumentCode();
+  // Tab title: "Orçamento ORC-007 · Studio X" once the document loads.
+  const pageTitle = doc.data
+    ? [
+        `${tDoc(doc.data.kind)} ${documentCode(doc.data.kind, doc.data.number)}`,
+        doc.data.brand?.businessName,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : null;
+  useEffect(() => {
+    if (pageTitle) document.title = pageTitle;
+  }, [pageTitle]);
   const [deciding, setDeciding] = useState(false);
   const [mode, setMode] = useState<"idle" | "approve" | "reject">("idle");
   const [name, setName] = useState("");
@@ -51,7 +62,19 @@ function PublicInvoice() {
   const [accepted, setAccepted] = useState(false);
   const [status, announce] = useActionStatus();
 
-  if (doc.isError) return <Paper>{t("notFound")}</Paper>;
+  if (doc.isError) {
+    return (
+      <Paper>
+        <div className="flex flex-col items-start gap-3 py-10">
+          <h1 className="font-mono text-2xl font-bold uppercase tracking-tight">
+            {t("notFoundTitle")}
+          </h1>
+          <p className="text-muted-foreground">{t("notFound")}</p>
+          <p className="text-sm">{t("notFoundHint")}</p>
+        </div>
+      </Paper>
+    );
+  }
   if (!doc.data) return <Paper>{t("loading")}</Paper>;
 
   const view = doc.data;

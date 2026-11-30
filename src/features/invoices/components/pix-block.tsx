@@ -39,11 +39,11 @@ export function PixBlock({
         className="size-28 shrink-0 bg-white"
       />
       <div className="flex min-w-0 flex-col gap-1">
-        <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+        <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
           {label}
         </span>
         <p className="text-xs text-muted-foreground">{t("pixHelp")}</p>
-        <code className="break-all rounded-xs bg-foreground/5 p-2 font-mono text-[10px] leading-tight select-all">
+        <code className="break-all rounded-xs bg-foreground/5 p-2 font-mono text-xs leading-tight select-all">
           {payload}
         </code>
       </div>

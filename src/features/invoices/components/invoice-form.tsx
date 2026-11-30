@@ -103,7 +103,7 @@ function MoneyInput({
 const ROW =
   "grid grid-cols-2 gap-2 sm:grid-cols-[5.5rem_minmax(0,1fr)_7.5rem_minmax(0,7.5rem)_2.25rem] sm:items-start";
 const CELL_LABEL =
-  "sm:hidden font-mono text-[11px] uppercase tracking-wider text-muted-foreground";
+  "sm:hidden font-mono text-xs uppercase tracking-wider text-muted-foreground";
 
 function ItemRow({
   form,
@@ -295,7 +295,7 @@ export function InvoiceForm({
       <Panel index="01" title={t("clientSection")}>
         <FieldGroup className="grid gap-3 sm:grid-cols-2">
           <Field>
-            <FieldLabel>{t("client")}</FieldLabel>
+            <FieldLabel htmlFor="clientId">{t("client")}</FieldLabel>
             <Controller
               control={form.control}
               name="clientId"
@@ -305,7 +305,7 @@ export function InvoiceForm({
                   value={field.value}
                   onValueChange={(v) => field.onChange(v ?? null)}
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger id="clientId" className="w-full">
                     <SelectValue placeholder={t("pickClient")} />
                   </SelectTrigger>
                   <SelectContent alignItemWithTrigger={false}>
@@ -397,7 +397,7 @@ export function InvoiceForm({
       {/* Same strip as the dashboard numbers: the total leads, inverted; the parts below. */}
       <dl
         aria-label={t("summarySection")}
-        className="mr-2 grid grid-cols-2 gap-px border border-foreground bg-foreground shadow-pop-bl [--shadow-pop-color:var(--foreground)] sm:grid-cols-4"
+        className="mr-2 grid grid-cols-2 gap-px border border-foreground bg-foreground shadow-pop-bl-static [--shadow-pop-color:var(--foreground)] sm:grid-cols-4"
       >
         <div className="letterhead-grain-noise letterhead-grain-overlay relative col-span-2 overflow-hidden bg-foreground p-4 text-background sm:col-span-4 sm:p-5">
           <dt className="font-mono text-xs uppercase tracking-wider text-background/70">

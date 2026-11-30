@@ -126,12 +126,7 @@ Fica para depois:
 - **Painel `/faturas` (resolvido em 2026-11-30):** faixa única de números, lista com colunas em largura total, "Precisa de atenção" só quando há itens, e rascunho criado no clique (a rota `/faturas/novo` foi removida).
 - **Decisão da plataforma:** títulos em Inter (`font-sans`) no resto da plataforma (/dashboard, /conta) contra display mono no DESIGN.md. Faturas já segue o DESIGN.md; decidir entre alinhar o resto ou corrigir o DESIGN.md.
 - **Cores, contraste e documento a 390px (resolvido em 2026-11-30):** status só com tintas do sistema (tinta sólida = paga, crimson = vencida, ultravioleta = enviado, céu = parcial), 12px e AA nos três temas; no documento, quantidade e valor unitário dobram embaixo do item em caixas estreitas (container query), e-mails quebram.
-- **[P2] Ainda abaixo de 12px:** rótulos de 11px no formulário e no documento, e o código PIX em 10px (`pix-block.tsx`).
-- **[P2] Estados de borda:**
-  - o `AppGate` não renderiza nada enquanto carrega (`ui.tsx`) e não diz como pedir convite;
-  - o 404 do `/f/[token]` não diz se o link expirou ou foi revogado;
-  - a aba do navegador mostra só "Blklight" em `/f/[token]` e `/faturas/*` (falta `generateMetadata`);
-- **[P2] Acessibilidade:** o select "Cliente" do formulário não tem nome acessível (o rótulo não está ligado ao combobox).
+- **Acessibilidade e estados de borda (resolvido em 2026-11-30):** piso de 12px em faturas (inclui o código PIX), select "Cliente" com rótulo, `shadow-pop` estático sem animação de entrada (`.shadow-pop-bl-static`), bloqueio do app com "Carregando…" e como pedir convite, 404 do link público com motivo e próximo passo, título de aba em todas as telas (editor e link mostram código e projeto/marca).
 - **Duplicidade:** no link público, a linha "Este orçamento foi aprovado." e o aviso da ação dizem a mesma coisa.
 - **Conferido:** temas claro, escuro e livro, a 1440px e 390px. Ainda não conferido: Safari e `prefers-reduced-motion`.
 - **Bug em `/conta/apps`:** "Ativar" aparece para um app em beta sem convite, e a API responde 400 (`Invalid app slugs`). O botão deveria sumir ou dizer "Precisa de convite".

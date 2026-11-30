@@ -1014,7 +1014,11 @@
     "profileNotFound": "Perfil no encontrado",
     "profileDescription": "Perfil público, documentos publicados e información del autor.",
     "organizationNotFound": "Organización no encontrada",
-    "organizationDescription": "Organización en Blklight: documentos publicados por el equipo."
+    "organizationDescription": "Organización en Blklight: documentos publicados por el equipo.",
+    "invoicesTitle": "Facturas · Blklight",
+    "invoiceClientsTitle": "Clientes · Facturas · Blklight",
+    "invoiceBrandTitle": "Marca · Facturas · Blklight",
+    "publicInvoiceTitle": "Documento · Blklight"
   },
   "invoices": {
     "doc": {
@@ -1293,7 +1297,7 @@
       "onlyManagers": "Solo dueños y admins de la organización editan la marca."
     },
     "public": {
-      "notFound": "Documento no encontrado.",
+      "notFound": "El enlace pudo haberse desactivado o reemplazado por uno nuevo, o se escribió mal.",
       "loading": "Cargando…",
       "approved": "Presupuesto aprobado. ¡Gracias!",
       "rejected": "Presupuesto rechazado.",
@@ -1314,7 +1318,9 @@
       "confirmApprove": "Confirmar aprobación",
       "reason": "Motivo (opcional)",
       "confirmReject": "Confirmar rechazo",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "notFoundTitle": "Este enlace no está disponible",
+      "notFoundHint": "Pide un enlace nuevo a quien te envió el documento."
     },
     "currency": {
       "other": "Otra…",
@@ -1377,7 +1383,9 @@
       "eyebrow": "App Facturas",
       "title": "Activa la app para usarla",
       "lead": "Presupuestos y facturas son una app de la plataforma. Actívala en Apps; mientras esté en beta, necesitas una invitación.",
-      "cta": "Ir a Apps"
+      "cta": "Ir a Apps",
+      "loading": "Cargando…",
+      "invite": "Pide una invitación a quien administra la plataforma; una vez aceptada, la app aparece en Apps para activarla."
     },
     "confirm": {
       "cancel": "Volver",

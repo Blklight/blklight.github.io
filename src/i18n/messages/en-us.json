@@ -1014,7 +1014,11 @@
     "profileNotFound": "Profile not found",
     "profileDescription": "Public profile, published documents and author information.",
     "organizationNotFound": "Organization not found",
-    "organizationDescription": "Organization on Blklight: documents published by the team."
+    "organizationDescription": "Organization on Blklight: documents published by the team.",
+    "invoicesTitle": "Invoices · Blklight",
+    "invoiceClientsTitle": "Clients · Invoices · Blklight",
+    "invoiceBrandTitle": "Brand · Invoices · Blklight",
+    "publicInvoiceTitle": "Document · Blklight"
   },
   "invoices": {
     "doc": {
@@ -1293,7 +1297,7 @@
       "onlyManagers": "Only organization owners and admins edit the brand."
     },
     "public": {
-      "notFound": "Document not found.",
+      "notFound": "The link may have been turned off or replaced by a new one, or it was mistyped.",
       "loading": "Loading…",
       "approved": "Quote approved. Thank you!",
       "rejected": "Quote rejected.",
@@ -1314,7 +1318,9 @@
       "confirmApprove": "Confirm approval",
       "reason": "Reason (optional)",
       "confirmReject": "Confirm rejection",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "notFoundTitle": "This link is not available",
+      "notFoundHint": "Ask whoever sent the document for a new link."
     },
     "currency": {
       "other": "Other…",
@@ -1377,7 +1383,9 @@
       "eyebrow": "Invoices app",
       "title": "Activate the app to use it",
       "lead": "Quotes and invoices are a platform app. Activate it in Apps; while in beta, it needs an invite.",
-      "cta": "Go to Apps"
+      "cta": "Go to Apps",
+      "loading": "Loading…",
+      "invite": "Ask a platform admin for an invite; once accepted, the app shows up in Apps to turn on."
     },
     "confirm": {
       "cancel": "Go back",

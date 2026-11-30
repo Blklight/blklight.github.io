@@ -19,7 +19,7 @@ import { PixBlock } from "./pix-block";
 import { useDocumentCode } from "./status-badge";
 
 const LABEL =
-  "font-mono text-[11px] uppercase tracking-wider text-muted-foreground";
+  "font-mono text-xs uppercase tracking-wider text-muted-foreground";
 
 /**
  * The document the client receives, built as a published article by default:

@@ -20,15 +20,22 @@ import { cn } from "@/lib/utils";
 function AppGate({ children }: { children: React.ReactNode }) {
   const t = useTranslations("invoices.app");
   const has = useHasApp("invoices");
-  if (has === null) return null;
+  if (has === null) {
+    return (
+      <output className="block px-4 py-10 font-mono text-sm text-muted-foreground md:px-8">
+        {t("loading")}
+      </output>
+    );
+  }
   if (has) return <>{children}</>;
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-start gap-4 px-6 py-16">
+    <div className="flex max-w-2xl flex-col items-start gap-4 px-4 py-10 md:px-8">
       <p className={EYEBROW}>{t("eyebrow")}</p>
       <h1 className="font-mono text-3xl md:text-4xl font-bold uppercase tracking-tight leading-[0.95]">
         {t("title")}
       </h1>
       <p className="text-muted-foreground">{t("lead")}</p>
+      <p className="text-sm text-muted-foreground">{t("invite")}</p>
       <Link href="/conta/apps" className={PRIMARY}>
         {t("cta")}
         <PrimaryArrow />
@@ -192,7 +199,7 @@ export function InfoHint({
 
 /**
  * Form card with a floating tag centered on its top edge ("01 · CLIENTE E PROJETO"),
- * drawn as a Blklight label, and the plain `shadow-pop-bl` block shadow.
+ * drawn as a Blklight label, and the static `shadow-pop-bl-static` block shadow.
  */
 export function Panel({
   index,
@@ -208,8 +215,8 @@ export function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="shadow-pop-bl relative mt-3 mr-2 border border-foreground bg-light px-4 pt-7 pb-4 [--shadow-pop-color:var(--foreground)] background-texture dark:bg-dark book:bg-sepia md:px-5">
-      <h2 className="absolute top-0 left-4 z-10 flex -translate-y-1/2 items-center gap-2 rounded-xs bg-foreground px-2 py-1 font-mono text-[11px] leading-none uppercase tracking-wider text-background">
+    <section className="shadow-pop-bl-static relative mt-3 mr-2 border border-foreground bg-light px-4 pt-7 pb-4 [--shadow-pop-color:var(--foreground)] background-texture dark:bg-dark book:bg-sepia md:px-5">
+      <h2 className="absolute top-0 left-4 z-10 flex -translate-y-1/2 items-center gap-2 rounded-xs bg-foreground px-2 py-1 font-mono text-xs leading-none uppercase tracking-wider text-background">
         {index && <span className="opacity-60">{index}</span>}
         {title}
         {hint && (

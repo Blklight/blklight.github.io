@@ -1014,7 +1014,11 @@
     "profileNotFound": "Perfil não encontrado",
     "profileDescription": "Perfil público, documentos publicados e informações do autor.",
     "organizationNotFound": "Organização não encontrada",
-    "organizationDescription": "Organização no Blklight: documentos publicados pela equipe."
+    "organizationDescription": "Organização no Blklight: documentos publicados pela equipe.",
+    "invoicesTitle": "Faturas · Blklight",
+    "invoiceClientsTitle": "Clientes · Faturas · Blklight",
+    "invoiceBrandTitle": "Marca · Faturas · Blklight",
+    "publicInvoiceTitle": "Documento · Blklight"
   },
   "invoices": {
     "doc": {
@@ -1293,7 +1297,7 @@
       "onlyManagers": "Só donos e admins da organização editam a marca."
     },
     "public": {
-      "notFound": "Documento não encontrado.",
+      "notFound": "O link pode ter sido desativado ou trocado por um novo, ou foi digitado errado.",
       "loading": "Carregando…",
       "approved": "Orçamento aprovado. Obrigado!",
       "rejected": "Orçamento recusado.",
@@ -1314,7 +1318,9 @@
       "confirmApprove": "Confirmar aprovação",
       "reason": "Motivo (opcional)",
       "confirmReject": "Confirmar recusa",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "notFoundTitle": "Este link não está disponível",
+      "notFoundHint": "Peça um link novo a quem enviou o documento."
     },
     "currency": {
       "other": "Outra…",
@@ -1377,7 +1383,9 @@
       "eyebrow": "App Faturas",
       "title": "Ative o app para usar",
       "lead": "Orçamentos e faturas são um app da plataforma. Ative em Apps; enquanto estiver em beta, é preciso um convite.",
-      "cta": "Ir para Apps"
+      "cta": "Ir para Apps",
+      "loading": "Carregando…",
+      "invite": "Peça um convite a quem administra a plataforma; depois de aceito, o app aparece para ativar em Apps."
     },
     "confirm": {
       "cancel": "Voltar",
