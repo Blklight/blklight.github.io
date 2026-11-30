@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Suspense, useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,6 +15,12 @@ import {
   type QuoteDecision,
 } from "@/features/invoices/api";
 import { InvoiceDocument } from "@/features/invoices/components/invoice-document";
+import {
+  ActionStatus,
+  PRIMARY,
+  PrimaryArrow,
+  useActionStatus,
+} from "@/features/invoices/components/ui";
 import { invoiceKeys, usePublicInvoice } from "@/features/invoices/queries";
 import { isExpired } from "@/features/invoices/rules";
 
@@ -44,6 +49,7 @@ function PublicInvoice() {
   const [name, setName] = useState("");
   const [reason, setReason] = useState("");
   const [accepted, setAccepted] = useState(false);
+  const [status, announce] = useActionStatus();
 
   if (doc.isError) return <Paper>{t("notFound")}</Paper>;
   if (!doc.data) return <Paper>{t("loading")}</Paper>;
@@ -62,10 +68,11 @@ function PublicInvoice() {
       const updated = await decideQuote(token, input);
       queryClient.setQueryData(invoiceKeys.public(token), updated);
       setMode("idle");
-      toast.success(t(input.decision === "approve" ? "approved" : "rejected"));
+      announce(t(input.decision === "approve" ? "approved" : "rejected"));
     } catch (e) {
-      toast.error(
+      announce(
         e instanceof InvoiceApiError ? tErr(e.code) : t("decisionError"),
+        "error",
       );
     } finally {
       setDeciding(false);
@@ -111,10 +118,18 @@ function PublicInvoice() {
             <Button variant="outline" onClick={() => setMode("reject")}>
               {t("reject")}
             </Button>
-            <Button onClick={() => setMode("approve")}>{t("approve")}</Button>
+            <button
+              type="button"
+              className={PRIMARY}
+              onClick={() => setMode("approve")}
+            >
+              {t("approve")}
+              <PrimaryArrow />
+            </button>
           </>
         )}
       </div>
+      <ActionStatus status={status} className="text-right print:hidden" />
 
       {canDecide && mode === "approve" && (
         <form
@@ -154,14 +169,16 @@ function PublicInvoice() {
             >
               {t("cancel")}
             </Button>
-            <Button
+            <button
               type="submit"
+              className={PRIMARY}
               disabled={
                 deciding || !name.trim() || (!!view.contract && !accepted)
               }
             >
               {t("confirmApprove")}
-            </Button>
+              <PrimaryArrow />
+            </button>
           </div>
         </form>
       )}

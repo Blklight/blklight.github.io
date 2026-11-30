@@ -10,7 +10,6 @@ import {
   useForm,
   useWatch,
 } from "react-hook-form";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -31,12 +30,15 @@ import * as api from "@/features/invoices/api";
 import { CurrencySelect } from "@/features/invoices/components/currency-select";
 import { InvoiceDocument } from "@/features/invoices/components/invoice-document";
 import {
-  CTA,
+  ActionStatus,
   EYEBROW,
   InfoHint,
   InvoicesShell,
   PageHeader,
   Panel,
+  PRIMARY,
+  PrimaryArrow,
+  useActionStatus,
 } from "@/features/invoices/components/ui";
 import { useCanManage, useInvoiceOwnerStore } from "@/features/invoices/owner";
 import { useBrand, useInvoiceMutation } from "@/features/invoices/queries";
@@ -54,7 +56,6 @@ import {
   useUploadToast,
 } from "@/features/uploads/api";
 import { useValidationMessage } from "@/i18n/use-validation-message";
-import { cn } from "@/lib/utils";
 
 export default function BrandPage() {
   return (
@@ -125,6 +126,7 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
   });
   const values = useWatch({ control: form.control }) as BrandProfile;
   const save = useInvoiceMutation((b: BrandProfile) => api.saveBrand(owner, b));
+  const [status, announce] = useActionStatus();
   const fileInput = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const uploadToast = useUploadToast("image");
@@ -159,8 +161,8 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
           className="flex flex-col gap-8"
           onSubmit={form.handleSubmit((b) =>
             save.mutate(b, {
-              onSuccess: () => toast.success(t("saved")),
-              onError: () => toast.error(t("saveError")),
+              onSuccess: () => announce(t("saved")),
+              onError: () => announce(t("saveError"), "error"),
             }),
           )}
         >
@@ -341,14 +343,16 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
               </FieldGroup>
             </Panel>
           </fieldset>
-          <div>
-            <Button
+          <div className="flex flex-wrap items-center gap-4">
+            <button
               type="submit"
-              className={cn(CTA, "h-10")}
+              className={PRIMARY}
               disabled={!canManage || save.isPending || uploading}
             >
               {t("save")}
-            </Button>
+              <PrimaryArrow />
+            </button>
+            <ActionStatus status={status} />
           </div>
         </form>
 

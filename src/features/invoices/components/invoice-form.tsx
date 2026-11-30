@@ -414,7 +414,7 @@ export function InvoiceForm({
         <p className="font-mono text-xs uppercase tracking-wider text-light/60">
           {t("summarySection")}
         </p>
-        <p className="mt-2 font-sans text-4xl font-black tracking-tighter text-cyber-yellow-400 md:text-5xl">
+        <p className="mt-2 font-mono text-4xl font-bold tracking-tight tabular-nums text-cyber-yellow-400 md:text-5xl">
           {formatCurrency(totals.totalCents, currency, locale)}
         </p>
         <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-light/15 pt-4 sm:grid-cols-4">

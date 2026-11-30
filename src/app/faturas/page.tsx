@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { toast } from "sonner";
 import { buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -29,11 +28,15 @@ import {
   useDocumentCode,
 } from "@/features/invoices/components/status-badge";
 import {
+  ActionStatus,
   CTA,
   EYEBROW,
   InvoicesShell,
   PageHeader,
+  PRIMARY,
+  PrimaryArrow,
   SectionTitle,
+  useActionStatus,
 } from "@/features/invoices/components/ui";
 import { formatCurrency, formatDate } from "@/features/invoices/format";
 import {
@@ -127,6 +130,7 @@ function InvoicesDashboard() {
   const locale = useLocale();
   const format = useFormatter();
   const [filter, setFilter] = useState<InvoiceFilter>("all");
+  const [status, announce] = useActionStatus();
   const [query, setQuery] = useState("");
   const owner = useInvoiceOwnerStore((s) => s.owner);
   const list = useInvoices(owner, filter);
@@ -204,7 +208,7 @@ function InvoicesDashboard() {
               {t("brand")}
             </Link>
             <Link
-              href="/faturas/novo?kind=quote"
+              href="/faturas/novo?kind=invoice"
               className={cn(
                 buttonVariants({ variant: "outline" }),
                 CTA,
@@ -212,14 +216,11 @@ function InvoicesDashboard() {
               )}
             >
               <Plus className="size-4" />
-              {t("newQuote")}
-            </Link>
-            <Link
-              href="/faturas/novo?kind=invoice"
-              className={cn(buttonVariants(), CTA, "h-10")}
-            >
-              <Plus className="size-4" />
               {t("newInvoice")}
+            </Link>
+            <Link href="/faturas/novo?kind=quote" className={PRIMARY}>
+              {t("newQuote")}
+              <PrimaryArrow />
             </Link>
           </>
         }
@@ -240,7 +241,7 @@ function InvoicesDashboard() {
                 <p className="font-mono text-xs uppercase tracking-wider text-light/60">
                   {t("receivable")}
                 </p>
-                <p className="mt-3 font-sans text-4xl font-black tracking-tighter text-cyber-yellow-400 md:text-5xl">
+                <p className="mt-3 font-mono text-4xl font-bold tracking-tight tabular-nums text-cyber-yellow-400 md:text-5xl">
                   {formatCurrency(main.receivableCents, main.currency)}
                 </p>
                 {others.length > 0 && (
@@ -291,7 +292,7 @@ function InvoicesDashboard() {
                   <dt className={EYEBROW}>{tile.label}</dt>
                   <dd
                     className={cn(
-                      "mt-1 font-sans text-2xl font-bold tracking-tight",
+                      "mt-1 font-mono text-2xl font-bold tracking-tight tabular-nums",
                       tile.alert && "text-red-600",
                     )}
                   >
@@ -309,6 +310,7 @@ function InvoicesDashboard() {
 
           <section>
             <SectionTitle>{t("documents")}</SectionTitle>
+            <ActionStatus status={status} className="-mt-2 mb-3" />
             <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
               <Tabs
                 value={filter}
@@ -341,7 +343,7 @@ function InvoicesDashboard() {
 
             {list.data && rows.length === 0 ? (
               <div className="flex flex-col items-start gap-3 py-10">
-                <p className="font-sans text-xl font-bold tracking-tight">
+                <p className="font-mono text-lg font-bold uppercase tracking-wide">
                   {t("emptyTitle")}
                 </p>
                 <p className="text-sm text-muted-foreground">
@@ -350,7 +352,7 @@ function InvoicesDashboard() {
                 {!q && (
                   <Link
                     href="/faturas/novo?kind=quote"
-                    className={cn(buttonVariants(), CTA)}
+                    className={cn(buttonVariants({ variant: "outline" }), CTA)}
                   >
                     {t("newQuote")}
                     <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
@@ -364,6 +366,7 @@ function InvoicesDashboard() {
                     key={inv.id}
                     invoice={inv}
                     clientName={clientName(inv)}
+                    announce={announce}
                   />
                 ))}
               </ul>
@@ -391,9 +394,11 @@ function InvoicesDashboard() {
 function InvoiceRow({
   invoice,
   clientName,
+  announce,
 }: {
   invoice: Invoice;
   clientName: string;
+  announce: (text: string, tone?: "ok" | "error") => void;
 }) {
   const t = useTranslations("invoices.dashboard");
   const tEditor = useTranslations("invoices.editor");
@@ -411,8 +416,9 @@ function InvoiceRow({
   const canManage = useCanManage(invoice.owner);
   const href = `/faturas/${invoice.id}`;
   const onError = (e: unknown) =>
-    toast.error(
+    announce(
       e instanceof api.InvoiceApiError ? tErr(e.code) : tErr("generic"),
+      "error",
     );
 
   return (
@@ -479,8 +485,8 @@ function InvoiceRow({
                     `${window.location.origin}/f/${invoice.publicToken}`,
                   )
                   .then(
-                    () => toast.success(tEditor("copiedLink")),
-                    () => toast.error(tErr("clipboard")),
+                    () => announce(tEditor("copiedLink")),
+                    () => announce(tErr("clipboard"), "error"),
                   )
               }
             >

@@ -5,7 +5,6 @@ import { Trash2 } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -30,7 +29,7 @@ import {
 } from "../rules";
 import { paymentSchema } from "../schema";
 import { type Invoice, PAYMENT_METHODS, type PaymentInput } from "../types";
-import { CTA, EYEBROW, Panel } from "./ui";
+import { ActionStatus, CTA, EYEBROW, Panel, useActionStatus } from "./ui";
 
 /** After send: money received, the client link and what happened, newest first. */
 export function InvoiceActivity({
@@ -141,6 +140,7 @@ function PaymentForm({
 }) {
   const t = useTranslations("invoices.activity");
   const tm = useTranslations("invoices.paymentMethod");
+  const [status, announce] = useActionStatus();
   const message = useValidationMessage();
   const form = useForm<PaymentInput>({
     resolver: zodResolver(paymentSchema),
@@ -162,7 +162,7 @@ function PaymentForm({
       onSubmit={form.handleSubmit((p) =>
         record.mutate(p, {
           onSuccess: () => {
-            toast.success(t("paymentRecorded"));
+            announce(t("paymentRecorded"));
             form.reset({
               date: today(),
               amountCents: 0,
@@ -237,6 +237,7 @@ function PaymentForm({
       <Button type="submit" className={CTA} disabled={record.isPending}>
         {t("record")}
       </Button>
+      <ActionStatus status={status} className="col-span-full" />
     </form>
   );
 }
@@ -251,6 +252,7 @@ function PublicLink({
   onError: (e: unknown) => void;
 }) {
   const t = useTranslations("invoices.activity");
+  const [status, announce] = useActionStatus();
   const format = useFormatter();
   const link = useInvoiceMutation((action: "revoke" | "regenerate") =>
     api.setPublicLink(invoice.id, action),
@@ -300,7 +302,7 @@ function PublicLink({
             disabled={link.isPending}
             onClick={() =>
               link.mutate("regenerate", {
-                onSuccess: () => toast.success(t("regenerated")),
+                onSuccess: () => announce(t("regenerated")),
                 onError,
               })
             }
@@ -317,7 +319,7 @@ function PublicLink({
               onClick={() => {
                 if (!confirm) return setConfirm(true);
                 link.mutate("revoke", {
-                  onSuccess: () => toast.success(t("revoked")),
+                  onSuccess: () => announce(t("revoked")),
                   onError,
                 });
               }}
@@ -327,6 +329,7 @@ function PublicLink({
           )}
         </div>
       )}
+      <ActionStatus status={status} />
     </Panel>
   );
 }

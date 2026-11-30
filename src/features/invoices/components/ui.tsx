@@ -1,11 +1,12 @@
 "use client";
 
-import { Info } from "lucide-react";
+import { ArrowRight, Info } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Navbar } from "@/components/navbar";
 import { RequireAuth } from "@/components/require-auth";
-import { buttonVariants } from "@/components/ui/button";
+import { chamferButtonVariants } from "@/components/ui/chamfer-button";
 import { ChamferPop } from "@/components/ui/chamfer-pop";
 import { FilletCard } from "@/components/ui/fillet-card";
 import { TextureOverlay } from "@/components/ui/texture-overlay";
@@ -26,12 +27,13 @@ function AppGate({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto flex max-w-xl flex-col items-start gap-4 px-6 py-16">
       <p className={EYEBROW}>{t("eyebrow")}</p>
-      <h1 className="font-sans text-4xl font-bold tracking-tight">
+      <h1 className="font-mono text-3xl md:text-4xl font-bold uppercase tracking-tight leading-[0.95]">
         {t("title")}
       </h1>
       <p className="text-muted-foreground">{t("lead")}</p>
-      <Link href="/conta/apps" className={cn(buttonVariants(), CTA, "h-10")}>
+      <Link href="/conta/apps" className={PRIMARY}>
         {t("cta")}
+        <PrimaryArrow />
       </Link>
     </div>
   );
@@ -62,6 +64,59 @@ export const CTA =
 export const EYEBROW =
   "font-mono text-xs uppercase tracking-wider text-muted-foreground";
 
+/** The one primary action per screen (DESIGN.md): dark ChamferButton, arrow, mono label. */
+export const PRIMARY = cn(
+  chamferButtonVariants({ size: "lg", corner: "br" }),
+  "group h-10 px-5 bg-foreground text-background hover:bg-foreground/85 font-mono text-xs uppercase tracking-wider",
+);
+
+export function PrimaryArrow() {
+  return (
+    <ArrowRight
+      aria-hidden
+      className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+    />
+  );
+}
+
+export type Status = { text: string; tone: "ok" | "error" } | null;
+
+/** Status after an action, read out by `ActionStatus` (DESIGN.md: aria-live, not a toast). */
+export function useActionStatus() {
+  const [status, setStatus] = useState<Status>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const announce = useCallback((text: string, tone: "ok" | "error" = "ok") => {
+    clearTimeout(timer.current);
+    setStatus({ text, tone });
+    timer.current = setTimeout(() => setStatus(null), 6000);
+  }, []);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return [status, announce] as const;
+}
+
+export function ActionStatus({
+  status,
+  className,
+}: {
+  status: Status;
+  className?: string;
+}) {
+  return (
+    <output
+      aria-live="polite"
+      className={cn(
+        "block font-mono text-xs",
+        status?.tone === "error"
+          ? "text-crimson-600 dark:text-crimson-400"
+          : "text-muted-foreground",
+        className,
+      )}
+    >
+      {status?.text}
+    </output>
+  );
+}
+
 export function PageHeader({
   eyebrow,
   title,
@@ -75,7 +130,7 @@ export function PageHeader({
     <header className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end mb-10 print:hidden">
       <div className="min-w-0">
         <div className={EYEBROW}>{eyebrow}</div>
-        <h1 className="mt-2 font-sans text-4xl md:text-6xl font-bold tracking-tighter leading-[0.95] wrap-anywhere">
+        <h1 className="mt-2 font-mono text-4xl md:text-5xl font-bold uppercase tracking-tight leading-[0.95] wrap-anywhere text-balance">
           {title}
         </h1>
       </div>
@@ -96,7 +151,7 @@ export function SectionTitle({
   return (
     <h2
       className={cn(
-        "font-sans text-xl font-bold tracking-tight pb-2 mb-4 border-b-2 border-foreground",
+        "font-mono text-base font-bold uppercase tracking-wide pb-2 mb-4 border-b-2 border-foreground",
         className,
       )}
     >

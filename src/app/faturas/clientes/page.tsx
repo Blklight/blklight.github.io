@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { type FieldError as RhfFieldError, useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -20,11 +19,15 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import * as api from "@/features/invoices/api";
 import {
+  ActionStatus,
   CTA,
   EYEBROW,
   InvoicesShell,
   PageHeader,
+  PRIMARY,
+  PrimaryArrow,
   SectionTitle,
+  useActionStatus,
 } from "@/features/invoices/components/ui";
 import { formatCurrency } from "@/features/invoices/format";
 import { useCanManage, useInvoiceOwnerStore } from "@/features/invoices/owner";
@@ -103,6 +106,7 @@ function Clients() {
     api.deleteClient(owner, id),
   );
   const summary = summarize(invoices.data ?? []);
+  const [status, announce] = useActionStatus();
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 md:px-8">
@@ -114,7 +118,11 @@ function Clients() {
         }
         title={t("title")}
         actions={
-          <Button className={cn(CTA, "h-10")} onClick={() => setEditing("new")}>
+          <Button
+            variant={editing ? "outline" : "default"}
+            className={cn(editing ? cn(CTA, "h-10") : PRIMARY)}
+            onClick={() => setEditing("new")}
+          >
             <Plus className="size-4" />
             {t("new")}
           </Button>
@@ -127,8 +135,10 @@ function Clients() {
           client={editing === "new" ? null : editing}
           owner={owner}
           onDone={() => setEditing(null)}
+          announce={announce}
         />
       )}
+      <ActionStatus status={status} className="mb-4" />
 
       <SectionTitle>
         {t("listTitle", { count: clients.data?.length ?? 0 })}
@@ -191,7 +201,7 @@ function Clients() {
                     onClick={() => {
                       if (confirmId !== c.id) return setConfirmId(c.id);
                       remove.mutate(c.id, {
-                        onError: () => toast.error(t("deleteError")),
+                        onError: () => announce(t("deleteError"), "error"),
                       });
                     }}
                   >
@@ -211,10 +221,12 @@ function ClientForm({
   client,
   owner,
   onDone,
+  announce,
 }: {
   client: Client | null;
   owner: OwnerKey;
   onDone: () => void;
+  announce: (text: string, tone?: "ok" | "error") => void;
 }) {
   const t = useTranslations("invoices.clients");
   const message = useValidationMessage();
@@ -237,10 +249,10 @@ function ClientForm({
       onSubmit={form.handleSubmit((input) =>
         save.mutate(input, {
           onSuccess: () => {
-            toast.success(t("saved"));
+            announce(t("saved"));
             onDone();
           },
-          onError: () => toast.error(t("saveError")),
+          onError: () => announce(t("saveError"), "error"),
         }),
       )}
     >
@@ -274,9 +286,10 @@ function ClientForm({
           </Field>
         </FieldGroup>
         <div className="flex gap-2">
-          <Button type="submit" disabled={save.isPending}>
+          <button type="submit" className={PRIMARY} disabled={save.isPending}>
             {t("save")}
-          </Button>
+            <PrimaryArrow />
+          </button>
           <Button type="button" variant="outline" onClick={onDone}>
             {t("cancel")}
           </Button>
