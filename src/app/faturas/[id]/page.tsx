@@ -133,7 +133,7 @@ const draftOf = (i: Invoice): InvoiceDraftValues => ({
 
 /** Prints only the document on an A4 sheet. */
 const PRINT_A4 =
-  "@media print { @page { size: A4; margin: 14mm; } [data-sonner-toaster] { display: none; } }";
+  "@media print { @page { size: A4; margin: 14mm; } html, body, .main-background { background: #fff !important; } .main-background { padding: 0 !important; min-height: 0 !important; } [data-sonner-toaster] { display: none; } }";
 
 type SaveState = "saved" | "pending" | "saving" | "invalid" | "error";
 

@@ -70,8 +70,10 @@ export function InvoiceDocument({ view }: { view: PublicInvoice }) {
       textureStyle={textureStyle}
       grains={defaultDesignPaperStyle.grains}
       // Browsers drop backgrounds when printing by default: exact keeps the dark letterhead/footer.
+      // Print is always white paper with light-theme ink: the theme's paper color, grain and
+      // texture stopped at the @page margin and printed as a tinted, noisy box with white edges.
       // print:min-h is one A4 page minus the 14mm margins, so the footer sits at the page bottom.
-      className="w-full bg-background [-webkit-print-color-adjust:exact] [print-color-adjust:exact] print:border-0"
+      className="w-full bg-background [-webkit-print-color-adjust:exact] [print-color-adjust:exact] print:border-0 print:bg-white print:text-black print:[--background:#fff] print:[--foreground:var(--color-dark)] print:[--muted-foreground:var(--color-grey-darker)] print:[--border:var(--color-grey-dark)] print:before:hidden print:after:hidden print:[&>.absolute]:hidden"
       // shrink-0: the A4 height must never squeeze the letterhead or the table.
       // A4 ratio on the content, not the root: the root clips overflow, which would cut long documents.
       contentClassName="flex aspect-[210/297] flex-col p-8 md:p-10 print:aspect-auto print:min-h-[269mm] print:p-0 [&>*]:shrink-0"

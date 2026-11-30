@@ -44,7 +44,7 @@ export function InvoicesShell({ children }: { children: React.ReactNode }) {
       <div className="print:hidden">
         <Navbar />
       </div>
-      <section className="bg-light book:bg-sepia dark:bg-dark background-texture rounded-xs relative z-0 min-h-[calc(100dvh-4.125rem)] print:bg-transparent print:min-h-0">
+      <section className="bg-light book:bg-sepia dark:bg-dark background-texture rounded-xs relative z-0 min-h-[calc(100dvh-4.125rem)] print:![background:none] print:min-h-0">
         <TextureOverlay
           texture="grid"
           className="mix-blend-overlay print:hidden"
