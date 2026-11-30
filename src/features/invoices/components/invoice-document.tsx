@@ -32,6 +32,10 @@ export function InvoiceDocument({ view }: { view: PublicInvoice }) {
   const documentCode = useDocumentCode();
   const locale = useLocale();
   const money = (c: number) => formatCurrency(c, view.currency, locale);
+  const qtyOf = (item: (typeof view.items)[number]) =>
+    item.type === "hourly"
+      ? formatHours(item.hours * COMPLEXITY_MULTIPLIER[item.complexity], locale)
+      : item.quantity;
   const totals = totalsOf(view);
   const openAmount = Math.max(0, totals.totalCents - view.paidCents);
   const { brand, client } = view;
@@ -76,7 +80,7 @@ export function InvoiceDocument({ view }: { view: PublicInvoice }) {
       className="w-full bg-background [-webkit-print-color-adjust:exact] [print-color-adjust:exact] print:border-0 print:bg-white print:text-black print:[--background:#fff] print:[--foreground:var(--color-dark)] print:[--muted-foreground:var(--color-grey-darker)] print:[--border:var(--color-grey-dark)] print:before:hidden print:after:hidden print:[&>.absolute]:hidden"
       // shrink-0: the A4 height must never squeeze the letterhead or the table.
       // A4 ratio on the content, not the root: the root clips overflow, which would cut long documents.
-      contentClassName="flex aspect-[210/297] flex-col p-8 md:p-10 print:aspect-auto print:min-h-[269mm] print:p-0 [&>*]:shrink-0"
+      contentClassName="flex aspect-[210/297] flex-col p-5 sm:p-8 md:p-10 print:aspect-auto print:min-h-[269mm] print:p-0 [&>*]:shrink-0"
     >
       <DocumentHeaderRenderer
         header={{
@@ -115,7 +119,7 @@ export function InvoiceDocument({ view }: { view: PublicInvoice }) {
           {brand?.taxId && (
             <span className="font-mono text-xs">{brand.taxId}</span>
           )}
-          {brand?.email && <span>{brand.email}</span>}
+          {brand?.email && <span className="wrap-anywhere">{brand.email}</span>}
           {brand?.phone && <span>{brand.phone}</span>}
           {brand?.address && (
             <span className="whitespace-pre-line">{brand.address}</span>
@@ -129,7 +133,9 @@ export function InvoiceDocument({ view }: { view: PublicInvoice }) {
               {client.taxId && (
                 <span className="font-mono text-xs">{client.taxId}</span>
               )}
-              {client.email && <span>{client.email}</span>}
+              {client.email && (
+                <span className="wrap-anywhere">{client.email}</span>
+              )}
               {client.address && (
                 <span className="whitespace-pre-line">{client.address}</span>
               )}
@@ -149,68 +155,69 @@ export function InvoiceDocument({ view }: { view: PublicInvoice }) {
         ))}
       </dl>
 
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b-2 border-foreground text-left">
-            <th className={`${LABEL} py-2 font-normal`}>{t("item")}</th>
-            <th
-              className={`${LABEL} whitespace-nowrap py-2 pl-2 text-right font-normal`}
-            >
-              {t("qty")}
-            </th>
-            <th
-              className={`${LABEL} whitespace-nowrap py-2 pl-2 text-right font-normal`}
-            >
-              {t("unitPrice")}
-            </th>
-            <th
-              className={`${LABEL} whitespace-nowrap py-2 pl-2 text-right font-normal`}
-            >
-              {t("amount")}
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-foreground/15">
-          {view.items.length === 0 && (
-            <tr>
-              <td colSpan={4} className="py-3 text-muted-foreground">
-                {t("noItems")}
-              </td>
+      {/* Container query: in a narrow box (phone, sheet) qty and unit price fold under the item. */}
+      <div className="@container">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b-2 border-foreground text-left">
+              <th className={`${LABEL} py-2 font-normal`}>{t("item")}</th>
+              <th
+                className={`${LABEL} hidden whitespace-nowrap py-2 pl-2 text-right font-normal @md:table-cell`}
+              >
+                {t("qty")}
+              </th>
+              <th
+                className={`${LABEL} hidden whitespace-nowrap py-2 pl-2 text-right font-normal @md:table-cell`}
+              >
+                {t("unitPrice")}
+              </th>
+              <th
+                className={`${LABEL} whitespace-nowrap py-2 pl-2 text-right font-normal`}
+              >
+                {t("amount")}
+              </th>
             </tr>
-          )}
-          {view.items.map((item) => (
-            <tr key={item.id} className="align-top">
-              <td className="py-2.5 pr-3">
-                {item.name}
-                {item.type === "hourly" && item.complexity !== "low" && (
-                  <span className="block text-xs text-muted-foreground">
-                    {t("adjusted", {
-                      hours: formatHours(item.hours, locale),
-                      factor: new Intl.NumberFormat(locale).format(
-                        COMPLEXITY_MULTIPLIER[item.complexity],
-                      ),
-                    })}
+          </thead>
+          <tbody className="divide-y divide-foreground/15">
+            {view.items.length === 0 && (
+              <tr>
+                <td colSpan={4} className="py-3 text-muted-foreground">
+                  {t("noItems")}
+                </td>
+              </tr>
+            )}
+            {view.items.map((item) => (
+              <tr key={item.id} className="align-top">
+                <td className="py-2.5 pr-3">
+                  {item.name}
+                  <span className="block font-mono text-xs text-muted-foreground @md:hidden">
+                    {qtyOf(item)} × {money(item.unitPriceCents)}
                   </span>
-                )}
-              </td>
-              <td className="py-2.5 text-right font-mono">
-                {item.type === "hourly"
-                  ? formatHours(
-                      item.hours * COMPLEXITY_MULTIPLIER[item.complexity],
-                      locale,
-                    )
-                  : item.quantity}
-              </td>
-              <td className="py-2.5 pl-2 text-right font-mono">
-                {money(item.unitPriceCents)}
-              </td>
-              <td className="py-2.5 pl-2 text-right font-mono">
-                {money(itemTotals(toCalcItem(item)).costCents)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                  {item.type === "hourly" && item.complexity !== "low" && (
+                    <span className="block text-xs text-muted-foreground">
+                      {t("adjusted", {
+                        hours: formatHours(item.hours, locale),
+                        factor: new Intl.NumberFormat(locale).format(
+                          COMPLEXITY_MULTIPLIER[item.complexity],
+                        ),
+                      })}
+                    </span>
+                  )}
+                </td>
+                <td className="hidden py-2.5 text-right font-mono @md:table-cell">
+                  {qtyOf(item)}
+                </td>
+                <td className="hidden py-2.5 pl-2 text-right font-mono @md:table-cell">
+                  {money(item.unitPriceCents)}
+                </td>
+                <td className="whitespace-nowrap py-2.5 pl-2 text-right font-mono">
+                  {money(itemTotals(toCalcItem(item)).costCents)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <dl className="mt-4 ml-auto flex w-full max-w-72 flex-col gap-1 border-t-2 border-foreground pt-3 text-sm">
         <Line label={t("subtotal")} value={money(totals.baseCents)} />

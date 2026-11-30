@@ -125,15 +125,12 @@ Fica para depois:
 
 - **Painel `/faturas` (resolvido em 2026-11-30):** faixa única de números, lista com colunas em largura total, "Precisa de atenção" só quando há itens, e rascunho criado no clique (a rota `/faturas/novo` foi removida).
 - **Decisão da plataforma:** títulos em Inter (`font-sans`) no resto da plataforma (/dashboard, /conta) contra display mono no DESIGN.md. Faturas já segue o DESIGN.md; decidir entre alinhar o resto ou corrigir o DESIGN.md.
-- **[P2] Cores e contraste:**
-  - status em `emerald`, `amber` e `red-600` (`status-badge.tsx`), onde o sistema usa `crimson`;
-  - o badge "paga" tem texto branco de 11px sobre `emerald-600`, cerca de 3,8:1, abaixo do AA;
-  - 10 textos têm 10–11px (detector `design-system-font-size`), entre eles o código PIX em 10px (`pix-block.tsx`).
+- **Cores, contraste e documento a 390px (resolvido em 2026-11-30):** status só com tintas do sistema (tinta sólida = paga, crimson = vencida, ultravioleta = enviado, céu = parcial), 12px e AA nos três temas; no documento, quantidade e valor unitário dobram embaixo do item em caixas estreitas (container query), e-mails quebram.
+- **[P2] Ainda abaixo de 12px:** rótulos de 11px no formulário e no documento, e o código PIX em 10px (`pix-block.tsx`).
 - **[P2] Estados de borda:**
   - o `AppGate` não renderiza nada enquanto carrega (`ui.tsx`) e não diz como pedir convite;
   - o 404 do `/f/[token]` não diz se o link expirou ou foi revogado;
   - a aba do navegador mostra só "Blklight" em `/f/[token]` e `/faturas/*` (falta `generateMetadata`);
-- **[P2] Documento a 390px:** a tabela de 4 colunas estoura a largura ("Valor" fica cortado), no editor e no link do cliente.
 - **[P2] Acessibilidade:** o select "Cliente" do formulário não tem nome acessível (o rótulo não está ligado ao combobox).
 - **Duplicidade:** no link público, a linha "Este orçamento foi aprovado." e o aviso da ação dizem a mesma coisa.
 - **Conferido:** temas claro, escuro e livro, a 1440px e 390px. Ainda não conferido: Safari e `prefers-reduced-motion`.

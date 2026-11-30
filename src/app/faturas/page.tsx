@@ -564,7 +564,7 @@ function SideList({ title, items }: { title: string; items: Invoice[] }) {
                   aria-hidden
                   className={cn(
                     "size-2.5 shrink-0",
-                    isOverdue(i) ? "bg-red-600" : "bg-cyber-yellow-400",
+                    isOverdue(i) ? "bg-crimson-600" : "bg-foreground/40",
                   )}
                 />
                 <span className="min-w-0 flex-1">
