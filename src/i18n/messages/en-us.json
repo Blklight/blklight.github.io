@@ -1195,7 +1195,6 @@
       "overdueBy": "overdue by {days, plural, one {# day} other {# days}}",
       "dueToday": "due today",
       "dueIn": "due in {days, plural, one {# day} other {# days}}",
-      "ratesLater": "Other currencies are listed apart until rate conversion",
       "overdueCount": "{count, plural, =0 {no invoices} one {# invoice} other {# invoices}}",
       "documents": "Documents",
       "search": "Search project or client",
@@ -1208,7 +1207,8 @@
       "awaiting": "Awaiting the client",
       "awaitingEmpty": "No quotes awaiting a reply.",
       "personal": "Personal",
-      "owner": "Documents owner"
+      "owner": "Documents owner",
+      "ratesNote": "≈ includes {currencies} converted at the ECB rate of {date}"
     },
     "clients": {
       "back": "← Invoices",

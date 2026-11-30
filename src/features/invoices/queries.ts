@@ -45,6 +45,15 @@ export const useClients = (owner: OwnerKey, enabled = true) =>
     enabled,
   });
 
+/** ECB rates change once a day: one fetch per hour is plenty. */
+export const useRates = (base: string, enabled: boolean) =>
+  useQuery({
+    queryKey: [...invoiceKeys.all, "rates", base] as const,
+    queryFn: () => api.getRates(base),
+    enabled,
+    staleTime: 60 * 60 * 1000,
+  });
+
 export const usePublicInvoice = (token: string) =>
   useQuery({
     queryKey: invoiceKeys.public(token),

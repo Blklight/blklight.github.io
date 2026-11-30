@@ -1,6 +1,7 @@
 import { isAxiosError } from "axios";
 import { apiClient, unwrap } from "@/lib/api-client";
 import type { ApiResponse } from "@/types/api.types";
+import type { Rates } from "./rates";
 import type {
   BrandProfile,
   Client,
@@ -199,6 +200,13 @@ export const deletePayment = (id: string, paymentId: string) =>
 
 export const setPublicLink = (id: string, action: "revoke" | "regenerate") =>
   call(apiClient.post<ApiResponse<Invoice>>(one(id, "/link"), { action }));
+
+// Rates: null when the source is down (currencies then stay apart).
+
+export const getRates = (base: string) =>
+  apiClient
+    .get<ApiResponse<Rates | null>>(`${BASE}/rates`, { params: { base } })
+    .then((r) => r.data.data ?? null);
 
 // Public (token only; a signed-in owner's visit is not counted as "viewed")
 

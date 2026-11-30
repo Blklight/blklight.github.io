@@ -1195,7 +1195,6 @@
       "overdueBy": "vencida há {days, plural, one {# dia} other {# dias}}",
       "dueToday": "vence hoje",
       "dueIn": "vence em {days, plural, one {# dia} other {# dias}}",
-      "ratesLater": "Outras moedas aparecem à parte até a conversão por cotação",
       "overdueCount": "{count, plural, =0 {nenhuma fatura} one {# fatura} other {# faturas}}",
       "documents": "Documentos",
       "search": "Buscar projeto ou cliente",
@@ -1208,7 +1207,8 @@
       "awaiting": "Aguardando o cliente",
       "awaitingEmpty": "Nenhum orçamento aguardando resposta.",
       "personal": "Pessoal",
-      "owner": "Dono dos documentos"
+      "owner": "Dono dos documentos",
+      "ratesNote": "≈ inclui {currencies} convertido pela cotação do BCE de {date}"
     },
     "clients": {
       "back": "← Faturas",

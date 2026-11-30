@@ -35,7 +35,7 @@ import {
   PageHeader,
   SectionTitle,
 } from "@/features/invoices/components/ui";
-import { formatCurrency } from "@/features/invoices/format";
+import { formatCurrency, formatDate } from "@/features/invoices/format";
 import {
   useCanManage,
   useInvoiceOwnerStore,
@@ -47,7 +47,9 @@ import {
   useInvoiceMutation,
   useInvoiceStats,
   useInvoices,
+  useRates,
 } from "@/features/invoices/queries";
+import { convertTotals } from "@/features/invoices/rates";
 import {
   canConvert,
   canSetStatus,
@@ -57,7 +59,6 @@ import {
   totalCents,
 } from "@/features/invoices/rules";
 import type {
-  CurrencyTotals,
   Invoice,
   InvoiceFilter,
   OwnerKey,
@@ -123,6 +124,7 @@ function useDueLabel() {
 
 function InvoicesDashboard() {
   const t = useTranslations("invoices.dashboard");
+  const locale = useLocale();
   const format = useFormatter();
   const [filter, setFilter] = useState<InvoiceFilter>("all");
   const [query, setQuery] = useState("");
@@ -145,16 +147,14 @@ function InvoicesDashboard() {
 
   const mainCurrency = brand.data?.currency ?? "BRL";
   const byCurrency = stats.data?.byCurrency ?? [];
-  const main: CurrencyTotals = byCurrency.find(
-    (c) => c.currency === mainCurrency,
-  ) ?? {
-    currency: mainCurrency,
-    receivableCents: 0,
-    overdueCents: 0,
-    overdueCount: 0,
-    receivedThisMonthCents: 0,
-  };
-  const others = byCurrency.filter((c) => c.currency !== mainCurrency);
+  // Rates are fetched only when another currency is in play.
+  const needsRates = byCurrency.some((c) => c.currency !== mainCurrency);
+  const rates = useRates(mainCurrency, needsRates);
+  const {
+    total: main,
+    converted,
+    apart: others,
+  } = convertTotals(byCurrency, mainCurrency, rates.data ?? null);
 
   const upcoming = (all.data ?? [])
     .filter((i) => isPending(i) && i.dueDate)
@@ -254,9 +254,14 @@ function InvoicesDashboard() {
                       .join("  ")}
                   </p>
                 )}
-                <p className="mt-auto pt-6 font-mono text-xs uppercase tracking-wider text-light/60">
-                  {t("ratesLater")}
-                </p>
+                {converted.length > 0 && rates.data && (
+                  <p className="mt-auto pt-6 font-mono text-xs uppercase tracking-wider text-light/60">
+                    {t("ratesNote", {
+                      currencies: converted.join(", "),
+                      date: formatDate(rates.data.date, locale),
+                    })}
+                  </p>
+                )}
               </div>
             </FilletCard>
             <dl className="grid grid-cols-1 gap-px border border-foreground/20 bg-foreground/20 sm:grid-cols-3 lg:grid-cols-1">

@@ -127,7 +127,6 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
   const save = useInvoiceMutation((b: BrandProfile) => api.saveBrand(owner, b));
   const fileInput = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
-  // shortcut: "editor" purpose (no crop, WebP) until the API adds a "logo" upload purpose.
   const uploadToast = useUploadToast("image");
   const { errors } = form.formState;
   const err = (e?: RhfFieldError) =>
@@ -190,7 +189,7 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
                         setUploading(true);
                         const uploaded = await uploadWithToast(
                           file,
-                          "editor",
+                          "logo",
                           uploadToast,
                         );
                         setUploading(false);
