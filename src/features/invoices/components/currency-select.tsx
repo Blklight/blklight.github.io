@@ -42,7 +42,7 @@ export function CurrencySelect({
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-2">
       <Select
         items={items}
         value={typing ? OTHER : value}
@@ -52,7 +52,11 @@ export function CurrencySelect({
           if (v) onChange(v);
         }}
       >
-        <SelectTrigger id={id} aria-invalid={invalid}>
+        <SelectTrigger
+          id={id}
+          aria-invalid={invalid}
+          className="w-full min-w-0"
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false}>

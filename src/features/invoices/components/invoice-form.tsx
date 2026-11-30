@@ -452,9 +452,9 @@ export function InvoiceForm({
       </FilletCard>
 
       <Panel index="03" title={t("termsSection")}>
-        {/* Compact 2×2: a currency, a percentage and two dates do not need full-width rows. */}
-        <FieldGroup className="grid grid-cols-[repeat(2,minmax(0,15rem))] gap-3">
-          <Field>
+        {/* Six columns, every row filled: dates by 3; quote: contingency + discount, then tax alone; invoice: discount + tax. */}
+        <FieldGroup className="grid gap-3 sm:grid-cols-6">
+          <Field className="min-w-0 sm:col-span-2">
             <FieldLabel htmlFor="currency">{t("currency")}</FieldLabel>
             <Controller
               control={form.control}
@@ -472,8 +472,39 @@ export function InvoiceForm({
               )}
             />
           </Field>
+          <Field className="sm:col-span-2">
+            <FieldLabel htmlFor="issueDate">{t("issueDate")}</FieldLabel>
+            <Input id="issueDate" type="date" {...form.register("issueDate")} />
+            <Err error={errors.issueDate} />
+          </Field>
+          {kind === "quote" ? (
+            <Field className="sm:col-span-2">
+              <div className="flex items-center gap-1">
+                <FieldLabel htmlFor="validUntil">{t("validUntil")}</FieldLabel>
+                <InfoHint label={t("validUntil")}>
+                  {t("validUntilHelp")}
+                </InfoHint>
+              </div>
+              <Input
+                id="validUntil"
+                type="date"
+                {...form.register("validUntil", {
+                  setValueAs: (v) => v || null,
+                })}
+              />
+            </Field>
+          ) : (
+            <Field className="sm:col-span-2">
+              <FieldLabel htmlFor="dueDate">{t("dueDate")}</FieldLabel>
+              <Input
+                id="dueDate"
+                type="date"
+                {...form.register("dueDate", { setValueAs: (v) => v || null })}
+              />
+            </Field>
+          )}
           {kind === "quote" && (
-            <Field>
+            <Field className="sm:col-span-2">
               <div className="flex items-center gap-1">
                 <FieldLabel htmlFor="contingencyPct">
                   {t("contingency")}
@@ -494,40 +525,9 @@ export function InvoiceForm({
               <Err error={errors.contingencyPct} />
             </Field>
           )}
-          <Field>
-            <FieldLabel htmlFor="issueDate">{t("issueDate")}</FieldLabel>
-            <Input id="issueDate" type="date" {...form.register("issueDate")} />
-            <Err error={errors.issueDate} />
-          </Field>
-          {kind === "quote" ? (
-            <Field>
-              <div className="flex items-center gap-1">
-                <FieldLabel htmlFor="validUntil">{t("validUntil")}</FieldLabel>
-                <InfoHint label={t("validUntil")}>
-                  {t("validUntilHelp")}
-                </InfoHint>
-              </div>
-              <Input
-                id="validUntil"
-                type="date"
-                {...form.register("validUntil", {
-                  setValueAs: (v) => v || null,
-                })}
-              />
-            </Field>
-          ) : (
-            <Field>
-              <FieldLabel htmlFor="dueDate">{t("dueDate")}</FieldLabel>
-              <Input
-                id="dueDate"
-                type="date"
-                {...form.register("dueDate", { setValueAs: (v) => v || null })}
-              />
-            </Field>
-          )}
-        </FieldGroup>
-        <FieldGroup className="grid grid-cols-[repeat(2,minmax(0,15rem))] gap-3">
-          <Field>
+          <Field
+            className={kind === "quote" ? "sm:col-span-4" : "sm:col-span-2"}
+          >
             <div className="flex items-center gap-1">
               <FieldLabel htmlFor="discountValue">{t("discount")}</FieldLabel>
               <InfoHint label={t("discount")}>{t("discountHelp")}</InfoHint>
@@ -592,47 +592,55 @@ export function InvoiceForm({
             </div>
             <Err error={errors.discountValue} />
           </Field>
-          <Field>
+          <Field
+            className={kind === "quote" ? "sm:col-span-6" : "sm:col-span-4"}
+          >
             <div className="flex items-center gap-1">
               <FieldLabel htmlFor="taxPct">{t("tax")}</FieldLabel>
               <InfoHint label={t("tax")}>{t("taxHelp")}</InfoHint>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Input
                 id="taxPct"
                 type="number"
                 min={0}
                 max={100}
                 step="0.01"
-                className="w-24 shrink-0 font-mono"
+                className="w-20 shrink-0 font-mono"
                 aria-label={t("taxPct")}
                 {...form.register("taxPct", { valueAsNumber: true })}
               />
               <Input
                 aria-label={t("taxLabel")}
                 placeholder={t("taxLabelPlaceholder")}
+                className="min-w-32 flex-1"
                 {...form.register("taxLabel")}
               />
+              <Controller
+                control={form.control}
+                name="taxMode"
+                render={({ field }) => (
+                  <Select
+                    items={{ add: t("taxAdd"), withhold: t("taxWithhold") }}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <SelectTrigger
+                      aria-label={t("taxMode")}
+                      className="w-auto shrink-0"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent alignItemWithTrigger={false}>
+                      <SelectItem value="add">{t("taxAdd")}</SelectItem>
+                      <SelectItem value="withhold">
+                        {t("taxWithhold")}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </div>
-            <Controller
-              control={form.control}
-              name="taxMode"
-              render={({ field }) => (
-                <Select
-                  items={{ add: t("taxAdd"), withhold: t("taxWithhold") }}
-                  value={field.value}
-                  onValueChange={field.onChange}
-                >
-                  <SelectTrigger aria-label={t("taxMode")} className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent alignItemWithTrigger={false}>
-                    <SelectItem value="add">{t("taxAdd")}</SelectItem>
-                    <SelectItem value="withhold">{t("taxWithhold")}</SelectItem>
-                  </SelectContent>
-                </Select>
-              )}
-            />
             <Err error={errors.taxPct} />
           </Field>
         </FieldGroup>
