@@ -1,6 +1,6 @@
 "use client";
 
-import { MoreHorizontal, Plus, Search } from "lucide-react";
+import { MoreHorizontal, Palette, Plus, Search, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -185,16 +185,12 @@ function InvoicesDashboard() {
         eyebrow={
           <span className="flex flex-wrap items-center gap-3">
             <OwnerSwitch />
-            <Link
-              href="/faturas/clientes"
-              className="underline-offset-4 hover:text-foreground hover:underline"
-            >
+            <Link href="/faturas/clientes" className={TOOL}>
+              <Users className="size-3.5" aria-hidden />
               {t("clients")}
             </Link>
-            <Link
-              href="/faturas/marca"
-              className="underline-offset-4 hover:text-foreground hover:underline"
-            >
+            <Link href="/faturas/marca" className={TOOL}>
+              <Palette className="size-3.5" aria-hidden />
               {t("brand")}
             </Link>
           </span>
@@ -352,49 +348,56 @@ function InvoicesDashboard() {
             </div>
           </div>
 
-          {list.data && rows.length === 0 ? (
-            <div className="flex flex-col items-start gap-3 border-t border-foreground py-10">
-              <p className="font-mono text-lg font-bold uppercase tracking-wide">
-                {t("emptyTitle")}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                {t(q ? "noMatches" : "emptyDescription")}
-              </p>
-            </div>
-          ) : (
-            <div>
-              <div
-                aria-hidden
-                className={cn(
-                  ROW_GRID,
-                  "hidden border-b border-foreground pb-2 sm:grid",
-                  EYEBROW,
-                )}
-              >
-                <span>{t("col.number")}</span>
-                <span>{t("col.document")}</span>
-                <span>{t("col.due")}</span>
-                <span className="text-right">{t("col.total")}</span>
-                <span className="text-right">{t("col.status")}</span>
-                <span />
+          {/* Opaque card: the list over the grid texture was hard to read. */}
+          <div className="mr-2 border border-foreground bg-light px-4 shadow-pop-bl [--shadow-pop-color:var(--foreground)] background-texture dark:bg-dark book:bg-sepia">
+            {list.data && rows.length === 0 ? (
+              <div className="flex flex-col items-start gap-3 py-10">
+                <p className="font-mono text-lg font-bold uppercase tracking-wide">
+                  {t("emptyTitle")}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {t(q ? "noMatches" : "emptyDescription")}
+                </p>
               </div>
-              <ul className="divide-y divide-border">
-                {rows.map((inv) => (
-                  <InvoiceRow
-                    key={inv.id}
-                    invoice={inv}
-                    clientName={clientName(inv)}
-                    announce={announce}
-                  />
-                ))}
-              </ul>
-            </div>
-          )}
+            ) : (
+              <div>
+                <div
+                  aria-hidden
+                  className={cn(
+                    ROW_GRID,
+                    "hidden border-b border-foreground pt-3 pb-2 sm:grid",
+                    EYEBROW,
+                  )}
+                >
+                  <span>{t("col.number")}</span>
+                  <span>{t("col.document")}</span>
+                  <span>{t("col.due")}</span>
+                  <span className="text-right">{t("col.total")}</span>
+                  <span className="text-right">{t("col.status")}</span>
+                  <span />
+                </div>
+                <ul className="divide-y divide-border">
+                  {rows.map((inv) => (
+                    <InvoiceRow
+                      key={inv.id}
+                      invoice={inv}
+                      clientName={clientName(inv)}
+                      announce={announce}
+                    />
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
         </section>
       </div>
     </div>
   );
 }
+
+/** Small bordered tool link, same box as the owner switch beside it. */
+const TOOL =
+  "inline-flex h-7 items-center gap-1.5 rounded-xs border border-input px-2 text-foreground hover:bg-foreground/10";
 
 /** Shared by the column header and every row so they line up. */
 const ROW_GRID =

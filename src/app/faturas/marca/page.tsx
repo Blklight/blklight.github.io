@@ -31,7 +31,6 @@ import { CurrencySelect } from "@/features/invoices/components/currency-select";
 import { InvoiceDocument } from "@/features/invoices/components/invoice-document";
 import {
   ActionStatus,
-  EYEBROW,
   InfoHint,
   InvoicesShell,
   PageHeader,
@@ -155,10 +154,28 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
           </Link>
         }
         title={t("title")}
+        actions={
+          <button
+            type="submit"
+            form="brand-form"
+            className={PRIMARY}
+            disabled={!canManage || save.isPending || uploading}
+          >
+            {t("save")}
+            <PrimaryArrow />
+          </button>
+        }
       />
-      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]">
+      {/* Same split as the document editor: form | sticky preview. */}
+      <div className="-mt-6 mb-8 flex flex-col gap-1">
+        <p className="text-sm text-muted-foreground">{t("help")}</p>
+        {!canManage && <p className="text-sm">{t("onlyManagers")}</p>}
+        <ActionStatus status={status} />
+      </div>
+      <div className="grid gap-8 xl:grid-cols-2">
         <form
-          className="flex flex-col gap-8"
+          id="brand-form"
+          className="flex min-w-0 flex-col gap-6"
           onSubmit={form.handleSubmit((b) =>
             save.mutate(b, {
               onSuccess: () => announce(t("saved")),
@@ -166,12 +183,10 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
             }),
           )}
         >
-          <p className="text-muted-foreground">{t("help")}</p>
-          {!canManage && <p className="text-sm">{t("onlyManagers")}</p>}
           {/* Members see the brand; owners and admins edit it (FATURAS.md). */}
           <fieldset
             disabled={!canManage}
-            className="flex min-w-0 flex-col gap-8"
+            className="flex min-w-0 flex-col gap-6"
           >
             <Panel index="01" title={t("logo")}>
               <Controller
@@ -343,22 +358,10 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
               </FieldGroup>
             </Panel>
           </fieldset>
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              type="submit"
-              className={PRIMARY}
-              disabled={!canManage || save.isPending || uploading}
-            >
-              {t("save")}
-              <PrimaryArrow />
-            </button>
-            <ActionStatus status={status} />
-          </div>
         </form>
 
-        <aside className="flex flex-col gap-2">
-          <span className={EYEBROW}>{t("preview")}</span>
-          <div className="xl:sticky xl:top-4">
+        <aside aria-label={t("preview")} className="min-w-0">
+          <div className="mx-auto max-w-[42rem] xl:sticky xl:top-4">
             <InvoiceDocument
               view={sampleView(values, t("sampleProject"), t("sampleItem"))}
             />

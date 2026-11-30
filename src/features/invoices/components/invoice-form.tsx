@@ -613,7 +613,7 @@ export function InvoiceForm({
                   >
                     <SelectTrigger
                       aria-label={t("taxMode")}
-                      className="w-auto shrink-0"
+                      className="w-68 shrink-0"
                     >
                       <SelectValue />
                     </SelectTrigger>
