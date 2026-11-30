@@ -7,8 +7,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Navbar } from "@/components/navbar";
 import { RequireAuth } from "@/components/require-auth";
 import { chamferButtonVariants } from "@/components/ui/chamfer-button";
-import { ChamferPop } from "@/components/ui/chamfer-pop";
-import { FilletCard } from "@/components/ui/fillet-card";
 import { TextureOverlay } from "@/components/ui/texture-overlay";
 import {
   Tooltip,
@@ -164,9 +162,11 @@ export function SectionTitle({
 export function InfoHint({
   label,
   children,
+  className,
 }: {
   label: string;
   children: React.ReactNode;
+  className?: string;
 }) {
   const t = useTranslations("invoices.hint");
   return (
@@ -176,7 +176,10 @@ export function InfoHint({
           <button
             type="button"
             aria-label={t("about", { label })}
-            className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:text-foreground align-middle"
+            className={cn(
+              "inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:text-foreground align-middle",
+              className,
+            )}
           />
         }
       >
@@ -188,9 +191,8 @@ export function InfoHint({
 }
 
 /**
- * Form card with a floating tag on its top edge ("01 · CLIENTE E PROJETO"),
- * as in the original tool, drawn as a Blklight label. The tag lives outside
- * the FilletCard because its clip-path would cut anything that overflows.
+ * Form card with a floating tag centered on its top edge ("01 · CLIENTE E PROJETO"),
+ * drawn as a Blklight label, and the plain `shadow-pop-bl` block shadow.
  */
 export function Panel({
   index,
@@ -200,29 +202,26 @@ export function Panel({
 }: {
   /** Step number ("01"); only form panels carry one, since only there order matters. */
   index?: string;
-  title: React.ReactNode;
+  title: string;
+  /** Help text for the "i" inside the tag. */
   hint?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <section className="relative pt-3">
-      <header className="absolute top-0 left-4 z-10 flex items-center gap-1.5">
-        <h2 className="flex items-center gap-2 rounded-xs bg-foreground px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-background">
-          {index && <span className="opacity-60">{index}</span>}
-          {title}
-        </h2>
-        {hint && <span className="rounded-full bg-background">{hint}</span>}
-      </header>
-      <ChamferPop variant="static" offset={4} className="mr-1">
-        <FilletCard
-          corners={["tr"]}
-          size="md"
-          radius={4}
-          className="bg-light dark:bg-dark book:bg-sepia background-texture px-4 pt-6 pb-4 md:px-5"
-        >
-          <div className="flex flex-col gap-4">{children}</div>
-        </FilletCard>
-      </ChamferPop>
+    <section className="shadow-pop-bl relative mt-3 mr-2 border border-foreground bg-light px-4 pt-7 pb-4 [--shadow-pop-color:var(--foreground)] background-texture dark:bg-dark book:bg-sepia md:px-5">
+      <h2 className="absolute top-0 left-4 z-10 flex -translate-y-1/2 items-center gap-2 rounded-xs bg-foreground px-2 py-1 font-mono text-[11px] leading-none uppercase tracking-wider text-background">
+        {index && <span className="opacity-60">{index}</span>}
+        {title}
+        {hint && (
+          <InfoHint
+            label={title}
+            className="-my-1 text-background/70 hover:text-background"
+          >
+            {hint}
+          </InfoHint>
+        )}
+      </h2>
+      <div className="flex flex-col gap-4">{children}</div>
     </section>
   );
 }

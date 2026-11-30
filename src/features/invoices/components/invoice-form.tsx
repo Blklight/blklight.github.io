@@ -19,7 +19,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import { FilletCard } from "@/components/ui/fillet-card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -347,13 +346,7 @@ export function InvoiceForm({
         </FieldGroup>
       </Panel>
 
-      <Panel
-        index="02"
-        title={t("itemsSection")}
-        hint={
-          <InfoHint label={t("complexity")}>{t("complexityHelp")}</InfoHint>
-        }
-      >
+      <Panel index="02" title={t("itemsSection")} hint={t("complexityHelp")}>
         <div
           className={cn(
             ROW,
@@ -401,14 +394,7 @@ export function InvoiceForm({
         </div>
       </Panel>
 
-      <FilletCard
-        corners={["tr", "bl"]}
-        size="lg"
-        radius={6}
-        rounded={2}
-        bordered={false}
-        className="bg-dark p-6 text-light md:p-8"
-      >
+      <section className="shadow-pop-bl mr-2 border border-foreground bg-dark p-6 text-light [--shadow-pop-color:var(--foreground)] md:p-8">
         <p className="font-mono text-xs uppercase tracking-wider text-light/60">
           {t("summarySection")}
         </p>
@@ -449,7 +435,7 @@ export function InvoiceForm({
             </dd>
           </div>
         </dl>
-      </FilletCard>
+      </section>
 
       <Panel index="03" title={t("termsSection")}>
         {/* Six columns, every row filled: dates by 3; quote: contingency + discount, then tax alone; invoice: discount + tax. */}
