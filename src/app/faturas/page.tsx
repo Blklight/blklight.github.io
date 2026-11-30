@@ -236,7 +236,7 @@ function InvoicesDashboard() {
       <div className="flex min-w-0 flex-col gap-10">
         {/* One strip of numbers; the receivable cell is inverted to lead. */}
         <dl className="mr-2 grid gap-px border border-foreground bg-foreground shadow-pop-bl [--shadow-pop-color:var(--foreground)] grid-cols-2 lg:grid-cols-4">
-          <div className="col-span-2 bg-foreground p-4 text-background sm:p-5 lg:col-span-1">
+          <div className="letterhead-grain-noise letterhead-grain-overlay relative col-span-2 overflow-hidden bg-foreground p-4 text-background sm:p-5 lg:col-span-1">
             <dt className="font-mono text-xs uppercase tracking-wider text-background/70">
               {t("receivable")}
             </dt>
@@ -282,7 +282,7 @@ function InvoicesDashboard() {
             <div
               key={tile.label}
               className={cn(
-                "min-w-0 bg-light p-4 dark:bg-dark book:bg-sepia sm:p-5",
+                "background-texture texture-item min-w-0 bg-light p-4 dark:bg-dark book:bg-sepia sm:p-5",
                 tile.wide && "col-span-2 lg:col-span-1",
               )}
             >

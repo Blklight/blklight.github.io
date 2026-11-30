@@ -8,7 +8,6 @@ import {
 import {
   defaultDesignDocumentFooter,
   defaultDesignDocumentHeader,
-  defaultDesignPaperStyle,
 } from "@/features/documents/design/defaults";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import { derivePaperDesign } from "@/features/documents/document-read";
@@ -72,15 +71,15 @@ export function InvoiceDocument({ view }: { view: PublicInvoice }) {
       paperColors={null}
       paperTexture={paperTexture}
       textureStyle={textureStyle}
-      grains={defaultDesignPaperStyle.grains}
-      // Browsers drop backgrounds when printing by default: exact keeps the dark letterhead/footer.
-      // Print is always white paper with light-theme ink: the theme's paper color, grain and
-      // texture stopped at the @page margin and printed as a tinted, noisy box with white edges.
-      // print:min-h is one A4 page minus the 14mm margins, so the footer sits at the page bottom.
-      className="w-full bg-background [-webkit-print-color-adjust:exact] [print-color-adjust:exact] print:border-0 print:bg-white print:text-black print:[--background:#fff] print:[--foreground:var(--color-dark)] print:[--muted-foreground:var(--color-grey-darker)] print:[--border:var(--color-grey-dark)] print:before:hidden print:after:hidden print:[&>.absolute]:hidden"
+      // Same two grains as an article paper.
+      grains={["background-texture", "texture-item"]}
+      // Print = preview: exact keeps paper color, both grains, texture and the dark letterhead.
+      // The page has no margin (see PRINT_A4), so the paper bleeds to the sheet edge and the
+      // 14mm live in the padding; min-h fills one A4 sheet.
+      className="w-full bg-background [-webkit-print-color-adjust:exact] [print-color-adjust:exact] print:border-0"
       // shrink-0: the A4 height must never squeeze the letterhead or the table.
       // A4 ratio on the content, not the root: the root clips overflow, which would cut long documents.
-      contentClassName="flex aspect-[210/297] flex-col p-5 sm:p-8 md:p-10 print:aspect-auto print:min-h-[269mm] print:p-0 [&>*]:shrink-0"
+      contentClassName="flex aspect-[210/297] flex-col p-5 sm:p-8 md:p-10 print:aspect-auto print:min-h-[297mm] print:p-[14mm] [&>*]:shrink-0"
     >
       <DocumentHeaderRenderer
         header={{

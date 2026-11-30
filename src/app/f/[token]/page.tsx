@@ -229,7 +229,7 @@ function Paper({ children }: { children: React.ReactNode }) {
       <main className="relative z-10 mx-auto flex max-w-[42rem] flex-col gap-4 px-4 py-12 print:max-w-none print:p-0">
         <style>
           {
-            "@media print { @page { size: A4; margin: 14mm; } html, body, .main-background { background: #fff !important; } .main-background { padding: 0 !important; min-height: 0 !important; } [data-sonner-toaster] { display: none; } }"
+            "@media print { @page { size: A4; margin: 0; } html, body, .main-background { background: #fff !important; } .main-background { padding: 0 !important; min-height: 0 !important; } [data-sonner-toaster] { display: none; } }"
           }
         </style>
         {children}
