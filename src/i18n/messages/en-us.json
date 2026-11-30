@@ -115,7 +115,8 @@
     "yourApps": "Your apps",
     "noApps": "No active apps.",
     "fromFeed": "From the feed",
-    "openFeed": "Open the feed"
+    "openFeed": "Open the feed",
+    "manageApps": "Manage apps"
   },
   "common": {
     "untitled": "Untitled",
@@ -156,7 +157,9 @@
     "role": {
       "admin": "Administrator",
       "user": "User"
-    }
+    },
+    "appsTitle": "Apps",
+    "appsLead": "Turn platform tools on or off."
   },
   "kinds": {
     "article": {
@@ -592,6 +595,14 @@
       "feature2": "Links between ideas",
       "feature3": "Boards by topic",
       "idealFor": "sketching before writing"
+    },
+    "invoices": {
+      "tagline": "Work",
+      "description": "Branded quotes and invoices, clients and pending payments.",
+      "feature1": "Hourly or fixed-price quotes",
+      "feature2": "Client approval link",
+      "feature3": "Payments, PIX and due dates",
+      "idealFor": "freelancers and teams billing per project"
     }
   },
   "upload": {
@@ -1354,6 +1365,26 @@
     },
     "hint": {
       "about": "More about: {label}"
+    },
+    "app": {
+      "eyebrow": "Invoices app",
+      "title": "Activate the app to use it",
+      "lead": "Quotes and invoices are a platform app. Activate it in Apps; while in beta, it needs an invite.",
+      "cta": "Go to Apps"
     }
+  },
+  "appsPage": {
+    "back": "← Account",
+    "title": "Apps",
+    "lead": "Turn platform tools on or off any time. Beta apps need an invite.",
+    "loading": "Loading…",
+    "active": "Active",
+    "beta": "Beta · invite only",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "activated": "{name} activated",
+    "deactivated": "{name} deactivated",
+    "needsInvite": "This app is in beta: ask for an invite to activate it.",
+    "error": "Could not change the app."
   }
 }

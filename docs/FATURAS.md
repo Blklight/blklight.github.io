@@ -52,6 +52,21 @@ Plano original (front e API): `~/.claude/plans/pasted-content-id-accc-vamos-stru
 - **Link público revogável:** desativar ou gerar outro token. O token antigo passa a responder 404.
 - **PIX:** QR Code e "copia e cola" (BR Code) gerados a partir da chave PIX da marca e do valor em aberto. Funciona no front, sem API.
 
+## App da plataforma (`platform-apps`)
+
+Faturas é o app `invoices` do catálogo (migração `0029` na API, também no seed).
+
+- **Acesso:** `beta`. Só quem tem convite aceito (`app_invites`) ativa. O onboarding mostra só apps `open`, então o app não aparece lá enquanto for beta.
+- **Bloqueio real:**
+  - a API exige o app ativo em todas as rotas `/invoices` (403 `APP_NOT_ACTIVE`, via `requireAppActive` em `platform-apps.service.ts`);
+  - o front mostra "Ative o app" em `/faturas`;
+  - o link do cliente (`/f/[token]` e `/public/invoices/:token`) nunca é bloqueado;
+  - em organização, vale a ativação de cada membro.
+  - É o primeiro app com bloqueio: os outros podem seguir o mesmo `requireAppActive`.
+- **Ativação depois do onboarding:** `/conta/apps` (link em `/conta` e "Gerenciar apps" no painel inicial). Reaproveita os cards do onboarding e serve para todos os apps.
+- **Navegação:** o card do app em "Seus apps" leva à rota inicial definida em `app-meta.ts` (`href`). O menu da barra superior e o ⌘K ficaram de fora.
+- **Quando sair do beta:** trocar `access_mode` para `open`. O app passa a aparecer no onboarding sem mudança de código.
+
 ## Contratos (vínculo, não cópia)
 
 "Contrato" já é um tipo de documento do editor (`/escrever/contrato`, ver `src/features/documents/document-kinds.ts`). Ele já tem editor, timbre, rodapé, bloco de assinatura e proveniência. As faturas **não** recriam isso: elas **vinculam** um contrato.

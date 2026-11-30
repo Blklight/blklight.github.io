@@ -3,6 +3,7 @@ import {
   Code,
   type LucideIcon,
   PenTool,
+  ReceiptText,
   StickyNote,
 } from "lucide-react";
 import { type Messages, useTranslations } from "next-intl";
@@ -13,6 +14,8 @@ interface Meta {
   icon: LucideIcon;
   /** Whether the app already has screens in this front-end. */
   available: boolean;
+  /** Where the app starts, once active. */
+  href?: string;
   /**
    * Per-app accent: text color on light cards and on the inverted (selected)
    * card; `paper` is the ficha stock, read with ink text in every theme.
@@ -39,6 +42,12 @@ const ACCENTS = {
     badge: "bg-orange-400 border-orange-400",
     paper: "bg-orange-300",
   },
+  teal: {
+    text: "text-teal-600 dark:text-teal-400",
+    inverted: "text-teal-400 dark:text-teal-600",
+    badge: "bg-teal-400 border-teal-400",
+    paper: "bg-teal-300",
+  },
   magenta: {
     text: "text-magenta-500 dark:text-magenta-400",
     inverted: "text-magenta-400 dark:text-magenta-500",
@@ -52,6 +61,7 @@ const META: Record<string, Meta> = {
   publisher: {
     icon: PenTool,
     available: true,
+    href: "/escrever",
     accent: ACCENTS.blklight,
   },
   reader: {
@@ -63,6 +73,12 @@ const META: Record<string, Meta> = {
     icon: Code,
     available: false,
     accent: ACCENTS.orange,
+  },
+  invoices: {
+    icon: ReceiptText,
+    available: true,
+    href: "/faturas",
+    accent: ACCENTS.teal,
   },
   canvas: {
     icon: StickyNote,
@@ -100,6 +116,7 @@ export function useAppMeta() {
           : [],
         idealFor: known ? t(`${known}.idealFor`) : "",
         available: meta?.available ?? false,
+        href: meta?.href,
         accent: meta?.accent ?? ACCENTS.blklight,
       };
     },

@@ -115,7 +115,8 @@
     "yourApps": "Seus apps",
     "noApps": "Nenhum app ativo.",
     "fromFeed": "Do feed",
-    "openFeed": "Abrir o feed"
+    "openFeed": "Abrir o feed",
+    "manageApps": "Gerenciar apps"
   },
   "common": {
     "untitled": "Sem título",
@@ -156,7 +157,9 @@
     "role": {
       "admin": "Administrador",
       "user": "Usuário"
-    }
+    },
+    "appsTitle": "Apps",
+    "appsLead": "Ative ou desative as ferramentas da plataforma."
   },
   "kinds": {
     "article": {
@@ -592,6 +595,14 @@
       "feature2": "Conexões entre ideias",
       "feature3": "Quadros por tema",
       "idealFor": "rascunhar antes de escrever"
+    },
+    "invoices": {
+      "tagline": "Trabalho",
+      "description": "Orçamentos e faturas com a sua marca, clientes e pagamentos pendentes.",
+      "feature1": "Orçamento por hora ou valor fixo",
+      "feature2": "Link para o cliente aprovar",
+      "feature3": "Pagamentos, PIX e vencimentos",
+      "idealFor": "freelancers e equipes que cobram por projeto"
     }
   },
   "upload": {
@@ -1354,6 +1365,26 @@
     },
     "hint": {
       "about": "Mais sobre: {label}"
+    },
+    "app": {
+      "eyebrow": "App Faturas",
+      "title": "Ative o app para usar",
+      "lead": "Orçamentos e faturas são um app da plataforma. Ative em Apps; enquanto estiver em beta, é preciso um convite.",
+      "cta": "Ir para Apps"
     }
+  },
+  "appsPage": {
+    "back": "← Conta",
+    "title": "Apps",
+    "lead": "Ative ou desative ferramentas da plataforma quando quiser. Apps em beta precisam de convite.",
+    "loading": "Carregando…",
+    "active": "Ativo",
+    "beta": "Beta · por convite",
+    "activate": "Ativar",
+    "deactivate": "Desativar",
+    "activated": "{name} ativado",
+    "deactivated": "{name} desativado",
+    "needsInvite": "Este app está em beta: peça um convite para ativar.",
+    "error": "Não foi possível alterar o app."
   }
 }

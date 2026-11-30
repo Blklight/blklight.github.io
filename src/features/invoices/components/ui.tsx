@@ -1,9 +1,11 @@
 "use client";
 
 import { Info } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Navbar } from "@/components/navbar";
 import { RequireAuth } from "@/components/require-auth";
+import { buttonVariants } from "@/components/ui/button";
 import { FilletCard } from "@/components/ui/fillet-card";
 import { TextureOverlay } from "@/components/ui/texture-overlay";
 import {
@@ -11,7 +13,28 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useHasApp } from "@/features/apps/queries";
 import { cn } from "@/lib/utils";
+
+/** The tool is the "invoices" platform app: without it active, point to the apps page. */
+function AppGate({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("invoices.app");
+  const has = useHasApp("invoices");
+  if (has === null) return null;
+  if (has) return <>{children}</>;
+  return (
+    <div className="mx-auto flex max-w-xl flex-col items-start gap-4 px-6 py-16">
+      <p className={EYEBROW}>{t("eyebrow")}</p>
+      <h1 className="font-sans text-4xl font-bold tracking-tight">
+        {t("title")}
+      </h1>
+      <p className="text-muted-foreground">{t("lead")}</p>
+      <Link href="/conta/apps" className={cn(buttonVariants(), CTA, "h-10")}>
+        {t("cta")}
+      </Link>
+    </div>
+  );
+}
 
 /** Same shell as /dashboard and /conta: textured grid paper under the navbar. */
 export function InvoicesShell({ children }: { children: React.ReactNode }) {
@@ -25,7 +48,9 @@ export function InvoicesShell({ children }: { children: React.ReactNode }) {
           texture="grid"
           className="mix-blend-overlay print:hidden"
         />
-        <div className="relative z-10">{children}</div>
+        <div className="relative z-10">
+          <AppGate>{children}</AppGate>
+        </div>
       </section>
     </RequireAuth>
   );

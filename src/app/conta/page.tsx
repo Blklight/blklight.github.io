@@ -1,7 +1,8 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ImageUp, LogOut } from "lucide-react";
+import { ArrowRight, ImageUp, LogOut } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
@@ -163,6 +164,17 @@ function Account() {
           </div>
         ))}
       </dl>
+
+      <Link
+        href="/conta/apps"
+        className="mt-8 flex items-center justify-between border border-border px-4 py-3 text-sm hover:bg-foreground/[0.04]"
+      >
+        <span>
+          <span className="block font-medium">{t("appsTitle")}</span>
+          <span className="block text-muted-foreground">{t("appsLead")}</span>
+        </span>
+        <ArrowRight className="size-4" />
+      </Link>
 
       <Button
         variant="outline"

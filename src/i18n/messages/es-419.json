@@ -115,7 +115,8 @@
     "yourApps": "Tus apps",
     "noApps": "Ninguna app activa.",
     "fromFeed": "Del feed",
-    "openFeed": "Abrir el feed"
+    "openFeed": "Abrir el feed",
+    "manageApps": "Gestionar apps"
   },
   "common": {
     "untitled": "Sin título",
@@ -156,7 +157,9 @@
     "role": {
       "admin": "Administrador",
       "user": "Usuario"
-    }
+    },
+    "appsTitle": "Apps",
+    "appsLead": "Activa o desactiva las herramientas de la plataforma."
   },
   "kinds": {
     "article": {
@@ -592,6 +595,14 @@
       "feature2": "Conexiones entre ideas",
       "feature3": "Tableros por tema",
       "idealFor": "bosquejar antes de escribir"
+    },
+    "invoices": {
+      "tagline": "Trabajo",
+      "description": "Presupuestos y facturas con tu marca, clientes y pagos pendientes.",
+      "feature1": "Presupuesto por hora o precio fijo",
+      "feature2": "Enlace para que el cliente apruebe",
+      "feature3": "Pagos, PIX y vencimientos",
+      "idealFor": "freelancers y equipos que cobran por proyecto"
     }
   },
   "upload": {
@@ -1354,6 +1365,26 @@
     },
     "hint": {
       "about": "Más sobre: {label}"
+    },
+    "app": {
+      "eyebrow": "App Facturas",
+      "title": "Activa la app para usarla",
+      "lead": "Presupuestos y facturas son una app de la plataforma. Actívala en Apps; mientras esté en beta, necesitas una invitación.",
+      "cta": "Ir a Apps"
     }
+  },
+  "appsPage": {
+    "back": "← Cuenta",
+    "title": "Apps",
+    "lead": "Activa o desactiva herramientas de la plataforma cuando quieras. Las apps en beta necesitan invitación.",
+    "loading": "Cargando…",
+    "active": "Activa",
+    "beta": "Beta · por invitación",
+    "activate": "Activar",
+    "deactivate": "Desactivar",
+    "activated": "{name} activada",
+    "deactivated": "{name} desactivada",
+    "needsInvite": "Esta app está en beta: pide una invitación para activarla.",
+    "error": "No se pudo cambiar la app."
   }
 }

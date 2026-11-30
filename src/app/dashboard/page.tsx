@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { typeKey, typeTheme } from "@/components/feed/cards/card-theme";
 import { Navbar } from "@/components/navbar";
+import { useAppMeta } from "@/components/onboarding/app-meta";
 import { AppTile } from "@/components/onboarding/app-tile";
 import { DitherSpotlight } from "@/components/onboarding/dither-spotlight";
 import { RequireAuth } from "@/components/require-auth";
@@ -148,6 +149,7 @@ function StartCard() {
 
 function Dashboard() {
   const t = useTranslations("dashboard");
+  const appMeta = useAppMeta();
   const tk = useTranslations("kinds");
   const tc = useTranslations("common");
   const format = useFormatter();
@@ -284,10 +286,7 @@ function Dashboard() {
               <ul className="grid grid-cols-2 gap-3">
                 {apps.data.map((app) => (
                   <li key={app.id}>
-                    <AppTile
-                      app={app}
-                      href={app.slug === "publisher" ? "/escrever" : undefined}
-                    />
+                    <AppTile app={app} href={appMeta(app).href} />
                   </li>
                 ))}
               </ul>
@@ -296,6 +295,13 @@ function Dashboard() {
                 {apps.isPending ? tc("loading") : t("noApps")}
               </p>
             )}
+            <Link
+              href="/conta/apps"
+              className="mt-3 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider hover:underline underline-offset-4"
+            >
+              {t("manageApps")}
+              <ArrowRight className="size-3.5" />
+            </Link>
           </section>
 
           <section aria-labelledby="do-feed">
