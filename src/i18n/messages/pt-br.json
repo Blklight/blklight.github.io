@@ -1168,7 +1168,6 @@
       },
       "viewDocument": "Ver documento",
       "createError": "Não foi possível criar o documento.",
-      "creating": "Criando…",
       "onlyManagers": "Só donos e admins da organização podem enviar.",
       "more": "Mais ações"
     },
@@ -1215,12 +1214,19 @@
       "actions": "Ações",
       "open": "Abrir",
       "upcoming": "Próximos vencimentos",
-      "upcomingEmpty": "Nenhuma fatura aguardando pagamento.",
       "awaiting": "Aguardando o cliente",
-      "awaitingEmpty": "Nenhum orçamento aguardando resposta.",
       "personal": "Pessoal",
       "owner": "Dono dos documentos",
-      "ratesNote": "≈ inclui {currencies} convertido pela cotação do BCE de {date}"
+      "ratesNote": "≈ inclui {currencies} convertido pela cotação do BCE de {date}",
+      "col": {
+        "number": "Nº",
+        "document": "Documento",
+        "due": "Prazo",
+        "total": "Valor",
+        "status": "Status"
+      },
+      "validUntil": "válido até {date}",
+      "attention": "Precisa de atenção"
     },
     "clients": {
       "back": "← Faturas",

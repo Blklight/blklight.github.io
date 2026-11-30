@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowRight, MoreHorizontal, Plus, Search } from "lucide-react";
+import { MoreHorizontal, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -12,7 +12,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { FilletCard } from "@/components/ui/fillet-card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -65,6 +64,7 @@ import {
 import type {
   Invoice,
   InvoiceFilter,
+  InvoiceKind,
   OwnerKey,
 } from "@/features/invoices/types";
 import { cn } from "@/lib/utils";
@@ -129,11 +129,21 @@ function useDueLabel() {
 function InvoicesDashboard() {
   const t = useTranslations("invoices.dashboard");
   const locale = useLocale();
-  const format = useFormatter();
   const [filter, setFilter] = useState<InvoiceFilter>("all");
+  const tEditor = useTranslations("invoices.editor");
+  const router = useRouter();
   const [status, announce] = useActionStatus();
   const [query, setQuery] = useState("");
   const owner = useInvoiceOwnerStore((s) => s.owner);
+  // Created on click, never on page load: a reload or prefetch can't spawn empty drafts.
+  const create = useInvoiceMutation((kind: InvoiceKind) =>
+    api.createInvoice({ owner, kind, projectName: "" }),
+  );
+  const newDraft = (kind: InvoiceKind) =>
+    create.mutate(kind, {
+      onSuccess: (inv) => router.push(`/faturas/${inv.id}`),
+      onError: () => announce(tEditor("createError"), "error"),
+    });
   const list = useInvoices(owner, filter);
   const all = useInvoices(owner, "all");
   const stats = useInvoiceStats(owner);
@@ -175,9 +185,18 @@ function InvoicesDashboard() {
         eyebrow={
           <span className="flex flex-wrap items-center gap-3">
             <OwnerSwitch />
-            <span className="first-letter:uppercase">
-              {format.dateTime(new Date(), { dateStyle: "full" })}
-            </span>
+            <Link
+              href="/faturas/clientes"
+              className="underline-offset-4 hover:text-foreground hover:underline"
+            >
+              {t("clients")}
+            </Link>
+            <Link
+              href="/faturas/marca"
+              className="underline-offset-4 hover:text-foreground hover:underline"
+            >
+              {t("brand")}
+            </Link>
           </span>
         }
         title={
@@ -188,28 +207,10 @@ function InvoicesDashboard() {
         }
         actions={
           <>
-            <Link
-              href="/faturas/clientes"
-              className={cn(
-                buttonVariants({ variant: "outline" }),
-                CTA,
-                "h-10",
-              )}
-            >
-              {t("clients")}
-            </Link>
-            <Link
-              href="/faturas/marca"
-              className={cn(
-                buttonVariants({ variant: "outline" }),
-                CTA,
-                "h-10",
-              )}
-            >
-              {t("brand")}
-            </Link>
-            <Link
-              href="/faturas/novo?kind=invoice"
+            <button
+              type="button"
+              disabled={create.isPending}
+              onClick={() => newDraft("invoice")}
               className={cn(
                 buttonVariants({ variant: "outline" }),
                 CTA,
@@ -218,150 +219,165 @@ function InvoicesDashboard() {
             >
               <Plus className="size-4" />
               {t("newInvoice")}
-            </Link>
-            <Link href="/faturas/novo?kind=quote" className={PRIMARY}>
+            </button>
+            <button
+              type="button"
+              disabled={create.isPending}
+              onClick={() => newDraft("quote")}
+              className={PRIMARY}
+            >
               {t("newQuote")}
               <PrimaryArrow />
-            </Link>
+            </button>
           </>
         }
       />
 
-      <div className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="flex min-w-0 flex-col gap-10">
-          <section className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <FilletCard
-              corners={["tr", "bl"]}
-              size="lg"
-              radius={6}
-              rounded={2}
-              bordered={false}
-              className="relative min-h-48 overflow-hidden bg-dark text-light"
+      <div className="flex min-w-0 flex-col gap-10">
+        {/* One strip of numbers; the receivable cell is inverted to lead. */}
+        <dl className="mr-2 grid gap-px border border-foreground bg-foreground shadow-pop-bl [--shadow-pop-color:var(--foreground)] grid-cols-2 lg:grid-cols-4">
+          <div className="col-span-2 bg-foreground p-4 text-background sm:p-5 lg:col-span-1">
+            <dt className="font-mono text-xs uppercase tracking-wider text-background/70">
+              {t("receivable")}
+            </dt>
+            <dd className="mt-2 font-mono text-3xl font-bold tracking-tight tabular-nums">
+              {formatCurrency(main.receivableCents, main.currency)}
+            </dd>
+            {others.some((o) => o.receivableCents > 0) && (
+              <dd className="mt-1 font-mono text-xs text-background/70">
+                {others
+                  .filter((o) => o.receivableCents > 0)
+                  .map(
+                    (o) => `+ ${formatCurrency(o.receivableCents, o.currency)}`,
+                  )
+                  .join("  ")}
+              </dd>
+            )}
+            {converted.length > 0 && rates.data && (
+              <dd className="mt-2 font-mono text-[11px] text-background/70">
+                {t("ratesNote", {
+                  currencies: converted.join(", "),
+                  date: formatDate(rates.data.date, locale),
+                })}
+              </dd>
+            )}
+          </div>
+          {[
+            {
+              label: t("overdue"),
+              value: formatCurrency(main.overdueCents, main.currency),
+              hint: t("overdueCount", { count: main.overdueCount }),
+              alert: main.overdueCount > 0,
+            },
+            {
+              label: t("receivedThisMonth"),
+              value: formatCurrency(main.receivedThisMonthCents, main.currency),
+            },
+            {
+              label: t("openQuotes"),
+              value: String(stats.data?.openQuotes ?? 0),
+              wide: true,
+            },
+          ].map((tile) => (
+            <div
+              key={tile.label}
+              className={cn(
+                "min-w-0 bg-light p-4 dark:bg-dark book:bg-sepia sm:p-5",
+                tile.wide && "col-span-2 lg:col-span-1",
+              )}
             >
-              <div className="flex h-full min-h-[inherit] flex-col p-6 md:p-8">
-                <p className="font-mono text-xs uppercase tracking-wider text-light/60">
-                  {t("receivable")}
-                </p>
-                <p className="mt-3 font-mono text-4xl font-bold tracking-tight tabular-nums text-cyber-yellow-400 md:text-5xl">
-                  {formatCurrency(main.receivableCents, main.currency)}
-                </p>
-                {others.length > 0 && (
-                  <p className="mt-2 font-mono text-xs text-light/70">
-                    {others
-                      .filter((o) => o.receivableCents > 0)
-                      .map(
-                        (o) =>
-                          `+ ${formatCurrency(o.receivableCents, o.currency)}`,
-                      )
-                      .join("  ")}
-                  </p>
+              <dt className={EYEBROW}>{tile.label}</dt>
+              <dd
+                className={cn(
+                  "mt-2 font-mono text-xl font-bold tracking-tight tabular-nums sm:text-2xl",
+                  tile.alert && "text-crimson-600 dark:text-crimson-400",
                 )}
-                {converted.length > 0 && rates.data && (
-                  <p className="mt-auto pt-6 font-mono text-xs uppercase tracking-wider text-light/60">
-                    {t("ratesNote", {
-                      currencies: converted.join(", "),
-                      date: formatDate(rates.data.date, locale),
-                    })}
-                  </p>
-                )}
-              </div>
-            </FilletCard>
-            <dl className="grid grid-cols-1 gap-px border border-foreground/20 bg-foreground/20 sm:grid-cols-3 lg:grid-cols-1">
-              {[
-                {
-                  label: t("overdue"),
-                  value: formatCurrency(main.overdueCents, main.currency),
-                  hint: t("overdueCount", { count: main.overdueCount }),
-                  alert: main.overdueCount > 0,
-                },
-                {
-                  label: t("receivedThisMonth"),
-                  value: formatCurrency(
-                    main.receivedThisMonthCents,
-                    main.currency,
-                  ),
-                },
-                {
-                  label: t("openQuotes"),
-                  value: String(stats.data?.openQuotes ?? 0),
-                },
-              ].map((tile) => (
-                <div
-                  key={tile.label}
-                  className="bg-light p-4 dark:bg-dark book:bg-sepia"
-                >
-                  <dt className={EYEBROW}>{tile.label}</dt>
-                  <dd
-                    className={cn(
-                      "mt-1 font-mono text-2xl font-bold tracking-tight tabular-nums",
-                      tile.alert && "text-red-600",
-                    )}
-                  >
-                    {tile.value}
-                  </dd>
-                  {tile.hint && (
-                    <dd className="text-xs text-muted-foreground">
-                      {tile.hint}
-                    </dd>
-                  )}
-                </div>
-              ))}
-            </dl>
-          </section>
-
-          <section>
-            <SectionTitle>{t("documents")}</SectionTitle>
-            <ActionStatus status={status} className="-mt-2 mb-3" />
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-              <Tabs
-                value={filter}
-                onValueChange={(v) => setFilter(v as InvoiceFilter)}
               >
-                {/* Segmented, ink on paper: muted tabs vanished on the light and book textures. */}
-                <TabsList className="h-auto flex-wrap justify-start gap-0 rounded-xs border border-foreground bg-transparent p-0">
-                  {FILTERS.map((f) => (
-                    <TabsTrigger
-                      key={f}
-                      value={f}
-                      className="h-8 flex-none rounded-none border-0 px-3 font-mono text-xs uppercase tracking-wider text-foreground/80 hover:bg-foreground/10 hover:text-foreground data-active:bg-foreground data-active:text-background data-active:shadow-none dark:text-foreground/80 dark:hover:text-foreground dark:data-active:border-0 dark:data-active:bg-foreground dark:data-active:text-background"
-                    >
-                      {t(`filter.${f}`)}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </Tabs>
-              <div className="relative w-full sm:w-64">
-                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={t("search")}
-                  aria-label={t("search")}
-                  className="pl-8"
-                />
-              </div>
+                {tile.value}
+              </dd>
+              {tile.hint && (
+                <dd className="mt-1 text-xs text-muted-foreground">
+                  {tile.hint}
+                </dd>
+              )}
             </div>
+          ))}
+        </dl>
 
-            {list.data && rows.length === 0 ? (
-              <div className="flex flex-col items-start gap-3 py-10">
-                <p className="font-mono text-lg font-bold uppercase tracking-wide">
-                  {t("emptyTitle")}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {t(q ? "noMatches" : "emptyDescription")}
-                </p>
-                {!q && (
-                  <Link
-                    href="/faturas/novo?kind=quote"
-                    className={cn(buttonVariants({ variant: "outline" }), CTA)}
+        {(upcoming.length > 0 || awaiting.length > 0) && (
+          <section
+            aria-label={t("attention")}
+            className="grid gap-8 md:grid-cols-2"
+          >
+            {upcoming.length > 0 && (
+              <SideList title={t("upcoming")} items={upcoming} />
+            )}
+            {awaiting.length > 0 && (
+              <SideList title={t("awaiting")} items={awaiting} />
+            )}
+          </section>
+        )}
+
+        <section>
+          <SectionTitle>{t("documents")}</SectionTitle>
+          <ActionStatus status={status} className="-mt-2 mb-3" />
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <Tabs
+              value={filter}
+              onValueChange={(v) => setFilter(v as InvoiceFilter)}
+            >
+              {/* Segmented, ink on paper: muted tabs vanished on the light and book textures. */}
+              <TabsList className="h-auto flex-wrap justify-start gap-0 overflow-hidden rounded-xs border border-foreground bg-transparent p-0 group-data-horizontal/tabs:h-auto">
+                {FILTERS.map((f) => (
+                  <TabsTrigger
+                    key={f}
+                    value={f}
+                    className="h-9 flex-none rounded-none border-0 px-3 font-mono text-xs uppercase tracking-wider text-foreground/80 hover:bg-foreground/10 hover:text-foreground data-active:bg-foreground data-active:text-background data-active:shadow-none dark:text-foreground/80 dark:hover:text-foreground dark:data-active:border-0 dark:data-active:bg-foreground dark:data-active:text-background"
                   >
-                    {t("newQuote")}
-                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
+                    {t(`filter.${f}`)}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+            <div className="relative w-full sm:w-72">
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t("search")}
+                aria-label={t("search")}
+                className="pl-8"
+              />
+            </div>
+          </div>
+
+          {list.data && rows.length === 0 ? (
+            <div className="flex flex-col items-start gap-3 border-t border-foreground py-10">
+              <p className="font-mono text-lg font-bold uppercase tracking-wide">
+                {t("emptyTitle")}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {t(q ? "noMatches" : "emptyDescription")}
+              </p>
+            </div>
+          ) : (
+            <div>
+              <div
+                aria-hidden
+                className={cn(
+                  ROW_GRID,
+                  "hidden border-b border-foreground pb-2 sm:grid",
+                  EYEBROW,
                 )}
+              >
+                <span>{t("col.number")}</span>
+                <span>{t("col.document")}</span>
+                <span>{t("col.due")}</span>
+                <span className="text-right">{t("col.total")}</span>
+                <span className="text-right">{t("col.status")}</span>
+                <span />
               </div>
-            ) : (
               <ul className="divide-y divide-border">
                 {rows.map((inv) => (
                   <InvoiceRow
@@ -372,26 +388,17 @@ function InvoicesDashboard() {
                   />
                 ))}
               </ul>
-            )}
-          </section>
-        </div>
-
-        <aside className="flex min-w-0 flex-col gap-10">
-          <SideList
-            title={t("upcoming")}
-            empty={t("upcomingEmpty")}
-            items={upcoming}
-          />
-          <SideList
-            title={t("awaiting")}
-            empty={t("awaitingEmpty")}
-            items={awaiting}
-          />
-        </aside>
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );
 }
+
+/** Shared by the column header and every row so they line up. */
+const ROW_GRID =
+  "grid grid-cols-[minmax(0,1fr)_auto_2rem] gap-x-4 sm:grid-cols-[5rem_minmax(0,1fr)_11rem_8rem_6.5rem_2rem]";
 
 function InvoiceRow({
   invoice,
@@ -425,11 +432,11 @@ function InvoiceRow({
     );
 
   return (
-    <li className="group relative flex items-center gap-4 py-3.5">
-      <span className="w-20 shrink-0 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+    <li className={cn(ROW_GRID, "group relative items-center py-3.5")}>
+      <span className="hidden font-mono text-xs uppercase tracking-wider text-muted-foreground sm:block">
         {documentCode(invoice.kind, invoice.number)}
       </span>
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0">
         {/* Stretched link: the whole row opens the document; the menu stays above it. */}
         <Link
           href={href}
@@ -438,25 +445,33 @@ function InvoiceRow({
           {invoice.projectName || tDoc("untitled")}
         </Link>
         <span className="block truncate text-xs text-muted-foreground">
+          <span className="sm:hidden">
+            {documentCode(invoice.kind, invoice.number)} ·{" "}
+          </span>
           {clientName || t("noClient")}
         </span>
       </span>
-      <span className="hidden shrink-0 flex-col items-end sm:flex">
-        <span className="font-mono font-semibold">
-          {formatCurrency(totalCents(invoice), invoice.currency, locale)}
-        </span>
-        {dueLabel && (
-          <span
-            className={cn(
-              "text-xs",
-              isOverdue(invoice) ? "text-red-600" : "text-muted-foreground",
-            )}
-          >
-            {dueLabel}
-          </span>
+      <span
+        className={cn(
+          "hidden truncate text-xs sm:block",
+          isOverdue(invoice)
+            ? "text-crimson-600 dark:text-crimson-400"
+            : "text-muted-foreground",
         )}
+      >
+        {dueLabel ??
+          (invoice.kind === "quote" &&
+          invoice.validUntil &&
+          (invoice.status === "draft" || invoice.status === "sent")
+            ? t("validUntil", {
+                date: formatDate(invoice.validUntil, locale),
+              })
+            : "—")}
       </span>
-      <span className="w-24 shrink-0 text-right">
+      <span className="hidden text-right font-mono font-semibold tabular-nums sm:block">
+        {formatCurrency(totalCents(invoice), invoice.currency, locale)}
+      </span>
+      <span className="text-right">
         <StatusBadge invoice={invoice} />
       </span>
       <DropdownMenu>
@@ -530,24 +545,14 @@ function InvoiceRow({
   );
 }
 
-function SideList({
-  title,
-  empty,
-  items,
-}: {
-  title: string;
-  empty: string;
-  items: Invoice[];
-}) {
+function SideList({ title, items }: { title: string; items: Invoice[] }) {
   const t = useTranslations("invoices.doc");
   const locale = useLocale();
   const dueLabel = useDueLabel();
   return (
     <section>
       <SectionTitle>{title}</SectionTitle>
-      {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{empty}</p>
-      ) : (
+      {
         <ul className="flex flex-col gap-1">
           {items.map((i) => (
             <li key={i.id}>
@@ -577,7 +582,7 @@ function SideList({
             </li>
           ))}
         </ul>
-      )}
+      }
     </section>
   );
 }

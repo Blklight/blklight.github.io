@@ -1168,7 +1168,6 @@
       },
       "viewDocument": "View document",
       "createError": "Could not create the document.",
-      "creating": "Creating…",
       "onlyManagers": "Only organization owners and admins can send.",
       "more": "More actions"
     },
@@ -1215,12 +1214,19 @@
       "actions": "Actions",
       "open": "Open",
       "upcoming": "Coming due",
-      "upcomingEmpty": "No invoices awaiting payment.",
       "awaiting": "Awaiting the client",
-      "awaitingEmpty": "No quotes awaiting a reply.",
       "personal": "Personal",
       "owner": "Documents owner",
-      "ratesNote": "≈ includes {currencies} converted at the ECB rate of {date}"
+      "ratesNote": "≈ includes {currencies} converted at the ECB rate of {date}",
+      "col": {
+        "number": "No.",
+        "document": "Document",
+        "due": "Due",
+        "total": "Amount",
+        "status": "Status"
+      },
+      "validUntil": "valid until {date}",
+      "attention": "Needs attention"
     },
     "clients": {
       "back": "← Invoices",
