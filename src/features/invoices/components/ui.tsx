@@ -1,0 +1,144 @@
+"use client";
+
+import { Info } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Navbar } from "@/components/navbar";
+import { RequireAuth } from "@/components/require-auth";
+import { FilletCard } from "@/components/ui/fillet-card";
+import { TextureOverlay } from "@/components/ui/texture-overlay";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+
+/** Same shell as /dashboard and /conta: textured grid paper under the navbar. */
+export function InvoicesShell({ children }: { children: React.ReactNode }) {
+  return (
+    <RequireAuth>
+      <div className="print:hidden">
+        <Navbar />
+      </div>
+      <section className="bg-light book:bg-sepia dark:bg-dark background-texture rounded-xs relative z-0 min-h-[calc(100dvh-4.125rem)] print:bg-transparent print:min-h-0">
+        <TextureOverlay
+          texture="grid"
+          className="mix-blend-overlay print:hidden"
+        />
+        <div className="relative z-10">{children}</div>
+      </section>
+    </RequireAuth>
+  );
+}
+
+export const CTA =
+  "group font-mono text-xs uppercase tracking-wider rounded-xs";
+export const EYEBROW =
+  "font-mono text-xs uppercase tracking-wider text-muted-foreground";
+
+export function PageHeader({
+  eyebrow,
+  title,
+  actions,
+}: {
+  eyebrow: React.ReactNode;
+  title: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <header className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end mb-10 print:hidden">
+      <div className="min-w-0">
+        <div className={EYEBROW}>{eyebrow}</div>
+        <h1 className="mt-2 font-sans text-4xl md:text-6xl font-bold tracking-tighter leading-[0.95] wrap-anywhere">
+          {title}
+        </h1>
+      </div>
+      {actions && (
+        <div className="flex flex-wrap items-center gap-2">{actions}</div>
+      )}
+    </header>
+  );
+}
+
+export function SectionTitle({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <h2
+      className={cn(
+        "font-sans text-xl font-bold tracking-tight pb-2 mb-4 border-b-2 border-foreground",
+        className,
+      )}
+    >
+      {children}
+    </h2>
+  );
+}
+
+/** "i" button that explains a field; keyboard and touch reach it like any button. */
+export function InfoHint({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  const t = useTranslations("invoices.hint");
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <button
+            type="button"
+            aria-label={t("about", { label })}
+            className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:text-foreground align-middle"
+          />
+        }
+      >
+        <Info className="size-3.5" />
+      </TooltipTrigger>
+      <TooltipContent className="max-w-xs">{children}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+/**
+ * Form card with a floating tag on its top edge ("01 · CLIENTE E PROJETO"),
+ * as in the original tool, drawn as a Blklight label. The tag lives outside
+ * the FilletCard because its clip-path would cut anything that overflows.
+ */
+export function Panel({
+  index,
+  title,
+  hint,
+  children,
+}: {
+  index: string;
+  title: React.ReactNode;
+  hint?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="relative pt-3">
+      <header className="absolute top-0 left-4 z-10 flex items-center gap-1.5">
+        <h2 className="flex items-center gap-2 rounded-xs bg-foreground px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-background">
+          <span className="opacity-60">{index}</span>
+          {title}
+        </h2>
+        {hint && <span className="rounded-full bg-background">{hint}</span>}
+      </header>
+      <FilletCard
+        corners={["tr"]}
+        size="md"
+        radius={4}
+        className="bg-light dark:bg-dark book:bg-sepia background-texture px-4 pt-6 pb-4 md:px-5"
+      >
+        <div className="flex flex-col gap-4">{children}</div>
+      </FilletCard>
+    </section>
+  );
+}

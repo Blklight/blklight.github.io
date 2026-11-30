@@ -105,6 +105,14 @@ Relatórios completos: `.impeccable/critique/` e `.impeccable/audit/` (última a
 - A hifenização em português não apareceu no Chromium do Playwright; conferir no Chrome do dia a dia.
 - Conta de teste no backend local: `editor_check1@example.test`, com o documento publicado "Teste de tipografia".
 
+## Faturas (2026-11-29, branch `feat/invoices`)
+
+Decisões e rumo (dono, desconto e imposto, contratos, futuro): `docs/FATURAS.md`.
+
+- **Revisão de design separada:** passar `/faturas`, `/faturas/[id]`, `/faturas/clientes`, `/faturas/marca` e `/f/[token]` por uma crítica e auditoria de design, como as de `.impeccable/`. A interface foi ajustada à mão a partir de capturas, sem skill de design. Focar no uso de espaço dos campos, na hierarquia dos cards numerados e nos temas escuro e sépia (só o claro foi conferido).
+- **API:** pronta em `blklight-api/src/features/invoices` (ver `docs/FATURAS.md`). Falta: tipo de upload `logo` (a marca ainda usa `editor`) e listagens paginadas no SQL quando um dono passar de alguns milhares de documentos.
+- **Cotação:** a conversão dos totais do painel para a moeda padrão entra com a API (Frankfurter via proxy da API e cache diário). O CSP do front bloqueia a chamada direta.
+
 ## Prioridade baixa
 
 - O contador "12/22" está dentro do `h2` "Mais recentes" (`src/app/feed/page.tsx`). Tirar do título ou dar um `aria-label`.

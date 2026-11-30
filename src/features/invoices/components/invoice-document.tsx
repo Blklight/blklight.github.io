@@ -1,0 +1,339 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import {
+  DocumentFooterRenderer,
+  DocumentHeaderRenderer,
+} from "@/components/document/letterhead-renderer";
+import {
+  defaultDesignDocumentFooter,
+  defaultDesignDocumentHeader,
+  defaultDesignPaperStyle,
+} from "@/features/documents/design/defaults";
+import { PaperSurface } from "@/features/documents/design/paper-surface";
+import { derivePaperDesign } from "@/features/documents/document-read";
+import { COMPLEXITY_MULTIPLIER, itemTotals } from "../calc";
+import { formatCurrency, formatDate, formatHours } from "../format";
+import { toCalcItem, totalsOf } from "../rules";
+import type { PublicInvoice } from "../types";
+import { PixBlock } from "./pix-block";
+import { useDocumentCode } from "./status-badge";
+
+const LABEL =
+  "font-mono text-[11px] uppercase tracking-wider text-muted-foreground";
+
+/**
+ * The document the client receives, built as a published article by default:
+ * same paper (grain + optional dots/grid), Blklight header and footer presets,
+ * title scale. A4 proportions; editor preview, public link and print match.
+ */
+export function InvoiceDocument({ view }: { view: PublicInvoice }) {
+  const t = useTranslations("invoices.doc");
+  const documentCode = useDocumentCode();
+  const locale = useLocale();
+  const money = (c: number) => formatCurrency(c, view.currency, locale);
+  const totals = totalsOf(view);
+  const openAmount = Math.max(0, totals.totalCents - view.paidCents);
+  const { brand, client } = view;
+  const code = documentCode(view.kind, view.number);
+  const { paperTexture, textureStyle } = derivePaperDesign({
+    typography: "sans",
+    paperStyle: null,
+    paperTexture: {
+      type: brand?.paperTexture ?? "none",
+      size: 20,
+      opacity: 0.12,
+    },
+  });
+
+  const meta: [string, string][] = [
+    [t("issued"), formatDate(view.issueDate, locale)],
+    ...(view.validUntil
+      ? [
+          [t("validUntil"), formatDate(view.validUntil, locale)] as [
+            string,
+            string,
+          ],
+        ]
+      : []),
+    ...(view.dueDate
+      ? [[t("dueDate"), formatDate(view.dueDate, locale)] as [string, string]]
+      : []),
+    [t("currency"), view.currency],
+  ];
+
+  return (
+    <PaperSurface
+      as="article"
+      paperColors={null}
+      paperTexture={paperTexture}
+      textureStyle={textureStyle}
+      grains={defaultDesignPaperStyle.grains}
+      // Browsers drop backgrounds when printing by default: exact keeps the dark letterhead/footer.
+      // print:min-h is one A4 page minus the 14mm margins, so the footer sits at the page bottom.
+      className="w-full bg-background [-webkit-print-color-adjust:exact] [print-color-adjust:exact] print:border-0"
+      // shrink-0: the A4 height must never squeeze the letterhead or the table.
+      // A4 ratio on the content, not the root: the root clips overflow, which would cut long documents.
+      contentClassName="flex aspect-[210/297] flex-col p-8 md:p-10 print:aspect-auto print:min-h-[269mm] print:p-0 [&>*]:shrink-0"
+    >
+      <DocumentHeaderRenderer
+        header={{
+          ...defaultDesignDocumentHeader,
+          lines: [
+            brand?.businessName || t("yourBrand"),
+            `${t(view.kind)} · ${code}`,
+          ],
+        }}
+        className="mb-8"
+      />
+
+      <p className={LABEL}>{t(view.kind)}</p>
+      <h1 className="mt-1 mb-3 font-sans text-3xl font-bold tracking-tight">
+        {view.projectName || t("untitled")}
+      </h1>
+      {view.description && (
+        <p className="mb-4 whitespace-pre-line text-muted-foreground">
+          {view.description}
+        </p>
+      )}
+      <div className="mb-6 h-px bg-foreground/20" />
+
+      <section className="mb-8 grid grid-cols-2 gap-6 text-sm">
+        <div className="flex flex-col gap-1">
+          <span className={LABEL}>{t("from")}</span>
+          {brand?.logoUrl && (
+            // biome-ignore lint/performance/noImgElement: arbitrary upload host; next/image adds nothing in print
+            <img
+              src={brand.logoUrl}
+              alt=""
+              className="mb-1 h-8 w-auto max-w-28 object-contain object-left"
+            />
+          )}
+          <strong>{brand?.businessName || t("yourBrand")}</strong>
+          {brand?.taxId && (
+            <span className="font-mono text-xs">{brand.taxId}</span>
+          )}
+          {brand?.email && <span>{brand.email}</span>}
+          {brand?.phone && <span>{brand.phone}</span>}
+          {brand?.address && (
+            <span className="whitespace-pre-line">{brand.address}</span>
+          )}
+        </div>
+        <div className="flex flex-col gap-1">
+          <span className={LABEL}>{t("billTo")}</span>
+          {client ? (
+            <>
+              <strong>{client.name}</strong>
+              {client.taxId && (
+                <span className="font-mono text-xs">{client.taxId}</span>
+              )}
+              {client.email && <span>{client.email}</span>}
+              {client.address && (
+                <span className="whitespace-pre-line">{client.address}</span>
+              )}
+            </>
+          ) : (
+            <span className="text-muted-foreground">{t("noClient")}</span>
+          )}
+        </div>
+      </section>
+
+      <dl className="mb-8 grid grid-cols-2 border-y border-foreground/20 sm:grid-cols-4">
+        {meta.map(([k, v]) => (
+          <div key={k} className="py-2 pr-2">
+            <dt className={LABEL}>{k}</dt>
+            <dd className="font-mono text-sm">{v}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b-2 border-foreground text-left">
+            <th className={`${LABEL} py-2 font-normal`}>{t("item")}</th>
+            <th
+              className={`${LABEL} whitespace-nowrap py-2 pl-2 text-right font-normal`}
+            >
+              {t("qty")}
+            </th>
+            <th
+              className={`${LABEL} whitespace-nowrap py-2 pl-2 text-right font-normal`}
+            >
+              {t("unitPrice")}
+            </th>
+            <th
+              className={`${LABEL} whitespace-nowrap py-2 pl-2 text-right font-normal`}
+            >
+              {t("amount")}
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-foreground/15">
+          {view.items.length === 0 && (
+            <tr>
+              <td colSpan={4} className="py-3 text-muted-foreground">
+                {t("noItems")}
+              </td>
+            </tr>
+          )}
+          {view.items.map((item) => (
+            <tr key={item.id} className="align-top">
+              <td className="py-2.5 pr-3">
+                {item.name}
+                {item.type === "hourly" && item.complexity !== "low" && (
+                  <span className="block text-xs text-muted-foreground">
+                    {t("adjusted", {
+                      hours: formatHours(item.hours, locale),
+                      factor: new Intl.NumberFormat(locale).format(
+                        COMPLEXITY_MULTIPLIER[item.complexity],
+                      ),
+                    })}
+                  </span>
+                )}
+              </td>
+              <td className="py-2.5 text-right font-mono">
+                {item.type === "hourly"
+                  ? formatHours(
+                      item.hours * COMPLEXITY_MULTIPLIER[item.complexity],
+                      locale,
+                    )
+                  : item.quantity}
+              </td>
+              <td className="py-2.5 pl-2 text-right font-mono">
+                {money(item.unitPriceCents)}
+              </td>
+              <td className="py-2.5 pl-2 text-right font-mono">
+                {money(itemTotals(toCalcItem(item)).costCents)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <dl className="mt-4 ml-auto flex w-full max-w-72 flex-col gap-1 border-t-2 border-foreground pt-3 text-sm">
+        <Line label={t("subtotal")} value={money(totals.baseCents)} />
+        {totals.discountCents > 0 && (
+          <Line
+            label={
+              view.discountType === "percent"
+                ? t("discountPct", { pct: view.discountValue })
+                : t("discount")
+            }
+            value={`− ${money(totals.discountCents)}`}
+          />
+        )}
+        {totals.contingencyCents > 0 && (
+          <Line
+            label={t("contingency", { pct: view.contingencyPct })}
+            value={money(totals.contingencyCents)}
+          />
+        )}
+        {totals.taxCents > 0 && (
+          <Line
+            label={`${view.taxLabel || t("tax")} (${view.taxPct}%)${view.taxMode === "withhold" ? ` · ${t("withheld")}` : ""}`}
+            value={`${view.taxMode === "withhold" ? "−" : "+"} ${money(totals.taxCents)}`}
+          />
+        )}
+        <div className="mt-2 flex items-baseline justify-between gap-4 bg-foreground px-2 py-1.5 text-background">
+          <dt className="font-mono text-xs uppercase tracking-wider">
+            {t("total")}
+          </dt>
+          <dd className="font-sans text-xl font-bold tracking-tight">
+            {money(totals.totalCents)}
+          </dd>
+        </div>
+        {view.paidCents > 0 && (
+          <>
+            <Line label={t("paid")} value={money(view.paidCents)} />
+            <Line label={t("open")} value={money(openAmount)} strong />
+          </>
+        )}
+      </dl>
+
+      {totals.totalHours > 0 && (
+        <p className="mt-4 text-xs text-muted-foreground">
+          {t("effort", {
+            hours: formatHours(totals.totalHours, locale),
+            days: totals.workDays,
+          })}
+        </p>
+      )}
+
+      {brand?.paymentInstructions && (
+        <section className="mt-8 flex flex-col gap-1 text-sm">
+          <span className={LABEL}>{t("payment")}</span>
+          <p className="whitespace-pre-line">{brand.paymentInstructions}</p>
+        </section>
+      )}
+
+      {view.terms && (
+        <section className="mt-8 flex flex-col gap-1 text-sm">
+          <span className={LABEL}>{t("terms")}</span>
+          <p className="whitespace-pre-line">{view.terms}</p>
+        </section>
+      )}
+
+      {view.contract && (
+        <section className="mt-6 flex flex-col gap-1 text-sm">
+          <span className={LABEL}>{t("contract")}</span>
+          <p>{view.contract.title}</p>
+        </section>
+      )}
+
+      {view.kind === "invoice" && brand?.pixKey && openAmount > 0 && (
+        <section className="mt-8 break-inside-avoid">
+          <PixBlock
+            pixKey={brand.pixKey}
+            name={brand.businessName || t("yourBrand")}
+            city={brand.pixCity}
+            amountCents={openAmount}
+            txid={code}
+            label={t("pixTitle", { amount: money(openAmount) })}
+          />
+        </section>
+      )}
+
+      {view.approval && (
+        <p className="mt-8 border-l-2 border-foreground pl-3 text-xs">
+          {t("approvedBy", {
+            name: view.approval.name,
+            date: formatDate(view.approval.at.slice(0, 10), locale),
+          })}
+          {view.approval.contractTitle &&
+            ` · ${t("acceptedContract", { title: view.approval.contractTitle })}`}
+        </p>
+      )}
+
+      {/* mt-auto pins the footer to the bottom of the A4 sheet, like an article's. */}
+      <div className="mt-auto pt-8">
+        <DocumentFooterRenderer
+          footer={{
+            ...defaultDesignDocumentFooter,
+            lines: brand?.footerNote
+              ? [brand.businessName || t("yourBrand"), brand.footerNote]
+              : [brand?.businessName || t("yourBrand")],
+          }}
+        />
+      </div>
+    </PaperSurface>
+  );
+}
+
+function Line({
+  label,
+  value,
+  strong,
+}: {
+  label: string;
+  value: string;
+  strong?: boolean;
+}) {
+  return (
+    <div
+      className={`flex justify-between gap-4 ${strong ? "font-semibold" : ""}`}
+    >
+      <dt className={strong ? "" : "text-muted-foreground"}>{label}</dt>
+      <dd className="font-mono">{value}</dd>
+    </div>
+  );
+}
