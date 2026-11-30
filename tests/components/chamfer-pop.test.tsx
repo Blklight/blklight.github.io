@@ -13,9 +13,9 @@ describe("chamferShadowStyle", () => {
 });
 
 describe("ChamferPop", () => {
-  it("renders a decorative shadow layer behind the content", () => {
+  it("layer mode renders a decorative shadow layer behind the content", () => {
     const { container } = render(
-      <ChamferPop variant="static">
+      <ChamferPop variant="static" mode="layer">
         <button type="button">Ok</button>
       </ChamferPop>,
     );
@@ -34,6 +34,22 @@ describe("ChamferPop", () => {
     );
     rerender(<ChamferPop>x</ChamferPop>);
     expect(face()?.className).not.toMatch(/(^| )\[transform/);
+  });
+
+  it("extrude mode (default) stacks one 1px drop-shadow per offset step", () => {
+    const { container } = render(
+      <ChamferPop variant="static" dir="bl" offset={3} shadow="red">
+        x
+      </ChamferPop>,
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(container.querySelector("[data-pop-shadow]")).toBeNull();
+    expect(root.style.getPropertyValue("--pop-filter")).toBe(
+      "drop-shadow(-1px 1px 0 red) ".repeat(3).trim(),
+    );
+    expect(root.lastElementChild?.className).toContain(
+      "[filter:var(--pop-filter)]",
+    );
   });
 
   it("sets the pop vector from dir and offset", () => {

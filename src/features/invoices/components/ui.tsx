@@ -213,13 +213,7 @@ export function Panel({
         </h2>
         {hint && <span className="rounded-full bg-background">{hint}</span>}
       </header>
-      <ChamferPop
-        variant="static"
-        corners={["tr"]}
-        fillet={{ radius: 4 }}
-        offset={4}
-        className="mr-1"
-      >
+      <ChamferPop variant="static" offset={4} className="mr-1">
         <FilletCard
           corners={["tr"]}
           size="md"

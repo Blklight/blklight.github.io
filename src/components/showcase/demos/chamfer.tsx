@@ -64,15 +64,22 @@ function ChamferPopDemo() {
           <p className="mt-2 text-sm">Passe o mouse ou chegue com Tab.</p>
         </a>
       </ChamferPop>
-      <ChamferPop
-        variant="static"
-        corners={["tr"]}
-        fillet={{ radius: 4 }}
-        offset={4}
-      >
+      <ChamferPop variant="static" offset={4}>
         <FilletCard corners={["tr"]} radius={4} className="p-6">
           <p className="font-mono text-xs uppercase tracking-wider">Fillet</p>
-          <p className="mt-2 text-sm">Sombra com o mesmo filete do card.</p>
+          <p className="mt-2 text-sm">A extrusão segue o filete do card.</p>
+        </FilletCard>
+      </ChamferPop>
+      <ChamferPop
+        variant="static"
+        mode="layer"
+        corners={["tr"]}
+        fillet={{ radius: 4 }}
+        offset={6}
+      >
+        <FilletCard corners={["tr"]} radius={4} className="p-6">
+          <p className="font-mono text-xs uppercase tracking-wider">Layer</p>
+          <p className="mt-2 text-sm">Silhueta separada atrás do card.</p>
         </FilletCard>
       </ChamferPop>
       <div className="flex items-center">
