@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Navbar } from "@/components/navbar";
 import { RequireAuth } from "@/components/require-auth";
 import { buttonVariants } from "@/components/ui/button";
+import { ChamferPop } from "@/components/ui/chamfer-pop";
 import { FilletCard } from "@/components/ui/fillet-card";
 import { TextureOverlay } from "@/components/ui/texture-overlay";
 import {
@@ -156,14 +157,22 @@ export function Panel({
         </h2>
         {hint && <span className="rounded-full bg-background">{hint}</span>}
       </header>
-      <FilletCard
+      <ChamferPop
+        variant="static"
         corners={["tr"]}
-        size="md"
-        radius={4}
-        className="bg-light dark:bg-dark book:bg-sepia background-texture px-4 pt-6 pb-4 md:px-5"
+        fillet={{ radius: 4 }}
+        offset={4}
+        className="mr-1"
       >
-        <div className="flex flex-col gap-4">{children}</div>
-      </FilletCard>
+        <FilletCard
+          corners={["tr"]}
+          size="md"
+          radius={4}
+          className="bg-light dark:bg-dark book:bg-sepia background-texture px-4 pt-6 pb-4 md:px-5"
+        >
+          <div className="flex flex-col gap-4">{children}</div>
+        </FilletCard>
+      </ChamferPop>
     </section>
   );
 }
