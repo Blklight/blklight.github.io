@@ -394,48 +394,53 @@ export function InvoiceForm({
         </div>
       </Panel>
 
-      <section className="shadow-pop-bl mr-2 border border-foreground bg-dark p-6 text-light [--shadow-pop-color:var(--foreground)] md:p-8">
-        <p className="font-mono text-xs uppercase tracking-wider text-light/60">
-          {t("summarySection")}
-        </p>
-        <p className="mt-2 font-mono text-4xl font-bold tracking-tight tabular-nums text-cyber-yellow-400 md:text-5xl">
-          {formatCurrency(totals.totalCents, currency, locale)}
-        </p>
-        <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-light/15 pt-4 sm:grid-cols-4">
-          <div>
-            <dt className="flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-light/60">
-              {t("totalHours")}
-              <InfoHint label={t("totalHours")}>{t("totalHoursHelp")}</InfoHint>
+      {/* Same strip as the dashboard numbers: the total leads, inverted; the parts below. */}
+      <dl
+        aria-label={t("summarySection")}
+        className="mr-2 grid grid-cols-2 gap-px border border-foreground bg-foreground shadow-pop-bl [--shadow-pop-color:var(--foreground)] sm:grid-cols-4"
+      >
+        <div className="letterhead-grain-noise letterhead-grain-overlay relative col-span-2 overflow-hidden bg-foreground p-4 text-background sm:col-span-4 sm:p-5">
+          <dt className="font-mono text-xs uppercase tracking-wider text-background/70">
+            {t("summarySection")}
+          </dt>
+          <dd className="mt-2 font-mono text-3xl font-bold tracking-tight tabular-nums md:text-4xl">
+            {formatCurrency(totals.totalCents, currency, locale)}
+          </dd>
+        </div>
+        {[
+          {
+            label: t("totalHours"),
+            help: t("totalHoursHelp"),
+            value: formatHours(totals.totalHours, locale),
+          },
+          {
+            label: t("workDays"),
+            help: t("workDaysHelp"),
+            value: String(totals.workDays),
+          },
+          {
+            label: t("subtotal"),
+            value: formatCurrency(totals.baseCents, currency, locale),
+          },
+          {
+            label: t("contingencyShort"),
+            value: formatCurrency(totals.contingencyCents, currency, locale),
+          },
+        ].map((cell) => (
+          <div
+            key={cell.label}
+            className="background-texture texture-item min-w-0 bg-light p-4 dark:bg-dark book:bg-sepia sm:p-5"
+          >
+            <dt className="flex items-center gap-1 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+              {cell.label}
+              {cell.help && <InfoHint label={cell.label}>{cell.help}</InfoHint>}
             </dt>
-            <dd className="mt-1 font-mono text-lg">
-              {formatHours(totals.totalHours, locale)}
+            <dd className="mt-2 font-mono text-xl font-bold tracking-tight tabular-nums">
+              {cell.value}
             </dd>
           </div>
-          <div>
-            <dt className="flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-light/60">
-              {t("workDays")}
-              <InfoHint label={t("workDays")}>{t("workDaysHelp")}</InfoHint>
-            </dt>
-            <dd className="mt-1 font-mono text-lg">{totals.workDays}</dd>
-          </div>
-          <div>
-            <dt className="font-mono text-[11px] uppercase tracking-wider text-light/60">
-              {t("subtotal")}
-            </dt>
-            <dd className="mt-1 font-mono text-lg">
-              {formatCurrency(totals.baseCents, currency, locale)}
-            </dd>
-          </div>
-          <div>
-            <dt className="font-mono text-[11px] uppercase tracking-wider text-light/60">
-              {t("contingencyShort")}
-            </dt>
-            <dd className="mt-1 font-mono text-lg">
-              {formatCurrency(totals.contingencyCents, currency, locale)}
-            </dd>
-          </div>
-        </dl>
-      </section>
+        ))}
+      </dl>
 
       <Panel index="03" title={t("termsSection")}>
         {/* Six columns, every row filled: dates by 3; quote: contingency + discount, then tax alone; invoice: discount + tax. */}

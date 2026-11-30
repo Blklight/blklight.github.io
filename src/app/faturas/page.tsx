@@ -98,9 +98,11 @@ function OwnerSwitch() {
       value={owner}
       onValueChange={(v) => v && setOwner(v as OwnerKey)}
     >
+      {/* Fixed width: switching to a long organization name must not shove the buttons beside it. */}
       <SelectTrigger
+        size="sm"
         aria-label={t("owner")}
-        className="h-7 gap-1 rounded-xs px-2 font-mono text-xs uppercase tracking-wider"
+        className="w-52 justify-between gap-1 rounded-xs px-2 font-mono text-xs uppercase tracking-wider *:data-[slot=select-value]:block *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate"
       >
         <SelectValue />
       </SelectTrigger>
@@ -397,7 +399,7 @@ function InvoicesDashboard() {
 
 /** Small bordered tool link, same box as the owner switch beside it. */
 const TOOL =
-  "inline-flex h-7 items-center gap-1.5 rounded-xs border border-input px-2 text-foreground hover:bg-foreground/10";
+  "inline-flex h-8 items-center gap-1.5 rounded-xs border border-input px-2 text-foreground hover:bg-foreground/10";
 
 /** Shared by the column header and every row so they line up. */
 const ROW_GRID =
