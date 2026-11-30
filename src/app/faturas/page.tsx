@@ -317,12 +317,13 @@ function InvoicesDashboard() {
                 value={filter}
                 onValueChange={(v) => setFilter(v as InvoiceFilter)}
               >
-                <TabsList>
+                {/* Segmented, ink on paper: muted tabs vanished on the light and book textures. */}
+                <TabsList className="h-auto flex-wrap justify-start gap-0 rounded-xs border border-foreground bg-transparent p-0">
                   {FILTERS.map((f) => (
                     <TabsTrigger
                       key={f}
                       value={f}
-                      className="font-mono text-xs uppercase tracking-wider"
+                      className="h-8 flex-none rounded-none border-0 px-3 font-mono text-xs uppercase tracking-wider text-foreground/80 hover:bg-foreground/10 hover:text-foreground data-active:bg-foreground data-active:text-background data-active:shadow-none dark:text-foreground/80 dark:hover:text-foreground dark:data-active:border-0 dark:data-active:bg-foreground dark:data-active:text-background"
                     >
                       {t(`filter.${f}`)}
                     </TabsTrigger>
