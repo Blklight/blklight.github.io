@@ -1160,16 +1160,17 @@
       "void": "Anular factura",
       "delete": "Eliminar",
       "confirmDelete": "Confirmar eliminación",
-      "send": "Enviar",
-      "sent": "Enviado. El enlace público ya está disponible.",
+      "send": "Generar enlace",
+      "sent": "Enlace generado. El documento quedó bloqueado.",
       "blocker": {
-        "client": "Elige un cliente para enviar.",
-        "items": "Agrega al menos un ítem para enviar."
+        "client": "Elige un cliente para generar el enlace.",
+        "items": "Agrega al menos un ítem para generar el enlace."
       },
       "viewDocument": "Ver documento",
       "createError": "No se pudo crear el documento.",
       "creating": "Creando…",
-      "onlyManagers": "Solo dueños y admins de la organización pueden enviar."
+      "onlyManagers": "Solo dueños y admins de la organización pueden enviar.",
+      "more": "Más acciones"
     },
     "errors": {
       "NOT_FOUND": "Documento no encontrado.",
@@ -1371,6 +1372,24 @@
       "title": "Activa la app para usarla",
       "lead": "Presupuestos y facturas son una app de la plataforma. Actívala en Apps; mientras esté en beta, necesitas una invitación.",
       "cta": "Ir a Apps"
+    },
+    "confirm": {
+      "cancel": "Volver",
+      "paid": {
+        "title": "¿Marcar como pagada?",
+        "body": "La factura queda saldada por el total y sale de “por cobrar”. Para registrar solo una parte, usa Pagos.",
+        "action": "Marcar como pagada"
+      },
+      "void": {
+        "title": "¿Anular esta factura?",
+        "body": "El enlace del cliente sigue abriendo, pero muestra la factura como anulada. No se puede deshacer.",
+        "action": "Anular factura"
+      },
+      "delete": {
+        "title": "¿Eliminar este borrador?",
+        "body": "El borrador se borra para siempre. No se puede deshacer.",
+        "action": "Eliminar borrador"
+      }
     }
   },
   "appsPage": {

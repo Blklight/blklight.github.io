@@ -1,13 +1,20 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Sheet,
   SheetContent,
@@ -16,6 +23,10 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import * as api from "@/features/invoices/api";
+import {
+  ConfirmDialog,
+  type ConfirmKind,
+} from "@/features/invoices/components/confirm-dialog";
 import { InvoiceActivity } from "@/features/invoices/components/invoice-activity";
 import { InvoiceDocument } from "@/features/invoices/components/invoice-document";
 import {
@@ -26,7 +37,15 @@ import {
   StatusBadge,
   useDocumentCode,
 } from "@/features/invoices/components/status-badge";
-import { InvoicesShell, PageHeader } from "@/features/invoices/components/ui";
+import {
+  ActionStatus,
+  CTA,
+  InvoicesShell,
+  PageHeader,
+  PRIMARY,
+  PrimaryArrow,
+  useActionStatus,
+} from "@/features/invoices/components/ui";
 import { buildMailto, toPlainText } from "@/features/invoices/format";
 import { useCanManage, useOwnerContracts } from "@/features/invoices/owner";
 import {
@@ -47,6 +66,7 @@ import {
   invoiceDraftSchema,
 } from "@/features/invoices/schema";
 import type { BrandProfile, Client, Invoice } from "@/features/invoices/types";
+import { cn } from "@/lib/utils";
 
 export default function InvoiceEditorPage() {
   return (
@@ -182,9 +202,11 @@ function InvoiceEditor({
     return () => clearTimeout(timer);
   }, [values, editable, saveDraft]);
 
+  const [status, announce] = useActionStatus();
   const onApiError = (e: unknown) =>
-    toast.error(
+    announce(
       e instanceof api.InvoiceApiError ? tErr(e.code) : tErr("generic"),
+      "error",
     );
 
   const send = useInvoiceMutation(async () => {
@@ -200,7 +222,7 @@ function InvoiceEditor({
     api.setInvoiceStatus(invoice.id, s),
   );
   const remove = useInvoiceMutation(() => api.deleteInvoice(invoice.id));
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirm, setConfirm] = useState<ConfirmKind | null>(null);
 
   // Live values while editing; stored (frozen) ones once sent.
   const liveInvoice: Invoice = editable
@@ -216,17 +238,91 @@ function InvoiceEditor({
   const copy = async (text: string, done: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      toast.success(done);
+      announce(done);
     } catch {
-      toast.error(tErr("clipboard"));
+      announce(tErr("clipboard"), "error");
     }
   };
 
   const code = documentCode(invoice.kind, invoice.number);
   const title = `${tDoc(invoice.kind)} ${code}`;
+  const mailto = publicUrl
+    ? buildMailto({
+        to: invoice.clientSnapshot?.email || undefined,
+        subject: `${title} · ${invoice.projectName}`,
+        body: t("mailBody", { title, link: publicUrl }),
+      })
+    : null;
+  const canVoid =
+    canSetStatus(invoice, "void") && invoice.status !== "draft" && canManage;
+
+  const onConfirm = (kind: ConfirmKind) => {
+    const done = { onSuccess: () => setConfirm(null), onError: onApiError };
+    if (kind === "delete") {
+      remove.mutate(undefined, {
+        ...done,
+        onSuccess: () => router.replace("/faturas"),
+      });
+    } else {
+      setStatus.mutate(kind, done);
+    }
+  };
+
+  // One primary per state: draft → link, approved quote → invoice, open invoice → paid.
+  const primary = editable ? (
+    <button
+      type="button"
+      className={PRIMARY}
+      disabled={
+        !canManage || !!blocker || saveState === "invalid" || send.isPending
+      }
+      title={canManage ? undefined : t("onlyManagers")}
+      onClick={() =>
+        send.mutate(undefined, {
+          onSuccess: () => announce(t("sent")),
+          onError: onApiError,
+        })
+      }
+    >
+      {t("send")}
+      <PrimaryArrow />
+    </button>
+  ) : canConvert(invoice) && canManage ? (
+    <button
+      type="button"
+      className={PRIMARY}
+      disabled={convert.isPending}
+      onClick={() =>
+        convert.mutate(undefined, {
+          onSuccess: (inv) => router.push(`/faturas/${inv.id}`),
+          onError: onApiError,
+        })
+      }
+    >
+      {t("convert")}
+      <PrimaryArrow />
+    </button>
+  ) : canSetStatus(invoice, "paid") && canManage ? (
+    <button
+      type="button"
+      className={PRIMARY}
+      disabled={setStatus.isPending}
+      onClick={() => setConfirm("paid")}
+    >
+      {t("markPaid")}
+      <PrimaryArrow />
+    </button>
+  ) : null;
+
+  const outline = cn(buttonVariants({ variant: "outline" }), CTA, "h-10");
 
   return (
-    <main className="px-4 py-10 md:px-8 print:p-0">
+    <main
+      className={cn(
+        "px-4 py-10 md:px-8 print:p-0",
+        editable && "pb-24 xl:pb-10",
+      )}
+    >
       <style>{PRINT_A4}</style>
       <PageHeader
         eyebrow={
@@ -248,180 +344,155 @@ function InvoiceEditor({
         }
         title={values.projectName || tDoc("untitled")}
         actions={
-          // Same mono uppercase CTA voice as /dashboard for every action.
-          <div className="flex flex-wrap gap-2 [&>*]:rounded-xs [&>*]:font-mono [&>*]:text-xs [&>*]:uppercase [&>*]:tracking-wider">
-            <Button
-              variant="outline"
-              onClick={() =>
-                copy(
-                  toPlainText(
-                    view,
-                    (k, v) => tDoc(k as never, v as never),
-                    locale,
-                  ),
-                  t("copiedText"),
-                )
-              }
+          <>
+            <DropdownMenu>
+              <DropdownMenuTrigger className={outline}>
+                <MoreHorizontal className="size-4" aria-hidden />
+                {t("more")}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-48">
+                <DropdownMenuItem
+                  onClick={() =>
+                    copy(
+                      toPlainText(
+                        view,
+                        (k, v) => tDoc(k as never, v as never),
+                        locale,
+                      ),
+                      t("copiedText"),
+                    )
+                  }
+                >
+                  {t("copyText")}
+                </DropdownMenuItem>
+                {mailto && (
+                  <DropdownMenuItem
+                    onClick={() => {
+                      window.location.href = mailto;
+                    }}
+                  >
+                    {t("email")}
+                  </DropdownMenuItem>
+                )}
+                {!editable && (
+                  <DropdownMenuItem
+                    disabled={duplicate.isPending}
+                    onClick={() =>
+                      duplicate.mutate(undefined, {
+                        onSuccess: (copyInv) =>
+                          router.push(`/faturas/${copyInv.id}`),
+                        onError: onApiError,
+                      })
+                    }
+                  >
+                    {t("duplicate")}
+                  </DropdownMenuItem>
+                )}
+                {(editable || canVoid) && <DropdownMenuSeparator />}
+                {editable && (
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => setConfirm("delete")}
+                  >
+                    {t("delete")}
+                  </DropdownMenuItem>
+                )}
+                {canVoid && (
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => setConfirm("void")}
+                  >
+                    {t("void")}
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <button
+              type="button"
+              className={outline}
+              onClick={() => window.print()}
             >
-              {t("copyText")}
-            </Button>
-            <Button variant="outline" onClick={() => window.print()}>
               {t("pdf")}
-            </Button>
+            </button>
             {publicUrl && (
-              <>
-                <Button
-                  variant="outline"
-                  onClick={() => copy(publicUrl, t("copiedLink"))}
-                >
-                  {t("copyLink")}
-                </Button>
-                <a
-                  className={buttonVariants({ variant: "outline" })}
-                  href={buildMailto({
-                    to: invoice.clientSnapshot?.email || undefined,
-                    subject: `${title} · ${invoice.projectName}`,
-                    body: t("mailBody", { title, link: publicUrl }),
-                  })}
-                >
-                  {t("email")}
-                </a>
-              </>
-            )}
-            {!editable && (
-              <Button
-                variant="outline"
-                disabled={duplicate.isPending}
-                onClick={() =>
-                  duplicate.mutate(undefined, {
-                    onSuccess: (copyInv) =>
-                      router.push(`/faturas/${copyInv.id}`),
-                    onError: onApiError,
-                  })
-                }
+              <button
+                type="button"
+                className={outline}
+                onClick={() => copy(publicUrl, t("copiedLink"))}
               >
-                {t("duplicate")}
-              </Button>
+                {t("copyLink")}
+              </button>
             )}
-            {canConvert(invoice) && canManage && (
-              <Button
-                disabled={convert.isPending}
-                onClick={() =>
-                  convert.mutate(undefined, {
-                    onSuccess: (inv) => router.push(`/faturas/${inv.id}`),
-                    onError: onApiError,
-                  })
-                }
-              >
-                {t("convert")}
-              </Button>
-            )}
-            {canSetStatus(invoice, "paid") && canManage && (
-              <Button
-                disabled={setStatus.isPending}
-                onClick={() =>
-                  setStatus.mutate("paid", { onError: onApiError })
-                }
-              >
-                {t("markPaid")}
-              </Button>
-            )}
-            {canSetStatus(invoice, "void") &&
-              invoice.status !== "draft" &&
-              canManage && (
-                <Button
-                  variant="destructive"
-                  disabled={setStatus.isPending}
-                  onClick={() =>
-                    setStatus.mutate("void", { onError: onApiError })
-                  }
-                >
-                  {t("void")}
-                </Button>
-              )}
-            {editable && (
-              <>
-                <Button
-                  variant="destructive"
-                  disabled={remove.isPending}
-                  onClick={() => {
-                    if (!confirmDelete) return setConfirmDelete(true);
-                    remove.mutate(undefined, {
-                      onSuccess: () => router.replace("/faturas"),
-                      onError: onApiError,
-                    });
-                  }}
-                  onBlur={() => setConfirmDelete(false)}
-                >
-                  {confirmDelete ? t("confirmDelete") : t("delete")}
-                </Button>
-                <Button
-                  disabled={
-                    !canManage ||
-                    !!blocker ||
-                    saveState === "invalid" ||
-                    send.isPending
-                  }
-                  title={canManage ? undefined : t("onlyManagers")}
-                  onClick={() =>
-                    send.mutate(undefined, {
-                      onSuccess: () => toast.success(t("sent")),
-                      onError: onApiError,
-                    })
-                  }
-                >
-                  {t("send")}
-                </Button>
-              </>
-            )}
-          </div>
+            {primary}
+          </>
         }
       />
-      {editable && blocker && (
-        <p className="-mt-6 mb-8 font-mono text-xs uppercase tracking-wider text-muted-foreground print:hidden">
-          {t(`blocker.${blocker}`)}
-        </p>
-      )}
+      <div className="-mt-6 mb-8 flex flex-col gap-1 print:hidden">
+        {editable && blocker && (
+          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+            {t(`blocker.${blocker}`)}
+          </p>
+        )}
+        <ActionStatus status={status} />
+      </div>
 
-      <div className="grid gap-8 xl:grid-cols-2">
-        <div className="flex flex-col gap-6 print:hidden">
-          {!editable && (
-            <InvoiceActivity
-              invoice={invoice}
-              canManage={canManage}
-              onError={onApiError}
-            />
-          )}
-          <InvoiceForm
-            form={form}
-            kind={invoice.kind}
-            clients={clients}
-            defaultRateCents={brand.defaultHourlyRateCents}
-            readOnly={!editable}
-            contracts={contracts}
+      <ConfirmDialog
+        kind={confirm}
+        pending={setStatus.isPending || remove.isPending}
+        onClose={() => setConfirm(null)}
+        onConfirm={onConfirm}
+      />
+
+      {editable ? (
+        <>
+          <div className="grid gap-8 xl:grid-cols-2">
+            <div className="print:hidden">
+              <InvoiceForm
+                form={form}
+                kind={invoice.kind}
+                clients={clients}
+                defaultRateCents={brand.defaultHourlyRateCents}
+                contracts={contracts}
+              />
+            </div>
+            {/* Desktop preview; also the only thing that prints. */}
+            <div className="hidden xl:block print:block">
+              <div className="mx-auto max-w-[42rem] xl:sticky xl:top-4">
+                <InvoiceDocument view={view} />
+              </div>
+            </div>
+          </div>
+
+          <div className="fixed right-4 bottom-4 xl:hidden print:hidden">
+            <Sheet>
+              <SheetTrigger render={<Button>{t("viewDocument")}</Button>} />
+              <SheetContent
+                side="bottom"
+                className="max-h-[90dvh] overflow-y-auto"
+              >
+                <SheetHeader>
+                  <SheetTitle>{title}</SheetTitle>
+                </SheetHeader>
+                <div className="p-4">
+                  <InvoiceDocument view={view} />
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </>
+      ) : (
+        // Locked: the document is the truth; activity (payments, link, history) beside it.
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,42rem)]">
+          <InvoiceActivity
+            invoice={invoice}
+            canManage={canManage}
+            onError={onApiError}
           />
-        </div>
-        {/* Desktop preview; also the only thing that prints. */}
-        <div className="hidden xl:block print:block">
-          <div className="mx-auto max-w-[42rem] xl:sticky xl:top-4">
+          <div className="min-w-0 xl:sticky xl:top-4 xl:self-start">
             <InvoiceDocument view={view} />
           </div>
         </div>
-      </div>
-
-      <div className="fixed right-4 bottom-4 xl:hidden print:hidden">
-        <Sheet>
-          <SheetTrigger render={<Button>{t("viewDocument")}</Button>} />
-          <SheetContent side="bottom" className="max-h-[90dvh] overflow-y-auto">
-            <SheetHeader>
-              <SheetTitle>{title}</SheetTitle>
-            </SheetHeader>
-            <div className="p-4">
-              <InvoiceDocument view={view} />
-            </div>
-          </SheetContent>
-        </Sheet>
-      </div>
+      )}
     </main>
   );
 }

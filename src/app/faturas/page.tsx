@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import * as api from "@/features/invoices/api";
+import { ConfirmDialog } from "@/features/invoices/components/confirm-dialog";
 import {
   StatusBadge,
   useDocumentCode,
@@ -414,6 +415,7 @@ function InvoiceRow({
     api.setInvoiceStatus(invoice.id, "paid"),
   );
   const canManage = useCanManage(invoice.owner);
+  const [confirmPaid, setConfirmPaid] = useState(false);
   const href = `/faturas/${invoice.id}`;
   const onError = (e: unknown) =>
     announce(
@@ -506,14 +508,23 @@ function InvoiceRow({
             </DropdownMenuItem>
           )}
           {canSetStatus(invoice, "paid") && canManage && (
-            <DropdownMenuItem
-              onClick={() => markPaid.mutate(undefined, { onError })}
-            >
+            <DropdownMenuItem onClick={() => setConfirmPaid(true)}>
               {tEditor("markPaid")}
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+      <ConfirmDialog
+        kind={confirmPaid ? "paid" : null}
+        pending={markPaid.isPending}
+        onClose={() => setConfirmPaid(false)}
+        onConfirm={() =>
+          markPaid.mutate(undefined, {
+            onSuccess: () => setConfirmPaid(false),
+            onError,
+          })
+        }
+      />
     </li>
   );
 }

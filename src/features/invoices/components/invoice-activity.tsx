@@ -72,7 +72,7 @@ function Payments({
   const editable = canManage && canRecordPayment(invoice);
 
   return (
-    <Panel index="$" title={t("payments")}>
+    <Panel title={t("payments")}>
       <dl className="grid grid-cols-3 gap-3 text-sm">
         <div>
           <dt className={EYEBROW}>{t("total")}</dt>
@@ -263,7 +263,7 @@ function PublicLink({
     : null;
 
   return (
-    <Panel index="@" title={t("link")}>
+    <Panel title={t("link")}>
       {url ? (
         <code className="break-all font-mono text-xs">{url}</code>
       ) : (
@@ -341,7 +341,7 @@ function Timeline({ invoice }: { invoice: Invoice }) {
   const locale = useLocale();
   const events = [...invoice.events].reverse();
   return (
-    <Panel index="#" title={t("history")}>
+    <Panel title={t("history")}>
       <ol className="flex flex-col gap-2 text-sm">
         {events.map((e) => (
           <li key={`${e.type}-${e.at}`} className="flex gap-3">

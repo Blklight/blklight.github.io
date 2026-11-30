@@ -198,7 +198,8 @@ export function Panel({
   hint,
   children,
 }: {
-  index: string;
+  /** Step number ("01"); only form panels carry one, since only there order matters. */
+  index?: string;
   title: React.ReactNode;
   hint?: React.ReactNode;
   children: React.ReactNode;
@@ -207,7 +208,7 @@ export function Panel({
     <section className="relative pt-3">
       <header className="absolute top-0 left-4 z-10 flex items-center gap-1.5">
         <h2 className="flex items-center gap-2 rounded-xs bg-foreground px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-background">
-          <span className="opacity-60">{index}</span>
+          {index && <span className="opacity-60">{index}</span>}
           {title}
         </h2>
         {hint && <span className="rounded-full bg-background">{hint}</span>}

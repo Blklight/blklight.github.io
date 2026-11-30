@@ -1160,16 +1160,17 @@
       "void": "Void invoice",
       "delete": "Delete",
       "confirmDelete": "Confirm delete",
-      "send": "Send",
-      "sent": "Sent. The public link is ready.",
+      "send": "Create link",
+      "sent": "Link created. The document is now locked.",
       "blocker": {
-        "client": "Pick a client to send.",
-        "items": "Add at least one item to send."
+        "client": "Pick a client to create the link.",
+        "items": "Add at least one item to create the link."
       },
       "viewDocument": "View document",
       "createError": "Could not create the document.",
       "creating": "Creating…",
-      "onlyManagers": "Only organization owners and admins can send."
+      "onlyManagers": "Only organization owners and admins can send.",
+      "more": "More actions"
     },
     "errors": {
       "NOT_FOUND": "Document not found.",
@@ -1371,6 +1372,24 @@
       "title": "Activate the app to use it",
       "lead": "Quotes and invoices are a platform app. Activate it in Apps; while in beta, it needs an invite.",
       "cta": "Go to Apps"
+    },
+    "confirm": {
+      "cancel": "Go back",
+      "paid": {
+        "title": "Mark as paid?",
+        "body": "The invoice is settled for the full amount and leaves “receivable”. To record only part of it, use Payments.",
+        "action": "Mark as paid"
+      },
+      "void": {
+        "title": "Void this invoice?",
+        "body": "The client link still opens, but shows the invoice as void. This cannot be undone.",
+        "action": "Void invoice"
+      },
+      "delete": {
+        "title": "Delete this draft?",
+        "body": "The draft is deleted for good. This cannot be undone.",
+        "action": "Delete draft"
+      }
     }
   },
   "appsPage": {

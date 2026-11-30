@@ -1160,16 +1160,17 @@
       "void": "Cancelar fatura",
       "delete": "Excluir",
       "confirmDelete": "Confirmar exclusão",
-      "send": "Enviar",
-      "sent": "Enviado. O link público já está disponível.",
+      "send": "Gerar link",
+      "sent": "Link gerado. O documento foi travado.",
       "blocker": {
-        "client": "Escolha um cliente para enviar.",
-        "items": "Adicione ao menos um item para enviar."
+        "client": "Escolha um cliente para gerar o link.",
+        "items": "Adicione ao menos um item para gerar o link."
       },
       "viewDocument": "Ver documento",
       "createError": "Não foi possível criar o documento.",
       "creating": "Criando…",
-      "onlyManagers": "Só donos e admins da organização podem enviar."
+      "onlyManagers": "Só donos e admins da organização podem enviar.",
+      "more": "Mais ações"
     },
     "errors": {
       "NOT_FOUND": "Documento não encontrado.",
@@ -1371,6 +1372,24 @@
       "title": "Ative o app para usar",
       "lead": "Orçamentos e faturas são um app da plataforma. Ative em Apps; enquanto estiver em beta, é preciso um convite.",
       "cta": "Ir para Apps"
+    },
+    "confirm": {
+      "cancel": "Voltar",
+      "paid": {
+        "title": "Marcar como paga?",
+        "body": "A fatura fica quitada pelo valor total e sai de “a receber”. Para registrar só uma parte, use Pagamentos.",
+        "action": "Marcar como paga"
+      },
+      "void": {
+        "title": "Cancelar esta fatura?",
+        "body": "O link do cliente continua abrindo, mas mostra a fatura como cancelada. Não dá para desfazer.",
+        "action": "Cancelar fatura"
+      },
+      "delete": {
+        "title": "Excluir este rascunho?",
+        "body": "O rascunho é apagado de vez. Não dá para desfazer.",
+        "action": "Excluir rascunho"
+      }
     }
   },
   "appsPage": {

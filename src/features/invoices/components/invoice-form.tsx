@@ -259,14 +259,12 @@ export function InvoiceForm({
   kind,
   clients,
   defaultRateCents,
-  readOnly,
   contracts,
 }: {
   form: UseFormReturn<InvoiceDraftValues>;
   kind: InvoiceKind;
   clients: Client[];
   defaultRateCents: number;
-  readOnly: boolean;
   /** Contract-type documents of the same owner, to link. */
   contracts: { id: string; title: string }[];
 }) {
@@ -294,7 +292,7 @@ export function InvoiceForm({
 
   return (
     // A disabled fieldset disables every control inside: sent documents are read-only.
-    <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <Panel index="01" title={t("clientSection")}>
         <FieldGroup className="grid gap-3 sm:grid-cols-2">
           <Field>
@@ -706,6 +704,6 @@ export function InvoiceForm({
           <Textarea id="notes" rows={2} {...form.register("notes")} />
         </Field>
       </Panel>
-    </fieldset>
+    </div>
   );
 }
