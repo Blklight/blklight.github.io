@@ -105,32 +105,47 @@ Relatórios completos: `.impeccable/critique/` e `.impeccable/audit/` (última a
 - A hifenização em português não apareceu no Chromium do Playwright; conferir no Chrome do dia a dia.
 - Conta de teste no backend local: `editor_check1@example.test`, com o documento publicado "Teste de tipografia".
 
-## Faturas (2026-11-29, branch `feat/invoices`)
+## Faturas (atualizado em 2026-12-01, branch `feat/invoices` no front e na API)
 
 Decisões e rumo (dono, desconto e imposto, contratos, futuro): `docs/FATURAS.md`.
 
-### Crítica de design (2026-11-30): 23/40
+### Estado
 
-Feita com o Impeccable. O snapshot não foi gravado em `.impeccable/critique/`, porque a sessão estava em modo de plano.
+Pronto para uma v1. O app ainda está em `beta` (convite). Para abrir, trocar o `access_mode` de `invoices` para `open` em `/admin/apps`; o card do onboarding já foi conferido.
 
-Resolvido nesta rodada (os três P1):
+Críticas do Impeccable: 23/40 em 2026-11-30 (antes das rodadas) e 23/40 na crítica de pré-lançamento (`.impeccable/critique/`), cujos três P1 foram resolvidos depois:
 
-- **Barra de ações:** "Enviar" virou "Gerar link". Há uma ação primária por estado (`ChamferButton` escuro), e o resto fica em "Mais ações".
-- **Confirmações:** marcar como paga, cancelar e excluir pedem confirmação (`ConfirmDialog`), inclusive no menu de linha do painel.
-- **Documento travado:** não repete o formulário desabilitado; a atividade fica ao lado do documento. Só os painéis do formulário têm número (01–04).
-- **DESIGN.md:** os títulos e valores de faturas passaram para display mono, e o status das ações vai para `aria-live` em vez de toast.
-- **ChamferPop:** sombra sólida nos painéis numerados (`src/components/ui/chamfer-pop.tsx`, ver `docs/CHAMFER-POP.md`).
+- **Link público com status:** selo "Fatura paga" / "Fatura cancelada" / "Vencida há N dias" no documento (também no PDF); PIX só em fatura em aberto.
+- **Margem privada:** complexidade e contingência ficam fora do documento do cliente por padrão (a contingência entra no preço dos itens, `client-lines.ts`, total idêntico). Interruptores em Marca → Cobrança para mostrar.
+- **Marca obrigatória:** "Gerar link" exige o nome da marca, então "SUA MARCA" não chega ao cliente.
+- **Rascunhos:** "Excluir" no menu da linha do painel, com confirmação. O rascunho só é criado no clique (a rota `/faturas/novo` saiu).
 
-Fica para depois:
+Resolvido nas rodadas de UI: uma ação primária por tela, confirmações, documento travado enxuto, painel em volta da lista, Clientes e Marca no padrão do editor, piso de 12px, status AA, título de aba em todas as telas, impressão igual à prévia em várias páginas (camada de papel fixa por página), `shadow-pop` estático com exceção registrada no DESIGN.md.
 
-- **Painel `/faturas` (resolvido em 2026-11-30):** faixa única de números, lista com colunas em largura total, "Precisa de atenção" só quando há itens, e rascunho criado no clique (a rota `/faturas/novo` foi removida).
-- **Decisão da plataforma:** títulos em Inter (`font-sans`) no resto da plataforma (/dashboard, /conta) contra display mono no DESIGN.md. Faturas já segue o DESIGN.md; decidir entre alinhar o resto ou corrigir o DESIGN.md.
-- **Cores, contraste e documento a 390px (resolvido em 2026-11-30):** status só com tintas do sistema (tinta sólida = paga, crimson = vencida, ultravioleta = enviado, céu = parcial), 12px e AA nos três temas; no documento, quantidade e valor unitário dobram embaixo do item em caixas estreitas (container query), e-mails quebram.
-- **Acessibilidade e estados de borda (resolvido em 2026-11-30):** piso de 12px em faturas (inclui o código PIX), select "Cliente" com rótulo, `shadow-pop` estático sem animação de entrada (`.shadow-pop-bl-static`), bloqueio do app com "Carregando…" e como pedir convite, 404 do link público com motivo e próximo passo, título de aba em todas as telas (editor e link mostram código e projeto/marca).
-- **Conferido:** temas claro, escuro e livro, a 1440px e 390px. Ainda não conferido: Safari e `prefers-reduced-motion`.
-- **Clientes, celular e detalhes (resolvido em 2026-11-30):** Clientes em largura total com lista em card e formulário em Panel ao lado; exclusão com diálogo; no celular a linha do painel mostra valor e prazo; link público sem aviso duplicado; `/conta/apps` mostra "Precisa de convite" em app beta sem convite (API devolve `canActivate`).
-- **API:** pronta em `blklight-api/src/features/invoices` (ver `docs/FATURAS.md`). Falta: tipo de upload `logo` (a marca ainda usa `editor`) e listagens paginadas no SQL quando um dono passar de alguns milhares de documentos.
-- **Cotação:** a conversão dos totais do painel para a moeda padrão entra com a API (Frankfurter via proxy da API e cache diário). O CSP do front bloqueia a chamada direta.
+### Falta (P2 da crítica)
+
+- Confirmação antes de "Gerar link" (o documento fica travado).
+- Rascunho inválido no envio vira o erro `NOT_EDITABLE`; mapear para uma mensagem certa.
+- Motivo do botão desabilitado em versalete pequeno; deixar mais legível.
+- Cabeçalho dos itens sem a coluna "Item" (colunas desalinhadas).
+- Marca sem aviso de alterações não salvas; autosave com erro sem "tentar de novo".
+- Sem atalho `Enter` na ação principal (DESIGN.md) e sem ações em lote.
+- O formulário mostra tudo de uma vez num primeiro orçamento (desconto, imposto, contrato, notas): avaliar divulgação progressiva.
+
+### Não conferido
+
+- Firefox, Safari e impressora física (só "Salvar como PDF" no Chromium).
+- Fatura cancelada no link público: conferido só no código, não há fatura cancelada no banco local.
+- Organização com um membro real: o papel `member` foi simulado no navegador; a API cobre nos testes de integração.
+
+### Outros
+
+- **Decisão da plataforma:** títulos em Inter no resto da plataforma (/dashboard, /conta) contra display mono no DESIGN.md. Faturas já segue o DESIGN.md.
+- **`src/components/ui/select.tsx`:** editado à mão (lista com a largura do conteúdo, alinhada ao início). Um `shadcn add select --overwrite` desfaz.
+- **`@ultimate` no menu de conta** em 10,4px (layout geral, fora de faturas).
+- **API:** listagens paginadas no SQL para donos com milhares de documentos.
+- **Cotação:** conversão dos totais do painel pela API (Frankfurter via proxy, cache diário); o CSP do front bloqueia a chamada direta.
+- **Banco local:** rascunhos "Sem título" de teste, ORC-001 na organização, convite do admin para o app.
 
 ## Prioridade baixa
 
