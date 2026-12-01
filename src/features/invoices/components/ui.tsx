@@ -44,8 +44,40 @@ function AppGate({ children }: { children: React.ReactNode }) {
   );
 }
 
+const CONTROL =
+  "input,textarea,select,button,a,[contenteditable=true],[role=combobox],[role=listbox],[role=menu],[role=dialog],[role=alertdialog]";
+
+/** DESIGN.md: Enter triggers the screen's primary (`data-primary`) when focus isn't on a control. */
+export function usePrimaryEnter() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        e.key !== "Enter" ||
+        e.defaultPrevented ||
+        e.repeat ||
+        e.isComposing ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.shiftKey ||
+        (e.target instanceof Element && e.target.closest(CONTROL))
+      )
+        return;
+      const primary = document.querySelector<HTMLButtonElement>(
+        "button[data-primary]:not(:disabled)",
+      );
+      if (!primary) return;
+      e.preventDefault();
+      primary.click();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+}
+
 /** Same shell as /dashboard and /conta: textured grid paper under the navbar. */
 export function InvoicesShell({ children }: { children: React.ReactNode }) {
+  usePrimaryEnter();
   return (
     <RequireAuth>
       <div className="print:hidden">

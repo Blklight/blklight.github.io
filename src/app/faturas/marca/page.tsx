@@ -159,6 +159,7 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
           <button
             type="submit"
             form="brand-form"
+            data-primary
             className={PRIMARY}
             disabled={!canManage || save.isPending || uploading}
           >

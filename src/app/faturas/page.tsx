@@ -223,6 +223,7 @@ function InvoicesDashboard() {
               type="button"
               disabled={create.isPending}
               onClick={() => newDraft("quote")}
+              data-primary
               className={PRIMARY}
             >
               {t("newQuote")}

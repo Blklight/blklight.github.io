@@ -119,6 +119,7 @@ function Clients() {
         actions={
           <button
             type="button"
+            data-primary
             className={PRIMARY}
             onClick={() => setEditing("new")}
           >

@@ -278,6 +278,7 @@ function InvoiceEditor({
   const primary = editable ? (
     <button
       type="button"
+      data-primary
       className={PRIMARY}
       disabled={
         !canManage || !!blocker || saveState === "invalid" || send.isPending
@@ -296,6 +297,7 @@ function InvoiceEditor({
   ) : canConvert(invoice) && canManage ? (
     <button
       type="button"
+      data-primary
       className={PRIMARY}
       disabled={convert.isPending}
       onClick={() =>
@@ -311,6 +313,7 @@ function InvoiceEditor({
   ) : canSetStatus(invoice, "paid") && canManage ? (
     <button
       type="button"
+      data-primary
       className={PRIMARY}
       disabled={setStatus.isPending}
       onClick={() => setConfirm("paid")}
