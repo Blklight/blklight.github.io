@@ -130,7 +130,7 @@ Falta:
 - Ações em lote no painel.
 - Divulgação progressiva no formulário (desconto, imposto, contrato, notas num primeiro orçamento): avaliar.
 - Da mesma crítica, fora da lista P2: documentos de R$ 0 podem ser enviados; o formulário de aprovação pública não move o foco; tooltips não funcionam bem no toque.
-- Nada desta rodada foi conferido no navegador: a conta de seed (`feed_ana`) não tem o app. Só testes (editor, Enter).
+- Conferido no Chromium com a conta admin local: coluna "Item", motivo do bloqueio em texto comum, `Enter` abrindo a confirmação de "Gerar link" (e "Voltar" mantendo o rascunho), aviso de alterações não salvas na Marca sumindo após salvar. Não conferidos no navegador: "Tentar de novo" (exige falha da API) e `INVALID_DRAFT` (o botão já fica desabilitado com rascunho inválido; o erro cobre a corrida).
 
 ### Não conferido
 
