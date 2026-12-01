@@ -58,6 +58,14 @@ Rota nova `/lab/dossie/anatomia`: cada peça do dossiê isolada, identificada e 
 - Seed de desenvolvimento: um livro com seções e capítulos a partir dos documentos do `dev:seed-feed`.
 - Testes de integração, incluindo autorização entre contas (`tests/integration/authorization.test.ts`).
 
+**Estado (2026-12-01):** feito na API (branch `feat/book-sections`) e seed no front (branch `feat/dossie-seed`, `bun run dev:seed-trail`, cria a TRL-001 sobre os documentos da `feed_ana`).
+
+- Cada capítulo traz também o autor, `publishedAt` e `authorship` do documento, para a assinatura; a capa usa o autor do livro.
+- Capítulos com documento despublicado ou apagado saem do livro público.
+- Tempo de leitura: `documents` não guarda contagem de palavras; o front calcula ao carregar o corpo.
+- Em aberto para a Fase 3/4: todas as rotas de `books` exigem login, inclusive a leitura pública. Para o dossiê ser legível sem conta, a leitura precisa de autenticação opcional.
+- Bug antigo visto e não corrigido: `addChapter` com `position` não desloca os capítulos seguintes (o `set` repete a posição). A tela de autor (Fase 5) deve tratar ou corrigir.
+
 ### Fase 2: API, `annotations`
 
 - Tabela `annotations`: `id`, `profile_id`, `book_id` (nullable: escopo trilha), `document_id` (nullable: nota solta), `section_id` (nullable), `anchor` (jsonb `{ exact, prefix, suffix }`, nullable), `text`, `color`, `board_x`, `board_y`, `board_w`, `board_h` (nullable), `visibility` (`private`), timestamps. Índices por `profile_id + book_id` e `profile_id + document_id`.
