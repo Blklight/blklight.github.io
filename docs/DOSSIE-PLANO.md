@@ -73,6 +73,13 @@ Rota nova `/lab/dossie/anatomia`: cada peça do dossiê isolada, identificada e 
 - Escopo fora de uma trilha: leitura avulsa usa `document_id` sem `book_id`; o quadro de uma leitura avulsa lista as notas desse documento.
 - No front: `bun run gen:api`.
 
+**Estado (2026-12-01):** feito na API, na mesma branch da Fase 1 (`feat/book-sections`, PR #9).
+
+- Rotas: `GET /annotations?bookId=&documentId=`, `POST /annotations`, `PATCH /annotations/:id`, `DELETE /annotations/:id`. A resposta segue o tipo `Annotation` do front, com `bookId` no lugar de `scopeId`.
+- Regras: livro publicado ou do próprio leitor; documento publicado ou dele; com os dois, o documento precisa ser capítulo. Seção só do livro; citação só com documento.
+- Mover ou redimensionar no quadro não altera `updatedAt`. O `PATCH` aceita 300 por minuto por usuário; o front ainda precisa de debounce ao arrastar.
+- Sem limite de quantidade de notas por leitor por enquanto.
+
 ### Fase 3: front com dados reais
 
 - `src/features/dossier/api.ts` + queries TanStack (`getQueryClient`), `apiClient` com o envelope `{ data, error, message }`.
