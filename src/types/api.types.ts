@@ -1294,6 +1294,8 @@ export interface PlatformApp {
   tagline: string | null;
   category: string | null;
   isActive: boolean;
+  /** Open, or beta with an accepted invite for the signed-in viewer. Absent from older APIs. */
+  canActivate?: boolean;
   createdAt: string;
 }
 

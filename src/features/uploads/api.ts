@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { apiClient, unwrap } from "@/lib/api-client";
 import type { ApiResponse } from "@/types/api.types";
 
-export type UploadPurpose = "editor" | "avatar";
+export type UploadPurpose = "editor" | "avatar" | "logo";
 
 export type UploadErrorCode =
   | "tooLarge"

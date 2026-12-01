@@ -105,6 +105,48 @@ Relatórios completos: `.impeccable/critique/` e `.impeccable/audit/` (última a
 - A hifenização em português não apareceu no Chromium do Playwright; conferir no Chrome do dia a dia.
 - Conta de teste no backend local: `editor_check1@example.test`, com o documento publicado "Teste de tipografia".
 
+## Faturas (atualizado em 2026-12-01, branch `feat/invoices` no front e na API)
+
+Decisões e rumo (dono, desconto e imposto, contratos, futuro): `docs/FATURAS.md`.
+
+### Estado
+
+Pronto para uma v1. O app ainda está em `beta` (convite). Para abrir, trocar o `access_mode` de `invoices` para `open` em `/admin/apps`; o card do onboarding já foi conferido.
+
+Críticas do Impeccable: 23/40 em 2026-11-30 (antes das rodadas) e 23/40 na crítica de pré-lançamento (`.impeccable/critique/`), cujos três P1 foram resolvidos depois:
+
+- **Link público com status:** selo "Fatura paga" / "Fatura cancelada" / "Vencida há N dias" no documento (também no PDF); PIX só em fatura em aberto.
+- **Margem privada:** complexidade e contingência ficam fora do documento do cliente por padrão (a contingência entra no preço dos itens, `client-lines.ts`, total idêntico). Interruptores em Marca → Cobrança para mostrar.
+- **Marca obrigatória:** "Gerar link" exige o nome da marca, então "SUA MARCA" não chega ao cliente.
+- **Rascunhos:** "Excluir" no menu da linha do painel, com confirmação. O rascunho só é criado no clique (a rota `/faturas/novo` saiu).
+
+Resolvido nas rodadas de UI: uma ação primária por tela, confirmações, documento travado enxuto, painel em volta da lista, Clientes e Marca no padrão do editor, piso de 12px, status AA, título de aba em todas as telas, impressão igual à prévia em várias páginas (camada de papel fixa por página), `shadow-pop` estático com exceção registrada no DESIGN.md.
+
+### Falta (P2 da crítica)
+
+- Confirmação antes de "Gerar link" (o documento fica travado).
+- Rascunho inválido no envio vira o erro `NOT_EDITABLE`; mapear para uma mensagem certa.
+- Motivo do botão desabilitado em versalete pequeno; deixar mais legível.
+- Cabeçalho dos itens sem a coluna "Item" (colunas desalinhadas).
+- Marca sem aviso de alterações não salvas; autosave com erro sem "tentar de novo".
+- Sem atalho `Enter` na ação principal (DESIGN.md) e sem ações em lote.
+- O formulário mostra tudo de uma vez num primeiro orçamento (desconto, imposto, contrato, notas): avaliar divulgação progressiva.
+
+### Não conferido
+
+- Firefox, Safari e impressora física (só "Salvar como PDF" no Chromium).
+- Fatura cancelada no link público: conferido só no código, não há fatura cancelada no banco local.
+- Organização com um membro real: o papel `member` foi simulado no navegador; a API cobre nos testes de integração.
+
+### Outros
+
+- **Decisão da plataforma:** títulos em Inter no resto da plataforma (/dashboard, /conta) contra display mono no DESIGN.md. Faturas já segue o DESIGN.md.
+- **`src/components/ui/select.tsx`:** editado à mão (lista com a largura do conteúdo, alinhada ao início). Um `shadcn add select --overwrite` desfaz.
+- **`@ultimate` no menu de conta** em 10,4px (layout geral, fora de faturas).
+- **API:** listagens paginadas no SQL para donos com milhares de documentos.
+- **Cotação:** conversão dos totais do painel pela API (Frankfurter via proxy, cache diário); o CSP do front bloqueia a chamada direta.
+- **Banco local:** rascunhos "Sem título" de teste, ORC-001 na organização, convite do admin para o app.
+
 ## Prioridade baixa
 
 - O contador "12/22" está dentro do `h2` "Mais recentes" (`src/app/feed/page.tsx`). Tirar do título ou dar um `aria-label`.

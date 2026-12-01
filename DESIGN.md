@@ -202,11 +202,13 @@ Full-width pages on a modular grid, not a centered max-width column. The feed is
 Flat by default. Structure comes from ink borders, 1px rules and paper tone changes, not from shadows. Two depth moves exist. On hover, rectangular interactive elements may lift with the stepped "shadow pop": eight stacked 1px hard shadows in the current color plus an 8px translate, like a block lifted off the page. Feed cards use it only on square models (`data-hover="pop"`): on chamfered and pill silhouettes the extrusion pixelates. Floating layers (popovers, dropdowns, dialogs, command menu) may use a soft blurred shadow plus a faint ink ring so they read as above the page.
 
 ### Shadow Vocabulary
-- **Shadow pop** (`.shadow-pop-bl/br/tl/tr`: eight stacked 1px hard shadows in `currentColor` plus an 8px translate, 0.3s): hover lift for rectangular interactive elements only.
+- **Shadow pop** (`.shadow-pop-bl/br/tl/tr`: eight stacked 1px hard shadows in `currentColor` plus an 8px translate, 0.3s): hover lift for rectangular interactive elements.
+- **Static shadow pop** (`.shadow-pop-bl-static`: the same eight steps and translate, no animation; color from `--shadow-pop-color`, usually `var(--foreground)`): the extruded ink slab on tool cards at rest. Used in Faturas on form panels (`Panel`), number strips and list cards. It reads as part of the object, a printed block, not as depth.
+- **Chamfer pop** (`ChamferPop`, `src/components/ui/chamfer-pop.tsx`; see `docs/CHAMFER-POP.md`): the shadow pop for chamfered and fillet shapes, where `box-shadow` is clipped. `extrude` (default) stacks 1px `drop-shadow`s; `layer` puts an inset silhouette behind.
 - **Overlay ring** (`ring-1 ring-foreground/10` with `shadow-md`/`shadow-lg`): popovers, menus, dialogs.
 
 ### Named Rules
-**The Flat-At-Rest Rule.** Nothing on the page casts a shadow at rest. Hard shadows answer hover; soft shadows belong only to layers floating above the page.
+**The Flat-At-Rest Rule.** Nothing on the page casts a shadow at rest. Hard shadows answer hover; soft shadows belong only to layers floating above the page. **Exception: shadow pop.** The stepped ink extrusion (static shadow pop, chamfer pop) is not a shadow in this sense: it may sit on resting cards. Keep it solid, ink-colored and stepped, never blurred or tinted, and don't stack it on cards nested inside a popped card.
 
 ## Shapes
 
@@ -309,7 +311,7 @@ The editor and published document render as a sheet of paper: author-chosen font
 ### Don't:
 - **Don't** fade text with alpha on saturated surfaces; `text-dark/70` on mid-tone solids fails AA. Secondary text on pale washes uses `text-foreground/75` at minimum.
 - **Don't** give every card the same corner or chamfer; the user rejected uniform chamfers as "too standardized".
-- **Don't** cast shadows on resting surfaces or use soft shadows on in-page cards.
+- **Don't** cast shadows on resting surfaces or use soft shadows on in-page cards (the stepped shadow pop is the one exception, see Flat-At-Rest).
 - **Don't** put white text on yellow, orange, magenta or sky solids.
 - **Don't** color the chrome (navbar, forms, menus) with brand or type inks.
 - **Don't** center pages in a narrow max-width column outside of reading text.

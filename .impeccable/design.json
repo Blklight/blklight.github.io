@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-18T21:55:04.912897+00:00",
+  "generatedAt": "2026-12-01T13:31:00.112581+00:00",
   "title": "Design System: Blklight",
   "extensions": {
     "colorMeta": {
@@ -294,13 +294,23 @@
     "shadows": [
       {
         "name": "shadow-pop",
-        "value": "-1px 1px … -8px 8px currentColor (8 stacked) + translate(8px,-8px)",
-        "purpose": "Hover lift for rectangular interactive elements; not on feed cards."
+        "value": "`.shadow-pop-bl/br/tl/tr`: eight stacked 1px hard shadows in `currentColor` plus an 8px translate, 0.3s",
+        "purpose": "hover lift for rectangular interactive elements."
       },
       {
-        "name": "overlay",
-        "value": "0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent), 0 10px 15px -3px rgb(0 0 0 / 0.1)",
-        "purpose": "Popovers, menus, dialogs floating above the page."
+        "name": "static-shadow-pop",
+        "value": "`.shadow-pop-bl-static`: the same eight steps and translate, no animation; color from `--shadow-pop-color`, usually `var(--foreground)`",
+        "purpose": "the extruded ink slab on tool cards at rest. Used in Faturas on form panels (`Panel`), number strips and list cards. It reads as part of the object, a printed block, not as depth."
+      },
+      {
+        "name": "chamfer-pop",
+        "value": "`ChamferPop`, `src/components/ui/chamfer-pop.tsx`; see `docs/CHAMFER-POP.md`",
+        "purpose": "the shadow pop for chamfered and fillet shapes, where `box-shadow` is clipped. `extrude` (default) stacks 1px `drop-shadow`s; `layer` puts an inset silhouette behind."
+      },
+      {
+        "name": "overlay-ring",
+        "value": "`ring-1 ring-foreground/10` with `shadow-md`/`shadow-lg`",
+        "purpose": "popovers, menus, dialogs."
       }
     ],
     "motion": [
@@ -374,6 +384,14 @@
       "description": "One card model: chamfered corner, surface wash, type tab, stepped shadow pop on hover.",
       "html": "<a class=\"ds-card\" href=\"#\"><span class=\"ds-tab ds-tab-tutorial\">Tutorial</span><h3 class=\"ds-card-title\">Grid modular com CSS</h3><p class=\"ds-card-meta\">feed_ana · 12 nov</p></a>",
       "css": ".ds-card{display:flex;flex-direction:column;gap:12px;width:280px;padding:16px;background:var(--color-blklight-50);color:var(--color-dark);text-decoration:none;border:1px solid var(--foreground);clip-path:polygon(16px 0,100% 0,100% 100%,0 100%,0 16px);font-family:var(--font-mono),'JetBrains Mono',monospace;transition:transform .3s}.ds-card .ds-tab{align-self:flex-start;padding:4px 8px;font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;background:var(--color-orange-400)}.ds-card-title{margin:0;font-size:20px;font-weight:700;letter-spacing:-0.025em}.ds-card-meta{margin:0;font-size:12px;color:var(--color-grey-darker)}.ds-card:hover{transform:translate(8px,-8px);box-shadow:-1px 1px var(--foreground), -2px 2px var(--foreground), -3px 3px var(--foreground), -4px 4px var(--foreground), -5px 5px var(--foreground), -6px 6px var(--foreground), -7px 7px var(--foreground), -8px 8px var(--foreground)}.ds-card:focus-visible{outline:2px solid var(--foreground);outline-offset:2px}"
+    },
+    {
+      "name": "Tool Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Bordered form card with the static shadow pop and a numbered ink tag centered on its top border (Faturas).",
+      "html": "<section class=\"ds-panel\"><h2 class=\"ds-panel-tag\"><span>01</span>CLIENTE E PROJETO</h2><p>Campos do formulário.</p></section>",
+      "css": ".ds-panel{position:relative;margin:12px 8px 0 0;padding:28px 20px 16px;border:1px solid var(--foreground);background:var(--background);color:var(--foreground);box-shadow:-1px 1px var(--foreground),-2px 2px var(--foreground),-3px 3px var(--foreground),-4px 4px var(--foreground),-5px 5px var(--foreground),-6px 6px var(--foreground),-7px 7px var(--foreground),-8px 8px var(--foreground);transform:translate(8px,-8px);font-family:\"JetBrains Mono\",monospace}.ds-panel-tag{position:absolute;top:0;left:16px;transform:translateY(-50%);display:flex;gap:8px;margin:0;padding:4px 8px;background:var(--foreground);color:var(--background);font-size:12px;line-height:1;text-transform:uppercase;letter-spacing:.05em;border-radius:2px}.ds-panel-tag span{opacity:.6}"
     }
   ],
   "narrative": {
@@ -414,7 +432,7 @@
       },
       {
         "name": "The Flat-At-Rest Rule",
-        "body": "Nothing on the page casts a shadow at rest. Hard shadows answer hover; soft shadows belong only to layers floating above the page.",
+        "body": "Nothing on the page casts a shadow at rest. Hard shadows answer hover; soft shadows belong only to layers floating above the page. **Exception: shadow pop.** The stepped ink extrusion (static shadow pop, chamfer pop) is not a shadow in this sense: it may sit on resting cards. Keep it solid, ink-colored and stepped, never blurred or tinted, and don't stack it on cards nested inside a popped card.",
         "section": "elevation"
       },
       {
@@ -435,7 +453,7 @@
     "donts": [
       "**Don't** fade text with alpha on saturated surfaces; `text-dark/70` on mid-tone solids fails AA. Secondary text on pale washes uses `text-foreground/75` at minimum.",
       "**Don't** give every card the same corner or chamfer; the user rejected uniform chamfers as \"too standardized\".",
-      "**Don't** cast shadows on resting surfaces or use soft shadows on in-page cards.",
+      "**Don't** cast shadows on resting surfaces or use soft shadows on in-page cards (the stepped shadow pop is the one exception, see Flat-At-Rest).",
       "**Don't** put white text on yellow, orange, magenta or sky solids.",
       "**Don't** color the chrome (navbar, forms, menus) with brand or type inks.",
       "**Don't** center pages in a narrow max-width column outside of reading text.",
