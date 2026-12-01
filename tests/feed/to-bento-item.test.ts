@@ -50,22 +50,15 @@ describe("feed card type", () => {
     expect(["text", "headline"]).toContain(feedCardType(doc()));
   });
 
-  it("never gives two neighbours of the same pool the same model", () => {
-    const docs = Array.from({ length: 40 }, (_, i) => doc({ id: `d-${i}` }));
-    const types = toBentoItems(docs).map((item) => item.type);
-    for (let i = 1; i < types.length; i++)
-      expect(types[i]).not.toBe(types[i - 1]);
-  });
-
-  it("keeps the id-based model unless a neighbour already has it", () => {
-    const docs = Array.from({ length: 40 }, (_, i) => doc({ id: `d-${i}` }));
-    for (const list of [docs, docs.filter((_, i) => i % 3 === 0)]) {
-      const items = toBentoItems(list);
-      items.forEach((it, i) => {
-        const own = feedCardType(it.data);
-        if (it.type !== own) expect(items[i - 1]?.type).toBe(own);
-      });
-    }
+  it("keeps a document's model when the list is filtered", () => {
+    const docs = Array.from({ length: 40 }, (_, i) =>
+      doc({ id: `d-${i}`, coverImageUrl: i % 2 ? "https://x/y.jpg" : null }),
+    );
+    const byId = (list: DocumentCard[]) =>
+      new Map(toBentoItems(list).map((it) => [it.id, it.type]));
+    const all = byId(docs);
+    for (const [id, type] of byId(docs.filter((_, i) => i % 3 === 0)))
+      expect(type).toBe(all.get(id));
   });
 
   it("keeps models stable when a page is appended", () => {

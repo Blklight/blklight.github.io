@@ -44,25 +44,7 @@ export const toBentoItem = (
   data: doc,
 });
 
-/**
- * Whole list, in feed order. Each document keeps its id-based model, so
- * filtering, searching or appending pages doesn't change it. The one exception:
- * when it would repeat the previous card of the same pool, it takes the next
- * model in that pool, so neighbours never look alike.
- */
-export function toBentoItems(
+/** Whole list, in feed order. Model by id only, so filtering never changes it. */
+export const toBentoItems = (
   docs: DocumentCard[],
-): BentoItem<FeedCardType, DocumentCard>[] {
-  const last = new Map<FeedCardType[], FeedCardType>();
-  return docs.map((doc) => {
-    let type = feedCardType(doc);
-    const pool =
-      type === "paper" ? null : doc.coverImageUrl ? WITH_COVER : PLAIN;
-    if (pool) {
-      if (last.get(pool) === type)
-        type = pool[(pool.indexOf(type) + 1) % pool.length];
-      last.set(pool, type);
-    }
-    return { id: doc.id, type, data: doc };
-  });
-}
+): BentoItem<FeedCardType, DocumentCard>[] => docs.map(toBentoItem);
