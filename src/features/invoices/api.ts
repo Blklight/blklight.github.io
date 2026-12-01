@@ -35,6 +35,7 @@ export const EMPTY_BRAND: BrandProfile = {
   currency: "BRL",
   paperTexture: "none",
   showComplexity: false,
+  showContingency: false,
 };
 
 /** Domain error codes the API returns in `error.code` (see invoices.service.ts). */

@@ -8,7 +8,7 @@ import {
   isOverdue,
   toDocumentView,
 } from "@/features/invoices/rules";
-import type { Invoice } from "@/features/invoices/types";
+import type { BrandProfile, Invoice } from "@/features/invoices/types";
 
 /** An invoice of R$576 (8h medium × R$50 = 480, +20%), sent and due on 2026-12-01. */
 const invoice = (patch: Partial<Invoice> = {}): Invoice => ({
@@ -139,11 +139,20 @@ describe("helpers", () => {
     });
     const t = (k: string, v?: Record<string, string | number>) =>
       v ? `${k}(${Object.values(v).join(",")})` : k;
+    // Contingency shown (brand opt-in): 480 − 48 = 432; +20% = 518,40; +5% ISS = 25,92 → 544,32
+    const shown = toPlainText(
+      toDocumentView(inv, { showContingency: true } as BrandProfile, null),
+      t,
+    );
+    expect(shown).toContain("- Backend: 9,6h × R$ 50,00 = R$ 480,00");
+    expect(shown).toContain("discount: − R$ 48,00");
+    expect(shown).toContain("ISS (5%): + R$ 25,92");
+    expect(shown).toContain("total: R$ 544,32");
+    // Private (default): the 20% folds into the price; same total, no contingency line.
     const text = toPlainText(toDocumentView(inv, null, null), t);
-    expect(text).toContain("- Backend: 9,6h × R$ 50,00 = R$ 480,00");
-    // 480 − 48 = 432; +20% = 518,40; +5% ISS = 25,92 → 544,32
-    expect(text).toContain("discount: − R$ 48,00");
-    expect(text).toContain("ISS (5%): + R$ 25,92");
+    expect(text).toContain("- Backend: 9,6h × R$ 60,00 = R$ 576,00");
+    expect(text).toContain("discount: − R$ 57,60");
+    expect(text).not.toContain("contingency");
     expect(text).toContain("total: R$ 544,32");
     expect(text).toContain("terms:\n50/50");
   });

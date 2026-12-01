@@ -383,6 +383,32 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
                   </Field>
                 )}
               />
+              <Controller
+                control={form.control}
+                name="showContingency"
+                render={({ field }) => (
+                  <Field
+                    orientation="horizontal"
+                    className="items-center gap-3"
+                  >
+                    <Switch
+                      id="b-showContingency"
+                      // Base UI's Switch ignores the disabled fieldset around it.
+                      disabled={!canManage}
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                    <div className="flex items-center gap-1">
+                      <FieldLabel htmlFor="b-showContingency">
+                        {t("showContingency")}
+                      </FieldLabel>
+                      <InfoHint label={t("showContingency")}>
+                        {t("showContingencyHelp")}
+                      </InfoHint>
+                    </div>
+                  </Field>
+                )}
+              />
             </Panel>
           </fieldset>
         </form>

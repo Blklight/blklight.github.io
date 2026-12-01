@@ -1057,7 +1057,10 @@
       "pixHelp": "Escaneie o QR no app do banco ou use o código abaixo (PIX copia e cola).",
       "pixQrAlt": "QR Code PIX",
       "approvedBy": "Aprovado por {name} em {date}",
-      "acceptedContract": "aceitou o contrato “{title}”"
+      "acceptedContract": "aceitou o contrato “{title}”",
+      "statusPaid": "Fatura paga",
+      "statusVoid": "Fatura cancelada · nada a pagar",
+      "statusOverdue": "Vencida há {days, plural, one {# dia} other {# dias}}"
     },
     "status": {
       "draft": "Rascunho",
@@ -1168,7 +1171,8 @@
       "sent": "Link gerado. O documento foi travado.",
       "blocker": {
         "client": "Escolha um cliente para gerar o link.",
-        "items": "Adicione ao menos um item para gerar o link."
+        "items": "Adicione ao menos um item para gerar o link.",
+        "brand": "Preencha o nome da marca (em Marca) para gerar o link."
       },
       "viewDocument": "Ver documento",
       "createError": "Não foi possível criar o documento.",
@@ -1295,7 +1299,9 @@
       "defaultTerms": "Termos padrão",
       "onlyManagers": "Só donos e admins da organização editam a marca.",
       "showComplexity": "Mostrar o ajuste de complexidade ao cliente",
-      "showComplexityHelp": "Liga a linha “10h estimadas × 1,2 (complexidade)” no documento do cliente. Desligado, ele vê só as horas finais, o valor por hora e o total."
+      "showComplexityHelp": "Liga a linha “10h estimadas × 1,2 (complexidade)” no documento do cliente. Desligado, ele vê só as horas finais, o valor por hora e o total.",
+      "showContingency": "Mostrar a contingência ao cliente",
+      "showContingencyHelp": "Liga a linha “Contingência (20%)” no documento. Desligado, a reserva entra no preço dos itens e o total é o mesmo."
     },
     "public": {
       "notFound": "O link pode ter sido desativado ou trocado por um novo, ou foi digitado errado.",

@@ -1,5 +1,5 @@
-import { COMPLEXITY_MULTIPLIER, itemTotals } from "./calc";
-import { toCalcItem, totalsOf } from "./rules";
+import { COMPLEXITY_MULTIPLIER } from "./calc";
+import { clientLines } from "./client-lines";
 import type { PublicInvoice } from "./types";
 
 export function formatCurrency(
@@ -60,7 +60,7 @@ export function toPlainText(
   locale = "pt-BR",
 ): string {
   const money = (c: number) => formatCurrency(c, view.currency, locale);
-  const totals = totalsOf(view);
+  const totals = clientLines(view);
   const lines = [
     `${t(view.kind)} #${view.number} · ${view.projectName}`,
     view.brand?.businessName,
@@ -71,8 +71,7 @@ export function toPlainText(
       `${t("validUntil")}: ${formatDate(view.validUntil, locale)}`,
     view.description,
     "",
-    ...view.items.map((item) => {
-      const { costCents } = itemTotals(toCalcItem(item));
+    ...totals.lines.map(({ item, unitCents, amountCents }) => {
       const qty =
         item.type === "hourly"
           ? formatHours(
@@ -80,10 +79,10 @@ export function toPlainText(
               locale,
             )
           : `${item.quantity}×`;
-      return `- ${item.name}: ${qty} × ${money(item.unitPriceCents)} = ${money(costCents)}`;
+      return `- ${item.name}: ${qty} × ${money(unitCents)} = ${money(amountCents)}`;
     }),
     "",
-    `${t("subtotal")}: ${money(totals.baseCents)}`,
+    `${t("subtotal")}: ${money(totals.subtotalCents)}`,
     totals.discountCents > 0 &&
       `${t("discount")}: − ${money(totals.discountCents)}`,
     totals.contingencyCents > 0 &&

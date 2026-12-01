@@ -230,7 +230,9 @@ function InvoiceEditor({
     : invoice;
   const client = clients.find((c) => c.id === liveInvoice.clientId) ?? null;
   const view = toDocumentView(liveInvoice, brand, client);
-  const blocker = sendBlocker(liveInvoice);
+  // The API only needs client and items; the brand name keeps "SUA MARCA" off the client's copy.
+  const blocker =
+    sendBlocker(liveInvoice) ?? (brand.businessName.trim() ? null : "brand");
   const publicUrl = invoice.publicToken
     ? `${window.location.origin}/f/${invoice.publicToken}`
     : null;

@@ -44,6 +44,7 @@ const brand: BrandProfile = {
   currency: "BRL",
   paperTexture: "none",
   showComplexity: false,
+  showContingency: false,
 };
 
 const invoice = (patch: Partial<Invoice>): Invoice => ({

@@ -10,6 +10,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
@@ -428,7 +429,8 @@ function InvoiceRow({
     api.setInvoiceStatus(invoice.id, "paid"),
   );
   const canManage = useCanManage(invoice.owner);
-  const [confirmPaid, setConfirmPaid] = useState(false);
+  const [confirm, setConfirm] = useState<"paid" | "delete" | null>(null);
+  const remove = useInvoiceMutation(() => api.deleteInvoice(invoice.id));
   const href = `/faturas/${invoice.id}`;
   const dueText =
     dueLabel ??
@@ -547,19 +549,31 @@ function InvoiceRow({
             </DropdownMenuItem>
           )}
           {canSetStatus(invoice, "paid") && canManage && (
-            <DropdownMenuItem onClick={() => setConfirmPaid(true)}>
+            <DropdownMenuItem onClick={() => setConfirm("paid")}>
               {tEditor("markPaid")}
             </DropdownMenuItem>
+          )}
+          {/* Drafts can be thrown away from the list, without opening them. */}
+          {invoice.status === "draft" && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={() => setConfirm("delete")}
+              >
+                {tEditor("delete")}
+              </DropdownMenuItem>
+            </>
           )}
         </DropdownMenuContent>
       </DropdownMenu>
       <ConfirmDialog
-        kind={confirmPaid ? "paid" : null}
-        pending={markPaid.isPending}
-        onClose={() => setConfirmPaid(false)}
-        onConfirm={() =>
-          markPaid.mutate(undefined, {
-            onSuccess: () => setConfirmPaid(false),
+        kind={confirm}
+        pending={markPaid.isPending || remove.isPending}
+        onClose={() => setConfirm(null)}
+        onConfirm={(kind) =>
+          (kind === "delete" ? remove : markPaid).mutate(undefined, {
+            onSuccess: () => setConfirm(null),
             onError,
           })
         }

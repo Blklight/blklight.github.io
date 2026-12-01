@@ -11,9 +11,11 @@ import {
 } from "@/features/documents/design/defaults";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import { derivePaperDesign } from "@/features/documents/document-read";
-import { COMPLEXITY_MULTIPLIER, itemTotals } from "../calc";
+import { cn } from "@/lib/utils";
+import { COMPLEXITY_MULTIPLIER } from "../calc";
+import { clientLines } from "../client-lines";
 import { formatCurrency, formatDate, formatHours } from "../format";
-import { toCalcItem, totalsOf } from "../rules";
+import { daysUntil, totalsOf } from "../rules";
 import type { PublicInvoice } from "../types";
 import { PixBlock } from "./pix-block";
 import { useDocumentCode } from "./status-badge";
@@ -36,7 +38,17 @@ export function InvoiceDocument({ view }: { view: PublicInvoice }) {
       ? formatHours(item.hours * COMPLEXITY_MULTIPLIER[item.complexity], locale)
       : item.quantity;
   const totals = totalsOf(view);
+  // Money as the client sees it (private contingency folded into the items).
+  const shown = clientLines(view);
   const openAmount = Math.max(0, totals.totalCents - view.paidCents);
+  const settled = view.status === "paid" || view.status === "void";
+  const overdueDays =
+    view.kind === "invoice" &&
+    view.status === "sent" &&
+    view.dueDate &&
+    openAmount > 0
+      ? -daysUntil(view.dueDate)
+      : 0;
   const { brand, client } = view;
   const code = documentCode(view.kind, view.number);
   const { paperTexture, textureStyle } = derivePaperDesign({
@@ -109,6 +121,23 @@ export function InvoiceDocument({ view }: { view: PublicInvoice }) {
         <h1 className="mt-1 mb-3 font-sans text-3xl font-bold tracking-tight">
           {view.projectName || t("untitled")}
         </h1>
+        {/* Payment state, also on the printed copy: paid works as a receipt. */}
+        {(settled || overdueDays > 0) && (
+          <p
+            className={cn(
+              "mb-4 self-start border-2 px-2 py-1 font-mono text-sm font-bold uppercase tracking-wider",
+              view.status === "paid"
+                ? "border-current"
+                : "border-crimson-600 text-crimson-600 dark:border-crimson-400 dark:text-crimson-400",
+            )}
+          >
+            {view.status === "paid"
+              ? t("statusPaid")
+              : view.status === "void"
+                ? t("statusVoid")
+                : t("statusOverdue", { days: overdueDays })}
+          </p>
+        )}
         {view.description && (
           <p className="mb-4 whitespace-pre-line text-muted-foreground">
             {view.description}
@@ -200,12 +229,12 @@ export function InvoiceDocument({ view }: { view: PublicInvoice }) {
                   </td>
                 </tr>
               )}
-              {view.items.map((item) => (
+              {shown.lines.map(({ item, unitCents, amountCents }) => (
                 <tr key={item.id} className="align-top">
                   <td className="py-2.5 pr-3">
                     {item.name}
                     <span className="block font-mono text-xs text-muted-foreground @md:hidden">
-                      {qtyOf(item)} × {money(item.unitPriceCents)}
+                      {qtyOf(item)} × {money(unitCents)}
                     </span>
                     {item.type === "hourly" &&
                       item.complexity !== "low" &&
@@ -224,10 +253,10 @@ export function InvoiceDocument({ view }: { view: PublicInvoice }) {
                     {qtyOf(item)}
                   </td>
                   <td className="hidden py-2.5 pl-2 text-right font-mono @md:table-cell">
-                    {money(item.unitPriceCents)}
+                    {money(unitCents)}
                   </td>
                   <td className="whitespace-nowrap py-2.5 pl-2 text-right font-mono">
-                    {money(itemTotals(toCalcItem(item)).costCents)}
+                    {money(amountCents)}
                   </td>
                 </tr>
               ))}
@@ -236,21 +265,21 @@ export function InvoiceDocument({ view }: { view: PublicInvoice }) {
         </div>
 
         <dl className="mt-4 ml-auto flex w-full max-w-72 flex-col gap-1 border-t-2 border-foreground pt-3 text-sm">
-          <Line label={t("subtotal")} value={money(totals.baseCents)} />
-          {totals.discountCents > 0 && (
+          <Line label={t("subtotal")} value={money(shown.subtotalCents)} />
+          {shown.discountCents > 0 && (
             <Line
               label={
                 view.discountType === "percent"
                   ? t("discountPct", { pct: view.discountValue })
                   : t("discount")
               }
-              value={`− ${money(totals.discountCents)}`}
+              value={`− ${money(shown.discountCents)}`}
             />
           )}
-          {totals.contingencyCents > 0 && (
+          {shown.contingencyCents > 0 && (
             <Line
               label={t("contingency", { pct: view.contingencyPct })}
-              value={money(totals.contingencyCents)}
+              value={money(shown.contingencyCents)}
             />
           )}
           {totals.taxCents > 0 && (
@@ -305,18 +334,21 @@ export function InvoiceDocument({ view }: { view: PublicInvoice }) {
           </section>
         )}
 
-        {view.kind === "invoice" && brand?.pixKey && openAmount > 0 && (
-          <section className="mt-8 break-inside-avoid">
-            <PixBlock
-              pixKey={brand.pixKey}
-              name={brand.businessName || t("yourBrand")}
-              city={brand.pixCity}
-              amountCents={openAmount}
-              txid={code}
-              label={t("pixTitle", { amount: money(openAmount) })}
-            />
-          </section>
-        )}
+        {view.kind === "invoice" &&
+          !settled &&
+          brand?.pixKey &&
+          openAmount > 0 && (
+            <section className="mt-8 break-inside-avoid">
+              <PixBlock
+                pixKey={brand.pixKey}
+                name={brand.businessName || t("yourBrand")}
+                city={brand.pixCity}
+                amountCents={openAmount}
+                txid={code}
+                label={t("pixTitle", { amount: money(openAmount) })}
+              />
+            </section>
+          )}
 
         {view.approval && (
           <p className="mt-8 border-l-2 border-foreground pl-3 text-xs">

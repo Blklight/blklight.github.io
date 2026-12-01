@@ -1057,7 +1057,10 @@
       "pixHelp": "Scan the QR in a Brazilian bank app or use the code below (PIX copy and paste).",
       "pixQrAlt": "PIX QR code",
       "approvedBy": "Approved by {name} on {date}",
-      "acceptedContract": "accepted the contract “{title}”"
+      "acceptedContract": "accepted the contract “{title}”",
+      "statusPaid": "Invoice paid",
+      "statusVoid": "Invoice void · nothing to pay",
+      "statusOverdue": "Overdue by {days, plural, one {# day} other {# days}}"
     },
     "status": {
       "draft": "Draft",
@@ -1168,7 +1171,8 @@
       "sent": "Link created. The document is now locked.",
       "blocker": {
         "client": "Pick a client to create the link.",
-        "items": "Add at least one item to create the link."
+        "items": "Add at least one item to create the link.",
+        "brand": "Fill in the brand name (in Brand) to create the link."
       },
       "viewDocument": "View document",
       "createError": "Could not create the document.",
@@ -1295,7 +1299,9 @@
       "defaultTerms": "Default terms",
       "onlyManagers": "Only organization owners and admins edit the brand.",
       "showComplexity": "Show the complexity adjustment to the client",
-      "showComplexityHelp": "Turns on the “10h estimated × 1.2 (complexity)” line on the client’s document. Off, they see only the final hours, the hourly rate and the total."
+      "showComplexityHelp": "Turns on the “10h estimated × 1.2 (complexity)” line on the client’s document. Off, they see only the final hours, the hourly rate and the total.",
+      "showContingency": "Show the contingency to the client",
+      "showContingencyHelp": "Turns on the “Contingency (20%)” line on the document. Off, the reserve goes into the item prices and the total is the same."
     },
     "public": {
       "notFound": "The link may have been turned off or replaced by a new one, or it was mistyped.",

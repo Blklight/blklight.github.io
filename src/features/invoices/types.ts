@@ -50,6 +50,8 @@ export interface BrandProfile {
   paperTexture: PaperTextureType;
   /** Show "10h estimated × 1.2 (complexity)" on the client's document; off keeps the markup private. */
   showComplexity: boolean;
+  /** Show contingency as its own line; off folds it into the item prices (client-lines.ts). */
+  showContingency: boolean;
 }
 
 export interface Client {

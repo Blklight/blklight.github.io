@@ -115,6 +115,7 @@ export const brandSchema = z.object({
   currency,
   paperTexture: z.enum(PAPER_TEXTURES),
   showComplexity: z.boolean(),
+  showContingency: z.boolean(),
 });
 
 const isoDay = z

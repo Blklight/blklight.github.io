@@ -1057,7 +1057,10 @@
       "pixHelp": "Escanea el QR en una app bancaria brasileña o usa el código (PIX copia y pega).",
       "pixQrAlt": "Código QR PIX",
       "approvedBy": "Aprobado por {name} el {date}",
-      "acceptedContract": "aceptó el contrato “{title}”"
+      "acceptedContract": "aceptó el contrato “{title}”",
+      "statusPaid": "Factura pagada",
+      "statusVoid": "Factura anulada · nada que pagar",
+      "statusOverdue": "Vencida hace {days, plural, one {# día} other {# días}}"
     },
     "status": {
       "draft": "Borrador",
@@ -1168,7 +1171,8 @@
       "sent": "Enlace generado. El documento quedó bloqueado.",
       "blocker": {
         "client": "Elige un cliente para generar el enlace.",
-        "items": "Agrega al menos un ítem para generar el enlace."
+        "items": "Agrega al menos un ítem para generar el enlace.",
+        "brand": "Completa el nombre de la marca (en Marca) para generar el enlace."
       },
       "viewDocument": "Ver documento",
       "createError": "No se pudo crear el documento.",
@@ -1295,7 +1299,9 @@
       "defaultTerms": "Términos por defecto",
       "onlyManagers": "Solo dueños y admins de la organización editan la marca.",
       "showComplexity": "Mostrar el ajuste de complejidad al cliente",
-      "showComplexityHelp": "Activa la línea “10h estimadas × 1,2 (complejidad)” en el documento del cliente. Desactivado, ve solo las horas finales, el valor por hora y el total."
+      "showComplexityHelp": "Activa la línea “10h estimadas × 1,2 (complejidad)” en el documento del cliente. Desactivado, ve solo las horas finales, el valor por hora y el total.",
+      "showContingency": "Mostrar la contingencia al cliente",
+      "showContingencyHelp": "Activa la línea “Contingencia (20%)” en el documento. Desactivado, la reserva entra en el precio de los ítems y el total es el mismo."
     },
     "public": {
       "notFound": "El enlace pudo haberse desactivado o reemplazado por uno nuevo, o se escribió mal.",
