@@ -108,7 +108,7 @@ function Clients() {
   const [status, announce] = useActionStatus();
 
   return (
-    <main className="px-4 py-10 md:px-8">
+    <div className="px-4 py-10 md:px-8">
       <PageHeader
         eyebrow={
           <Link href="/faturas" className="hover:underline underline-offset-4">
@@ -264,7 +264,7 @@ function Clients() {
           </div>
         </section>
       </div>
-    </main>
+    </div>
   );
 }
 

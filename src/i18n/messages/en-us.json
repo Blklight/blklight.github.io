@@ -598,7 +598,7 @@
     },
     "invoices": {
       "tagline": "Work",
-      "description": "Branded quotes and invoices, clients and pending payments.",
+      "description": "Branded quotes and invoices.",
       "feature1": "Hourly or fixed-price quotes",
       "feature2": "Client approval link",
       "feature3": "Payments, PIX and due dates",

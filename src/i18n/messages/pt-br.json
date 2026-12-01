@@ -598,7 +598,7 @@
     },
     "invoices": {
       "tagline": "Trabalho",
-      "description": "Orçamentos e faturas com a sua marca, clientes e pagamentos pendentes.",
+      "description": "Orçamentos e faturas com a sua marca.",
       "feature1": "Orçamento por hora ou valor fixo",
       "feature2": "Link para o cliente aprovar",
       "feature3": "Pagamentos, PIX e vencimentos",

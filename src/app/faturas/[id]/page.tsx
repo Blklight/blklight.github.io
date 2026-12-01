@@ -87,16 +87,16 @@ function InvoiceEditorLoader() {
 
   if (invoice.isError) {
     return (
-      <main className="px-4 py-10 md:px-8">
+      <div className="px-4 py-10 md:px-8">
         <p>{t("notFound")}</p>
         <Link href="/faturas" className="underline">
           {t("back")}
         </Link>
-      </main>
+      </div>
     );
   }
   if (!invoice.data || !brand.data || !clients.data) {
-    return <main className="px-4 py-10 md:px-8">{t("loading")}</main>;
+    return <div className="px-4 py-10 md:px-8">{t("loading")}</div>;
   }
   // Keyed by id: the form is seeded once; refetches after autosave must not reset what is being typed.
   return (
@@ -133,7 +133,7 @@ const draftOf = (i: Invoice): InvoiceDraftValues => ({
 
 /** Prints only the document on an A4 sheet. */
 const PRINT_A4 =
-  "@media print { @page { size: A4; margin: 0; } html, body, .main-background { background: #fff !important; } .main-background { padding: 0 !important; min-height: 0 !important; } [data-sonner-toaster] { display: none; } }";
+  "@media print { @page { size: A4; margin: 0; } html { background: #fff !important; } body, .main-background { background: transparent !important; } .main-background { padding: 0 !important; min-height: 0 !important; } [data-sonner-toaster] { display: none; } }";
 
 type SaveState = "saved" | "pending" | "saving" | "invalid" | "error";
 
@@ -321,7 +321,7 @@ function InvoiceEditor({
   const outline = cn(buttonVariants({ variant: "outline" }), CTA, "h-10");
 
   return (
-    <main
+    <div
       className={cn(
         "px-4 py-10 md:px-8 print:p-0",
         editable && "pb-24 xl:pb-10",
@@ -497,6 +497,6 @@ function InvoiceEditor({
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

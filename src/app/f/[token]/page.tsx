@@ -252,14 +252,14 @@ function Paper({ children }: { children: React.ReactNode }) {
         texture="grid"
         className="mix-blend-overlay print:hidden"
       />
-      <main className="relative z-10 mx-auto flex max-w-[42rem] flex-col gap-4 px-4 py-12 print:max-w-none print:p-0">
+      <div className="relative z-10 mx-auto flex max-w-[42rem] flex-col gap-4 px-4 py-12 print:max-w-none print:p-0">
         <style>
           {
-            "@media print { @page { size: A4; margin: 0; } html, body, .main-background { background: #fff !important; } .main-background { padding: 0 !important; min-height: 0 !important; } [data-sonner-toaster] { display: none; } }"
+            "@media print { @page { size: A4; margin: 0; } html { background: #fff !important; } body, .main-background { background: transparent !important; } .main-background { padding: 0 !important; min-height: 0 !important; } [data-sonner-toaster] { display: none; } }"
           }
         </style>
         {children}
-      </main>
+      </div>
     </section>
   );
 }

@@ -598,7 +598,7 @@
     },
     "invoices": {
       "tagline": "Trabajo",
-      "description": "Presupuestos y facturas con tu marca, clientes y pagos pendientes.",
+      "description": "Presupuestos y facturas con tu marca.",
       "feature1": "Presupuesto por hora o precio fijo",
       "feature2": "Enlace para que el cliente apruebe",
       "feature3": "Pagos, PIX y vencimientos",

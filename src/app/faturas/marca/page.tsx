@@ -70,7 +70,7 @@ function BrandLoader() {
   const owner = useInvoiceOwnerStore((s) => s.owner);
   const brand = useBrand(owner);
   if (!brand.data)
-    return <main className="px-4 py-10 md:px-8">{t("loading")}</main>;
+    return <div className="px-4 py-10 md:px-8">{t("loading")}</div>;
   return <BrandForm key={owner} owner={owner} brand={brand.data} />;
 }
 
@@ -147,7 +147,7 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
   );
 
   return (
-    <main className="px-4 py-10 md:px-8">
+    <div className="px-4 py-10 md:px-8">
       <PageHeader
         eyebrow={
           <Link href="/faturas" className="hover:underline underline-offset-4">
@@ -367,6 +367,8 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
                   >
                     <Switch
                       id="b-showComplexity"
+                      // Base UI's Switch ignores the disabled fieldset around it.
+                      disabled={!canManage}
                       checked={field.value}
                       onCheckedChange={field.onChange}
                     />
@@ -393,6 +395,6 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
           </div>
         </aside>
       </div>
-    </main>
+    </div>
   );
 }
