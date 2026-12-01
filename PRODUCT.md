@@ -59,7 +59,7 @@ Referências do benchmark do TCC: Medium (escrita; fraqueza: paywall), Behance (
 
 - TCC completo: `docs/TCC - All New Blklight - Julian Silva da Cunha.md` (benchmark, SWOT, MoSCoW, sitemap, wireframes, guia de estilos, resultado SUS).
 - Resultado SUS: 5 participantes (3 devs, 2 sem vínculo com tecnologia), média 85,5, faixa 77,5 a 95,0. Amostra pequena; não citar como prova de mercado.
-- Estado de UX/UI: `docs/UX-UI-STATUS.md`. Seed de feed de desenvolvimento: `bun run dev:seed-feed`.
+- Pendências abertas: `docs/PENDENCIAS.md` (histórico em `docs/historico/`). Seed de feed de desenvolvimento: `bun run dev:seed-feed`.
 - Não há depoimentos, clientes, números de uso ou preços reais. Não inventar.
 
 ## Product Principles

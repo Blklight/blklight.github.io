@@ -56,7 +56,7 @@ export const BadgeFlip = ({
                 ? "Virar crachá para a frente"
                 : "Virar crachá para o verso"
             }
-            className="relative block size-full cursor-pointer preserve-3d transition-transform duration-500 ease-out outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-foreground motion-reduce:transition-none"
+            className="relative block size-full cursor-pointer preserve-3d transition-transform duration-500 ease-out outline-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-foreground motion-reduce:transition-none"
             style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
           >
             {face(false, front)}

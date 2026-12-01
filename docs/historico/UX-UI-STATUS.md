@@ -1,3 +1,5 @@
+> **Histórico.** O que ainda está aberto foi para `docs/PENDENCIAS.md` em 2026-12-01.
+
 # UX/UI: onde paramos
 
 Data: 2026-11-16. Branch `ux-ui-improvements` (front) e `feat/feed-card-style` (API). O front depende da API: o feed usa o campo `style` dos cards e a regra de tipos expostos.

@@ -88,7 +88,7 @@ export const SimpleFlipCard = ({ app, selected = false, onToggle }: Props) => {
           onClick={locked ? undefined : onToggle}
           onKeyDown={handleKey}
           className={cn(
-            "relative w-full h-full preserve-3d transition-transform duration-500 ease-out rounded-[1.25rem] outline-none focus-visible:outline-3 focus-visible:outline-foreground focus-visible:outline-offset-4 motion-reduce:transition-none",
+            "relative w-full h-full preserve-3d transition-transform duration-500 ease-out rounded-[1.25rem] outline-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-foreground focus-visible:outline-offset-4 motion-reduce:transition-none",
             !locked && "cursor-pointer",
           )}
           style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
@@ -127,7 +127,7 @@ export const SimpleFlipCard = ({ app, selected = false, onToggle }: Props) => {
                 type="button"
                 onClick={flip}
                 onKeyDown={(e) => e.stopPropagation()}
-                className="pointer-events-auto -ml-1 inline-flex items-center gap-1 rounded-xs px-1 py-1 text-sm hover:bg-dark/10 outline-none focus-visible:outline-2 focus-visible:outline-current cursor-pointer"
+                className="pointer-events-auto -ml-1 inline-flex items-center gap-1 rounded-xs px-1 py-1 text-sm hover:bg-dark/10 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-current cursor-pointer"
               >
                 <ChevronLeft aria-hidden className="size-4" />
                 {t("back")}

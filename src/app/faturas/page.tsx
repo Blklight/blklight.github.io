@@ -502,7 +502,7 @@ function InvoiceRow({
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={t("actions")}
-          className="relative z-10 flex size-8 items-center justify-center rounded-xs text-muted-foreground hover:bg-muted/60 hover:text-foreground outline-none focus-visible:outline-2 focus-visible:outline-foreground"
+          className="relative z-10 flex size-8 items-center justify-center rounded-xs text-muted-foreground hover:bg-muted/60 hover:text-foreground outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground"
         >
           <MoreHorizontal className="size-4" />
         </DropdownMenuTrigger>
@@ -595,7 +595,7 @@ function SideList({ title, items }: { title: string; items: Invoice[] }) {
             <li key={i.id}>
               <Link
                 href={`/faturas/${i.id}`}
-                className="group flex items-center gap-3 rounded-xs py-2 outline-none focus-visible:outline-2 focus-visible:outline-foreground"
+                className="group flex items-center gap-3 rounded-xs py-2 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground"
               >
                 <span
                   aria-hidden

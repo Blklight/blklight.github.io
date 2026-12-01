@@ -34,7 +34,7 @@ export const SocialRow = ({ links, onDark = false, className }: Props) => (
           aria-label={LABEL[network]}
           onClick={(e) => e.stopPropagation()}
           onKeyDown={(e) => e.stopPropagation()}
-          className="block rounded-xs p-0.5 opacity-85 transition-opacity hover:opacity-100 outline-none focus-visible:outline-2 focus-visible:outline-current"
+          className="block rounded-xs p-0.5 opacity-85 transition-opacity hover:opacity-100 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-current"
         >
           {/* biome-ignore lint/performance/noImgElement: tiny static SVGs, no optimization to gain */}
           <img

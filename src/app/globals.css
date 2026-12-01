@@ -420,7 +420,12 @@
   html {
     scroll-behavior: smooth;
     scrollbar-width: none;
-    @apply font-mono;
+    scroll-padding-top: 4rem;
+    @apply font-mono lg:scroll-pt-18;
+  }
+
+  html:has([data-sticky-filters]) {
+    @apply lg:scroll-pt-34;
   }
 
   html::-webkit-scrollbar {

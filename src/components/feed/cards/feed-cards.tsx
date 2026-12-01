@@ -104,7 +104,7 @@ export function PaperCard({ data, size }: CardProps) {
           {data.abstract && (
             <p
               className={cn(
-                "mt-3 text-sm leading-relaxed opacity-80",
+                "mt-3 text-sm leading-relaxed",
                 tall(size) ? "line-clamp-8" : "line-clamp-2",
                 design.fontClass,
               )}
@@ -112,12 +112,12 @@ export function PaperCard({ data, size }: CardProps) {
               {data.abstract}
             </p>
           )}
-          {tall(size) && <CardTags doc={data} className="mt-4 opacity-80" />}
+          {tall(size) && <CardTags doc={data} className="mt-4" />}
           <div
             className="mt-auto pt-3 border-t"
             style={{ borderColor: design.paperColors?.border ?? undefined }}
           >
-            <CardMeta doc={data} muted="opacity-70" />
+            <CardMeta doc={data} />
           </div>
         </div>
       </PaperSurface>

@@ -65,3 +65,22 @@ describe("ProfileMenu language", () => {
     useLanguageStore.setState({ language: "pt-br" });
   });
 });
+
+describe("ProfileMenu focus", () => {
+  it("opens on the first shortcut and closes on Tab", async () => {
+    render(
+      <I18nProvider>
+        <ProfileMenu displayName="Marina" onSignOut={vi.fn()} />
+      </I18nProvider>,
+    );
+    const trigger = screen.getByRole("button", { name: /menu da conta/i });
+    await userEvent.click(trigger);
+    const dashboard = await screen.findByRole("menuitem", {
+      name: /dashboard|painel/i,
+    });
+    await waitFor(() => expect(dashboard).toHaveFocus());
+
+    await userEvent.tab();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+});

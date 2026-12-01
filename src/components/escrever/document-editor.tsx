@@ -812,7 +812,7 @@ export function DocumentEditor({
                           SURFACE_TABS.includes(current) ? current : "colors",
                         );
                       }}
-                      className="absolute inset-0 z-0 cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-current"
+                      className="absolute inset-0 z-0 cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-current"
                     />
                   )}
 

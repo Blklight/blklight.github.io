@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type Messages, useTranslations } from "next-intl";
 
 const FOCUS =
-  "rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
+  "rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-foreground";
 
 const stripes = (a: string, b: string, w = 14) =>
   `repeating-linear-gradient(-45deg, var(--color-${a}) 0 ${w}px, var(--color-${b}) ${w}px ${w * 2}px)`;

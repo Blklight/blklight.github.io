@@ -80,7 +80,7 @@ export const ProfileMenu = ({
     if (!open) return;
     const first = () =>
       panelRef.current
-        ?.querySelector<HTMLElement>("[data-pm-item]")
+        ?.querySelector<HTMLElement>("[data-pm-shortcuts] [data-pm-item]")
         ?.focus({ preventScroll: true });
     const id = requestAnimationFrame(first);
     const onDown = (e: PointerEvent) => {
@@ -96,6 +96,12 @@ export const ProfileMenu = ({
   const onPanelKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Escape") {
       e.preventDefault();
+      close();
+      return;
+    }
+    // Menu pattern: Tab leaves the menu. Refocus the trigger and let the
+    // browser's Tab move on from there.
+    if (e.key === "Tab") {
       close();
       return;
     }
@@ -148,7 +154,7 @@ export const ProfileMenu = ({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t("menuOf", { name: displayName })}
-        className="flex h-10 items-center rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-foreground cursor-pointer"
+        className="flex h-10 items-center rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground cursor-pointer"
       >
         {open ? (
           <span className="invisible flex items-center gap-2 px-1.5">
@@ -203,7 +209,7 @@ export const ProfileMenu = ({
               <ThemeSwitch />
               <LanguageSwitch />
 
-              <div className="border-t border-border p-1">
+              <div data-pm-shortcuts className="border-t border-border p-1">
                 <Item icon={<LayoutDashboard />} onSelect={go("/dashboard")}>
                   {t("dashboard")}
                 </Item>
@@ -284,7 +290,7 @@ const ThemeSwitch = () => {
               data-pm-item
               onClick={() => setTheme(value)}
               className={cn(
-                "relative flex size-7 items-center justify-center rounded-[2px] outline-none cursor-pointer focus-visible:outline-2 focus-visible:outline-foreground",
+                "relative flex size-7 items-center justify-center rounded-[2px] outline-none cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground",
                 active
                   ? "text-background"
                   : "text-muted-foreground hover:text-foreground",
