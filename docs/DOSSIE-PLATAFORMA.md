@@ -1,6 +1,6 @@
 # Dossiê e anotações: levar do lab para a plataforma
 
-Registrado em 2026-11-25, na branch `feat/lab-dossie` (PR #29). Ainda **não há plano escrito**: este documento lista o que o plano precisa cobrir. Fazer o plano em fases, com as perguntas resolvidas antes, e só depois mexer na API.
+Registrado em 2026-11-25, na branch `feat/lab-dossie` (PR #29). **Plano escrito em 2026-12-01: `docs/DOSSIE-PLANO.md`** (decisões e fases). Este documento fica como o levantamento original.
 
 ## Onde está hoje
 
