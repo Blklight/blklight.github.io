@@ -164,6 +164,7 @@ function InvoiceEditor({
   const values = useWatch({ control: form.control }) as InvoiceDraftValues;
 
   const [saveState, setSaveState] = useState<SaveState>("saved");
+  const [retry, setRetry] = useState(0);
   // A fresh draft may be invalid (empty project name): safeParse, never throw while rendering.
   const [initialJson] = useState(() => {
     const parsed = invoiceDraftSchema.safeParse(draftOf(invoice));
@@ -176,6 +177,7 @@ function InvoiceEditor({
   const { mutate: saveDraft } = save;
 
   // Autosave: debounce 800 ms, only valid drafts, only when something changed.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: bumping `retry` re-runs a failed save
   useEffect(() => {
     if (!editable) return;
     const parsed = invoiceDraftSchema.safeParse(values);
@@ -200,7 +202,7 @@ function InvoiceEditor({
       });
     }, 800);
     return () => clearTimeout(timer);
-  }, [values, editable, saveDraft]);
+  }, [values, editable, saveDraft, retry]);
 
   const [status, announce] = useActionStatus();
   const onApiError = (e: unknown) =>
@@ -211,7 +213,10 @@ function InvoiceEditor({
 
   const send = useInvoiceMutation(async () => {
     const parsed = invoiceDraftSchema.safeParse(form.getValues());
-    if (!parsed.success) throw new api.InvoiceApiError("NOT_EDITABLE");
+    if (!parsed.success) {
+      void form.trigger();
+      throw new api.InvoiceApiError("INVALID_DRAFT");
+    }
     // Flush the debounced save first so what is sent is what is on screen.
     await api.updateInvoice(invoice.id, parsed.data);
     return api.sendInvoice(invoice.id);
@@ -264,7 +269,15 @@ function InvoiceEditor({
 
   const onConfirm = (kind: ConfirmKind) => {
     const done = { onSuccess: () => setConfirm(null), onError: onApiError };
-    if (kind === "delete") {
+    if (kind === "send") {
+      send.mutate(undefined, {
+        ...done,
+        onSuccess: () => {
+          setConfirm(null);
+          announce(t("sent"));
+        },
+      });
+    } else if (kind === "delete") {
       remove.mutate(undefined, {
         ...done,
         onSuccess: () => router.replace("/faturas"),
@@ -278,17 +291,13 @@ function InvoiceEditor({
   const primary = editable ? (
     <button
       type="button"
+      data-primary
       className={PRIMARY}
       disabled={
         !canManage || !!blocker || saveState === "invalid" || send.isPending
       }
       title={canManage ? undefined : t("onlyManagers")}
-      onClick={() =>
-        send.mutate(undefined, {
-          onSuccess: () => announce(t("sent")),
-          onError: onApiError,
-        })
-      }
+      onClick={() => setConfirm("send")}
     >
       {t("send")}
       <PrimaryArrow />
@@ -296,6 +305,7 @@ function InvoiceEditor({
   ) : canConvert(invoice) && canManage ? (
     <button
       type="button"
+      data-primary
       className={PRIMARY}
       disabled={convert.isPending}
       onClick={() =>
@@ -311,6 +321,7 @@ function InvoiceEditor({
   ) : canSetStatus(invoice, "paid") && canManage ? (
     <button
       type="button"
+      data-primary
       className={PRIMARY}
       disabled={setStatus.isPending}
       onClick={() => setConfirm("paid")}
@@ -342,8 +353,17 @@ function InvoiceEditor({
             <span>{code}</span>
             <StatusBadge invoice={invoice} />
             {editable && (
-              <span className="normal-case tracking-normal" aria-live="polite">
-                {t(`save.${saveState}`)}
+              <span className="flex items-center gap-2 normal-case tracking-normal">
+                <span aria-live="polite">{t(`save.${saveState}`)}</span>
+                {saveState === "error" && (
+                  <button
+                    type="button"
+                    className="underline underline-offset-4 hover:text-foreground"
+                    onClick={() => setRetry((n) => n + 1)}
+                  >
+                    {t("retry")}
+                  </button>
+                )}
               </span>
             )}
           </span>
@@ -435,7 +455,7 @@ function InvoiceEditor({
       />
       <div className="-mt-6 mb-8 flex flex-col gap-1 print:hidden">
         {editable && blocker && (
-          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t(`blocker.${blocker}`)}
           </p>
         )}
@@ -444,7 +464,7 @@ function InvoiceEditor({
 
       <ConfirmDialog
         kind={confirm}
-        pending={setStatus.isPending || remove.isPending}
+        pending={send.isPending || setStatus.isPending || remove.isPending}
         onClose={() => setConfirm(null)}
         onConfirm={onConfirm}
       />

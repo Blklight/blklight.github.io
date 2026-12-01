@@ -12,9 +12,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-export type ConfirmKind = "paid" | "void" | "delete" | "client";
+export type ConfirmKind = "send" | "paid" | "void" | "delete" | "client";
 
-/** Status changes that can't be taken back ask first (paid, void, delete). */
+/** Steps that can't be taken back ask first (send locks the document; paid, void, delete). */
 export function ConfirmDialog({
   kind,
   pending,
@@ -43,7 +43,9 @@ export function ConfirmDialog({
           <AlertDialogFooter>
             <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction
-              variant={kind === "paid" ? "default" : "destructive"}
+              variant={
+                kind === "paid" || kind === "send" ? "default" : "destructive"
+              }
               disabled={pending}
               onClick={() => onConfirm(kind)}
             >

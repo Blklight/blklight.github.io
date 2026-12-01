@@ -1177,7 +1177,8 @@
       "viewDocument": "View document",
       "createError": "Could not create the document.",
       "onlyManagers": "Only organization owners and admins can send.",
-      "more": "More actions"
+      "more": "More actions",
+      "retry": "Try again"
     },
     "errors": {
       "NOT_FOUND": "Document not found.",
@@ -1190,7 +1191,8 @@
       "EXPIRED": "This quote has expired.",
       "NAME_REQUIRED": "Enter your name to approve.",
       "CONTRACT_NOT_ACCEPTED": "You must accept the contract to approve.",
-      "INVALID_AMOUNT": "Invalid amount: must be above zero and up to the balance due."
+      "INVALID_AMOUNT": "Invalid amount: must be above zero and up to the balance due.",
+      "INVALID_DRAFT": "Fix the highlighted fields before creating the link."
     },
     "dashboard": {
       "title": "Invoices",
@@ -1301,7 +1303,8 @@
       "showComplexity": "Show the complexity adjustment to the client",
       "showComplexityHelp": "Turns on the “10h estimated × 1.2 (complexity)” line on the client’s document. Off, they see only the final hours, the hourly rate and the total.",
       "showContingency": "Show the contingency to the client",
-      "showContingencyHelp": "Turns on the “Contingency (20%)” line on the document. Off, the reserve goes into the item prices and the total is the same."
+      "showContingencyHelp": "Turns on the “Contingency (20%)” line on the document. Off, the reserve goes into the item prices and the total is the same.",
+      "unsaved": "Unsaved changes."
     },
     "public": {
       "notFound": "The link may have been turned off or replaced by a new one, or it was mistyped.",
@@ -1413,6 +1416,11 @@
         "title": "Delete this client?",
         "body": "The record is deleted. Documents already sent keep the client details from then.",
         "action": "Delete client"
+      },
+      "send": {
+        "title": "Create the client link?",
+        "body": "The document gets locked: after this you can't edit it, only duplicate or void it.",
+        "action": "Create link"
       }
     }
   },

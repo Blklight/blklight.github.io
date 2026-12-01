@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Controller,
   type FieldError as RhfFieldError,
@@ -130,7 +130,14 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const uploadToast = useUploadToast("image");
-  const { errors } = form.formState;
+  const { errors, isDirty } = form.formState;
+
+  useEffect(() => {
+    if (!isDirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isDirty]);
   const err = (e?: RhfFieldError) =>
     e && <FieldError>{message(e.message)}</FieldError>;
 
@@ -159,6 +166,7 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
           <button
             type="submit"
             form="brand-form"
+            data-primary
             className={PRIMARY}
             disabled={!canManage || save.isPending || uploading}
           >
@@ -171,6 +179,11 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
       <div className="-mt-6 mb-8 flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">{t("help")}</p>
         {!canManage && <p className="text-sm">{t("onlyManagers")}</p>}
+        {isDirty && (
+          <p className="text-sm font-medium" aria-live="polite">
+            {t("unsaved")}
+          </p>
+        )}
         <ActionStatus status={status} />
       </div>
       <div className="grid gap-8 xl:grid-cols-2">
@@ -179,7 +192,10 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
           className="flex min-w-0 flex-col gap-6"
           onSubmit={form.handleSubmit((b) =>
             save.mutate(b, {
-              onSuccess: () => announce(t("saved")),
+              onSuccess: () => {
+                form.reset(b);
+                announce(t("saved"));
+              },
               onError: () => announce(t("saveError"), "error"),
             }),
           )}

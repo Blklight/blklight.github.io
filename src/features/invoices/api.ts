@@ -48,7 +48,9 @@ export type InvoiceErrorCode =
   | "EXPIRED"
   | "NAME_REQUIRED"
   | "CONTRACT_NOT_ACCEPTED"
-  | "INVALID_AMOUNT";
+  | "INVALID_AMOUNT"
+  // Client-side only: the draft fails the form schema before reaching the API.
+  | "INVALID_DRAFT";
 
 const CODES = new Set<string>([
   "NOT_FOUND",
