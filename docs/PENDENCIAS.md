@@ -6,24 +6,19 @@ Relatórios do Impeccable: `.impeccable/critique/` e `.impeccable/audit/` (feed:
 
 Ordem combinada em 2026-12-01: rodada de a11y + feed (só front) → Faturas P2 → plano Dossiê/Leitura (mexe na API).
 
+## Resolvido na rodada de a11y + feed (2026-12-01, branch `fix/a11y-feed`)
+
+- Texto do destaque: gradiente de baixo para cima no celular e meio mais escuro no `md`. Pior pixel atrás do resumo: 3,15:1 → 4,74:1 a 1440px, 6,1:1 a 390px (medido com uma capa só).
+- Modelo do card só pelo id: filtrar não troca mais o modelo. Vizinhos com o mesmo modelo podem acontecer (o grupo sem capa só tem Texto e Manchete).
+- Card Paper: resumo, tags e metadados na cor cheia do autor, sem opacidade.
+- Foco invisível: `focus-visible:outline-solid` nas 20 ocorrências com `outline-none` fora de `src/components/ui/`.
+- `scroll-padding-top` no `html` (navbar) e, no feed, também a barra de filtros no `lg` (`[data-sticky-filters]`).
+- Menu de conta: o foco abre no primeiro atalho; Tab fecha o painel e segue a partir do gatilho.
+- Não conferido nesta rodada: temas escuro e livro, Safari/Firefox, outras capas no destaque.
+
 ## Feed e cards
 
 ### Prioridade alta
-
-#### Texto do destaque sobre a imagem
-
-- **Problema:** no banner do destaque, o resumo e a data passam sobre a parte clara do duotone. A 390px o contraste medido foi 1,5:1; a 1440px, 2,5:1.
-- **Onde:** `src/components/feed/cards/featured-card.tsx` (gradiente horizontal `from-dark/90 via-dark/45 to-transparent`, resumo em `text-light/85`, metadados em `text-light/70`).
-- **Caminhos:**
-  - usar um gradiente de baixo para cima no celular;
-  - ou dar ao resumo e aos metadados o mesmo fundo escuro que o título já tem;
-  - ou escurecer o ponto mais claro do duotone `duo-brand`.
-
-#### Modelo do card ainda muda ao filtrar
-
-- **Problema:** a regra que evita repetir o modelo do vizinho depende de qual card vem antes na lista. Filtrar muda a lista, e alguns documentos trocam de modelo, por exemplo de Texto para Manchete.
-- **Onde:** `toBentoItems` em `src/features/documents/to-bento-item.ts`.
-- **Caminho:** calcular o modelo só pelo id. Para evitar vizinhos iguais, olhar a posição real na grade (em `packBento`) ou aceitar alguma repetição. Ajustar o teste que hoje permite a troca.
 
 #### Modelos para documentos sem capa
 
@@ -41,12 +36,6 @@ Ordem combinada em 2026-12-01: rodada de a11y + feed (só front) → Faturas P2 
 #### Link do autor no card
 
 - O link do autor tinha 79×16px na Ficha. A Ficha saiu, mas vale conferir que todo link de autor nos cards tenha pelo menos 24px de altura (WCAG 2.5.8).
-
-#### Card Paper com as cores do autor
-
-- **Problema:** o resumo e os metadados usam `opacity-80` e `opacity-70` sobre as cores escolhidas pelo autor. Com uma paleta de pouco contraste, o texto fica abaixo de AA.
-- **Onde:** `PaperCard` em `src/components/feed/cards/feed-cards.tsx`.
-- **Caminho:** usar a cor cheia do autor ou calcular o contraste contra `paperColors.bg` e tirar a opacidade quando cair abaixo de 4,5:1.
 
 #### Tema escuro
 
@@ -109,22 +98,9 @@ Ordem combinada em 2026-12-01: rodada de a11y + feed (só front) → Faturas P2 
 
 ### Prioridade média
 
-#### Foco invisível fora do feed
-
-- **Problema:** no Tailwind v4, `outline-none` anula `focus-visible:outline-2`, e o foco não aparece.
-- **Onde:** navbar, menu de conta, dashboard, faturas, onboarding, crachás, rodapé, editor.
-- **Correção:** acrescentar `focus-visible:outline-solid` (ver `grep -rn "outline-none.*focus-visible:outline-[0-9]" src`).
-
-#### Título focado fica sob as barras fixas
-
-- **Problema:** ao navegar com Tab, o título do card pode ficar escondido sob a navbar e a barra de filtros, que são fixas no topo.
-- **Correção:** `scroll-padding-top` no `html`, com a altura das duas barras no `lg`.
-
 #### Navbar e menu de conta
 
 - O seletor de tema existe em dois lugares: o botão ao lado do perfil e o menu de conta. Decidir se o botão fica.
-- No menu de conta, o foco abre no seletor de tema, antes dos atalhos.
-- O menu de conta não prende o foco: Tab pode sair dele com o painel aberto (fecha só com Esc ou clique fora).
 - `@ultimate` no menu de conta em 10,4px.
 
 ## Faturas
