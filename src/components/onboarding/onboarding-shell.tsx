@@ -79,7 +79,7 @@ export const OnboardingShell = ({ step, onStepClick, children }: Props) => {
                     type="button"
                     onClick={() => onStepClick(s.id)}
                     aria-label={t("backTo", { step: t(`steps.${s.id}`) })}
-                    className="block w-full py-1.5 cursor-pointer rounded-xs outline-none hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                    className="block w-full py-1.5 cursor-pointer rounded-xs outline-none hover:opacity-70 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-foreground"
                   >
                     {bar}
                   </button>

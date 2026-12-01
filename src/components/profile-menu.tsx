@@ -148,7 +148,7 @@ export const ProfileMenu = ({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t("menuOf", { name: displayName })}
-        className="flex h-10 items-center rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-foreground cursor-pointer"
+        className="flex h-10 items-center rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground cursor-pointer"
       >
         {open ? (
           <span className="invisible flex items-center gap-2 px-1.5">
@@ -284,7 +284,7 @@ const ThemeSwitch = () => {
               data-pm-item
               onClick={() => setTheme(value)}
               className={cn(
-                "relative flex size-7 items-center justify-center rounded-[2px] outline-none cursor-pointer focus-visible:outline-2 focus-visible:outline-foreground",
+                "relative flex size-7 items-center justify-center rounded-[2px] outline-none cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground",
                 active
                   ? "text-background"
                   : "text-muted-foreground hover:text-foreground",

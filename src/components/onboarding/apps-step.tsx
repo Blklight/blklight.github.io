@@ -102,7 +102,7 @@ export const AppsStep = ({ apps, initial, onConfirm, onBack }: Props) => {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("searchApp")}
             aria-label={t("searchApps")}
-            className="w-full bg-card border border-border rounded-xs pl-9 pr-3 py-2.5 text-sm placeholder:text-muted-foreground outline-none focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
+            className="w-full bg-card border border-border rounded-xs pl-9 pr-3 py-2.5 text-sm placeholder:text-muted-foreground outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground focus-visible:outline-offset-2"
           />
         </div>
       )}

@@ -238,7 +238,7 @@ function Dashboard() {
                   <li key={doc.id}>
                     <Link
                       href={`/editar/${doc.id}`}
-                      className="group flex items-center gap-4 py-3.5 rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-foreground"
+                      className="group flex items-center gap-4 py-3.5 rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground"
                     >
                       <span
                         aria-hidden
@@ -311,7 +311,7 @@ function Dashboard() {
                 <li key={doc.id}>
                   <Link
                     href={`/${doc.author.username}/${doc.slug}`}
-                    className="group flex items-center gap-3 py-2 rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-foreground"
+                    className="group flex items-center gap-3 py-2 rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground"
                   >
                     <span
                       aria-hidden

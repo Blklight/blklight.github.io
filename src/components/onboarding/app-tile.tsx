@@ -71,7 +71,7 @@ export const AppTile = ({ app, selected = false, href }: Props) => {
         <Link
           href={href}
           aria-label={app.name}
-          className="absolute inset-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+          className="absolute inset-0 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-foreground"
         />
       )}
     </Tilt>

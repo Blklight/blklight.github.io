@@ -68,7 +68,7 @@ export const Navbar = () => {
       <div className="relative z-2 flex items-center gap-1">
         <Link
           href={isAuthenticated ? "/dashboard" : "/"}
-          className="flex items-center gap-2 px-3 h-12 rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-foreground focus-visible:-outline-offset-4"
+          className="flex items-center gap-2 px-3 h-12 rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground focus-visible:-outline-offset-4"
         >
           <Image
             src="/blklight-black.svg"
@@ -86,7 +86,7 @@ export const Navbar = () => {
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label={t("navigation")}
-            className="flex h-8 items-center gap-1.5 rounded-xs border border-transparent px-2 text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground data-popup-open:border-border data-popup-open:bg-muted/60 data-popup-open:text-foreground outline-none focus-visible:outline-2 focus-visible:outline-foreground cursor-pointer"
+            className="flex h-8 items-center gap-1.5 rounded-xs border border-transparent px-2 text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground data-popup-open:border-border data-popup-open:bg-muted/60 data-popup-open:text-foreground outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground cursor-pointer"
           >
             <LayoutGrid className="size-4" />
             {current && (

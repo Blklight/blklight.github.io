@@ -27,7 +27,7 @@ export const LanguageToggle = ({ className }: { className?: string }) => {
       <DropdownMenuTrigger
         aria-label={`${t("label")}: ${LANGUAGE_NAMES[language]}`}
         className={cn(
-          "flex h-10 cursor-pointer items-center gap-1.5 rounded-xs px-2.5 font-mono text-xs uppercase text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground",
+          "flex h-10 cursor-pointer items-center gap-1.5 rounded-xs px-2.5 font-mono text-xs uppercase text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground",
           className,
         )}
       >
