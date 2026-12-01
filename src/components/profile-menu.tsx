@@ -80,7 +80,7 @@ export const ProfileMenu = ({
     if (!open) return;
     const first = () =>
       panelRef.current
-        ?.querySelector<HTMLElement>("[data-pm-item]")
+        ?.querySelector<HTMLElement>("[data-pm-shortcuts] [data-pm-item]")
         ?.focus({ preventScroll: true });
     const id = requestAnimationFrame(first);
     const onDown = (e: PointerEvent) => {
@@ -96,6 +96,12 @@ export const ProfileMenu = ({
   const onPanelKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Escape") {
       e.preventDefault();
+      close();
+      return;
+    }
+    // Menu pattern: Tab leaves the menu. Refocus the trigger and let the
+    // browser's Tab move on from there.
+    if (e.key === "Tab") {
       close();
       return;
     }
@@ -203,7 +209,7 @@ export const ProfileMenu = ({
               <ThemeSwitch />
               <LanguageSwitch />
 
-              <div className="border-t border-border p-1">
+              <div data-pm-shortcuts className="border-t border-border p-1">
                 <Item icon={<LayoutDashboard />} onSelect={go("/dashboard")}>
                   {t("dashboard")}
                 </Item>
