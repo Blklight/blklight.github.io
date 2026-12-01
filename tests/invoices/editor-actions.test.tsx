@@ -148,4 +148,17 @@ describe("invoice editor actions", () => {
     );
     expect(mutate).toHaveBeenCalledWith("paid", expect.anything());
   });
+
+  it("asks before 'Gerar link' locks the draft", async () => {
+    current = invoice({ status: "draft", publicToken: null });
+    renderWithIntl(<InvoiceEditorPage />);
+    await userEvent.click(screen.getByRole("button", { name: "Gerar link" }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(mutate).not.toHaveBeenCalledWith(undefined, expect.anything());
+
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Gerar link" }),
+    );
+    expect(mutate).toHaveBeenCalledWith(undefined, expect.anything());
+  });
 });

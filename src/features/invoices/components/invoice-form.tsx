@@ -354,6 +354,7 @@ export function InvoiceForm({
           )}
           aria-hidden
         >
+          <span className={cn(EYEBROW, "col-span-full")}>{t("itemName")}</span>
           <span className={cn(EYEBROW, "text-right")}>{t("hoursOrQty")}</span>
           <span className={EYEBROW}>{t("complexity")}</span>
           <span className={cn(EYEBROW, "text-right")}>{t("price")}</span>
