@@ -149,7 +149,7 @@ Falta:
 
 ### Dossiê e anotações → plataforma
 
-Sem plano escrito ainda. O que o plano precisa cobrir está em `docs/DOSSIE-PLATAFORMA.md` (persistência de notas e progresso na API, rotas reais, anotações fora do dossiê, pendências de interface).
+Plano em `docs/DOSSIE-PLANO.md` (2026-12-01): trilha sobre `books`, tabela nova `annotations`, notas só privadas, localStorage descartado. Primeira fase: anatomia em `/lab/dossie/anatomia`. Levantamento original em `docs/DOSSIE-PLATAFORMA.md` (persistência de notas e progresso na API, rotas reais, anotações fora do dossiê, pendências de interface).
 
 ### Fase de Leitura (aberta desde 16/11)
 

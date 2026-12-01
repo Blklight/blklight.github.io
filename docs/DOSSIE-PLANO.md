@@ -1,0 +1,97 @@
+# Dossiê e anotações: plano para levar à plataforma
+
+Escrito em 2026-12-01. Parte de `docs/DOSSIE-PLATAFORMA.md` (o que o plano precisa cobrir) e do mapa do código atual. Cada fase vira uma branch e um PR; commit ao fim de cada passo.
+
+## Decisões (2026-12-01)
+
+| Pergunta | Decisão |
+|---|---|
+| Trilha | **Estender `books`** da API: capítulos já são documentos com posição, intro e progresso. Acrescentar seções (abas) e código da pasta. |
+| Anotações | **Tabela nova `annotations`**, no formato do front (escopo, documento opcional, âncora por citação, cor, posição e tamanho no quadro). `highlights` e `canvas` ficam como estão. |
+| Privacidade | **Só privadas** na v1. Campo `visibility` já criado, com `private` como único valor aceito. |
+| localStorage | **Descartar.** `blklight-notes` e `blklight-progress` eram dados de teste; os stores passam a ler da API. |
+
+## O que já existe
+
+### Front (lab)
+
+- Dossiê: `src/components/dossier/` recebe capa, seções e folhas por props (`DossierCoverData`, `DossierSection`, `DossierSheetData<T>` em `src/features/dossier/types.ts`). Não conhece trilha; `trail-adapter.ts` converte.
+- Anotações: dados em `src/features/notes/` (âncora `TextQuote`, store em localStorage); interface em `src/components/notes/`.
+- Progresso: `src/features/dossier/progress-store.ts` (localStorage; lidos por documento, último lido por trilha).
+- Corpo: `src/features/dossier/load-body.ts` simula a espera.
+
+### API (`blklight-api`)
+
+- `books` + `book_chapters` (documento, `position`, `introText`, `outroText`) + `book_progress` (último capítulo) + `book_chapter_progress` (lido por capítulo). Rotas em `/api/v1/books`: feed, `/:username/:slug` (livro com capítulos e progresso), `/me`, CRUD, capítulos (criar, editar, reordenar, remover), `PATCH /:id/progress/:chapterId`, `PATCH /:id/toc` (títulos por capítulo).
+- Falta para o dossiê: seções/abas com cor, código da pasta, tipo do documento no capítulo.
+- `highlights` (âncora por `nodeIndex`/offset, sempre presa a documento) e `canvas` (um quadro por workspace) não servem ao modelo do dossiê e não são tocados.
+- O front não usa `books`, `highlights` nem `canvas` hoje.
+
+## Fases
+
+### Fase 0: anatomia do dossiê no lab (só front)
+
+Rota nova `/lab/dossie/anatomia`: cada peça do dossiê isolada, identificada e separada por estrutura, para ajustar design e visual uma a uma antes de ligar dados reais.
+
+- **Estrutura no topo:** árvore de composição (Dossier → Capa, Abas, Pilha → Folha → Card; Foco → Papel → Corpo; Anotações → Nota, Bolso, Quadro), com âncoras para cada peça.
+- **Uma prancha por peça:** nome, arquivo, props usadas, e a peça renderizada sozinha com dados de `mock.ts`. Variações lado a lado quando existem (estados de carimbo, orelha ativa/inativa, folha com e sem intro, nota com e sem citação, skeleton do corpo).
+- **Grupos:**
+  - Pasta: `DossierCover`, `DossierProgress`, `DossierStamp`.
+  - Navegação: `Ear`/`DossierTabs`, `DossierSidebar`, `DossierIndexDrawer`.
+  - Folhas: `DossierStack`, `DossierSheet`, `ArticleCard`, `DocumentPaper` (grãos de `PAPER_GRAINS`).
+  - Leitura: `DossierFocus` (corpo e skeleton).
+  - Anotações: `NotePaper`, `MarkerToggle`, `ReadingNotes`, `NotesPocket` (pilha), `NotesBoard` (cartão do quadro).
+- **Controles da página:** tema (claro, escuro, livro) e largura (390, 768, 1440) para cada prancha.
+- **Pré-requisito:** separar `reading-notes.tsx` e `notes-board.tsx` (passam de 300 linhas) e exportar peças hoje internas (`BoardCard`, `Pile`, `BodySkeleton`) para que apareçam sozinhas. Sem mudar o visual.
+- Depois da anatomia: os ajustes de design entram aqui, incluindo as pendências de interface (capa definitiva, redesenho do bolso, editar uma marcação).
+
+### Fase 1: API, trilha sobre `books`
+
+- Migration (via `npm run db:generate`):
+  - `book_sections` (`id`, `book_id`, `title`, `color`, `position`, timestamps; único `book_id + position`).
+  - `book_chapters.section_id` (nullable, FK para `book_sections`).
+  - `books.code` (nullable; código mostrado na capa da pasta).
+- Rotas (autor do livro): criar, editar, reordenar e remover seções; `PATCH` de capítulo aceita `sectionId`.
+- `GET /books/:username/:slug` passa a trazer `sections`, `code`, e em cada capítulo `sectionId` e `document.typeName`. Os títulos (headings) continuam vindo do `toc`.
+- Tempo de leitura: conferir se `documents` já guarda contagem de palavras; se não, calcular no front quando o corpo carregar.
+- Seed de desenvolvimento: um livro com seções e capítulos a partir dos documentos do `dev:seed-feed`.
+- Testes de integração, incluindo autorização entre contas (`tests/integration/authorization.test.ts`).
+
+### Fase 2: API, `annotations`
+
+- Tabela `annotations`: `id`, `profile_id`, `book_id` (nullable: escopo trilha), `document_id` (nullable: nota solta), `section_id` (nullable), `anchor` (jsonb `{ exact, prefix, suffix }`, nullable), `text`, `color`, `board_x`, `board_y`, `board_w`, `board_h` (nullable), `visibility` (`private`), timestamps. Índices por `profile_id + book_id` e `profile_id + document_id`.
+- Rotas: `GET /annotations?bookId=&documentId=` (só as próprias), `POST`, `PATCH /:id` (texto, cor, seção, âncora, posição, tamanho), `DELETE /:id`. Dono apenas; rate limit no padrão da API; Zod como fonte única.
+- Escopo fora de uma trilha: leitura avulsa usa `document_id` sem `book_id`; o quadro de uma leitura avulsa lista as notas desse documento.
+- No front: `bun run gen:api`.
+
+### Fase 3: front com dados reais
+
+- `src/features/dossier/api.ts` + queries TanStack (`getQueryClient`), `apiClient` com o envelope `{ data, error, message }`.
+- `bookToDossier` no lugar de `trailToDossier`, mantendo as props do `Dossier` (o componente não muda).
+- Notas: o store vira queries com atualização otimista; mover e redimensionar no quadro com debounce. Sai o `persist` do localStorage.
+- Progresso: `PATCH /books/:id/progress/:chapterId` ao abrir um documento; lidos vêm do livro. Sai o `progress-store.ts`.
+- Corpo sob demanda: `load-body.ts` busca o documento pela rota pública.
+- Sem login: dossiê legível, anotações e progresso pedem login.
+
+### Fase 4: rotas definitivas
+
+- Dossiê em `/[username]/trilhas/[slug]`, mantendo `?doc=slug` para o documento aberto. Conferir conflito com `/[username]/[slug]` (o segmento `trilhas` é estático, então não colide).
+- Anotações na leitura avulsa (`/[username]/[slug]`), com o mesmo `ReadingNotes` e `renderAside`.
+- `/lab/dossie` continua com dados de exemplo para estudo de design.
+
+### Fase 5: criar trilhas (autor)
+
+- A API já tem o CRUD de livros e capítulos, mas o front não tem tela. Mínimo: criar a trilha, escolher documentos, ordenar, criar seções e associar capítulos.
+- Até lá, as trilhas vêm do seed.
+
+### Depois
+
+- Fase de Leitura (sumário, ações do leitor, bloco do autor, "mais deste autor", exercícios de tutorial): plano próprio, reaproveitando o que as fases 3 e 4 criarem.
+- Notas compartilhadas (`visibility` além de `private`).
+- Quadro no celular (pinça, redimensionar por toque).
+
+## Verificação por fase
+
+- Front: `bun run typecheck`, `bun run lint`, `bun run test`; navegador nos três temas e em 390/1440.
+- API: `npm test`, `npm run db:migrate` limpo, `npm run db:migrations:check` sem drift, testes de autorização.
+- Fase 3 em diante: fluxo completo com a conta de seed (abrir trilha, marcar, mover nota no quadro, recarregar e ver tudo persistido).
