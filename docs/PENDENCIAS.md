@@ -113,15 +113,24 @@ Pronto para uma v1 e já em `main` (PRs #31 no front, #8 na API). O app ainda es
 
 Críticas do Impeccable: 23/40 em 2026-11-30 e 23/40 na crítica de pré-lançamento (`.impeccable/critique/`), cujos três P1 foram resolvidos: link público com status, margem privada fora do documento do cliente, marca obrigatória para gerar o link. Rascunhos podem ser excluídos.
 
-### Falta (P2 da crítica)
+### P2 da crítica (2026-12-01, branch `fix/invoices-p2`)
 
-- Confirmação antes de "Gerar link" (o documento fica travado).
-- Rascunho inválido no envio vira o erro `NOT_EDITABLE`; mapear para uma mensagem certa.
-- Motivo do botão desabilitado em versalete pequeno; deixar mais legível.
-- Cabeçalho dos itens sem a coluna "Item" (colunas desalinhadas).
-- Marca sem aviso de alterações não salvas; autosave com erro sem "tentar de novo".
-- Sem atalho `Enter` na ação principal (DESIGN.md) e sem ações em lote.
-- O formulário mostra tudo de uma vez num primeiro orçamento (desconto, imposto, contrato, notas): avaliar divulgação progressiva.
+Resolvidos:
+
+- "Gerar link" pede confirmação (o documento fica travado).
+- Rascunho inválido no envio mostra `INVALID_DRAFT` (erro só do front) e destaca os campos, em vez de `NOT_EDITABLE`.
+- O motivo do botão desabilitado virou texto comum (`text-sm`), não versalete.
+- Cabeçalho dos itens com a coluna "Item".
+- Marca avisa alterações não salvas (na tela e ao sair da página com `beforeunload`; a navegação interna do Next não é interceptada).
+- Autosave com erro mostra "Tentar de novo".
+- `Enter` aciona a ação primária quando o foco não está num controle (`usePrimaryEnter`, botões com `data-primary`).
+
+Falta:
+
+- Ações em lote no painel.
+- Divulgação progressiva no formulário (desconto, imposto, contrato, notas num primeiro orçamento): avaliar.
+- Da mesma crítica, fora da lista P2: documentos de R$ 0 podem ser enviados; o formulário de aprovação pública não move o foco; tooltips não funcionam bem no toque.
+- Nada desta rodada foi conferido no navegador: a conta de seed (`feed_ana`) não tem o app. Só testes (editor, Enter).
 
 ### Não conferido
 
