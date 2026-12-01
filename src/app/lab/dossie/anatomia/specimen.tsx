@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const MONO = "font-mono text-[0.65rem] uppercase tracking-[0.2em]";
@@ -57,16 +57,18 @@ export function Specimen({
 export function Variant({
   label,
   className,
+  style,
   children,
 }: {
   label: string;
   className?: string;
+  style?: CSSProperties;
   children: ReactNode;
 }) {
   return (
     <figure className="flex min-w-0 flex-col gap-2">
       <figcaption className={cn(MONO, "text-muted-foreground")}>{label}</figcaption>
-      <div className={cn("relative", className)}>{children}</div>
+      <div className={cn("relative", className)} style={style}>{children}</div>
     </figure>
   );
 }

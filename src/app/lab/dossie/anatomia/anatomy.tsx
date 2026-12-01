@@ -15,12 +15,15 @@ import { DossierTabs, Ear } from "@/components/dossier/dossier-tabs";
 import "@/components/dossier/dossier.css";
 import {
   BOARD_EAR_SLOTS,
+  PANEL_GAP_R,
   PANEL_PAD_X,
   PANEL_W,
   SHEET_BOTTOM,
   SHEET_TOP,
   SHEET_W,
   TAB_NUM_W,
+  TAB_TEXT_W,
+  earSlot,
 } from "@/components/dossier/geometry";
 import { Navbar } from "@/components/navbar";
 import { BoardCard } from "@/components/notes/board-card";
@@ -40,6 +43,101 @@ const AUTHOR = { displayName: "Equipe Blklight", username: "blklight" };
 const dossier = trailToDossier(TRAIL_REACT, ARTICLES_BY_ID);
 const [blue, amber, green] = TRAIL_REACT.sections.map((s) => s.color);
 const noop = () => {};
+/** Board height of the real folder on a 1440×900 screen (the board is PANEL_W × BOARD_H). */
+const BOARD_H = 808;
+const NAV_TOP = earSlot(1, BOARD_EAR_SLOTS).top;
+
+/** Pocket flap height, as % of the notes area (same as /lab/dossie). */
+const POCKET_H = 30;
+
+/** The folder's back at real size with the pocket: piles, then the flap drawn over them. */
+function PocketPlate({ groups, flap }: { groups: NoteGroup[]; flap?: boolean }) {
+  return (
+    <div className="dossier-board-inside relative" style={{ width: PANEL_W, height: BOARD_H }}>
+      <div
+        className="absolute"
+        style={{ top: SHEET_TOP, bottom: SHEET_BOTTOM, left: PANEL_PAD_X, width: SHEET_W }}
+      >
+        <NotesPocket
+          pileTop={`calc(${100 - POCKET_H}% + ${SHEET_BOTTOM - 48}px)`}
+          groups={groups}
+          onOpenBoard={noop}
+        />
+        {flap && (
+          <div
+            aria-hidden
+            className="dossier-board pointer-events-none absolute shadow-[0_-8px_18px_rgb(0_0_0/0.4)] [clip-path:polygon(0_8%,50%_0,100%_8%,100%_100%,0_100%)]"
+            style={{ left: -PANEL_PAD_X, right: -PANEL_GAP_R, bottom: -SHEET_BOTTOM, height: `${POCKET_H}%` }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** A dashed box over one part of the tab, with its name and size. */
+function Region({
+  left,
+  width,
+  label,
+  labelClassName,
+}: {
+  left: number;
+  width: number;
+  label: string;
+  labelClassName: string;
+}) {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute z-40 border border-dashed border-foreground"
+      style={{ left, width, top: NAV_TOP, bottom: SHEET_BOTTOM + 12 }}
+    >
+      <span
+        className={cn(
+          "absolute whitespace-nowrap bg-background px-1 font-mono text-[0.6rem] uppercase tracking-widest text-foreground",
+          labelClassName,
+        )}
+      >
+        {label}
+      </span>
+    </div>
+  );
+}
+
+/** The folder's back at real size: the board, the sheet over it, the dividers at its right edge. */
+function TabsPlate({ withSheet, explode }: { withSheet?: boolean; explode?: boolean }) {
+  return (
+    <div className="relative" style={{ width: PANEL_W + TAB_NUM_W + 8, height: BOARD_H }}>
+      <div className="dossier-board-inside absolute inset-y-0 left-0" style={{ width: PANEL_W }} />
+      <div
+        className={cn(
+          "absolute",
+          withSheet ? "bg-card shadow-md" : "border border-dashed border-light/60",
+        )}
+        style={{ top: SHEET_TOP, bottom: SHEET_BOTTOM, left: PANEL_PAD_X, width: SHEET_W, zIndex: 20 }}
+      >
+        {!withSheet && (
+          <span className="absolute top-2 left-2 font-mono text-[0.6rem] uppercase tracking-widest text-light/70">
+            lugar da folha
+          </span>
+        )}
+      </div>
+      <DossierTabs
+        sections={dossier.sections}
+        activeSectionId={dossier.sections[1].id}
+        doneIds={[dossier.sections[0].id]}
+        onSection={noop}
+      />
+      {explode && (
+        <>
+          <Region left={PANEL_W - TAB_TEXT_W} width={TAB_TEXT_W} label="título · 40px · sob a folha" labelClassName="-top-12 right-0" />
+          <Region left={PANEL_W} width={TAB_NUM_W} label="número · 34px · fora do papelão" labelClassName="-top-6 left-0" />
+        </>
+      )}
+    </div>
+  );
+}
 
 const NOW = "2026-12-01T12:00:00.000Z";
 let seq = 0;
@@ -77,6 +175,12 @@ const pileGroup = (label: string, color: string | undefined, n: number): NoteGro
   color,
   notes: Array.from({ length: n }, () => note({ color })),
 });
+
+const POCKET_GROUPS = [
+  pileGroup("Fundamentos", blue, 3),
+  pileGroup("Estado", amber, 1),
+  pileGroup("Soltas", undefined, 2),
+];
 
 const TREE: TreeNode[] = [
   {
@@ -273,10 +377,10 @@ export function DossierAnatomy() {
             file="src/components/dossier/dossier-cover.tsx"
             props={["cover", "readFlags", "openLabel?", "onOpen"]}
           >
-            <Variant label="Primeira visita" className="h-[34rem] w-[38rem]">
+            <Variant label="Primeira visita" style={{ width: PANEL_W, height: BOARD_H }}>
               <DossierCover cover={dossier.cover} readFlags={flags.map(() => false)} onOpen={noop} />
             </Variant>
-            <Variant label="Continuar" className="h-[34rem] w-[38rem]">
+            <Variant label="Continuar" style={{ width: PANEL_W, height: BOARD_H }}>
               <DossierCover
                 cover={dossier.cover}
                 readFlags={flags}
@@ -325,13 +429,13 @@ export function DossierAnatomy() {
             props={["slot", "total", "side?", "active?", "label", "className", "onClick"]}
             note="Parte do papelão: mesma cor da capa (dossier-ear-outside) ou do verso (dossier-ear-inside)."
           >
-            <Variant label="Fora · direita" className="dossier-board mr-14 h-72 w-40">
+            <Variant label="Fora · direita (capa fechada)" className="dossier-board mr-14 w-40" style={{ height: BOARD_H }}>
               <Ear slot={0} total={BOARD_EAR_SLOTS} active label={<span className="sr-only">{dossier.cover.code}</span>} onClick={noop} className="dossier-ear-outside" />
             </Variant>
-            <Variant label="Dentro · direita" className="dossier-board-inside mr-14 h-72 w-40">
+            <Variant label="Dentro · direita (fundo da pasta)" className="dossier-board-inside mr-14 w-40" style={{ height: BOARD_H }}>
               <Ear slot={0} total={BOARD_EAR_SLOTS} label={dossier.cover.code} onClick={noop} className="dossier-ear-inside" />
             </Variant>
-            <Variant label="Dentro · esquerda" className="dossier-board-inside ml-14 h-72 w-40">
+            <Variant label="Dentro · esquerda (verso da capa)" className="dossier-board-inside ml-14 w-40" style={{ height: BOARD_H }}>
               <Ear slot={0} total={BOARD_EAR_SLOTS} side="left" label={dossier.cover.code} onClick={noop} className="dossier-ear-inside" />
             </Variant>
           </Specimen>
@@ -340,27 +444,14 @@ export function DossierAnatomy() {
             name="DossierTabs"
             file="src/components/dossier/dossier-tabs.tsx"
             props={["sections", "activeSectionId?", "turned?", "doneIds?", "onSection"]}
-            note="Divisórias sob a borda da pilha: só o número sai do papelão; a atual mostra o título contra o documento."
+            note="Cada divisória é um botão só, em duas partes: a faixa do título (40px) fica sob a borda direita da folha e só aparece na seção atual; o número (34px) sai para fora do papelão. Não são estruturas separadas."
           >
-            <div className="max-w-full overflow-x-auto">
-              <Variant
-                label="Seção 2 atual, seção 1 concluída"
-                className="dossier-board-inside h-[36rem]"
-              >
-                <div style={{ width: PANEL_W + TAB_NUM_W }} className="relative h-full">
-                  <div
-                    className="absolute bg-card shadow-md"
-                    style={{ top: SHEET_TOP, bottom: SHEET_BOTTOM, left: PANEL_PAD_X, width: SHEET_W, zIndex: 20 }}
-                  />
-                  <DossierTabs
-                    sections={dossier.sections}
-                    activeSectionId={dossier.sections[1].id}
-                    doneIds={[dossier.sections[0].id]}
-                    onSection={noop}
-                  />
-                </div>
-              </Variant>
-            </div>
+            <Variant label="Na pasta" className="h-auto">
+              <TabsPlate withSheet />
+            </Variant>
+            <Variant label="Explodida: sem a folha por cima" className="h-auto">
+              <TabsPlate explode />
+            </Variant>
           </Specimen>
           <Specimen
             id="sidebar"
@@ -412,7 +503,7 @@ export function DossierAnatomy() {
               { label: "Lido", sheet: second, read: true, stamp: undefined },
             ].map(({ label, sheet, read, stamp }, i) => (
               <div key={label} className="max-w-full overflow-x-auto">
-                <Variant label={label} className="h-[46rem]" >
+                <Variant label={label} style={{ height: BOARD_H - SHEET_TOP - SHEET_BOTTOM }}>
                   <div style={{ width: SHEET_W }} className="h-full">
                     <DossierSheet labelledBy={`anat-${sheet.id}`} accent={TRAIL_REACT.sections.find((s) => s.id === sheet.sectionId)?.color}>
                       <ArticleCard
@@ -514,19 +605,14 @@ export function DossierAnatomy() {
             props={["groups", "pileTop", "onOpenBoard"]}
             note="Na pasta, a aba do bolso é desenhada por cima e cobre a parte de baixo das pilhas."
           >
-            <Variant label="Com notas" className="dossier-board-inside h-96 w-[36rem] p-6">
-              <div className="relative h-full">
-              <NotesPocket
-                pileTop="45%"
-                groups={[pileGroup("Fundamentos", blue, 3), pileGroup("Estado", amber, 1), pileGroup("Soltas", undefined, 2)]}
-                onOpenBoard={noop}
-              />
-              </div>
+            <Variant label="Na pasta: a aba cobre as pilhas">
+              <PocketPlate groups={POCKET_GROUPS} flap />
             </Variant>
-            <Variant label="Vazio" className="dossier-board-inside h-96 w-[36rem] p-6">
-              <div className="relative h-full">
-                <NotesPocket pileTop="45%" groups={[]} onOpenBoard={noop} />
-              </div>
+            <Variant label="Sem a aba: pilhas inteiras">
+              <PocketPlate groups={POCKET_GROUPS} />
+            </Variant>
+            <Variant label="Vazio">
+              <PocketPlate groups={[]} flap />
             </Variant>
           </Specimen>
           <Specimen
