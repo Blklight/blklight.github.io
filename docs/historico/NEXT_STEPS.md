@@ -1,3 +1,5 @@
+> **Histórico.** O que ainda está aberto foi para `docs/PENDENCIAS.md` em 2026-12-01.
+
 # Próximos passos: migração blklight.github.io
 
 Atualizado em 2026-11-07. Notas para continuar a migração em outra sessão.

@@ -1,12 +1,16 @@
-# Pendências: cards do feed e fichas de apps
+# Pendências
 
-Atualizado em 2026-11-19, ao fim da branch `cards-improvements` (PR #24). Notas para continuar em outra sessão.
+Lista única do que está aberto no front (e o que depende da API). Consolidada em 2026-12-01 a partir das notas de 19/11 (`cards-improvements`), 21/11 (`refino-ui`), 01/12 (Faturas), `UX-UI-STATUS.md` (16/11) e `NEXT_STEPS.md` (migração, 07/11). Os dois últimos viraram histórico em `docs/historico/`.
 
-Relatórios completos: `.impeccable/critique/` e `.impeccable/audit/` (última auditoria: 16/20; última crítica: 22/32).
+Relatórios do Impeccable: `.impeccable/critique/` e `.impeccable/audit/` (feed: auditoria 16/20, crítica 22/32).
 
-## Prioridade alta
+Ordem combinada em 2026-12-01: rodada de a11y + feed (só front) → Faturas P2 → plano Dossiê/Leitura (mexe na API).
 
-### Texto do destaque sobre a imagem
+## Feed e cards
+
+### Prioridade alta
+
+#### Texto do destaque sobre a imagem
 
 - **Problema:** no banner do destaque, o resumo e a data passam sobre a parte clara do duotone. A 390px o contraste medido foi 1,5:1; a 1440px, 2,5:1.
 - **Onde:** `src/components/feed/cards/featured-card.tsx` (gradiente horizontal `from-dark/90 via-dark/45 to-transparent`, resumo em `text-light/85`, metadados em `text-light/70`).
@@ -15,112 +19,123 @@ Relatórios completos: `.impeccable/critique/` e `.impeccable/audit/` (última a
   - ou dar ao resumo e aos metadados o mesmo fundo escuro que o título já tem;
   - ou escurecer o ponto mais claro do duotone `duo-brand`.
 
-### Modelo do card ainda muda ao filtrar
+#### Modelo do card ainda muda ao filtrar
 
 - **Problema:** a regra que evita repetir o modelo do vizinho depende de qual card vem antes na lista. Filtrar muda a lista, e alguns documentos trocam de modelo, por exemplo de Texto para Manchete.
 - **Onde:** `toBentoItems` em `src/features/documents/to-bento-item.ts`.
 - **Caminho:** calcular o modelo só pelo id. Para evitar vizinhos iguais, olhar a posição real na grade (em `packBento`) ou aceitar alguma repetição. Ajustar o teste que hoje permite a troca.
 
-### Modelos para documentos sem capa
-
-- **2026-11-21:** ficha técnica, field report e jornal criados em `/lab/cards`, ainda fora do feed.
+#### Modelos para documentos sem capa
 
 - **Problema:** a Ficha saiu, e documentos sem capa só usam Texto e Manchete (e Paper quando o autor muda o papel). A variedade nesse grupo caiu.
-- **Próximo passo:** pesquisar referências e desenhar modelos novos. As ideias de recorte de jornal, ingresso, planta técnica, polaroid, pôster de risografia e cartão-postal foram descartadas.
+- **2026-11-21:** ficha técnica, field report e jornal criados em `/lab/cards`, ainda fora do feed. Também ficaram só no lab: pasta, linhas e hud. Decidir quais entram no feed (`CARDS` em `src/app/feed/page.tsx` e `FeedCardType`).
+- Ideias descartadas: recorte de jornal, ingresso, planta técnica, polaroid, pôster de risografia e cartão-postal.
 
-### Posição da aba de tipo escolhida pelo autor
+#### Posição da aba de tipo escolhida pelo autor
 
 - **Hoje:** cada modelo tem uma posição padrão. A aba fica rente nos cards retos (Texto, Selo) e recuada 24px nos curvos e chanfrados, sempre com 2px de raio.
 - **Planejado:** o autor escolhe onde a aba fica no próprio card. Isso precisa de um campo no estilo do documento (API) e de um controle no "Editar design".
 
-## Prioridade média
+### Prioridade média
 
-### Foco invisível fora do feed
-
-- **Problema:** o mesmo bug corrigido no feed. No Tailwind v4, `outline-none` anula `focus-visible:outline-2`, e o foco não aparece.
-- **Onde:** `src/components/navbar.tsx`, `src/components/command-menu.tsx`, `src/app/dashboard/page.tsx`, `src/components/onboarding/apps-step.tsx`.
-- **Correção:** acrescentar `focus-visible:outline-solid` (ver `grep -rn "outline-none.*focus-visible:outline-[0-9]" src`).
-
-### Título focado fica sob as barras fixas
-
-- **Problema:** ao navegar com Tab, o título do card pode ficar escondido sob a navbar e a barra de filtros, que são fixas no topo.
-- **Correção:** `scroll-padding-top` no `html`, com a altura das duas barras no `lg`.
-
-### Link do autor no card
+#### Link do autor no card
 
 - O link do autor tinha 79×16px na Ficha. A Ficha saiu, mas vale conferir que todo link de autor nos cards tenha pelo menos 24px de altura (WCAG 2.5.8).
 
-### Card Paper com as cores do autor
+#### Card Paper com as cores do autor
 
 - **Problema:** o resumo e os metadados usam `opacity-80` e `opacity-70` sobre as cores escolhidas pelo autor. Com uma paleta de pouco contraste, o texto fica abaixo de AA.
 - **Onde:** `PaperCard` em `src/components/feed/cards/feed-cards.tsx`.
 - **Caminho:** usar a cor cheia do autor ou calcular o contraste contra `paperColors.bg` e tirar a opacidade quando cair abaixo de 4,5:1.
 
-### Tema escuro
+#### Tema escuro
 
-- O fundo amarelo do card Texto fica oliva e turvo (`cyber-yellow-400/10`).
+- O fundo amarelo do card Texto fica oliva e turvo (`cyber-yellow-400/10`). O duotone amarelo em capa escura também fica oliva.
 - O Cover não tem contorno no escuro e perde a silhueta. A Manchete foi resolvida com um tom acima da página.
 
-### Manchete com filtro ativo
+#### Manchete com filtro ativo
 
 - **Problema:** o título usa a cor da superfície (`surface.onDark`). Com o feed filtrado, um título magenta pode ficar sob a aba amarela de Artigo.
 - **Caminho:** com `TypeInkContext` ativo, usar um título claro ou uma cor que não seja de tipo.
 
-### Duotone com duas imagens
+#### Duotone com duas imagens
 
 - **Problema:** o Cover e o banner do destaque ainda empilham duas `<img>` (com e sem filtro). O banner marca as duas com `fetchPriority="high"`.
 - **Caminho:** usar uma imagem só, com o filtro saindo no hover, e uma única imagem com prioridade alta.
 
-### `srcset` das capas
+#### `srcset` das capas
 
 - As capas vêm de endereços arbitrários informados pelo autor. Variantes de largura dependem de um serviço de imagens na API, ou de uma lista de domínios permitidos para usar `next/image`.
-- **Atualização (2026-11-23):** a API agora tem upload (`POST /api/v1/uploads`, branch `feat/image-uploads`). Uma capa enviada por upload é salva inteira, com até 1920px de largura. O card exibe essa capa com 160px de altura, mas baixa o arquivo inteiro: na capa de teste, 313 KB.
-- **Por que não basta uma variante "do card":** hoje o feed escolhe o modelo do card sozinho (`toBentoItems`), e o mesmo documento aparece em vários formatos: faixa do feed, metade lateral, banner do destaque, perfil, organização, celular e desktop. Uma versão recortada para um formato fica errada nos outros.
+- **Atualização (2026-11-23):** a API agora tem upload (`POST /api/v1/uploads`). Uma capa enviada por upload é salva inteira, com até 1920px de largura. O card exibe essa capa com 160px de altura, mas baixa o arquivo inteiro: na capa de teste, 313 KB.
+- **Por que não basta uma variante "do card":** o feed escolhe o modelo do card sozinho (`toBentoItems`), e o mesmo documento aparece em vários formatos: faixa do feed, metade lateral, banner do destaque, perfil, organização, celular e desktop. Uma versão recortada para um formato fica errada nos outros.
 - **Caminho:** reduzir por largura, sem recortar.
   - Gerar 2 ou 3 larguras a partir da imagem já enviada (por exemplo 480, 960 e o original), com o mesmo nome e um sufixo: `<id>-480.webp` e `<id>-960.webp`. Não precisa de coluna nova.
   - Cada card declara `srcset`/`sizes`, e o navegador baixa só a menor largura que basta. O recorte continua no CSS (`object-cover`).
   - Gerar no upload da capa ou depois, com um script que processa as capas já enviadas. Para capas por URL externa, usar a URL original.
-- **Futuro: etapa de ajuste da publicação.** Quando o autor puder escolher o card, essa etapa pode:
-  - guardar o modelo escolhido e o ponto de foco da capa (ver o item abaixo);
-  - mostrar a prévia do recorte em cada formato em que o card aparece.
+- **Futuro: etapa de ajuste da publicação.** Quando o autor puder escolher o card, essa etapa pode guardar o modelo escolhido e o ponto de foco da capa, e mostrar a prévia do recorte em cada formato. As larguras continuam valendo.
 
-  As larguras continuam valendo, porque o card escolhido ainda muda de tamanho entre celular, desktop e o banner do destaque.
+#### Posição da capa nos cards
 
-### Posição da capa nos cards
-
-- **Problema:** o autor ajusta o ponto de foco da capa (`coverSettings.position`), mas só o artigo e o preview respeitam esse ajuste. Os cards recortam sempre pelo centro (`object-cover` sem `objectPosition`, em `src/components/feed/`), e o rosto ou o assunto pode ficar fora do recorte.
-- **Por que não foi feito:** cada modelo de card tem um formato diferente (faixa de 160px, metade lateral, banner do destaque). Um único ponto de foco pensado para a altura do artigo nem sempre serve para todos.
+- **Problema:** o autor ajusta o ponto de foco da capa (`coverSettings.position`), mas só o artigo e o preview respeitam esse ajuste. Os cards recortam sempre pelo centro, e o rosto ou o assunto pode ficar fora do recorte.
+- **Por que não foi feito:** cada modelo de card tem um formato diferente. Um único ponto de foco pensado para a altura do artigo nem sempre serve para todos.
 - **Caminhos:**
-  - aplicar o mesmo `objectPosition` do artigo em todos os cards. É simples, e para o eixo vertical costuma bastar;
-  - ou guardar um ponto de foco em porcentagem (`x%`, `y%`), escolhido clicando na imagem, que funciona em qualquer proporção de recorte;
-  - o `style` do documento já chega aos cards do feed público e do feed de organização. Os feeds do autor e de quem você segue ainda não trazem esse dado (ver seção "Feed" em `UX-UI-STATUS.md`).
+  - aplicar o mesmo `objectPosition` do artigo em todos os cards;
+  - ou guardar um ponto de foco em porcentagem (`x%`, `y%`), escolhido clicando na imagem.
 
-## Editor (2026-11-21, branch `feat/editor-refino`)
+#### Dois sistemas de card
 
-- **Design perdido ao publicar direto:** um documento novo que nunca foi salvo e é publicado direto sai com o estilo padrão (`typography: "serif"`, `paperStyle: {}`). O `POST /api/v1/documents` parece ignorar os campos de estilo; o `PATCH` salva. Caminho: criar e em seguida aplicar o estilo, ou corrigir no backend.
-- Inserir imagem (pelo "+", "/" ou a alça) ainda usa `window.prompt`; trocar por um diálogo como o da capa.
-- O menu de inserção pode ganhar lista de tarefas, embed e tabela (extensões open-source).
-- A alça de bloco some no celular (abaixo de 768px) e em linhas vazias, onde fica o "+".
-- Desfazer volta até antes do rascunho restaurado (o `setContent` do rascunho entra no histórico): Ctrl+Z repetido apaga o texto todo.
-- A hifenização em português não apareceu no Chromium do Playwright; conferir no Chrome do dia a dia.
-- Conta de teste no backend local: `editor_check1@example.test`, com o documento publicado "Teste de tipografia".
+- Perfil e página de organização usam `src/components/feed/document-feed-card.tsx`, com data, aba e badge diferentes do feed.
+- Os feeds do autor e de quem você segue não trazem `style` (só o público e o de organização). Depende da API.
 
-## Faturas (atualizado em 2026-12-01, branch `feat/invoices` no front e na API)
+### Prioridade baixa
+
+- O contador "12/22" está dentro do `h2` "Mais recentes" (`src/app/feed/page.tsx`). Tirar do título ou dar um `aria-label`.
+- As categorias vêm em inglês da API ("Photography", "Software Architecture"), numa interface em pt-BR.
+- Uma palavra fica sozinha na última linha do resumo do Media a 390px.
+- Cards Texto sem resumo ficam metade vazios. O título poderia crescer quando não há resumo.
+- As células ficam com opacidade 0 até entrarem na tela (`bento-cell.tsx`), então print e captura de página inteira saem com a grade vazia.
+- Buraco ocasional no fim do grid.
+- Hover no tema livro: confirmar que o `mix-blend-multiply` do card Texto não clareia o fundo.
+
+## Acessibilidade e navegação
+
+### Prioridade alta
+
+#### Navegação e busca no celular
+
+- **Problema:** abaixo de `md` a barra de comando fica escondida, então não há busca nem ⌘K em telas pequenas. O dropdown de navegação aparece, mas só tem Feed e Escrever.
+- **Onde:** `src/components/navbar.tsx` (`hidden md:flex` na coluna central) e `src/components/command-menu.tsx`.
+- **Caminho:** resolver junto com a reforma da navegação interna (botão de busca que abre a barra em tela cheia, por exemplo).
+
+### Prioridade média
+
+#### Foco invisível fora do feed
+
+- **Problema:** no Tailwind v4, `outline-none` anula `focus-visible:outline-2`, e o foco não aparece.
+- **Onde:** navbar, menu de conta, dashboard, faturas, onboarding, crachás, rodapé, editor.
+- **Correção:** acrescentar `focus-visible:outline-solid` (ver `grep -rn "outline-none.*focus-visible:outline-[0-9]" src`).
+
+#### Título focado fica sob as barras fixas
+
+- **Problema:** ao navegar com Tab, o título do card pode ficar escondido sob a navbar e a barra de filtros, que são fixas no topo.
+- **Correção:** `scroll-padding-top` no `html`, com a altura das duas barras no `lg`.
+
+#### Navbar e menu de conta
+
+- O seletor de tema existe em dois lugares: o botão ao lado do perfil e o menu de conta. Decidir se o botão fica.
+- No menu de conta, o foco abre no seletor de tema, antes dos atalhos.
+- O menu de conta não prende o foco: Tab pode sair dele com o painel aberto (fecha só com Esc ou clique fora).
+- `@ultimate` no menu de conta em 10,4px.
+
+## Faturas
 
 Decisões e rumo (dono, desconto e imposto, contratos, futuro): `docs/FATURAS.md`.
 
-### Estado
+### Estado (2026-12-01)
 
-Pronto para uma v1. O app ainda está em `beta` (convite). Para abrir, trocar o `access_mode` de `invoices` para `open` em `/admin/apps`; o card do onboarding já foi conferido.
+Pronto para uma v1 e já em `main` (PRs #31 no front, #8 na API). O app ainda está em `beta` (convite). Para abrir, trocar o `access_mode` de `invoices` para `open` em `/admin/apps`; o card do onboarding já foi conferido.
 
-Críticas do Impeccable: 23/40 em 2026-11-30 (antes das rodadas) e 23/40 na crítica de pré-lançamento (`.impeccable/critique/`), cujos três P1 foram resolvidos depois:
-
-- **Link público com status:** selo "Fatura paga" / "Fatura cancelada" / "Vencida há N dias" no documento (também no PDF); PIX só em fatura em aberto.
-- **Margem privada:** complexidade e contingência ficam fora do documento do cliente por padrão (a contingência entra no preço dos itens, `client-lines.ts`, total idêntico). Interruptores em Marca → Cobrança para mostrar.
-- **Marca obrigatória:** "Gerar link" exige o nome da marca, então "SUA MARCA" não chega ao cliente.
-- **Rascunhos:** "Excluir" no menu da linha do painel, com confirmação. O rascunho só é criado no clique (a rota `/faturas/novo` saiu).
-
-Resolvido nas rodadas de UI: uma ação primária por tela, confirmações, documento travado enxuto, painel em volta da lista, Clientes e Marca no padrão do editor, piso de 12px, status AA, título de aba em todas as telas, impressão igual à prévia em várias páginas (camada de papel fixa por página), `shadow-pop` estático com exceção registrada no DESIGN.md.
+Críticas do Impeccable: 23/40 em 2026-11-30 e 23/40 na crítica de pré-lançamento (`.impeccable/critique/`), cujos três P1 foram resolvidos: link público com status, margem privada fora do documento do cliente, marca obrigatória para gerar o link. Rascunhos podem ser excluídos.
 
 ### Falta (P2 da crítica)
 
@@ -142,69 +157,51 @@ Resolvido nas rodadas de UI: uma ação primária por tela, confirmações, docu
 
 - **Decisão da plataforma:** títulos em Inter no resto da plataforma (/dashboard, /conta) contra display mono no DESIGN.md. Faturas já segue o DESIGN.md.
 - **`src/components/ui/select.tsx`:** editado à mão (lista com a largura do conteúdo, alinhada ao início). Um `shadcn add select --overwrite` desfaz.
-- **`@ultimate` no menu de conta** em 10,4px (layout geral, fora de faturas).
 - **API:** listagens paginadas no SQL para donos com milhares de documentos.
 - **Cotação:** conversão dos totais do painel pela API (Frankfurter via proxy, cache diário); o CSP do front bloqueia a chamada direta.
-- **Banco local:** rascunhos "Sem título" de teste, ORC-001 na organização, convite do admin para o app.
 
-## Prioridade baixa
+## Leitura e Dossiê
 
-- O contador "12/22" está dentro do `h2` "Mais recentes" (`src/app/feed/page.tsx`). Tirar do título ou dar um `aria-label`.
-- As categorias vêm em inglês da API ("Photography", "Software Architecture"), numa interface em pt-BR.
-- Uma palavra fica sozinha na última linha do resumo do Media a 390px.
-- Cards Texto sem resumo ficam metade vazios. O título poderia crescer quando não há resumo.
-- As células ficam com opacidade 0 até entrarem na tela (`bento-cell.tsx`), então print e captura de página inteira saem com a grade vazia.
-- `src/components/feed/document-feed-card.tsx` (perfis de usuário e organização) é um segundo sistema de card para os mesmos documentos, com data, aba e badge diferentes do feed.
-- Hover no tema livro: confirmar que o `mix-blend-multiply` do card Texto não clareia o fundo.
+### Dossiê e anotações → plataforma
 
-## Fichas de apps (onboarding e dashboard)
+Sem plano escrito ainda. O que o plano precisa cobrir está em `docs/DOSSIE-PLATAFORMA.md` (persistência de notas e progresso na API, rotas reais, anotações fora do dossiê, pendências de interface).
 
-- A frente das fichas no onboarding ficou com um vazio grande entre o nome e o botão, depois que o numeral saiu. Avaliar o que ocupa esse espaço, ou diminuir a altura (`h-115`).
-- Não foram conferidos a 390px com o card virado, nem no tema livro.
-- O dashboard foi conferido com a resposta da API simulada, porque a conta de teste não tem apps ativos.
+### Fase de Leitura (aberta desde 16/11)
 
-## Ambiente
+Referência de aparência para estudo: https://un.ms/research.
 
-- O servidor de dev (Turbopack) às vezes para de atualizar o `src/app/globals.css` e continua servindo o CSS antigo, mesmo depois de salvar. Reiniciar o `bun run dev` resolve.
-- O Tally (`../../workspace/tally`) está no Next 16.4.2, versão com vulnerabilidade conhecida, a mesma que o Blklight atualizou para 16.4.6.
+- Ações do leitor: curtir, salvar (bookmarks já existem na API), compartilhar, seguir o autor.
+- Contexto: tipo, tempo de leitura, data de atualização; categoria e tags levando ao feed filtrado.
+- Sumário, âncoras nos títulos, bloco do autor no fim, "mais deste autor".
+- Exercícios de tutorial (a API devolve; nem a leitura nem o editor tratam ainda).
+- Efeito de filtro da capa no hover (configurado no editor, ignorado na leitura).
+- Layout do entorno da folha (largura total vs. coluna de leitura).
 
----
+## Editor
 
-# Pendências de 2026-11-21: onboarding, crachás e navbar
+- **Design perdido ao publicar direto:** um documento novo que nunca foi salvo e é publicado direto sai com o estilo padrão (`typography: "serif"`, `paperStyle: {}`). O `POST /api/v1/documents` parece ignorar os campos de estilo; o `PATCH` salva. Caminho: criar e em seguida aplicar o estilo, ou corrigir no backend.
+- Inserir imagem (pelo "+", "/" ou a alça) ainda usa `window.prompt`; trocar por um diálogo como o da capa.
+- O menu de inserção pode ganhar lista de tarefas, embed e tabela (extensões open-source).
+- A alça de bloco some no celular (abaixo de 768px) e em linhas vazias, onde fica o "+".
+- Desfazer volta até antes do rascunho restaurado (o `setContent` do rascunho entra no histórico): Ctrl+Z repetido apaga o texto todo.
+- A hifenização em português não apareceu no Chromium do Playwright; conferir no Chrome do dia a dia.
+- Atualizar a URL para `/editar/<id>` após o primeiro salvamento (conferir se já foi feito).
+- Slug editável e agendamento de publicação (previstos no TCC).
+- Botão "Visualizar payload JSON" visível ao autor; esconder em produção exige uma flag `NEXT_PUBLIC_*`.
+- Assinatura de organização (bloco próprio, a planejar).
 
-Branch `refino-ui` (ainda não enviada). Itens que ficaram abertos depois do refino das fichas, do onboarding, dos crachás e da navbar. As seções acima são de 2026-11-19 e continuam valendo, exceto onde indicado aqui.
-
-## Resolvido desde 2026-11-19
-
-- O vazio na frente das fichas do onboarding: a altura caiu de `h-115` para `h-96` e o verso passou a rolar com fade.
-- O dashboard agora usa o mesmo card das fichas (`AppTile`), com chanfro sempre no canto inferior direito.
-
-## Prioridade alta
-
-### Navegação e busca no celular
-
-- **Problema:** abaixo de `md` a barra de comando fica escondida, então não há busca nem ⌘K em telas pequenas. O dropdown de navegação aparece, mas só tem Feed e Escrever.
-- **Onde:** `src/components/navbar.tsx` (`hidden md:flex` na coluna central) e `src/components/command-menu.tsx`.
-- **Caminho:** resolver junto com a reforma da navegação interna, já planejada (botão de busca que abre a barra em tela cheia, por exemplo).
-
-### Verificações que não foram feitas
-
-- Nada desta rodada foi conferido a 390px, no tema livro, com `prefers-reduced-motion` ligado nem no Safari.
-- O holo-card do heygaia foi testado no Firefox antes da adaptação; depois dela, só no Chromium.
-- A versão escura do classic também aparece no onboarding, sobre o painel Grainient. Conferir se combina.
-
-## Prioridade média
+## Crachás, onboarding e fichas de apps
 
 ### Crachás
 
-- **Foto:** sem API de upload. O classic mostra as iniciais com "foto em breve"; os demais usam `avatarUrl` quando existe.
+- **Foto:** o classic mostra as iniciais com "foto em breve"; os demais usam `avatarUrl` quando existe. A API já tem upload de imagens; falta ligar ao avatar.
 - **Número de membro:** hoje são os 6 primeiros caracteres do id do usuário (`src/app/onboarding/page.tsx`). Não há número sequencial na API.
-- **Redes sociais:** `BadgeData.socials` existe, mas a API não tem esse campo; só aparecem no `/lab/cracha`. O holo-card não mostra redes (exigiria mexer no layout dele).
-- **Escolha do modelo:** os modelos (`classic`, `holo`, `holo-card`) só são escolhidos no código. Falta onde a pessoa escolhe (perfil ou onboarding) e onde o crachá aparece fora do onboarding (perfil, busca de usuários).
-- **Holo-card:** o GIF de brilho (`public/badges/sparkles.gif`) e a imagem de teste (`public/badges/holo-bg.jpg`) vieram de terceiros (CodePen e imgur). Conferir a licença antes de ir para produção. A frente ainda usa `react-parallax-tilt` (outra lib de tilt além da do Animate UI).
-- **Industrial:** sem versão escura (é sempre metal claro). Setor e Nível estão fixos no código ("Escrita", "Pleno"/"Provisório"), porque a API não tem esses dados.
-- **Holo-card, recorte:** a arte e o wrapper agora têm o mesmo raio, e uma máscara impede que o desfoque escape do canto durante o tilt. A máscara também corta a sombra externa, que ficou bem mais fraca. Confirmar se o vazamento relatado sumiu.
+- **Redes sociais:** `BadgeData.socials` existe, mas a API não tem esse campo; só aparecem no `/lab/cracha`. O holo-card não mostra redes.
+- **Escolha do modelo:** os modelos (`classic`, `holo`, `holo-card`) só são escolhidos no código. Falta onde a pessoa escolhe e onde o crachá aparece fora do onboarding (perfil, busca de usuários). Para o uso social, os apps no verso vão mudar.
+- **Holo-card:** o GIF de brilho (`public/badges/sparkles.gif`) e a imagem de teste (`public/badges/holo-bg.jpg`) vieram de terceiros (CodePen e imgur). Conferir a licença antes de ir para produção. A frente ainda usa `react-parallax-tilt`. Confirmar se o vazamento do desfoque no canto sumiu.
+- **Industrial:** sem versão escura. Setor e Nível estão fixos no código, porque a API não tem esses dados.
 - **Pastas:** os crachás importam `app-meta`, `corner-brackets` e `FLAT` de `src/components/onboarding/`. Mover para uma pasta comum quando a busca de usuários existir.
+- Textos em inglês no holo-card foram traduzidos à mão no componente adaptado; se o heygaia atualizar o original, a adaptação não acompanha.
 
 ### Onboarding
 
@@ -212,22 +209,40 @@ Branch `refino-ui` (ainda não enviada). Itens que ficaram abertos depois do ref
 - **Configuração interrompida:** se a pessoa fechar a aba durante o "Configurando…", os apps podem ficar ativos sem o onboarding concluído. Ao voltar, o fluxo recomeça e refaz as chamadas (idempotentes, mas não foi testado).
 - **Transição de página:** `src/components/animate-ui/components/page-transition.tsx` está instalado e não ligado (ver DESIGN.md).
 
-### Navbar
+### Showcase
 
-- O seletor de tema existe em dois lugares: o botão ao lado do perfil e o menu de conta. Decidir se o botão fica.
-- No menu de conta, o foco abre no seletor de tema, antes dos atalhos.
-- O menu de conta não prende o foco: Tab pode sair dele com o painel aberto (fecha só com Esc ou clique fora).
+- O `/componentes` não tem demo do holo-card, dos crachás poster/factory/ops/spec nem do menu de conta.
 
-## Prioridade baixa
+## UX geral (`../docs/UX_NOTES.md`)
 
-- O showcase (`/componentes`) não tem demo do holo-card, dos crachás poster/factory/ops/spec nem do menu de conta.
-- Crachás mostram os apps no verso; para o uso social (perfil, busca) isso vai mudar.
-- Cards ficha, field report, jornal, pasta, linhas e hud existem só no lab; decidir se entram no feed (`CARDS` em `src/app/feed/page.tsx` e `FeedCardType`).
-- Textos em inglês no holo-card foram traduzidos à mão no componente adaptado; se o heygaia atualizar o original, a adaptação não acompanha.
+Abertos: 2.2 (telas em branco enquanto a sessão hidrata), 2.5 (`error.tsx` global), 2.6 (rotas de demonstração em produção), seção 3 (estado de salvamento, rascunho local, publicado vs. alterações), 4.2–4.4, seção 5 (mensagens de erro e 429), seção 6 (reautenticação, códigos de recuperação, sessões, disputas), 7.3 (custo da landing). Parciais: 1.2 (o menu ainda não mostra os apps), 1.4 (mensagens de erro da API ainda em inglês).
 
-## Ambiente (2026-11-21)
+## Pré-produção
 
-- Contas de teste criadas no backend local durante os testes, com e-mail `@example.test`: prefixos `cards_check_`, `cards_fix_`, `ff_`, `ffb_`, `badge_`, `tile_`. Podem ser apagadas.
-- Firefox do Playwright instalado em `~/.cache/ms-playwright/firefox-1495` para reproduzir o bug de clique com tilt.
-- O problema do `globals.css` antigo no dev server se repetiu; editar o arquivo (não só `touch`) também força a atualização.
+Vindo de `NEXT_STEPS.md` (migração, 07/11).
 
+- Configurar o deploy (Vercel ou servidor Node) com `NEXT_PUBLIC_API_URL`. Não há export estático: `.github.io` é só o nome do repo.
+- Ajustar o CORS e o cookie de refresh do backend para o domínio de produção (`blklight.dev`).
+- Ver os alertas do Dependabot e apagar as branches antigas: `prototype`, `content-directories`, `gh-pages` e as do dependabot.
+- Decidir se `legacy-content/` vira blog ou é apagado.
+- Rotas com `export const instant = false` (`src/app/[username]/page.tsx`, `src/app/[username]/[slug]/page.tsx`, `src/app/org/[orgname]/page.tsx`): converter para `<Suspense>`/`"use cache"` mantendo o 404 (ler `node_modules/next/dist/docs/01-app/02-guides/migrating-to-cache-components.md`). Conferir se ainda existem.
+- Avisos do Biome herdados do ascended (`noNonNullAssertion`, `noImgElement`, `noExplicitAny`).
+- Levar ao tpl-ui os fixes da migração (theme toggler em Base UI, `useLanguageStore` tipado, temas no ThemeProvider, keyframes do accordion).
+
+## Não verificado
+
+- Tema `book` em todas as telas novas; mobile do command menu, dashboard e editor.
+- Onboarding, crachás e navbar (rodada de 21/11) a 390px, no tema livro, com `prefers-reduced-motion` e no Safari. A versão escura do classic sobre o painel Grainient.
+- Fichas de apps a 390px com o card virado; o dashboard foi conferido com a resposta da API simulada.
+
+## Ambiente
+
+- O servidor de dev (Turbopack) às vezes para de atualizar o `src/app/globals.css`. Reiniciar o `bun run dev` ou editar o arquivo (não só `touch`) resolve.
+- O Tally (`../../workspace/tally`) está no Next 16.4.2, versão com vulnerabilidade conhecida (o Blklight está em 16.4.6).
+- Contas de teste no backend local (e-mail `@example.test`):
+  - `editor_check1@example.test`, com o documento publicado "Teste de tipografia";
+  - prefixos `cards_check_`, `cards_fix_`, `ff_`, `ffb_`, `badge_`, `tile_`, que podem ser apagadas;
+  - `onb_preview` / `Preview#2026` presa no onboarding (`bun run dev:reset-onboarding [username]`);
+  - seed do feed: `bun run dev:seed-feed` (autores `feed_ana`, `feed_bruno`, `feed_carla`, senha `Feed#2026seed`).
+- Banco local: rascunhos "Sem título" de teste, ORC-001 na organização, convite do admin para o app de faturas.
+- O TCC (`docs/TCC - All New Blklight...md`) fica fora do git (8 MB com imagens embutidas).
