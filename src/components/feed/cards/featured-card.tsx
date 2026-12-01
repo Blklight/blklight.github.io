@@ -55,7 +55,7 @@ function CoverBanner({ doc }: { doc: DocumentCard }) {
           className="absolute inset-0 size-full object-cover transition-opacity duration-1000 ease-out group-hover/card:opacity-0 motion-reduce:transition-none"
         />
       </div>
-      <div className="absolute inset-0 bg-gradient-to-r from-dark/90 via-dark/45 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-dark/95 via-dark/70 to-dark/10 md:bg-gradient-to-r md:from-dark/90 md:via-dark/65 md:to-transparent" />
       <TypeTab
         type={doc.typeName}
         corners={["tl"]}
