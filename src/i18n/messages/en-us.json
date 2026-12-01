@@ -1294,7 +1294,9 @@
       "pixKeyHelp": "With a key, invoices show a QR code and PIX copy-and-paste for the balance due. Generated locally, no paid service.",
       "pixCity": "City (PIX)",
       "defaultTerms": "Default terms",
-      "onlyManagers": "Only organization owners and admins edit the brand."
+      "onlyManagers": "Only organization owners and admins edit the brand.",
+      "showComplexity": "Show the complexity adjustment to the client",
+      "showComplexityHelp": "Turns on the “10h estimated × 1.2 (complexity)” line on the client’s document. Off, they see only the final hours, the hourly rate and the total."
     },
     "public": {
       "notFound": "The link may have been turned off or replaced by a new one, or it was mistyped.",

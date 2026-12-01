@@ -1294,7 +1294,9 @@
       "pixKeyHelp": "Con la clave, las facturas muestran código QR y PIX copia y pega con el saldo pendiente. Generado aquí, sin servicio pago.",
       "pixCity": "Ciudad (PIX)",
       "defaultTerms": "Términos por defecto",
-      "onlyManagers": "Solo dueños y admins de la organización editan la marca."
+      "onlyManagers": "Solo dueños y admins de la organización editan la marca.",
+      "showComplexity": "Mostrar el ajuste de complejidad al cliente",
+      "showComplexityHelp": "Activa la línea “10h estimadas × 1,2 (complejidad)” en el documento del cliente. Desactivado, ve solo las horas finales, el valor por hora y el total."
     },
     "public": {
       "notFound": "El enlace pudo haberse desactivado o reemplazado por uno nuevo, o se escribió mal.",

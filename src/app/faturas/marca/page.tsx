@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import * as api from "@/features/invoices/api";
 import { CurrencySelect } from "@/features/invoices/components/currency-select";
@@ -356,6 +357,30 @@ function BrandForm({ owner, brand }: { owner: OwnerKey; brand: BrandProfile }) {
                   {err(errors.currency)}
                 </Field>
               </FieldGroup>
+              <Controller
+                control={form.control}
+                name="showComplexity"
+                render={({ field }) => (
+                  <Field
+                    orientation="horizontal"
+                    className="items-center gap-3"
+                  >
+                    <Switch
+                      id="b-showComplexity"
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                    <div className="flex items-center gap-1">
+                      <FieldLabel htmlFor="b-showComplexity">
+                        {t("showComplexity")}
+                      </FieldLabel>
+                      <InfoHint label={t("showComplexity")}>
+                        {t("showComplexityHelp")}
+                      </InfoHint>
+                    </div>
+                  </Field>
+                )}
+              />
             </Panel>
           </fieldset>
         </form>

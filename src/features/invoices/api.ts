@@ -34,6 +34,7 @@ export const EMPTY_BRAND: BrandProfile = {
   defaultHourlyRateCents: 5000,
   currency: "BRL",
   paperTexture: "none",
+  showComplexity: false,
 };
 
 /** Domain error codes the API returns in `error.code` (see invoices.service.ts). */

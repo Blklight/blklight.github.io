@@ -114,6 +114,7 @@ export const brandSchema = z.object({
   defaultHourlyRateCents: positive.int(),
   currency,
   paperTexture: z.enum(PAPER_TEXTURES),
+  showComplexity: z.boolean(),
 });
 
 const isoDay = z

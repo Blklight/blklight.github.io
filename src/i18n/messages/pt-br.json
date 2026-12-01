@@ -1294,7 +1294,9 @@
       "pixKeyHelp": "Com a chave preenchida, as faturas mostram QR Code e PIX copia e cola com o valor em aberto. Gerado aqui mesmo, sem serviço pago.",
       "pixCity": "Cidade (PIX)",
       "defaultTerms": "Termos padrão",
-      "onlyManagers": "Só donos e admins da organização editam a marca."
+      "onlyManagers": "Só donos e admins da organização editam a marca.",
+      "showComplexity": "Mostrar o ajuste de complexidade ao cliente",
+      "showComplexityHelp": "Liga a linha “10h estimadas × 1,2 (complexidade)” no documento do cliente. Desligado, ele vê só as horas finais, o valor por hora e o total."
     },
     "public": {
       "notFound": "O link pode ter sido desativado ou trocado por um novo, ou foi digitado errado.",

@@ -192,16 +192,18 @@ export function InvoiceDocument({ view }: { view: PublicInvoice }) {
                   <span className="block font-mono text-xs text-muted-foreground @md:hidden">
                     {qtyOf(item)} × {money(item.unitPriceCents)}
                   </span>
-                  {item.type === "hourly" && item.complexity !== "low" && (
-                    <span className="block text-xs text-muted-foreground">
-                      {t("adjusted", {
-                        hours: formatHours(item.hours, locale),
-                        factor: new Intl.NumberFormat(locale).format(
-                          COMPLEXITY_MULTIPLIER[item.complexity],
-                        ),
-                      })}
-                    </span>
-                  )}
+                  {item.type === "hourly" &&
+                    item.complexity !== "low" &&
+                    brand?.showComplexity && (
+                      <span className="block text-xs text-muted-foreground">
+                        {t("adjusted", {
+                          hours: formatHours(item.hours, locale),
+                          factor: new Intl.NumberFormat(locale).format(
+                            COMPLEXITY_MULTIPLIER[item.complexity],
+                          ),
+                        })}
+                      </span>
+                    )}
                 </td>
                 <td className="hidden py-2.5 text-right font-mono @md:table-cell">
                   {qtyOf(item)}

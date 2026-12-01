@@ -43,6 +43,7 @@ const brand: BrandProfile = {
   defaultHourlyRateCents: 5000,
   currency: "BRL",
   paperTexture: "none",
+  showComplexity: false,
 };
 
 const invoice = (patch: Partial<Invoice>): Invoice => ({
