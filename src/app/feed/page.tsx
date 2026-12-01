@@ -186,7 +186,10 @@ export default function FeedPage() {
           </section>
         )}
 
-        <div className="lg:sticky lg:top-[3.6rem] z-30 -mx-4 md:-mx-8 px-4 md:px-8 py-3 mb-6 bg-background/90 backdrop-blur-sm border-y-2 border-foreground flex flex-col lg:flex-row gap-3 lg:items-center">
+        <div
+          data-sticky-filters
+          className="lg:sticky lg:top-[3.6rem] z-30 -mx-4 md:-mx-8 px-4 md:px-8 py-3 mb-6 bg-background/90 backdrop-blur-sm border-y-2 border-foreground flex flex-col lg:flex-row gap-3 lg:items-center"
+        >
           <h2 className="font-sans text-2xl font-bold tracking-tight lg:mr-4">
             {hasActiveFilter ? t("results") : t("latest")}
             {!isPending && !isError && total > 0 && (
