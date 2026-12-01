@@ -20,7 +20,8 @@ import {
 import { Navbar } from "@/components/navbar";
 import { NotesBoard } from "@/components/notes/notes-board";
 import { type NoteGroup, NotesPocket } from "@/components/notes/notes-pocket";
-import { MarkerToggle, ReadingNotes } from "@/components/notes/reading-notes";
+import { MarkerToggle } from "@/components/notes/marker-toggle";
+import { ReadingNotes } from "@/components/notes/reading-notes";
 import { HoloSeal } from "@/components/stamps/org-stamps";
 import { loadArticleBody, prefetchArticleBody } from "@/features/dossier/load-body";
 import {

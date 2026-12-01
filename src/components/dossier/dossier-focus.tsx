@@ -26,7 +26,7 @@ function Body({ promise }: { promise: Promise<string> }) {
   );
 }
 
-function BodySkeleton({ sheet }: { sheet: DossierSheetData }) {
+export function BodySkeleton({ sheet }: { sheet: DossierSheetData }) {
   return (
     <div aria-busy="true" className="space-y-6">
       <output className="sr-only">Carregando documento</output>
