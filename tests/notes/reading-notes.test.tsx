@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { MarkerToggle, ReadingNotes } from "@/components/notes/reading-notes";
+import { MarkerToggle } from "@/components/notes/marker-toggle";
+import { ReadingNotes } from "@/components/notes/reading-notes";
 import { useNotesStore } from "@/features/notes/store";
 
 // jsdom has no layout: ranges measure as empty boxes.

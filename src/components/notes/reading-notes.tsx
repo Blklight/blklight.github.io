@@ -1,6 +1,6 @@
 "use client";
 
-import { Highlighter, NotebookPen } from "lucide-react";
+import { NotebookPen } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { quoteFromRange, rangeFromQuote } from "@/features/notes/anchor";
@@ -287,32 +287,5 @@ export function ReadingNotes({
         </div>
       )}
     </>
-  );
-}
-
-/** Turns the highlighter on and off; while on, selecting text offers to mark it. */
-export function MarkerToggle({ color }: { color?: string }) {
-  const marking = useNotesStore((s) => s.marking);
-  const setMarking = useNotesStore((s) => s.setMarking);
-  return (
-    <button
-      type="button"
-      aria-pressed={marking}
-      aria-label="Marcador"
-      onClick={() => setMarking(!marking)}
-      title="Com o marcador ligado, selecione um trecho para marcar ou comentar"
-      className={cn(
-        "flex items-center gap-2 border border-foreground px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-widest shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        marking ? "bg-foreground text-background" : "bg-background",
-      )}
-    >
-      <Highlighter className="size-3.5" aria-hidden />
-      <span className="hidden sm:inline">Marcador</span>
-      <span
-        aria-hidden
-        className="size-2.5 border border-current"
-        style={{ background: marking ? color : undefined }}
-      />
-    </button>
   );
 }

@@ -1,0 +1,663 @@
+"use client";
+
+import Link from "next/link";
+import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
+import { ArticleCard } from "@/components/dossier/article-card";
+import { DocumentPaper } from "@/components/dossier/document-paper";
+import { DossierCover, DossierProgress } from "@/components/dossier/dossier-cover";
+import { BodySkeleton } from "@/components/dossier/dossier-focus";
+import { DossierIndexDrawer } from "@/components/dossier/dossier-index-drawer";
+import { DossierSheet } from "@/components/dossier/dossier-sheet";
+import { DossierSidebar, INDEX_W } from "@/components/dossier/dossier-sidebar";
+import { DossierStamp } from "@/components/dossier/dossier-stamp";
+import { DossierTabs, Ear } from "@/components/dossier/dossier-tabs";
+import "@/components/dossier/dossier.css";
+import {
+  BOARD_EAR_SLOTS,
+  PANEL_GAP_R,
+  PANEL_PAD_X,
+  PANEL_W,
+  SHEET_BOTTOM,
+  SHEET_TOP,
+  SHEET_W,
+  TAB_NUM_W,
+  TAB_TEXT_W,
+  earSlot,
+} from "@/components/dossier/geometry";
+import { Navbar } from "@/components/navbar";
+import { BoardCard } from "@/components/notes/board-card";
+import { MarkerToggle } from "@/components/notes/marker-toggle";
+import { NotePaper } from "@/components/notes/note-paper";
+import { NotesBoard } from "@/components/notes/notes-board";
+import { type NoteGroup, NotesPocket, Pile } from "@/components/notes/notes-pocket";
+import { ARTICLE_BODIES, ARTICLES_BY_ID, TRAIL_REACT } from "@/features/dossier/mock";
+import { trailToDossier } from "@/features/dossier/trail-adapter";
+import type { Stamp } from "@/features/dossier/types";
+import { useNotesStore } from "@/features/notes/store";
+import type { Annotation } from "@/features/notes/types";
+import { cn } from "@/lib/utils";
+import { Group, Specimen, Tree, type TreeNode, Variant } from "./specimen";
+
+const AUTHOR = { displayName: "Equipe Blklight", username: "blklight" };
+const dossier = trailToDossier(TRAIL_REACT, ARTICLES_BY_ID);
+const [blue, amber, green] = TRAIL_REACT.sections.map((s) => s.color);
+const noop = () => {};
+/** Board height of the real folder on a 1440×900 screen (the board is PANEL_W × BOARD_H). */
+const BOARD_H = 808;
+const NAV_TOP = earSlot(1, BOARD_EAR_SLOTS).top;
+
+/** Pocket flap height, as % of the notes area (same as /lab/dossie). */
+const POCKET_H = 30;
+
+/** The folder's back at real size with the pocket: piles, then the flap drawn over them. */
+function PocketPlate({ groups, flap }: { groups: NoteGroup[]; flap?: boolean }) {
+  return (
+    <div className="dossier-board-inside relative" style={{ width: PANEL_W, height: BOARD_H }}>
+      <div
+        className="absolute"
+        style={{ top: SHEET_TOP, bottom: SHEET_BOTTOM, left: PANEL_PAD_X, width: SHEET_W }}
+      >
+        <NotesPocket
+          pileTop={`calc(${100 - POCKET_H}% + ${SHEET_BOTTOM - 48}px)`}
+          groups={groups}
+          onOpenBoard={noop}
+        />
+        {flap && (
+          <div
+            aria-hidden
+            className="dossier-board pointer-events-none absolute shadow-[0_-8px_18px_rgb(0_0_0/0.4)] [clip-path:polygon(0_8%,50%_0,100%_8%,100%_100%,0_100%)]"
+            style={{ left: -PANEL_PAD_X, right: -PANEL_GAP_R, bottom: -SHEET_BOTTOM, height: `${POCKET_H}%` }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** A dashed box over one part of the tab, with its name and size. */
+function Region({
+  left,
+  width,
+  label,
+  labelClassName,
+}: {
+  left: number;
+  width: number;
+  label: string;
+  labelClassName: string;
+}) {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute z-40 border border-dashed border-foreground"
+      style={{ left, width, top: NAV_TOP, bottom: SHEET_BOTTOM + 12 }}
+    >
+      <span
+        className={cn(
+          "absolute whitespace-nowrap bg-background px-1 font-mono text-[0.6rem] uppercase tracking-widest text-foreground",
+          labelClassName,
+        )}
+      >
+        {label}
+      </span>
+    </div>
+  );
+}
+
+/** The folder's back at real size: the board, the sheet over it, the dividers at its right edge. */
+function TabsPlate({ withSheet, explode }: { withSheet?: boolean; explode?: boolean }) {
+  return (
+    <div className="relative" style={{ width: PANEL_W + TAB_NUM_W + 8, height: BOARD_H }}>
+      <div className="dossier-board-inside absolute inset-y-0 left-0" style={{ width: PANEL_W }} />
+      <div
+        className={cn(
+          "absolute",
+          withSheet ? "bg-card shadow-md" : "border border-dashed border-light/60",
+        )}
+        style={{ top: SHEET_TOP, bottom: SHEET_BOTTOM, left: PANEL_PAD_X, width: SHEET_W, zIndex: 20 }}
+      >
+        {!withSheet && (
+          <span className="absolute top-2 left-2 font-mono text-[0.6rem] uppercase tracking-widest text-light/70">
+            lugar da folha
+          </span>
+        )}
+      </div>
+      <DossierTabs
+        sections={dossier.sections}
+        activeSectionId={dossier.sections[1].id}
+        doneIds={[dossier.sections[0].id]}
+        onSection={noop}
+      />
+      {explode && (
+        <>
+          <Region left={PANEL_W - TAB_TEXT_W} width={TAB_TEXT_W} label="título · 40px · sob a folha" labelClassName="-top-12 right-0" />
+          <Region left={PANEL_W} width={TAB_NUM_W} label="número · 34px · fora do papelão" labelClassName="-top-6 left-0" />
+        </>
+      )}
+    </div>
+  );
+}
+
+const NOW = "2026-12-01T12:00:00.000Z";
+let seq = 0;
+const note = (patch: Partial<Annotation>): Annotation => ({
+  id: `anat-${++seq}`,
+  scopeId: "anatomia",
+  text: "",
+  createdAt: NOW,
+  updatedAt: NOW,
+  ...patch,
+});
+const quote = (exact: string) => ({ exact, prefix: "", suffix: "" });
+
+const NOTES = {
+  quoted: note({
+    color: blue,
+    anchor: quote("Leia com calma e rode cada exemplo"),
+    text: "Rodar os exemplos com o DevTools aberto na aba Components.",
+  }),
+  loose: note({ color: amber, text: "Revisar useEffect antes do exercício 2." }),
+  lost: note({ color: green, anchor: quote("um trecho que saiu do texto") }),
+  neutral: note({ text: "Nota sem aba: cor neutra." }),
+};
+
+const STAMPS: Stamp[] = [
+  { label: "Lido", tone: "ok" },
+  { label: "Revisar", tone: "warn" },
+  { label: "Obsoleto", tone: "danger" },
+  { label: "Rascunho", tone: "neutral" },
+];
+
+const pileGroup = (label: string, color: string | undefined, n: number): NoteGroup => ({
+  id: label,
+  label,
+  color,
+  notes: Array.from({ length: n }, () => note({ color })),
+});
+
+const POCKET_GROUPS = [
+  pileGroup("Fundamentos", blue, 3),
+  pileGroup("Estado", amber, 1),
+  pileGroup("Soltas", undefined, 2),
+];
+
+const TREE: TreeNode[] = [
+  {
+    name: "Dossier",
+    href: "/lab/dossie",
+    children: [
+      {
+        name: "Pasta",
+        href: "#pasta",
+        children: [
+          { name: "DossierCover", href: "#cover" },
+          { name: "DossierProgress", href: "#progress" },
+          { name: "DossierStamp", href: "#stamp" },
+        ],
+      },
+      {
+        name: "Navegação",
+        href: "#navegacao",
+        children: [
+          { name: "Ear", href: "#ear" },
+          { name: "DossierTabs", href: "#tabs" },
+          { name: "DossierSidebar", href: "#sidebar" },
+          { name: "DossierIndexDrawer", href: "#drawer" },
+        ],
+      },
+      {
+        name: "Folhas",
+        href: "#folhas",
+        children: [
+          { name: "DossierStack (só na composição)" },
+          {
+            name: "DossierSheet",
+            href: "#sheet",
+            children: [{ name: "ArticleCard", href: "#sheet" }],
+          },
+          { name: "DocumentPaper", href: "#paper" },
+        ],
+      },
+      {
+        name: "Leitura",
+        href: "#leitura",
+        children: [
+          { name: "DossierFocus (só na composição)" },
+          { name: "BodySkeleton", href: "#skeleton" },
+        ],
+      },
+      {
+        name: "Anotações",
+        href: "#anotacoes",
+        children: [
+          { name: "MarkerToggle", href: "#marker" },
+          { name: "ReadingNotes (só na composição)" },
+          { name: "NotePaper", href: "#note-paper" },
+          {
+            name: "NotesPocket",
+            href: "#pocket",
+            children: [{ name: "Pile", href: "#pile" }],
+          },
+          {
+            name: "NotesBoard",
+            href: "#board",
+            children: [{ name: "BoardCard", href: "#board-card" }],
+          },
+        ],
+      },
+    ],
+  },
+];
+
+function ThemeSwitch() {
+  const { theme, setTheme } = useTheme();
+  // The theme is only known on the client.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const current = mounted ? theme : undefined;
+  return (
+    <div role="group" aria-label="Tema" className="flex gap-1">
+      {(["light", "dark", "book"] as const).map((t) => (
+        <button
+          key={t}
+          type="button"
+          aria-pressed={current === t}
+          onClick={() => setTheme(t)}
+          className={cn(
+            "border border-foreground px-2 py-1 font-mono text-xs uppercase tracking-widest",
+            current === t && "bg-foreground text-background",
+          )}
+        >
+          {t}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The real board, over the lab's own notes (TRL-004), as /lab/dossie opens it. */
+function BoardLauncher() {
+  const [open, setOpen] = useState(false);
+  const all = useNotesStore((s) => s.notes);
+  const notes = all.filter((n) => n.scopeId === TRAIL_REACT.id);
+  const tabOf = (n: Annotation) =>
+    n.sectionId ?? dossier.sheets.find((s) => s.id === n.docId)?.sectionId ?? "";
+  const groups: NoteGroup[] = [
+    ...dossier.sections.map((s) => ({
+      id: s.id,
+      label: s.title,
+      color: s.color,
+      notes: notes.filter((n) => tabOf(n) === s.id),
+    })),
+    { id: "_loose", label: "Soltas", notes: notes.filter((n) => !tabOf(n)) },
+  ];
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="border border-foreground px-3 py-1.5 font-mono text-xs uppercase tracking-widest"
+      >
+        Abrir o quadro ({notes.length} notas do lab)
+      </button>
+      {open && (
+        <NotesBoard
+          title={`Quadro · ${TRAIL_REACT.code}`}
+          scopeId={TRAIL_REACT.id}
+          groups={groups}
+          tabs={dossier.sections}
+          tabOf={tabOf}
+          labelOf={(n) => ARTICLES_BY_ID.get(n.docId ?? "")?.title ?? "Solta"}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}
+
+export function DossierAnatomy() {
+  const [drawer, setDrawer] = useState(false);
+  const flags = dossier.sheets.map((_, i) => i < 5);
+  const first = dossier.sheets[0];
+  const second = dossier.sheets[1];
+  const readIds = new Set(dossier.sheets.slice(0, 5).map((s) => s.id));
+  const sidebar = (expand: boolean) => (
+    <DossierSidebar
+      code={dossier.cover.code}
+      status={dossier.cover.statusLabel}
+      sections={dossier.sections}
+      sheets={dossier.sheets}
+      currentIndex={5}
+      readIds={readIds}
+      expandCurrent={expand}
+      onSelect={noop}
+    />
+  );
+
+  return (
+    <>
+      <Navbar />
+      <main className="px-4 pb-24 md:px-8">
+        <header className="flex flex-wrap items-end justify-between gap-6 border-foreground border-b py-10">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
+              <Link href="/lab/dossie" className="hover:underline">
+                Lab · Dossiê
+              </Link>{" "}
+              · anatomia
+            </p>
+            <h1 className="font-mono text-4xl font-bold uppercase tracking-tight md:text-5xl">
+              Anatomia do dossiê
+            </h1>
+            <p className="mt-2 max-w-2xl text-muted-foreground">
+              Cada peça sozinha, com o arquivo e as props, agrupada pela camada em
+              que entra na pasta. Dados de exemplo da trilha {TRAIL_REACT.code}.
+            </p>
+          </div>
+          <ThemeSwitch />
+        </header>
+
+        <nav aria-label="Estrutura" className="py-8">
+          <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            Estrutura
+          </p>
+          <Tree nodes={TREE} />
+        </nav>
+
+        <Group
+          id="pasta"
+          index="01"
+          title="Pasta"
+          lead="O que se vê com a pasta fechada: a capa de papelão, a etiqueta e o progresso. O carimbo aparece nas folhas."
+        >
+          <Specimen
+            id="cover"
+            name="DossierCover"
+            file="src/components/dossier/dossier-cover.tsx"
+            props={["cover", "readFlags", "openLabel?", "onOpen"]}
+          >
+            <Variant label="Primeira visita" style={{ width: PANEL_W, height: BOARD_H }}>
+              <DossierCover cover={dossier.cover} readFlags={flags.map(() => false)} onOpen={noop} />
+            </Variant>
+            <Variant label="Continuar" style={{ width: PANEL_W, height: BOARD_H }}>
+              <DossierCover
+                cover={dossier.cover}
+                readFlags={flags}
+                openLabel="Continuar · Doc. 06 →"
+                onOpen={noop}
+              />
+            </Variant>
+          </Specimen>
+          <Specimen
+            id="progress"
+            name="DossierProgress"
+            file="src/components/dossier/dossier-cover.tsx"
+            props={["readFlags", "className?", "style?"]}
+            note="Na pasta aberta fica sobre o verso da capa, no papelão."
+          >
+            {[0, 5, dossier.sheets.length].map((n) => (
+              <Variant key={n} label={`${n} lidos`} className="dossier-board w-80 p-5">
+                <DossierProgress readFlags={dossier.sheets.map((_, i) => i < n)} />
+              </Variant>
+            ))}
+          </Specimen>
+          <Specimen
+            id="stamp"
+            name="DossierStamp"
+            file="src/components/dossier/dossier-stamp.tsx"
+            props={["stamp", "rotate?", "className?"]}
+          >
+            {STAMPS.map((s) => (
+              <Variant key={s.tone} label={s.tone} className="bg-card p-6">
+                <DossierStamp stamp={s} />
+              </Variant>
+            ))}
+          </Specimen>
+        </Group>
+
+        <Group
+          id="navegacao"
+          index="02"
+          title="Navegação"
+          lead="Orelhas do papelão, divisórias das seções e o sumário (dentro da capa ao folhear, à esquerda ao ler, em gaveta no celular)."
+        >
+          <Specimen
+            id="ear"
+            name="Ear"
+            file="src/components/dossier/dossier-tabs.tsx"
+            props={["slot", "total", "side?", "active?", "label", "className", "onClick"]}
+            note="Parte do papelão: mesma cor da capa (dossier-ear-outside) ou do verso (dossier-ear-inside)."
+          >
+            <Variant label="Fora · direita (capa fechada)" className="dossier-board mr-14 w-40" style={{ height: BOARD_H }}>
+              <Ear slot={0} total={BOARD_EAR_SLOTS} active label={<span className="sr-only">{dossier.cover.code}</span>} onClick={noop} className="dossier-ear-outside" />
+            </Variant>
+            <Variant label="Dentro · direita (fundo da pasta)" className="dossier-board-inside mr-14 w-40" style={{ height: BOARD_H }}>
+              <Ear slot={0} total={BOARD_EAR_SLOTS} label={dossier.cover.code} onClick={noop} className="dossier-ear-inside" />
+            </Variant>
+            <Variant label="Dentro · esquerda (verso da capa)" className="dossier-board-inside ml-14 w-40" style={{ height: BOARD_H }}>
+              <Ear slot={0} total={BOARD_EAR_SLOTS} side="left" label={dossier.cover.code} onClick={noop} className="dossier-ear-inside" />
+            </Variant>
+          </Specimen>
+          <Specimen
+            id="tabs"
+            name="DossierTabs"
+            file="src/components/dossier/dossier-tabs.tsx"
+            props={["sections", "activeSectionId?", "turned?", "doneIds?", "onSection"]}
+            note="Cada divisória é um botão só, em duas partes: a faixa do título (40px) fica sob a borda direita da folha e só aparece na seção atual; o número (34px) sai para fora do papelão. Não são estruturas separadas."
+          >
+            <Variant label="Na pasta" className="h-auto">
+              <TabsPlate withSheet />
+            </Variant>
+            <Variant label="Explodida: sem a folha por cima" className="h-auto">
+              <TabsPlate explode />
+            </Variant>
+          </Specimen>
+          <Specimen
+            id="sidebar"
+            name="DossierSidebar"
+            file="src/components/dossier/dossier-sidebar.tsx"
+            props={["code", "status?", "sections", "sheets", "currentIndex", "readIds", "expandCurrent?", "onSelect"]}
+          >
+            <Variant label="Folheando" className={INDEX_W}>
+              {sidebar(false)}
+            </Variant>
+            <Variant label="Lendo (títulos do atual)" className={INDEX_W}>
+              {sidebar(true)}
+            </Variant>
+          </Specimen>
+          <Specimen
+            id="drawer"
+            name="DossierIndexDrawer"
+            file="src/components/dossier/dossier-index-drawer.tsx"
+            props={["open", "onOpenChange", "children"]}
+            note="Abaixo de lg, o sumário entra pela esquerda sobre a página."
+          >
+            <button
+              type="button"
+              onClick={() => setDrawer(true)}
+              className="border border-foreground px-3 py-1.5 font-mono text-xs uppercase tracking-widest"
+            >
+              Abrir a gaveta
+            </button>
+            <DossierIndexDrawer open={drawer} onOpenChange={setDrawer}>
+              <div className={cn(INDEX_W, "h-full")}>{sidebar(true)}</div>
+            </DossierIndexDrawer>
+          </Specimen>
+        </Group>
+
+        <Group
+          id="folhas"
+          index="03"
+          title="Folhas"
+          lead="Cada documento é uma folha na pilha: a primeira página truncada (timbre, título, sumário, rodapé). A pilha e a virada de página só existem na composição."
+        >
+          <Specimen
+            id="sheet"
+            name="DossierSheet + ArticleCard"
+            file="src/components/dossier/dossier-sheet.tsx · article-card.tsx"
+            props={["labelledBy", "accent?", "titleId", "sheet", "index", "sectionTitle?", "author", "read", "stamp?", "onOpen"]}
+          >
+            {[
+              { label: "Não lido, com intro e carimbo", sheet: first, read: false, stamp: STAMPS[1] },
+              { label: "Lido", sheet: second, read: true, stamp: undefined },
+            ].map(({ label, sheet, read, stamp }, i) => (
+              <div key={label} className="max-w-full overflow-x-auto">
+                <Variant label={label} style={{ height: BOARD_H - SHEET_TOP - SHEET_BOTTOM }}>
+                  <div style={{ width: SHEET_W }} className="h-full">
+                    <DossierSheet labelledBy={`anat-${sheet.id}`} accent={TRAIL_REACT.sections.find((s) => s.id === sheet.sectionId)?.color}>
+                      <ArticleCard
+                        titleId={`anat-${sheet.id}`}
+                        sheet={sheet.data}
+                        index={i}
+                        sectionTitle={TRAIL_REACT.sections.find((s) => s.id === sheet.sectionId)?.title}
+                        author={AUTHOR}
+                        read={read}
+                        stamp={stamp}
+                        onOpen={noop}
+                        onPrefetch={noop}
+                      />
+                    </DossierSheet>
+                  </div>
+                </Variant>
+              </div>
+            ))}
+          </Specimen>
+          <Specimen
+            id="paper"
+            name="DocumentPaper"
+            file="src/components/dossier/document-paper.tsx"
+            props={["context", "as?", "className?", "contentClassName?"]}
+            note="O mesmo papel, timbre e rodapé da página pública do documento."
+          >
+            <div className="w-full max-w-[45rem]">
+              <DocumentPaper as="article" context={{ author: AUTHOR, typeLabel: "Lição" }} contentClassName="p-8 md:p-10">
+                <h2 className="mb-6 text-4xl font-bold">{first.title}</h2>
+                <div
+                  lang="pt-BR"
+                  className="doc-prose font-serif"
+                  // biome-ignore lint/security/noDangerouslySetInnerHtml: lab mock HTML, authored in mock.ts
+                  dangerouslySetInnerHTML={{ __html: ARTICLE_BODIES[first.id] ?? "" }}
+                />
+              </DocumentPaper>
+            </div>
+          </Specimen>
+        </Group>
+
+        <Group
+          id="leitura"
+          index="04"
+          title="Leitura"
+          lead="O foco põe o documento no fluxo da página, com o sumário à esquerda e as notas à direita. Enquanto o corpo carrega, os títulos do documento seguram o lugar."
+        >
+          <Specimen
+            id="skeleton"
+            name="BodySkeleton"
+            file="src/components/dossier/dossier-focus.tsx"
+            props={["sheet"]}
+          >
+            <div className="w-full max-w-[45rem] bg-card p-10">
+              <BodySkeleton sheet={first} />
+            </div>
+          </Specimen>
+        </Group>
+
+        <Group
+          id="anotacoes"
+          index="05"
+          title="Anotações"
+          lead="Marcador, papéis de nota na margem, o bolso no fundo da pasta e o quadro. As notas tomam a cor da aba da seção."
+        >
+          <Specimen
+            id="marker"
+            name="MarkerToggle"
+            file="src/components/notes/marker-toggle.tsx"
+            props={["color?"]}
+            note="Liga o marcador de verdade (estado global do lab)."
+          >
+            <Variant label="Cor da seção" className="p-2">
+              <MarkerToggle color={blue} />
+            </Variant>
+          </Specimen>
+          <Specimen
+            id="note-paper"
+            name="NotePaper"
+            file="src/components/notes/note-paper.tsx"
+            props={["note", "label?", "lost?", "onChange", "onRemove", "onQuoteClick?"]}
+          >
+            <Variant label="Citação + comentário">
+              <NotePaper note={NOTES.quoted} label="Doc. 02 · Fundamentos" onChange={noop} onRemove={noop} />
+            </Variant>
+            <Variant label="Solta">
+              <NotePaper note={NOTES.loose} label="Estado e efeitos" onChange={noop} onRemove={noop} />
+            </Variant>
+            <Variant label="Trecho perdido">
+              <NotePaper note={NOTES.lost} label="Doc. 08 · Padrões" lost onChange={noop} onRemove={noop} />
+            </Variant>
+            <Variant label="Sem aba">
+              <NotePaper note={NOTES.neutral} onChange={noop} onRemove={noop} />
+            </Variant>
+          </Specimen>
+          <Specimen
+            id="pocket"
+            name="NotesPocket"
+            file="src/components/notes/notes-pocket.tsx"
+            props={["groups", "pileTop", "onOpenBoard"]}
+            note="Na pasta, a aba do bolso é desenhada por cima e cobre a parte de baixo das pilhas."
+          >
+            <Variant label="Na pasta: a aba cobre as pilhas">
+              <PocketPlate groups={POCKET_GROUPS} flap />
+            </Variant>
+            <Variant label="Sem a aba: pilhas inteiras">
+              <PocketPlate groups={POCKET_GROUPS} />
+            </Variant>
+            <Variant label="Vazio">
+              <PocketPlate groups={[]} flap />
+            </Variant>
+          </Specimen>
+          <Specimen
+            id="pile"
+            name="Pile"
+            file="src/components/notes/notes-pocket.tsx"
+            props={["group", "onOpen"]}
+          >
+            <Variant label="1, 2 e 3+ notas" className="dossier-board-inside p-8 pt-10">
+              <ol className="flex w-[30rem] gap-3">
+                <Pile group={pileGroup("Uma", blue, 1)} onOpen={noop} />
+                <Pile group={pileGroup("Duas", amber, 2)} onOpen={noop} />
+                <Pile group={pileGroup("Cinco", green, 5)} onOpen={noop} />
+              </ol>
+            </Variant>
+          </Specimen>
+          <Specimen
+            id="board-card"
+            name="BoardCard"
+            file="src/components/notes/board-card.tsx"
+            props={["note", "label"]}
+            note="O papel no quadro: arrastar move, o canto redimensiona, clicar abre o NotePaper."
+          >
+            {[NOTES.quoted, NOTES.loose].map((n) => (
+              <Variant key={n.id} label={n.anchor ? "Com citação" : "Só comentário"}>
+                <div
+                  className="background-texture h-44 w-60 text-[oklch(0.18_0_0)] shadow-[2px_4px_10px_rgb(0_0_0/0.25)]"
+                  style={{ backgroundColor: n.color }}
+                >
+                  <BoardCard note={n} label={n.anchor ? "Doc. 02 · Fundamentos" : "Estado e efeitos"} />
+                </div>
+              </Variant>
+            ))}
+          </Specimen>
+          <Specimen
+            id="board"
+            name="NotesBoard"
+            file="src/components/notes/notes-board.tsx"
+            props={["title", "scopeId", "groups", "tabs", "labelOf", "tabOf", "initialTab?", "onOpenDoc?", "onClose"]}
+            note="Diálogo em tela cheia. Usa as notas guardadas do lab, então mudanças aqui aparecem em /lab/dossie."
+          >
+            <BoardLauncher />
+          </Specimen>
+        </Group>
+      </main>
+    </>
+  );
+}

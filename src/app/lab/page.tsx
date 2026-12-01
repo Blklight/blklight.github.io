@@ -9,6 +9,7 @@ const LABS = [
   { href: "/lab/tipografia", label: "Tipografia" },
   { href: "/lab/dossie", label: "Dossiê" },
   { href: "/lab/dossie/capas", label: "Dossiê · capas" },
+  { href: "/lab/dossie/anatomia", label: "Dossiê · anatomia" },
 ];
 
 export default function LabPage() {

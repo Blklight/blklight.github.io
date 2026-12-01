@@ -43,6 +43,7 @@ Rota nova `/lab/dossie/anatomia`: cada peça do dossiê isolada, identificada e 
   - Anotações: `NotePaper`, `MarkerToggle`, `ReadingNotes`, `NotesPocket` (pilha), `NotesBoard` (cartão do quadro).
 - **Controles da página:** tema (claro, escuro, livro) e largura (390, 768, 1440) para cada prancha.
 - **Pré-requisito:** separar `reading-notes.tsx` e `notes-board.tsx` (passam de 300 linhas) e exportar peças hoje internas (`BoardCard`, `Pile`, `BodySkeleton`) para que apareçam sozinhas. Sem mudar o visual.
+- **Estado (2026-12-01, branch `feat/dossie-anatomia`):** página no ar com as 5 camadas, árvore e seletor de tema. Peças extraídas: `MarkerToggle` (`marker-toggle.tsx`) e `BoardCard` (`board-card.tsx`); exportados `Pile` e `BodySkeleton`. Ficou de fora: o controle de largura (os breakpoints seguem a janela, não a prancha; usar o DevTools) e a divisão interna do `notes-board.tsx` (ainda 526 linhas). `DossierStack`, `DossierFocus` e `ReadingNotes` só aparecem na composição completa (`/lab/dossie`).
 - Depois da anatomia: os ajustes de design entram aqui, incluindo as pendências de interface (capa definitiva, redesenho do bolso, editar uma marcação).
 
 ### Fase 1: API, trilha sobre `books`

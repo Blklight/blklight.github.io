@@ -11,7 +11,7 @@ export interface NoteGroup {
 
 const NEUTRAL = "oklch(0.94 0.012 85)";
 
-function Pile({
+export function Pile({
   group,
   onOpen,
 }: {
