@@ -76,6 +76,8 @@ function Apps() {
         {catalog.data?.map((app) => {
           const meta = appMeta(app);
           const active = activeIds.has(app.id);
+          // Beta without an invite: say so instead of offering a button that fails.
+          const locked = !active && app.canActivate === false;
           return (
             <li key={app.id} className="flex flex-col gap-2">
               <AppTile
@@ -91,7 +93,12 @@ function Apps() {
                       ? t("beta")
                       : ""}
                 </span>
-                {meta.available && (
+                {meta.available && locked && (
+                  <span className="text-right font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                    {t("inviteOnly")}
+                  </span>
+                )}
+                {meta.available && !locked && (
                   <Button
                     size="sm"
                     variant={active ? "outline" : "default"}

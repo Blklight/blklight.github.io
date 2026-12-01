@@ -430,6 +430,13 @@ function InvoiceRow({
   const canManage = useCanManage(invoice.owner);
   const [confirmPaid, setConfirmPaid] = useState(false);
   const href = `/faturas/${invoice.id}`;
+  const dueText =
+    dueLabel ??
+    (invoice.kind === "quote" &&
+    invoice.validUntil &&
+    (invoice.status === "draft" || invoice.status === "sent")
+      ? t("validUntil", { date: formatDate(invoice.validUntil, locale) })
+      : "—");
   const onError = (e: unknown) =>
     announce(
       e instanceof api.InvoiceApiError ? tErr(e.code) : tErr("generic"),
@@ -455,6 +462,24 @@ function InvoiceRow({
           </span>
           {clientName || t("noClient")}
         </span>
+        {/* Phones drop the amount and due columns: fold them in here. */}
+        <span className="mt-0.5 block truncate font-mono text-xs sm:hidden">
+          <span className="font-semibold">
+            {formatCurrency(totalCents(invoice), invoice.currency, locale)}
+          </span>
+          {dueText !== "—" && (
+            <span
+              className={
+                isOverdue(invoice)
+                  ? "text-crimson-600 dark:text-crimson-400"
+                  : "text-muted-foreground"
+              }
+            >
+              {" · "}
+              {dueText}
+            </span>
+          )}
+        </span>
       </span>
       <span
         className={cn(
@@ -464,14 +489,7 @@ function InvoiceRow({
             : "text-muted-foreground",
         )}
       >
-        {dueLabel ??
-          (invoice.kind === "quote" &&
-          invoice.validUntil &&
-          (invoice.status === "draft" || invoice.status === "sent")
-            ? t("validUntil", {
-                date: formatDate(invoice.validUntil, locale),
-              })
-            : "—")}
+        {dueText}
       </span>
       <span className="hidden text-right font-mono font-semibold tabular-nums sm:block">
         {formatCurrency(totalCents(invoice), invoice.currency, locale)}

@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -12,18 +11,18 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
-  FieldLegend,
-  FieldSet,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import * as api from "@/features/invoices/api";
+import { ConfirmDialog } from "@/features/invoices/components/confirm-dialog";
 import {
   ActionStatus,
   CTA,
   EYEBROW,
   InvoicesShell,
   PageHeader,
+  Panel,
   PRIMARY,
   PrimaryArrow,
   SectionTitle,
@@ -109,7 +108,7 @@ function Clients() {
   const [status, announce] = useActionStatus();
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 md:px-8">
+    <main className="px-4 py-10 md:px-8">
       <PageHeader
         eyebrow={
           <Link href="/faturas" className="hover:underline underline-offset-4">
@@ -118,104 +117,160 @@ function Clients() {
         }
         title={t("title")}
         actions={
-          <Button
-            variant={editing ? "outline" : "default"}
-            className={cn(editing ? cn(CTA, "h-10") : PRIMARY)}
+          <button
+            type="button"
+            className={PRIMARY}
             onClick={() => setEditing("new")}
           >
-            <Plus className="size-4" />
             {t("new")}
-          </Button>
+            <PrimaryArrow />
+          </button>
+        }
+      />
+      <ActionStatus status={status} className="-mt-6 mb-8" />
+
+      <ConfirmDialog
+        kind={confirmId ? "client" : null}
+        pending={remove.isPending}
+        onClose={() => setConfirmId(null)}
+        onConfirm={() =>
+          confirmId &&
+          remove.mutate(confirmId, {
+            onSuccess: () => setConfirmId(null),
+            onError: () => announce(t("deleteError"), "error"),
+          })
         }
       />
 
-      {editing && (
-        <ClientForm
-          key={editing === "new" ? "new" : editing.id}
-          client={editing === "new" ? null : editing}
-          owner={owner}
-          onDone={() => setEditing(null)}
-          announce={announce}
-        />
-      )}
-      <ActionStatus status={status} className="mb-4" />
+      {/* List | form beside it while editing (stacked on small screens, form first). */}
+      <div
+        className={cn(
+          "grid gap-8",
+          editing && "xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]",
+        )}
+      >
+        {editing && (
+          <div className="min-w-0 xl:order-2">
+            <div className="xl:sticky xl:top-4">
+              <ClientForm
+                key={editing === "new" ? "new" : editing.id}
+                client={editing === "new" ? null : editing}
+                owner={owner}
+                onDone={() => setEditing(null)}
+                announce={announce}
+              />
+            </div>
+          </div>
+        )}
 
-      <SectionTitle>
-        {t("listTitle", { count: clients.data?.length ?? 0 })}
-      </SectionTitle>
-      {clients.data?.length === 0 && !editing && (
-        <p className="text-sm text-muted-foreground">{t("empty")}</p>
-      )}
-      <ul className="divide-y divide-border">
-        {clients.data?.map((c) => {
-          const s = summary.get(c.id);
-          const pending = [...(s?.pending ?? [])].filter(([, v]) => v > 0);
-          return (
-            <li
-              key={c.id}
-              className="grid gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_9rem_10rem_auto] sm:items-center"
-            >
-              <div className="min-w-0">
-                <p className="truncate font-medium">{c.name}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {[c.email, c.taxId].filter(Boolean).join(" · ") || "—"}
-                </p>
-              </div>
-              <div>
-                <p className={EYEBROW}>{t("documents")}</p>
-                <p className="font-mono text-sm">
-                  {s?.docs ?? 0}
-                  {s?.last && (
-                    <span className="ml-2 text-xs text-muted-foreground">
-                      {format.relativeTime(new Date(s.last), new Date())}
-                    </span>
+        <section className="min-w-0">
+          <SectionTitle>
+            {t("listTitle", { count: clients.data?.length ?? 0 })}
+          </SectionTitle>
+          {/* Opaque card, same as the dashboard list. */}
+          <div className="mr-2 border border-foreground bg-light px-4 shadow-pop-bl-static [--shadow-pop-color:var(--foreground)] background-texture dark:bg-dark book:bg-sepia">
+            {clients.data?.length === 0 ? (
+              <p className="py-10 text-sm text-muted-foreground">
+                {t("empty")}
+              </p>
+            ) : (
+              <>
+                <div
+                  aria-hidden
+                  className={cn(
+                    CLIENT_GRID,
+                    "hidden border-b border-foreground pt-3 pb-2 sm:grid",
+                    EYEBROW,
                   )}
-                </p>
-              </div>
-              <div>
-                <p className={EYEBROW}>{t("pending")}</p>
-                <p className="font-mono text-sm font-semibold">
-                  {pending.length === 0
-                    ? "—"
-                    : pending
-                        .map(([cur, v]) => formatCurrency(v, cur, locale))
-                        .join(" + ")}
-                </p>
-              </div>
-              <div className="flex gap-2 sm:justify-end">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className={CTA}
-                  onClick={() => setEditing(c)}
                 >
-                  {t("edit")}
-                </Button>
-                {canManage && (
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    className={CTA}
-                    disabled={remove.isPending}
-                    onBlur={() => setConfirmId(null)}
-                    onClick={() => {
-                      if (confirmId !== c.id) return setConfirmId(c.id);
-                      remove.mutate(c.id, {
-                        onError: () => announce(t("deleteError"), "error"),
-                      });
-                    }}
-                  >
-                    {confirmId === c.id ? t("confirmDelete") : t("delete")}
-                  </Button>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+                  <span>{t("name")}</span>
+                  <span>{t("documents")}</span>
+                  <span className="text-right">{t("pending")}</span>
+                  <span />
+                </div>
+                <ul className="divide-y divide-border">
+                  {clients.data?.map((c) => {
+                    const s = summary.get(c.id);
+                    const pending = [...(s?.pending ?? [])].filter(
+                      ([, v]) => v > 0,
+                    );
+                    const pendingText =
+                      pending.length === 0
+                        ? "—"
+                        : pending
+                            .map(([cur, v]) => formatCurrency(v, cur, locale))
+                            .join(" + ");
+                    return (
+                      <li
+                        key={c.id}
+                        className={cn(
+                          CLIENT_GRID,
+                          "items-center gap-y-1 py-3.5",
+                        )}
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate font-medium">{c.name}</p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {[c.email, c.taxId].filter(Boolean).join(" · ") ||
+                              "—"}
+                          </p>
+                        </div>
+                        <p className="font-mono text-sm">
+                          {s?.docs ?? 0}
+                          {s?.last && (
+                            <span className="ml-2 text-xs text-muted-foreground">
+                              {format.relativeTime(
+                                new Date(s.last),
+                                new Date(),
+                              )}
+                            </span>
+                          )}
+                        </p>
+                        <p className="font-mono text-sm font-semibold tabular-nums sm:text-right">
+                          <span className="text-xs font-normal text-muted-foreground sm:hidden">
+                            {t("pending")}:{" "}
+                          </span>
+                          {pendingText}
+                        </p>
+                        <div className="flex gap-2 sm:justify-end">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className={CTA}
+                            onClick={() => setEditing(c)}
+                          >
+                            {t("edit")}
+                          </Button>
+                          {canManage && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className={cn(
+                                CTA,
+                                "text-crimson-600 hover:text-crimson-700 dark:text-crimson-400",
+                              )}
+                              onClick={() => setConfirmId(c.id)}
+                            >
+                              {t("delete")}
+                            </Button>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+          </div>
+        </section>
+      </div>
     </main>
   );
 }
+
+/** Shared by the column header and every row. */
+const CLIENT_GRID =
+  "grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_10rem_10rem_11rem] sm:gap-x-4";
 
 function ClientForm({
   client,
@@ -245,7 +300,6 @@ function ClientForm({
 
   return (
     <form
-      className="mb-10 border border-foreground/20 bg-background/60 p-4 md:p-6"
       onSubmit={form.handleSubmit((input) =>
         save.mutate(input, {
           onSuccess: () => {
@@ -256,8 +310,7 @@ function ClientForm({
         }),
       )}
     >
-      <FieldSet>
-        <FieldLegend>{client ? t("editTitle") : t("newTitle")}</FieldLegend>
+      <Panel title={client ? t("editTitle") : t("newTitle")}>
         <FieldGroup className="grid gap-3 sm:grid-cols-2">
           <Field>
             <FieldLabel htmlFor="c-name">{t("name")}</FieldLabel>
@@ -294,7 +347,7 @@ function ClientForm({
             {t("cancel")}
           </Button>
         </div>
-      </FieldSet>
+      </Panel>
     </form>
   );
 }

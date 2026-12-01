@@ -1239,7 +1239,6 @@
       "empty": "Aún no hay clientes.",
       "edit": "Editar",
       "delete": "Eliminar",
-      "confirmDelete": "Confirmar",
       "deleteError": "No se pudo eliminar.",
       "saved": "Cliente guardado",
       "saveError": "No se pudo guardar.",
@@ -1301,8 +1300,6 @@
     "public": {
       "notFound": "El enlace pudo haberse desactivado o reemplazado por uno nuevo, o se escribió mal.",
       "loading": "Cargando…",
-      "approved": "Presupuesto aprobado. ¡Gracias!",
-      "rejected": "Presupuesto rechazado.",
       "decisionError": "No se pudo registrar la respuesta.",
       "decided": {
         "approved": "Este presupuesto fue aprobado.",
@@ -1405,6 +1402,11 @@
         "title": "¿Eliminar este borrador?",
         "body": "El borrador se borra para siempre. No se puede deshacer.",
         "action": "Eliminar borrador"
+      },
+      "client": {
+        "title": "¿Eliminar este cliente?",
+        "body": "El registro se elimina. Los documentos ya enviados conservan los datos del cliente de ese momento.",
+        "action": "Eliminar cliente"
       }
     }
   },
@@ -1420,6 +1422,7 @@
     "activated": "{name} activada",
     "deactivated": "{name} desactivada",
     "needsInvite": "Esta app está en beta: pide una invitación para activarla.",
-    "error": "No se pudo cambiar la app."
+    "error": "No se pudo cambiar la app.",
+    "inviteOnly": "Requiere invitación"
   }
 }

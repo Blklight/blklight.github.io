@@ -91,7 +91,7 @@ function PublicInvoice() {
       const updated = await decideQuote(token, input);
       queryClient.setQueryData(invoiceKeys.public(token), updated);
       setMode("idle");
-      announce(t(input.decision === "approve" ? "approved" : "rejected"));
+      // Success shows in the decided line below (live region); only errors use the status.
     } catch (e) {
       announce(
         e instanceof InvoiceApiError ? tErr(e.code) : t("decisionError"),
@@ -124,7 +124,10 @@ function PublicInvoice() {
       )}
       <div className="flex flex-wrap items-center justify-end gap-2 print:hidden [&>button]:rounded-xs [&>button]:font-mono [&>button]:text-xs [&>button]:uppercase [&>button]:tracking-wider">
         {(view.status === "approved" || view.status === "rejected") && (
-          <p className="mr-auto text-sm text-muted-foreground">
+          <p
+            aria-live="polite"
+            className="mr-auto text-sm text-muted-foreground"
+          >
             {t(`decided.${view.status}`)}
           </p>
         )}

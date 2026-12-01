@@ -12,7 +12,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-export type ConfirmKind = "paid" | "void" | "delete";
+export type ConfirmKind = "paid" | "void" | "delete" | "client";
 
 /** Status changes that can't be taken back ask first (paid, void, delete). */
 export function ConfirmDialog({

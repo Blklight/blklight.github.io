@@ -1239,7 +1239,6 @@
       "empty": "Nenhum cliente ainda.",
       "edit": "Editar",
       "delete": "Excluir",
-      "confirmDelete": "Confirmar",
       "deleteError": "Não foi possível excluir.",
       "saved": "Cliente salvo",
       "saveError": "Não foi possível salvar.",
@@ -1301,8 +1300,6 @@
     "public": {
       "notFound": "O link pode ter sido desativado ou trocado por um novo, ou foi digitado errado.",
       "loading": "Carregando…",
-      "approved": "Orçamento aprovado. Obrigado!",
-      "rejected": "Orçamento recusado.",
       "decisionError": "Não foi possível registrar a resposta.",
       "decided": {
         "approved": "Este orçamento foi aprovado.",
@@ -1405,6 +1402,11 @@
         "title": "Excluir este rascunho?",
         "body": "O rascunho é apagado de vez. Não dá para desfazer.",
         "action": "Excluir rascunho"
+      },
+      "client": {
+        "title": "Excluir este cliente?",
+        "body": "O cadastro é apagado. Documentos já enviados guardam os dados do cliente da época.",
+        "action": "Excluir cliente"
       }
     }
   },
@@ -1420,6 +1422,7 @@
     "activated": "{name} ativado",
     "deactivated": "{name} desativado",
     "needsInvite": "Este app está em beta: peça um convite para ativar.",
-    "error": "Não foi possível alterar o app."
+    "error": "Não foi possível alterar o app.",
+    "inviteOnly": "Precisa de convite"
   }
 }

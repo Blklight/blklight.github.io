@@ -1239,7 +1239,6 @@
       "empty": "No clients yet.",
       "edit": "Edit",
       "delete": "Delete",
-      "confirmDelete": "Confirm",
       "deleteError": "Could not delete.",
       "saved": "Client saved",
       "saveError": "Could not save.",
@@ -1301,8 +1300,6 @@
     "public": {
       "notFound": "The link may have been turned off or replaced by a new one, or it was mistyped.",
       "loading": "Loading…",
-      "approved": "Quote approved. Thank you!",
-      "rejected": "Quote rejected.",
       "decisionError": "Could not record your answer.",
       "decided": {
         "approved": "This quote was approved.",
@@ -1405,6 +1402,11 @@
         "title": "Delete this draft?",
         "body": "The draft is deleted for good. This cannot be undone.",
         "action": "Delete draft"
+      },
+      "client": {
+        "title": "Delete this client?",
+        "body": "The record is deleted. Documents already sent keep the client details from then.",
+        "action": "Delete client"
       }
     }
   },
@@ -1420,6 +1422,7 @@
     "activated": "{name} activated",
     "deactivated": "{name} deactivated",
     "needsInvite": "This app is in beta: ask for an invite to activate it.",
-    "error": "Could not change the app."
+    "error": "Could not change the app.",
+    "inviteOnly": "Invite needed"
   }
 }

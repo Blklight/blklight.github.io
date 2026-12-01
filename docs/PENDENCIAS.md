@@ -127,9 +127,8 @@ Fica para depois:
 - **Decisão da plataforma:** títulos em Inter (`font-sans`) no resto da plataforma (/dashboard, /conta) contra display mono no DESIGN.md. Faturas já segue o DESIGN.md; decidir entre alinhar o resto ou corrigir o DESIGN.md.
 - **Cores, contraste e documento a 390px (resolvido em 2026-11-30):** status só com tintas do sistema (tinta sólida = paga, crimson = vencida, ultravioleta = enviado, céu = parcial), 12px e AA nos três temas; no documento, quantidade e valor unitário dobram embaixo do item em caixas estreitas (container query), e-mails quebram.
 - **Acessibilidade e estados de borda (resolvido em 2026-11-30):** piso de 12px em faturas (inclui o código PIX), select "Cliente" com rótulo, `shadow-pop` estático sem animação de entrada (`.shadow-pop-bl-static`), bloqueio do app com "Carregando…" e como pedir convite, 404 do link público com motivo e próximo passo, título de aba em todas as telas (editor e link mostram código e projeto/marca).
-- **Duplicidade:** no link público, a linha "Este orçamento foi aprovado." e o aviso da ação dizem a mesma coisa.
 - **Conferido:** temas claro, escuro e livro, a 1440px e 390px. Ainda não conferido: Safari e `prefers-reduced-motion`.
-- **Bug em `/conta/apps`:** "Ativar" aparece para um app em beta sem convite, e a API responde 400 (`Invalid app slugs`). O botão deveria sumir ou dizer "Precisa de convite".
+- **Clientes, celular e detalhes (resolvido em 2026-11-30):** Clientes em largura total com lista em card e formulário em Panel ao lado; exclusão com diálogo; no celular a linha do painel mostra valor e prazo; link público sem aviso duplicado; `/conta/apps` mostra "Precisa de convite" em app beta sem convite (API devolve `canActivate`).
 - **API:** pronta em `blklight-api/src/features/invoices` (ver `docs/FATURAS.md`). Falta: tipo de upload `logo` (a marca ainda usa `editor`) e listagens paginadas no SQL quando um dono passar de alguns milhares de documentos.
 - **Cotação:** a conversão dos totais do painel para a moeda padrão entra com a API (Frankfurter via proxy da API e cache diário). O CSP do front bloqueia a chamada direta.
 

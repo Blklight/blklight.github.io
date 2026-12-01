@@ -267,7 +267,7 @@ function InvoiceEditor({
         ...done,
         onSuccess: () => router.replace("/faturas"),
       });
-    } else {
+    } else if (kind === "paid" || kind === "void") {
       setStatus.mutate(kind, done);
     }
   };
