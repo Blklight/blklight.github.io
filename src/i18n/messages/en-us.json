@@ -1446,7 +1446,8 @@
     "status": "Published",
     "subtitle": "Trail · {count, plural, one {# document} other {# documents}}",
     "signInToAnnotate": "Sign in to mark passages, take notes and keep your progress.",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "previewNotes": "Author's preview: notes and progress are off."
   },
   "notes": {
     "saveError": "Couldn't save the note. Try again."

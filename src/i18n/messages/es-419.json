@@ -1446,7 +1446,8 @@
     "status": "Publicada",
     "subtitle": "Ruta · {count, plural, one {# documento} other {# documentos}}",
     "signInToAnnotate": "Inicia sesión para marcar pasajes, tomar notas y guardar tu progreso.",
-    "signIn": "Iniciar sesión"
+    "signIn": "Iniciar sesión",
+    "previewNotes": "Vista previa del autor: notas y progreso desactivados."
   },
   "notes": {
     "saveError": "No se pudo guardar la nota. Inténtalo de nuevo."

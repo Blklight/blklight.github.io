@@ -1446,7 +1446,8 @@
     "status": "Publicada",
     "subtitle": "Trilha · {count, plural, one {# documento} other {# documentos}}",
     "signInToAnnotate": "Entre para marcar trechos, anotar e guardar seu progresso.",
-    "signIn": "Entrar"
+    "signIn": "Entrar",
+    "previewNotes": "Prévia do autor: anotações e progresso ficam desligados."
   },
   "notes": {
     "saveError": "Não foi possível salvar a nota. Tente de novo."

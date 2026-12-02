@@ -54,6 +54,7 @@ export interface TrailBook {
     progress?: { isRead: boolean; readAt: string | null };
   }[];
   progress?: { lastChapterId: string | null };
+  category?: { id: string; name: string; slug: string } | null;
 }
 
 export const getTrail = (username: string, slug: string): Promise<TrailBook> =>
@@ -159,3 +160,98 @@ export const updateNote = (id: string, patch: Partial<Annotation>) =>
 
 export const deleteNote = (id: string) =>
   apiClient.delete<ApiResponse<null>>(`/api/v1/annotations/${id}`).then(unwrap);
+
+/* Authoring: the author's own trails. */
+
+export interface MyTrail {
+  id: string;
+  title: string;
+  slug: string;
+  status: string;
+  chapterCount: number;
+  updatedAt: string;
+}
+
+export interface TrailFields {
+  title?: string;
+  description?: string | null;
+  code?: string | null;
+  categoryId?: string | null;
+}
+
+const books = "/api/v1/books";
+
+export const listMyTrails = (): Promise<MyTrail[]> =>
+  apiClient.get<ApiResponse<MyTrail[]>>(`${books}/me`).then(unwrap);
+
+/** The author's own trail, draft or published. */
+export const getOwnTrail = (id: string): Promise<TrailBook> =>
+  apiClient.get<ApiResponse<TrailBook>>(`${books}/${id}`).then(unwrap);
+
+export const createTrail = (fields: TrailFields & { title: string }) =>
+  apiClient.post<ApiResponse<{ id: string }>>(books, fields).then(unwrap);
+
+export const updateTrail = (id: string, fields: TrailFields) =>
+  apiClient.patch<ApiResponse<unknown>>(`${books}/${id}`, fields).then(unwrap);
+
+export const publishTrail = (id: string) =>
+  apiClient.patch<ApiResponse<unknown>>(`${books}/${id}/publish`).then(unwrap);
+
+export const addTrailDocument = (
+  id: string,
+  documentId: string,
+  sectionId: string | null,
+) =>
+  apiClient
+    .post<ApiResponse<{ id: string }>>(`${books}/${id}/chapters`, {
+      documentId,
+      sectionId,
+    })
+    .then(unwrap);
+
+export const updateTrailChapter = (
+  id: string,
+  chapterId: string,
+  fields: { introText?: string | null; sectionId?: string | null },
+) =>
+  apiClient
+    .patch<ApiResponse<unknown>>(`${books}/${id}/chapters/${chapterId}`, fields)
+    .then(unwrap);
+
+export const removeTrailChapter = (id: string, chapterId: string) =>
+  apiClient
+    .delete<ApiResponse<unknown>>(`${books}/${id}/chapters/${chapterId}`)
+    .then(unwrap);
+
+/** The full reading order, every chapter once. */
+export const reorderTrail = (id: string, order: string[]) =>
+  apiClient
+    .patch<ApiResponse<unknown>>(`${books}/${id}/chapters/reorder`, {
+      chapters: order.map((chapterId, i) => ({
+        id: chapterId,
+        position: i + 1,
+      })),
+    })
+    .then(unwrap);
+
+export const createTrailSection = (
+  id: string,
+  fields: { title: string; color: string | null },
+) =>
+  apiClient
+    .post<ApiResponse<{ id: string }>>(`${books}/${id}/sections`, fields)
+    .then(unwrap);
+
+export const updateTrailSection = (
+  id: string,
+  sectionId: string,
+  fields: { title?: string; color?: string | null; position?: number },
+) =>
+  apiClient
+    .patch<ApiResponse<unknown>>(`${books}/${id}/sections/${sectionId}`, fields)
+    .then(unwrap);
+
+export const deleteTrailSection = (id: string, sectionId: string) =>
+  apiClient
+    .delete<ApiResponse<unknown>>(`${books}/${id}/sections/${sectionId}`)
+    .then(unwrap);
