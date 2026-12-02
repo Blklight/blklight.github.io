@@ -60,6 +60,7 @@ export function StudyDossier({
   getBody,
   prefetchBody,
   onRead,
+  notesLocked,
 }: {
   dossier: TrailDossier;
   /** What the notes belong to (the trail). */
@@ -78,6 +79,8 @@ export function StudyDossier({
   getBody: (sheet: Sheet) => Promise<string>;
   prefetchBody: (sheet: Sheet) => void;
   onRead: (sheet: Sheet) => void;
+  /** Shown at the back of the folder instead of the notes (e.g. "sign in to take notes"); turns the highlighter off. */
+  notesLocked?: ReactNode;
 }) {
   const [initialDoc, setInitialDoc] = useState(firstDoc);
   const [reveal, setReveal] = useState<{ noteId: string; nonce: number }>();
@@ -171,32 +174,44 @@ export function StudyDossier({
             </DocumentPaper>
           );
         }}
-        renderActions={(sheet) => (
-          <MarkerToggle color={sectionColor(sheet.sectionId)} />
-        )}
-        renderAside={(sheet, root) => (
-          <ReadingNotes
-            key={sheet.id}
-            root={root}
-            scopeId={scopeId}
-            docId={sheet.id}
-            color={sectionColor(sheet.sectionId)}
-            label={docLabel(sheet)}
-            revealId={reveal?.noteId}
-          />
-        )}
+        renderActions={
+          notesLocked
+            ? undefined
+            : (sheet) => <MarkerToggle color={sectionColor(sheet.sectionId)} />
+        }
+        renderAside={
+          notesLocked
+            ? undefined
+            : (sheet, root) => (
+                <ReadingNotes
+                  key={sheet.id}
+                  root={root}
+                  scopeId={scopeId}
+                  docId={sheet.id}
+                  color={sectionColor(sheet.sectionId)}
+                  label={docLabel(sheet)}
+                  revealId={reveal?.noteId}
+                />
+              )
+        }
         renderNotes={() => (
           <div className="relative h-full">
             <p className="absolute top-2 left-0 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[oklch(0.92_0.012_85)] opacity-60">
               {dossier.cover.code} · fundo da pasta
             </p>
-            <NotesPocket
-              pileTop={`calc(${100 - POCKET_H}% + ${SHEET_BOTTOM - 48}px)`}
-              groups={noteGroups}
-              onOpenBoard={(id) =>
-                setBoardOpen({ tab: id === "_loose" ? "" : id })
-              }
-            />
+            {notesLocked ? (
+              <div className="absolute inset-x-0 top-10 max-w-72 font-mono text-xs uppercase leading-relaxed tracking-widest text-[oklch(0.92_0.012_85)]">
+                {notesLocked}
+              </div>
+            ) : (
+              <NotesPocket
+                pileTop={`calc(${100 - POCKET_H}% + ${SHEET_BOTTOM - 48}px)`}
+                groups={noteGroups}
+                onOpenBoard={(id) =>
+                  setBoardOpen({ tab: id === "_loose" ? "" : id })
+                }
+              />
+            )}
             <div
               aria-hidden
               className="dossier-board pointer-events-none absolute shadow-[0_-8px_18px_rgb(0_0_0/0.4)] [clip-path:polygon(0_8%,50%_0,100%_8%,100%_100%,0_100%)]"

@@ -1445,6 +1445,8 @@
     "back": "Volver al feed",
     "status": "Publicada",
     "subtitle": "Ruta · {count, plural, one {# documento} other {# documentos}}",
-    "noteError": "No se pudo guardar la nota. Inténtalo de nuevo."
+    "noteError": "No se pudo guardar la nota. Inténtalo de nuevo.",
+    "signInToAnnotate": "Inicia sesión para marcar pasajes, tomar notas y guardar tu progreso.",
+    "signIn": "Iniciar sesión"
   }
 }
