@@ -11,6 +11,10 @@ Escrito em 2026-12-01. Parte de `docs/DOSSIE-PLATAFORMA.md` (o que o plano preci
 | Privacidade | **Só privadas** na v1. Campo `visibility` já criado, com `private` como único valor aceito. |
 | localStorage | **Descartar.** `blklight-notes` e `blklight-progress` eram dados de teste; os stores passam a ler da API. |
 
+### Livro × dossiê (2026-12-02)
+
+A trilha usa `books` da API por enquanto, mas "livro" e "dossiê" são formatos diferentes. Um livro para contar histórias pede leitura contínua e capítulos em sequência, sem abas, quadro nem progresso por folha; o dossiê é uma trilha de estudo. Decisão: seguir sobre `books` agora e, depois, separar os dois conceitos para que ambos existam. Pode ser um tipo (`kind: book | trail`) sobre a mesma estrutura, ou entidades separadas. Isso implica renomear rotas, tabelas e tipos (`books` → nome neutro, ou `trails` próprio). Até lá, o front fala de "trilha" na interface e isola `books` na camada de API (`src/features/dossier/api.ts`), para que a troca fique num lugar só.
+
 ## O que já existe
 
 ### Front (lab)
