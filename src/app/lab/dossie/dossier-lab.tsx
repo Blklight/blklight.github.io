@@ -94,14 +94,12 @@ function setDocParam(slug?: string) {
 /** Pocket flap height, as % of the notes area. */
 const POCKET_H = 30;
 
-const DEMO_FLAG = "blklight-notes-demo-v1";
-
-/** Fills the board with sample notes once, so the lab is not empty. */
+/** Notes live in memory in the lab: fill the board with samples when the trail has none. */
 function useDemoNotes() {
   const add = useNotesStore((s) => s.add);
   useEffect(() => {
-    if (localStorage.getItem(DEMO_FLAG)) return;
-    localStorage.setItem(DEMO_FLAG, "1");
+    const { notes } = useNotesStore.getState();
+    if (notes.some((n) => n.scopeId === TRAIL_REACT.id)) return;
     for (const { sectionId, ...note } of DEMO_NOTES)
       add({
         ...note,
