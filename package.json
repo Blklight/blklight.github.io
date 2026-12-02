@@ -14,7 +14,8 @@
     "test:coverage": "vitest run --coverage",
     "gen:api": "bun scripts/gen-api.ts",
     "dev:reset-onboarding": "bash scripts/reset-onboarding.sh",
-    "dev:seed-feed": "bun scripts/seed-feed.ts"
+    "dev:seed-feed": "bun scripts/seed-feed.ts",
+    "dev:seed-trail": "bun scripts/seed-trail.ts"
   },
   "dependencies": {
     "@animate-ui/react": "^2.4.6",

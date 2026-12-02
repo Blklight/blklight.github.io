@@ -10,11 +10,17 @@ export interface Article {
   id: string;
   slug: string;
   title: string;
-  type: ArticleType;
-  /** Minutes. */
-  readingTime: number;
+  /** Mock trails; real documents carry `typeLabel` instead. */
+  type?: ArticleType;
+  /** Shown in the letterhead; wins over `type`. */
+  typeLabel?: string;
+  /** Minutes, when known. */
+  readingTime?: number;
   headings: Heading[];
   tags?: string[];
+  /** The document's own author (signature, letterhead); the trail's author when absent. */
+  author?: { username: string; displayName: string | null };
+  publishedAt?: string | null;
   /** Loaded on demand; never present in the list payload. */
   body?: string;
 }

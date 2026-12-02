@@ -11,6 +11,10 @@ Escrito em 2026-12-01. Parte de `docs/DOSSIE-PLATAFORMA.md` (o que o plano preci
 | Privacidade | **Só privadas** na v1. Campo `visibility` já criado, com `private` como único valor aceito. |
 | localStorage | **Descartar.** `blklight-notes` e `blklight-progress` eram dados de teste; os stores passam a ler da API. |
 
+### Livro × dossiê (2026-12-02)
+
+A trilha usa `books` da API por enquanto, mas "livro" e "dossiê" são formatos diferentes. Um livro para contar histórias pede leitura contínua e capítulos em sequência, sem abas, quadro nem progresso por folha; o dossiê é uma trilha de estudo. Decisão: seguir sobre `books` agora e, depois, separar os dois conceitos para que ambos existam. Pode ser um tipo (`kind: book | trail`) sobre a mesma estrutura, ou entidades separadas. Isso implica renomear rotas, tabelas e tipos (`books` → nome neutro, ou `trails` próprio). Até lá, o front fala de "trilha" na interface e isola `books` na camada de API (`src/features/dossier/api.ts`), para que a troca fique num lugar só.
+
 ## O que já existe
 
 ### Front (lab)
@@ -58,12 +62,27 @@ Rota nova `/lab/dossie/anatomia`: cada peça do dossiê isolada, identificada e 
 - Seed de desenvolvimento: um livro com seções e capítulos a partir dos documentos do `dev:seed-feed`.
 - Testes de integração, incluindo autorização entre contas (`tests/integration/authorization.test.ts`).
 
+**Estado (2026-12-01):** feito na API (branch `feat/book-sections`) e seed no front (branch `feat/dossie-seed`, `bun run dev:seed-trail`, cria a TRL-001 sobre os documentos da `feed_ana`).
+
+- Cada capítulo traz também o autor, `publishedAt` e `authorship` do documento, para a assinatura; a capa usa o autor do livro.
+- Capítulos com documento despublicado ou apagado saem do livro público.
+- Tempo de leitura: `documents` não guarda contagem de palavras; o front calcula ao carregar o corpo.
+- Em aberto para a Fase 3/4: todas as rotas de `books` exigem login, inclusive a leitura pública. Para o dossiê ser legível sem conta, a leitura precisa de autenticação opcional.
+- Bug antigo visto e não corrigido: `addChapter` com `position` não desloca os capítulos seguintes (o `set` repete a posição). A tela de autor (Fase 5) deve tratar ou corrigir.
+
 ### Fase 2: API, `annotations`
 
 - Tabela `annotations`: `id`, `profile_id`, `book_id` (nullable: escopo trilha), `document_id` (nullable: nota solta), `section_id` (nullable), `anchor` (jsonb `{ exact, prefix, suffix }`, nullable), `text`, `color`, `board_x`, `board_y`, `board_w`, `board_h` (nullable), `visibility` (`private`), timestamps. Índices por `profile_id + book_id` e `profile_id + document_id`.
 - Rotas: `GET /annotations?bookId=&documentId=` (só as próprias), `POST`, `PATCH /:id` (texto, cor, seção, âncora, posição, tamanho), `DELETE /:id`. Dono apenas; rate limit no padrão da API; Zod como fonte única.
 - Escopo fora de uma trilha: leitura avulsa usa `document_id` sem `book_id`; o quadro de uma leitura avulsa lista as notas desse documento.
 - No front: `bun run gen:api`.
+
+**Estado (2026-12-01):** feito na API, na mesma branch da Fase 1 (`feat/book-sections`, PR #9).
+
+- Rotas: `GET /annotations?bookId=&documentId=`, `POST /annotations`, `PATCH /annotations/:id`, `DELETE /annotations/:id`. A resposta segue o tipo `Annotation` do front, com `bookId` no lugar de `scopeId`.
+- Regras: livro publicado ou do próprio leitor; documento publicado ou dele; com os dois, o documento precisa ser capítulo. Seção só do livro; citação só com documento.
+- Mover ou redimensionar no quadro não altera `updatedAt`. O `PATCH` aceita 300 por minuto por usuário; o front ainda precisa de debounce ao arrastar.
+- Sem limite de quantidade de notas por leitor por enquanto.
 
 ### Fase 3: front com dados reais
 
@@ -74,9 +93,21 @@ Rota nova `/lab/dossie/anatomia`: cada peça do dossiê isolada, identificada e 
 - Corpo sob demanda: `load-body.ts` busca o documento pela rota pública.
 - Sem login: dossiê legível, anotações e progresso pedem login.
 
+**Estado (2026-12-02, branch `feat/dossie-seed`):** feito, junto com a rota da Fase 4.
+
+- `StudyDossier` (`src/components/dossier/study-dossier.tsx`) é a composição única da pasta com as notas; o lab e a trilha real a usam.
+- Notas: o store continua sendo a fonte da tela; a página real conecta um `RemoteSync` (`src/features/notes/remote.ts`) que manda criações, edições com debounce de 500 ms por nota e exclusões. Edições feitas antes de a criação voltar esperam o id do servidor. Sem localStorage; o lab fica em memória.
+- Progresso: ao abrir um documento, `PATCH /books/:id/progress/:chapterId`.
+- Corpo: rota pública do documento, renderizado com `renderDocumentContent`.
+- Conferido no Chromium com a TRL-001 (`feed_ana`): marcar e comentar, recarregar e ver a nota, mover no quadro, apagar; progresso salvo.
+- Em aberto:
+  - fechar a aba menos de 500 ms depois de digitar perde a última edição (sem `keepalive`);
+  - textos fixos em português nos componentes do dossiê e das notas ("Abrir documento", "Marcador", "Bolso de anotações"...), fora do i18n;
+  - a trilha exige login (ver Fase 1).
+
 ### Fase 4: rotas definitivas
 
-- Dossiê em `/[username]/trilhas/[slug]`, mantendo `?doc=slug` para o documento aberto. Conferir conflito com `/[username]/[slug]` (o segmento `trilhas` é estático, então não colide).
+- **Feito na Fase 3:** dossiê em `/[username]/trilhas/[slug]`, mantendo `?doc=slug` para o documento aberto. Conferir conflito com `/[username]/[slug]` (o segmento `trilhas` é estático, então não colide).
 - Anotações na leitura avulsa (`/[username]/[slug]`), com o mesmo `ReadingNotes` e `renderAside`.
 - `/lab/dossie` continua com dados de exemplo para estudo de design.
 
