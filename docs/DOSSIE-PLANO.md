@@ -93,9 +93,21 @@ Rota nova `/lab/dossie/anatomia`: cada peça do dossiê isolada, identificada e 
 - Corpo sob demanda: `load-body.ts` busca o documento pela rota pública.
 - Sem login: dossiê legível, anotações e progresso pedem login.
 
+**Estado (2026-12-02, branch `feat/dossie-seed`):** feito, junto com a rota da Fase 4.
+
+- `StudyDossier` (`src/components/dossier/study-dossier.tsx`) é a composição única da pasta com as notas; o lab e a trilha real a usam.
+- Notas: o store continua sendo a fonte da tela; a página real conecta um `RemoteSync` (`src/features/notes/remote.ts`) que manda criações, edições com debounce de 500 ms por nota e exclusões. Edições feitas antes de a criação voltar esperam o id do servidor. Sem localStorage; o lab fica em memória.
+- Progresso: ao abrir um documento, `PATCH /books/:id/progress/:chapterId`.
+- Corpo: rota pública do documento, renderizado com `renderDocumentContent`.
+- Conferido no Chromium com a TRL-001 (`feed_ana`): marcar e comentar, recarregar e ver a nota, mover no quadro, apagar; progresso salvo.
+- Em aberto:
+  - fechar a aba menos de 500 ms depois de digitar perde a última edição (sem `keepalive`);
+  - textos fixos em português nos componentes do dossiê e das notas ("Abrir documento", "Marcador", "Bolso de anotações"...), fora do i18n;
+  - a trilha exige login (ver Fase 1).
+
 ### Fase 4: rotas definitivas
 
-- Dossiê em `/[username]/trilhas/[slug]`, mantendo `?doc=slug` para o documento aberto. Conferir conflito com `/[username]/[slug]` (o segmento `trilhas` é estático, então não colide).
+- **Feito na Fase 3:** dossiê em `/[username]/trilhas/[slug]`, mantendo `?doc=slug` para o documento aberto. Conferir conflito com `/[username]/[slug]` (o segmento `trilhas` é estático, então não colide).
 - Anotações na leitura avulsa (`/[username]/[slug]`), com o mesmo `ReadingNotes` e `renderAside`.
 - `/lab/dossie` continua com dados de exemplo para estudo de design.
 
