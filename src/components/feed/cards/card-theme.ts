@@ -75,6 +75,16 @@ export const typeKey = (type: string): DocumentType =>
 
 export const typeTheme = (type: string): TypeTheme => TYPE_THEME[typeKey(type)];
 
+/** The type's accent as #rrggbb (e.g. a reader's notes on that document). */
+export const typeHex = (type: string): string =>
+  `#${typeTheme(type)
+    .rgb.map((c) =>
+      Math.round(c * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+
 export interface Surface {
   id: string;
   /** Solid surface with dark ink on top. */

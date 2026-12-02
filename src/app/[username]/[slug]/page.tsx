@@ -11,8 +11,9 @@ import {
   SignatureBlock,
 } from "@/components/document/signature-block";
 import type { PaperStyle } from "@/components/document/types";
-import { typeKey } from "@/components/feed/cards/card-theme";
+import { typeHex, typeKey } from "@/components/feed/cards/card-theme";
 import { Navbar } from "@/components/navbar";
+import { ArticleReader } from "@/components/notes/article-reader";
 import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import type { SignatureContext } from "@/features/documents/design/signature";
@@ -101,7 +102,10 @@ export default async function PublicDocumentPage({
     <>
       <Navbar />
       <div className="min-h-screen bg-background py-12">
-        <div className="max-w-3xl mx-auto px-4 md:px-6">
+        <ArticleReader
+          documentId={document.id}
+          color={typeHex(document.typeName)}
+        >
           {/* Paper — mirrors the editor's document container */}
           <PaperSurface
             as="article"
@@ -197,7 +201,7 @@ export default async function PublicDocumentPage({
               />
             )}
           </PaperSurface>
-        </div>
+        </ArticleReader>
       </div>
     </>
   );

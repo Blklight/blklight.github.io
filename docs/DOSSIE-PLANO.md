@@ -111,6 +111,14 @@ Rota nova `/lab/dossie/anatomia`: cada peça do dossiê isolada, identificada e 
 - Anotações na leitura avulsa (`/[username]/[slug]`), com o mesmo `ReadingNotes` e `renderAside`.
 - `/lab/dossie` continua com dados de exemplo para estudo de design.
 
+**Estado (2026-12-02, branch `feat/public-reading` nos dois repositórios):** feito.
+
+- Leitura sem login: `GET /books/:username/:slug` aceita sessão opcional (progresso só para quem está logado). As outras rotas de `books` continuam exigindo sessão.
+- Privacidade corrigida: o livro de um autor com perfil privado agora é 404 para quem não é o autor nem seguidor aceito (antes qualquer conta lia). Notas em livro ou documento de autor privado são recusadas do mesmo jeito.
+- A trilha abre sem login: pasta e documentos sim, marcador, notas e progresso não. O fundo da pasta convida a entrar.
+- Leitura avulsa (`/[username]/[slug]`): `ArticleReader` põe o marcador e as notas da margem no documento, guardadas só no documento (sem trilha), na cor do tipo. Notas feitas no mesmo documento dentro de uma trilha ficam na trilha.
+- Nota sem cor passa a marcar em amarelo de marca-texto (antes `currentColor` cobria o texto).
+
 ### Fase 5: criar trilhas (autor)
 
 - A API já tem o CRUD de livros e capítulos, mas o front não tem tela. Mínimo: criar a trilha, escolher documentos, ordenar, criar seções e associar capítulos.
