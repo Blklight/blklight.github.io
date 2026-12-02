@@ -11,6 +11,12 @@ export const ARTICLE_TYPE_LABEL: Record<ArticleType, string> = {
   note: "Nota",
 };
 
+export const articleTypeLabel = (article: {
+  type?: ArticleType;
+  typeLabel?: string;
+}) =>
+  article.typeLabel ?? (article.type ? ARTICLE_TYPE_LABEL[article.type] : "");
+
 /** Shared with the reading view so the first page and the open document line up. */
 export const DOC_TITLE =
   "w-full text-3xl md:text-4xl font-bold tracking-tight mb-3";
@@ -43,13 +49,14 @@ export function ArticleCard({
   const { article, intro } = sheet;
   return (
     <DocumentPaper
-      context={{ author, typeLabel: ARTICLE_TYPE_LABEL[article.type] }}
+      context={{ author, typeLabel: articleTypeLabel(article) }}
       className="h-full"
       contentClassName="p-8 md:p-10"
     >
       <p className={DOC_META}>
         Doc. {String(index + 1).padStart(2, "0")}
-        {sectionTitle && ` · ${sectionTitle}`} · {article.readingTime} min
+        {sectionTitle && ` · ${sectionTitle}`}
+        {article.readingTime !== undefined && ` · ${article.readingTime} min`}
       </p>
       <h3 id={titleId} className={DOC_TITLE}>
         <button
