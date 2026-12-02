@@ -1438,5 +1438,13 @@
     "needsInvite": "Este app está em beta: peça um convite para ativar.",
     "error": "Não foi possível alterar o app.",
     "inviteOnly": "Precisa de convite"
+  },
+  "trail": {
+    "loading": "Abrindo a trilha…",
+    "notFound": "Trilha não encontrada.",
+    "back": "Voltar ao feed",
+    "status": "Publicada",
+    "subtitle": "Trilha · {count, plural, one {# documento} other {# documentos}}",
+    "noteError": "Não foi possível salvar a nota. Tente de novo."
   }
 }

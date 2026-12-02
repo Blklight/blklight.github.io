@@ -1438,5 +1438,13 @@
     "needsInvite": "This app is in beta: ask for an invite to activate it.",
     "error": "Could not change the app.",
     "inviteOnly": "Invite needed"
+  },
+  "trail": {
+    "loading": "Opening the trail…",
+    "notFound": "Trail not found.",
+    "back": "Back to the feed",
+    "status": "Published",
+    "subtitle": "Trail · {count, plural, one {# document} other {# documents}}",
+    "noteError": "Couldn't save the note. Try again."
   }
 }

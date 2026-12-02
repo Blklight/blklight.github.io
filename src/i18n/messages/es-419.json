@@ -1438,5 +1438,13 @@
     "needsInvite": "Esta app está en beta: pide una invitación para activarla.",
     "error": "No se pudo cambiar la app.",
     "inviteOnly": "Requiere invitación"
+  },
+  "trail": {
+    "loading": "Abriendo la ruta…",
+    "notFound": "Ruta no encontrada.",
+    "back": "Volver al feed",
+    "status": "Publicada",
+    "subtitle": "Ruta · {count, plural, one {# documento} other {# documentos}}",
+    "noteError": "No se pudo guardar la nota. Inténtalo de nuevo."
   }
 }
