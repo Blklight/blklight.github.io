@@ -1445,8 +1445,10 @@
     "back": "Back to the feed",
     "status": "Published",
     "subtitle": "Trail · {count, plural, one {# document} other {# documents}}",
-    "noteError": "Couldn't save the note. Try again.",
     "signInToAnnotate": "Sign in to mark passages, take notes and keep your progress.",
     "signIn": "Sign in"
+  },
+  "notes": {
+    "saveError": "Couldn't save the note. Try again."
   }
 }

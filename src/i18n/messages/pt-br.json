@@ -1445,8 +1445,10 @@
     "back": "Voltar ao feed",
     "status": "Publicada",
     "subtitle": "Trilha · {count, plural, one {# documento} other {# documentos}}",
-    "noteError": "Não foi possível salvar a nota. Tente de novo.",
     "signInToAnnotate": "Entre para marcar trechos, anotar e guardar seu progresso.",
     "signIn": "Entrar"
+  },
+  "notes": {
+    "saveError": "Não foi possível salvar a nota. Tente de novo."
   }
 }

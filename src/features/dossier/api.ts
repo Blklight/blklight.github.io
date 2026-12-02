@@ -111,20 +111,30 @@ export function fromApiAnnotation(a: ApiAnnotation): Annotation {
   };
 }
 
-export const listTrailNotes = (bookId: string): Promise<Annotation[]> =>
-  apiClient
-    .get<ApiResponse<ApiAnnotation[]>>("/api/v1/annotations", {
-      params: { bookId },
-    })
-    .then(unwrap)
-    .then((rows) => rows.map(fromApiAnnotation));
+/** What a set of notes belongs to: a trail, or a document read on its own. */
+export type NoteScope = { bookId: string } | { documentId: string };
 
-/** Creates a note in a trail and resolves with its server id. */
-export const createTrailNote = (bookId: string, note: Annotation) =>
+/**
+ * The reader's notes in a scope. A document's own scope leaves out the notes
+ * taken on it inside a trail: those belong to the trail.
+ */
+export const listNotes = (scope: NoteScope): Promise<Annotation[]> =>
+  apiClient
+    .get<ApiResponse<ApiAnnotation[]>>("/api/v1/annotations", { params: scope })
+    .then(unwrap)
+    .then((rows) =>
+      rows
+        .filter((a) => "bookId" in scope || a.bookId === null)
+        .map(fromApiAnnotation),
+    );
+
+/** Creates a note in a scope and resolves with its server id. */
+export const createNote = (scope: NoteScope, note: Annotation) =>
   apiClient
     .post<ApiResponse<ApiAnnotation>>("/api/v1/annotations", {
-      bookId,
-      documentId: note.docId ?? null,
+      bookId: "bookId" in scope ? scope.bookId : null,
+      documentId:
+        note.docId ?? ("documentId" in scope ? scope.documentId : null),
       sectionId: note.sectionId ?? null,
       anchor: note.anchor ?? null,
       text: note.text,
