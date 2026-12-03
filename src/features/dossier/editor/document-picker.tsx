@@ -24,7 +24,8 @@ export function DocumentPicker({
   const docs = useMyDocuments({ limit: 50 });
   const [query, setQuery] = useState("");
   const sections = [...book.sections].sort((a, b) => a.position - b.position);
-  const [target, setTarget] = useState<string>("");
+  // null until chosen: new documents go to the first tab, "" means no tab.
+  const [target, setTarget] = useState<string | null>(null);
   const inTrail = new Set(book.chapters.map((c) => c.document.id));
   const q = query.trim().toLowerCase();
   const available = (docs.data ?? []).filter(
@@ -33,7 +34,12 @@ export function DocumentPicker({
       !inTrail.has(d.id) &&
       (!q || d.title.toLowerCase().includes(q)),
   );
-  const tabId = sections.some((s) => s.id === target) ? target : "";
+  const tabId =
+    target === null
+      ? (sections[0]?.id ?? "")
+      : sections.some((s) => s.id === target)
+        ? target
+        : "";
 
   return (
     <Panel index="03" title={t("documents")} hint={t("documentsHint")}>
