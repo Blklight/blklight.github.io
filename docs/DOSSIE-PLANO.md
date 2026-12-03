@@ -132,6 +132,36 @@ Rota nova `/lab/dossie/anatomia`: cada peça do dossiê isolada, identificada e 
 - Conferido no Chromium com a `feed_ana`: criar, nomear, categoria, abas, adicionar, mover por seletor, arrastar e setas, introdução, prévia, publicar e abrir a trilha pública.
 - Em aberto: componentes de tela das faturas (`PageHeader`, `Panel`, `PRIMARY`…) reaproveitados a partir de `features/invoices`; mover para uma pasta comum. O seletor lista até 50 documentos (limite da API). Apagar trilha ainda não tem botão no front.
 
+### Próximos (engatilhados em 2026-12-03, ainda sem execução)
+
+Ordem combinada: 1) editor no formato do Sumário; 2) separar livro × dossiê (`kind`); 3) lombada na pasta; 4) estante. Estética fica com o dono; isto é estrutura.
+
+#### 1. Editor de trilha no formato do Sumário
+
+- A estrutura (abas e documentos) passa a ser editada no visual do Sumário: título grande, linha de meta, rótulo de aba com a cor, linhas numeradas. O autor monta o que o leitor vê.
+- Componente novo reaproveitando os estilos do `DossierSidebar` (que só navega). Controles (setas, mudar de aba, remover) aparecem no hover/foco da linha; clicar no rótulo da aba edita nome e cor ali; clicar na linha abre a nota de introdução.
+- Layout: em xl, três colunas: dados da trilha (estreita) | seus documentos (busca e lista) | Sumário editável (direita, fixo na rolagem, largura do Sumário). Em lg, dados e documentos empilhados à esquerda e Sumário à direita. No celular: dados, Sumário, documentos.
+- Arrastar da lista de documentos direto para uma posição no Sumário.
+- Sem mudança na API.
+
+#### 2. Livro × dossiê
+
+- Ver "Livro × dossiê" acima. Necessário antes da estante: ela mistura os dois tipos e a lombada depende do tipo.
+
+#### 3. Lombada (dossiê e, depois, livro)
+
+- **Dados:** a v1 sai do que já existe: código, título, autor, cores das abas (faixas) e número de documentos (espessura). Cor/textura personalizadas da lombada ficam para depois, no estilo do papel dos documentos.
+- **Espessura:** `spineWidth(kind, count)` com faixa por tipo: dossiê fino, crescendo pouco com os documentos; livro mais grosso, crescendo com os capítulos. Sempre entre um mínimo e um máximo.
+- **Encaixe na pasta:** a dobra hoje é só ponto de giro (`SPINE` em `dossier-stack.tsx`, a partir de `PANEL_PAD_X`). Vira largura real `SPINE_W` em `geometry.ts`; `SPREAD_W` soma a lombada entre capa e fundo, e a capa gira na borda da lombada. O resto da pasta deriva de `geometry.ts` e se ajusta. No modo de uma página (celular) a lombada some.
+- **Componente:** um `<Spine>` só (ex.: `src/components/binding/`), que desenha a partir de uma descrição (tipo, código, título, autor, cores, espessura). Usado pela pasta, pela estante e pelo livro.
+- **Riscos:** títulos longos no texto vertical (cortar); lombada grossa aperta a pasta em telas médias (o máximo resolve).
+
+#### 4. Estante
+
+- Fileira de lombadas (botões), no perfil ou em rota própria. Primeiro clique gira a lombada para a capa (o mesmo `DossierCover`); segundo clique, ou Enter, abre a trilha. Continuidade lombada → capa → pasta aberta com View Transition ou elemento compartilhado.
+- **API:** listagem por autor com código, cores das abas, número de documentos e `kind`; hoje os cartões de livro não trazem código nem cores.
+- **Acessibilidade:** cada lombada é um botão com nome completo ("TRL-001 · Desenho do zero · 7 documentos"); setas do teclado percorrem a estante; com movimento reduzido, troca suave em vez de giro. No celular, a estante rola na horizontal.
+
 ### Depois
 
 - Fase de Leitura (sumário, ações do leitor, bloco do autor, "mais deste autor", exercícios de tutorial): plano próprio, reaproveitando o que as fases 3 e 4 criarem.
