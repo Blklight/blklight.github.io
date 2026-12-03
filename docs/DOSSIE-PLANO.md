@@ -124,6 +124,14 @@ Rota nova `/lab/dossie/anatomia`: cada peça do dossiê isolada, identificada e 
 - A API já tem o CRUD de livros e capítulos, mas o front não tem tela. Mínimo: criar a trilha, escolher documentos, ordenar, criar seções e associar capítulos.
 - Até lá, as trilhas vêm do seed.
 
+**Estado (2026-12-03, branch `feat/trail-authoring` nos dois repositórios):** feito.
+
+- Decisões: trilha editável depois de publicar; só documentos do próprio autor (curadoria de outros autores fica para o futuro); ordem por botões, seletor de aba e arrastar (drag and drop nativo, sem dependência; no celular, botões).
+- API: capítulos entram e saem de trilha publicada; posições reescritas em duas passadas (inserir numa posição, trocar e reordenar falhavam); remover o capítulo onde um leitor parou limpa só esse marcador; `GET /books/:id` para o autor; rascunho sem `authorship` não quebra mais a leitura.
+- Front: seção "Trilhas" em `/escrever` (rascunho criado no clique, código sugerido); `/editar/trilha/[id]` com dados salvos sozinhos, abas, documentos, nota de introdução, prévia (`/editar/trilha/[id]/previa`) e publicar com confirmação. A ordem de leitura sempre segue as abas.
+- Conferido no Chromium com a `feed_ana`: criar, nomear, categoria, abas, adicionar, mover por seletor, arrastar e setas, introdução, prévia, publicar e abrir a trilha pública.
+- Em aberto: componentes de tela das faturas (`PageHeader`, `Panel`, `PRIMARY`…) reaproveitados a partir de `features/invoices`; mover para uma pasta comum. O seletor lista até 50 documentos (limite da API). Apagar trilha ainda não tem botão no front.
+
 ### Depois
 
 - Fase de Leitura (sumário, ações do leitor, bloco do autor, "mais deste autor", exercícios de tutorial): plano próprio, reaproveitando o que as fases 3 e 4 criarem.
