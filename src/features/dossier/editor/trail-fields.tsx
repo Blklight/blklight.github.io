@@ -68,7 +68,7 @@ export function TrailFields({
 
   return (
     <Panel index="01" title={t("fields")}>
-      <FieldGroup className="grid gap-3 sm:grid-cols-[1fr_10rem]">
+      <FieldGroup className="grid gap-3 sm:grid-cols-[1fr_10rem] xl:grid-cols-1">
         <Field>
           <FieldLabel htmlFor="trail-title">{t("title")}</FieldLabel>
           <Input
@@ -92,7 +92,7 @@ export function TrailFields({
             }
           />
         </Field>
-        <Field className="sm:col-span-2">
+        <Field className="sm:col-span-2 xl:col-span-1">
           <FieldLabel>{t("category")}</FieldLabel>
           <Select
             items={Object.fromEntries(
@@ -113,7 +113,7 @@ export function TrailFields({
             </SelectContent>
           </Select>
         </Field>
-        <Field className="sm:col-span-2">
+        <Field className="sm:col-span-2 xl:col-span-1">
           <FieldLabel htmlFor="trail-description">
             {t("description")}
           </FieldLabel>

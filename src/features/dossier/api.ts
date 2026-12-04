@@ -64,12 +64,14 @@ export const getTrail = (username: string, slug: string): Promise<TrailBook> =>
     )
     .then(unwrap);
 
+/* Routes that answer `data: null` on success are awaited without `unwrap`, which rejects empty data. */
+
 export const markChapterRead = (bookId: string, chapterId: string) =>
   apiClient
     .patch<ApiResponse<unknown>>(
       `/api/v1/books/${bookId}/progress/${chapterId}`,
     )
-    .then(unwrap);
+    .then(() => undefined);
 
 /** A document's body as HTML, for the reading view. */
 export const getDocumentHtml = (username: string, slug: string) =>
@@ -159,7 +161,9 @@ export const updateNote = (id: string, patch: Partial<Annotation>) =>
     .then(unwrap);
 
 export const deleteNote = (id: string) =>
-  apiClient.delete<ApiResponse<null>>(`/api/v1/annotations/${id}`).then(unwrap);
+  apiClient
+    .delete<ApiResponse<null>>(`/api/v1/annotations/${id}`)
+    .then(() => undefined);
 
 /* Authoring: the author's own trails. */
 
@@ -221,7 +225,7 @@ export const updateTrailChapter = (
 export const removeTrailChapter = (id: string, chapterId: string) =>
   apiClient
     .delete<ApiResponse<unknown>>(`${books}/${id}/chapters/${chapterId}`)
-    .then(unwrap);
+    .then(() => undefined);
 
 /** The full reading order, every chapter once. */
 export const reorderTrail = (id: string, order: string[]) =>
@@ -232,7 +236,7 @@ export const reorderTrail = (id: string, order: string[]) =>
         position: i + 1,
       })),
     })
-    .then(unwrap);
+    .then(() => undefined);
 
 export const createTrailSection = (
   id: string,
@@ -254,4 +258,4 @@ export const updateTrailSection = (
 export const deleteTrailSection = (id: string, sectionId: string) =>
   apiClient
     .delete<ApiResponse<unknown>>(`${books}/${id}/sections/${sectionId}`)
-    .then(unwrap);
+    .then(() => undefined);

@@ -1489,7 +1489,7 @@
     "categoryPlaceholder": "Escolha uma categoria",
     "description": "Descrição",
     "structure": "Abas e documentos",
-    "structureHint": "A leitura segue a ordem das abas. Arraste um documento, ou use as setas e o seletor de aba.",
+    "structureHint": "Arraste para mover ou solte um documento da lista. A leitura segue a ordem das abas.",
     "loose": "Sem aba",
     "emptyTab": "Nenhum documento nesta aba.",
     "tabTitle": "Nome da aba",
@@ -1517,6 +1517,9 @@
     "noDocuments": "Todos os seus documentos publicados já estão na trilha.",
     "add": "Adicionar",
     "addDocument": "Adicionar {title}",
-    "backToEditor": "Voltar ao editor"
+    "backToEditor": "Voltar ao editor",
+    "index": "Sumário",
+    "editTab": "editar nome e cor",
+    "editIntro": "editar a introdução"
   }
 }

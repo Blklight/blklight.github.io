@@ -43,7 +43,7 @@ export function useRemoteNotes(scope: NoteScope | null) {
       createRemoteSync({
         create: (note) => createNote(scope, note),
         update: (id, patch) => updateNote(id, patch).then(() => {}),
-        remove: (id) => deleteNote(id).then(() => {}),
+        remove: deleteNote,
         onError: () => toast.error(saveError),
       }),
     );

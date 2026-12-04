@@ -1489,7 +1489,7 @@
     "categoryPlaceholder": "Choose a category",
     "description": "Description",
     "structure": "Tabs and documents",
-    "structureHint": "Reading follows the tab order. Drag a document, or use the arrows and the tab selector.",
+    "structureHint": "Drag to move, or drop a document from the list. Reading follows the tab order.",
     "loose": "No tab",
     "emptyTab": "No documents in this tab.",
     "tabTitle": "Tab name",
@@ -1517,6 +1517,9 @@
     "noDocuments": "All your published documents are already in the trail.",
     "add": "Add",
     "addDocument": "Add {title}",
-    "backToEditor": "Back to the editor"
+    "backToEditor": "Back to the editor",
+    "index": "Contents",
+    "editTab": "edit name and color",
+    "editIntro": "edit the introduction"
   }
 }
