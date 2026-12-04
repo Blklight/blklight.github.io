@@ -284,8 +284,11 @@ export function Dossier<T>({
                   <div
                     aria-hidden
                     className={cn(
-                      "dossier-board-inside absolute inset-y-0 shadow-[inset_6px_0_8px_-4px_rgb(0_0_0/0.45),inset_-6px_0_8px_-4px_rgb(0_0_0/0.45)] transition-opacity duration-[900ms] motion-reduce:transition-none",
-                      isOpen ? "opacity-100" : "opacity-0",
+                      "dossier-board-inside absolute inset-y-0 shadow-[inset_6px_0_8px_-4px_rgb(0_0_0/0.45),inset_-6px_0_8px_-4px_rgb(0_0_0/0.45)] transition-opacity motion-reduce:transition-none",
+                      // Gone as soon as the cover starts closing; back once it is past halfway open.
+                      isOpen
+                        ? "opacity-100 delay-[450ms] duration-300"
+                        : "opacity-0 duration-150",
                     )}
                     style={{ left: PANEL_W, width: spineW }}
                   />
