@@ -396,7 +396,7 @@ export function DossierAnatomy() {
             name="Spine"
             file="src/components/binding/spine.tsx"
             props={["data", "className?", "style?"]}
-            note="Entre a capa e o fundo; a capa e as folhas viradas giram no meio dela. Espessura por spineWidth(kind, documentos): trilha fina, livro mais grossa, sempre entre um mínimo e um máximo."
+            note="A lombada impressa só se vê de lado, na estante. Na pasta, o espaço dela fica entre a capa e o fundo (a capa e as folhas viradas giram no meio) e mostra só o vinco do papelão, com a pasta aberta. Espessura por spineWidth(kind, documentos): trilha fina, livro mais grossa, sempre entre um mínimo e um máximo."
           >
             {[4, 12, 30].map((count) => (
               <Variant

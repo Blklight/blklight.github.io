@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
-import { Spine, spineWidth } from "@/components/binding/spine";
+import { spineWidth } from "@/components/binding/spine";
 import { SignatureBlock } from "@/components/document/signature-block";
 import {
   ArticleCard,
@@ -62,7 +62,6 @@ export function StudyDossier({
   prefetchBody,
   onRead,
   notesLocked,
-  spineLabel = "Trilha",
 }: {
   dossier: TrailDossier;
   /** What the notes belong to (the trail). */
@@ -83,8 +82,6 @@ export function StudyDossier({
   onRead: (sheet: Sheet) => void;
   /** Shown at the back of the folder instead of the notes (e.g. "sign in to take notes"); turns the highlighter off. */
   notesLocked?: ReactNode;
-  /** Kind label at the top of the spine. */
-  spineLabel?: string;
 }) {
   const [initialDoc, setInitialDoc] = useState(firstDoc);
   const [reveal, setReveal] = useState<{ noteId: string; nonce: number }>();
@@ -121,27 +118,7 @@ export function StudyDossier({
       <Dossier
         key={`${scopeId}-${reveal?.nonce ?? 0}`}
         {...dossier}
-        spine={{
-          width: spineWidth("trail", dossier.sheets.length),
-          content: (
-            <Spine
-              data={{
-                kind: "trail",
-                label: spineLabel,
-                title: dossier.cover.title,
-                meta: [
-                  defaultAuthor.displayName || defaultAuthor.username,
-                  dossier.cover.code,
-                ]
-                  .filter(Boolean)
-                  .join(" · "),
-                colors: dossier.sections.flatMap((s) =>
-                  s.color ? [s.color] : [],
-                ),
-              }}
-            />
-          ),
-        }}
+        spineWidth={spineWidth("trail", dossier.sheets.length)}
         readIds={readIds}
         coverAttachment={coverAttachment}
         getBody={getBody}
