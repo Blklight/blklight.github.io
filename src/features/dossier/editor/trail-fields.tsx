@@ -15,27 +15,27 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useCategories } from "@/features/documents/queries";
 import { Panel } from "@/features/invoices/components/ui";
-import { type TrailBook, updateTrail } from "../api";
+import { type TrailFull, updateTrail } from "../api";
 import { ownTrailKey } from "./use-trail-actions";
 
 export type SaveState = "saved" | "pending" | "saving" | "error";
 
 /** Title, code, category and description, saved 800 ms after the last change. */
 export function TrailFields({
-  book,
+  trail,
   onSaveState,
 }: {
-  book: TrailBook;
+  trail: TrailFull;
   onSaveState: (state: SaveState) => void;
 }) {
   const t = useTranslations("trailEditor");
   const queryClient = useQueryClient();
   const categories = useCategories();
   const [values, setValues] = useState({
-    title: book.title,
-    code: book.code ?? "",
-    description: book.description ?? "",
-    categoryId: book.category?.id ?? "",
+    title: trail.title,
+    code: trail.code ?? "",
+    description: trail.description ?? "",
+    categoryId: trail.category?.id ?? "",
   });
   const saved = useRef(JSON.stringify(values));
 
@@ -45,7 +45,7 @@ export function TrailFields({
     onSaveState("pending");
     const timer = setTimeout(() => {
       onSaveState("saving");
-      updateTrail(book.id, {
+      updateTrail(trail.id, {
         title: values.title.trim(),
         code: values.code.trim() || null,
         description: values.description.trim() || null,
@@ -55,13 +55,13 @@ export function TrailFields({
           saved.current = json;
           onSaveState("saved");
           return queryClient.invalidateQueries({
-            queryKey: ownTrailKey(book.id),
+            queryKey: ownTrailKey(trail.id),
           });
         })
         .catch(() => onSaveState("error"));
     }, 800);
     return () => clearTimeout(timer);
-  }, [values, book.id, onSaveState, queryClient]);
+  }, [values, trail.id, onSaveState, queryClient]);
 
   const set = (key: keyof typeof values) => (value: string) =>
     setValues((v) => ({ ...v, [key]: value }));

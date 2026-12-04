@@ -47,7 +47,7 @@ function Preview() {
       >
         {t("backToEditor")}
       </Link>
-      <TrailReader book={trail.data} signedIn preview />
+      <TrailReader trail={trail.data} signedIn preview />
     </>
   );
 }

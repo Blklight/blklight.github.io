@@ -144,9 +144,12 @@ Ordem combinada: 1) editor no formato do Sumário; 2) separar livro × dossiê (
 - Arrastar da lista de documentos direto para uma posição no Sumário.
 - Sem mudança na API.
 
-#### 2. Livro × dossiê
+#### 2. Livro × dossiê (feito em 2026-12-04, branches `feat/trails`)
 
-- Ver "Livro × dossiê" acima. Necessário antes da estante: ela mistura os dois tipos e a lombada depende do tipo.
+- Decisão: entidades separadas. A API ganhou `trails`, `trail_sections`, `trail_items`, `trail_progress`, `trail_item_progress` e `trail_categories`, com rotas em `/api/v1/trails`. `books` voltou a ser só livro.
+- Migration 0032 copiou para as tabelas de trilha, com os mesmos ids, todo livro que era trilha (código, abas ou notas), e moveu as notas para `annotations.trail_id`. A 0033 removeu de `books` o que era de trilha.
+- Os títulos de cada documento vêm do conteúdo na leitura; trilha não guarda `toc`.
+- No front, só `src/features/dossier/api.ts` fala com `/trails`; tipos e nomes passaram de `book/chapters` para `trail/items` (`TrailFull`, `trail-view.ts`).
 
 #### 3. Lombada (dossiê e, depois, livro)
 

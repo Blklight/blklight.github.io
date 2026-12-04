@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
-import type { TrailBook } from "@/features/dossier/api";
-import { trailToView } from "@/features/dossier/book-adapter";
+import type { TrailFull } from "@/features/dossier/api";
+import { trailToView } from "@/features/dossier/trail-view";
 
 const person = { username: "ana", displayName: "Ana", avatarUrl: null };
-const doc = (id: string, typeName = "article") => ({
+const doc = (
+  id: string,
+  typeName = "article",
+  headings: { level: number; text: string; anchor: string }[] = [],
+) => ({
   id,
+  headings,
   title: `T ${id}`,
   abstract: `A ${id}`,
   slug: `s-${id}`,
@@ -13,7 +18,7 @@ const doc = (id: string, typeName = "article") => ({
   author: person,
 });
 
-const book: TrailBook = {
+const trail: TrailFull = {
   id: "b",
   title: "Desenho",
   description: null,
@@ -25,18 +30,7 @@ const book: TrailBook = {
     { id: "s2", title: "Prática", color: null, position: 2 },
     { id: "s1", title: "Base", color: "#112233", position: 1 },
   ],
-  toc: [
-    {
-      chapterId: "c1",
-      title: "T d1",
-      headings: [
-        { level: 1, text: "Título", anchor: "titulo" },
-        { level: 2, text: "Parte", anchor: "parte" },
-        { level: 4, text: "Fundo", anchor: "fundo" },
-      ],
-    },
-  ],
-  chapters: [
+  items: [
     {
       id: "c2",
       position: 2,
@@ -49,11 +43,15 @@ const book: TrailBook = {
       position: 1,
       introText: "Comece aqui",
       sectionId: "s1",
-      document: doc("d1"),
+      document: doc("d1", "article", [
+        { level: 1, text: "Título", anchor: "titulo" },
+        { level: 2, text: "Parte", anchor: "parte" },
+        { level: 4, text: "Fundo", anchor: "fundo" },
+      ]),
       progress: { isRead: true, readAt: null },
     },
   ],
-  progress: { lastChapterId: "c2" },
+  progress: { lastItemId: "c2" },
 };
 
 const labels = {
@@ -63,16 +61,16 @@ const labels = {
 };
 
 describe("trailToView", () => {
-  const view = trailToView(book, labels);
+  const view = trailToView(trail, labels);
 
   it("orders sheets and tabs by position and keys sheets by document", () => {
     expect(view.sheets.map((s) => s.id)).toEqual(["d1", "d2"]);
     expect(view.sections.map((s) => s.title)).toEqual(["Base", "Prática"]);
     expect(view.sections[1]?.color).toBeUndefined();
-    expect(view.chapterOf.get("d2")).toBe("c2");
+    expect(view.itemOf.get("d2")).toBe("c2");
   });
 
-  it("keeps h2/h3 from the toc, the trail's intro or the abstract, and the document's author", () => {
+  it("keeps h2/h3 from each document, the trail's intro or the abstract, and the document's author", () => {
     const [first, second] = view.sheets;
     expect(first?.headings).toEqual([{ id: "parte", text: "Parte", level: 2 }]);
     expect(first?.data.intro).toBe("Comece aqui");
@@ -82,7 +80,7 @@ describe("trailToView", () => {
     expect(second?.sectionId).toBeUndefined();
   });
 
-  it("reads progress per chapter back as documents", () => {
+  it("reads progress per item back as documents", () => {
     expect([...view.readIds]).toEqual(["d1"]);
     expect(view.lastIndex).toBe(1);
     expect(view.cover).toMatchObject({
