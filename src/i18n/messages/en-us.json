@@ -226,7 +226,8 @@
   "write": {
     "title": "What are you going to write?",
     "lead": "Each type opens the same editor, set up for it. Articles, tutorials and projects go to the feed.",
-    "outsideFeed": "Outside the feed"
+    "outsideFeed": "Outside the feed",
+    "trails": "Trails"
   },
   "home": {
     "mockTitle": "On writing slowly",
@@ -1446,9 +1447,76 @@
     "status": "Published",
     "subtitle": "Trail · {count, plural, one {# document} other {# documents}}",
     "signInToAnnotate": "Sign in to mark passages, take notes and keep your progress.",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "previewNotes": "Author's preview: notes and progress are off."
   },
   "notes": {
     "saveError": "Couldn't save the note. Try again."
+  },
+  "trailEditor": {
+    "lead": "Gather your published documents into a study trail, in tabs, like a dossier.",
+    "new": "New trail",
+    "untitled": "Untitled trail",
+    "createError": "Couldn't create the trail. Try again.",
+    "documentCount": "{count, plural, =0 {no documents} one {# document} other {# documents}}",
+    "back": "Back",
+    "loading": "Opening the trail…",
+    "notFound": "Trail not found.",
+    "draft": "Draft",
+    "published": "Published",
+    "save": {
+      "saved": "Saved",
+      "pending": "Unsaved changes…",
+      "saving": "Saving…",
+      "error": "Couldn't save"
+    },
+    "preview": "Preview",
+    "view": "View trail",
+    "publish": "Publish",
+    "blocker": {
+      "category": "Choose a category to publish.",
+      "documents": "Add at least one document to publish."
+    },
+    "confirmTitle": "Publish this trail?",
+    "confirmBody": "It opens at your public address. You can keep editing tabs and documents afterwards.",
+    "cancel": "Back",
+    "publishedNow": "Trail published.",
+    "saveError": "Couldn't save. Try again.",
+    "fields": "Trail",
+    "title": "Title",
+    "code": "Folder code",
+    "category": "Category",
+    "categoryPlaceholder": "Choose a category",
+    "description": "Description",
+    "structure": "Tabs and documents",
+    "structureHint": "Reading follows the tab order. Drag a document, or use the arrows and the tab selector.",
+    "loose": "No tab",
+    "emptyTab": "No documents in this tab.",
+    "tabTitle": "Tab name",
+    "tabColor": "Tab color",
+    "color": "Color {n}",
+    "tabUp": "Move tab up",
+    "tabDown": "Move tab down",
+    "tabRemove": "Remove tab (its documents stay, without a tab)",
+    "moveTo": "Move to tab",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove from trail",
+    "intro": "Introduction to {title}",
+    "introPlaceholder": "The trail's note on this document (optional)",
+    "newTab": "New tab",
+    "newTabTitle": "Tab {n}",
+    "documents": "Your documents",
+    "documentsHint": "Only documents you published. New documents go into the chosen tab.",
+    "search": "Search documents",
+    "addTo": "Add to",
+    "addToTab": "Add to: {tab}",
+    "addLoose": "Add without a tab",
+    "loadingDocuments": "Loading documents…",
+    "noMatch": "No document with that name.",
+    "noDocuments": "All your published documents are already in the trail.",
+    "add": "Add",
+    "addDocument": "Add {title}",
+    "backToEditor": "Back to the editor"
   }
 }
