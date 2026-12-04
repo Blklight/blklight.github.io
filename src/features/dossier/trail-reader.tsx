@@ -25,7 +25,6 @@ export function TrailReader({
 }) {
   const t = useTranslations("trail");
   const tk = useTranslations("kinds");
-  const ts = useTranslations("shelf");
   const searchParams = useSearchParams();
   const [view] = useState(() =>
     trailToView(trail, {
@@ -58,7 +57,6 @@ export function TrailReader({
       initialDoc={searchParams.get("doc")}
       lastIndex={view.lastIndex}
       defaultAuthor={trail.author}
-      spineLabel={ts("spineLabel")}
       getBody={bodyOf}
       prefetchBody={(sheet) => {
         bodyOf(sheet).catch(() => {});
