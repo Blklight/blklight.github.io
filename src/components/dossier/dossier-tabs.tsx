@@ -92,6 +92,7 @@ export function DossierTabs({
   turned,
   doneIds,
   onSection,
+  spine = 0,
 }: {
   sections: DossierSection[];
   activeSectionId?: string;
@@ -99,6 +100,8 @@ export function DossierTabs({
   /** Sections whose documents are all read: a check under the number. */
   doneIds?: string[];
   onSection: (id: string) => void;
+  /** Spine width: turned ears pivot on its middle, like the sheets. */
+  spine?: number;
 }) {
   const active = sections.findIndex((s) => s.id === activeSectionId);
   return (
@@ -128,7 +131,7 @@ export function DossierTabs({
                   ? LAYER.earActive
                   : LAYER.earUnder,
               transform: `perspective(2800px) rotateY(${turned ? -180 : 0}deg)`,
-              transformOrigin: `${TAB_TEXT_W - PANEL_W}px 50%`,
+              transformOrigin: `${TAB_TEXT_W - PANEL_W - spine / 2}px 50%`,
               transition: `transform ${TURN_MS}ms ${EASE}, z-index 0s ${turned ? 0 : TURN_MS}ms`,
             }}
           >
