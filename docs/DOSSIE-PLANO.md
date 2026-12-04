@@ -168,6 +168,12 @@ Ordem combinada: 1) editor no formato do Sumário; 2) separar livro × dossiê (
 
 #### 4. Estante
 
+**Estado (2026-12-04, branches `feat/shelf`):** estrutura feita, estética em aberto.
+
+- API: `GET /api/v1/trails?author=` com as trilhas publicadas do autor (código, quantidade de documentos, cores das abas), sessão opcional, autor privado escondido.
+- Front: `/[username]/trilhas` mostra a estante (`src/components/binding/shelf.tsx`). Clicar numa lombada a troca pela capa (`DossierCover` em escala); o botão da capa, ou Enter, abre a trilha; Esc volta para a lombada; as setas percorrem a estante. A virada é uma transição simples (lombada encolhe, capa cresce) e respeita movimento reduzido.
+- Em aberto: link para a estante a partir do perfil; conferir com várias trilhas (o seed tem uma só); a rota estática `trilhas` esconde um documento cujo slug seja "trilhas".
+
 - Fileira de lombadas (botões), no perfil ou em rota própria. Primeiro clique gira a lombada para a capa (o mesmo `DossierCover`); segundo clique, ou Enter, abre a trilha. Continuidade lombada → capa → pasta aberta com View Transition ou elemento compartilhado.
 - **API:** listagem por autor com código, cores das abas, número de documentos e `kind`; hoje os cartões de livro não trazem código nem cores.
 - **Acessibilidade:** cada lombada é um botão com nome completo ("TRL-001 · Desenho do zero · 7 documentos"); setas do teclado percorrem a estante; com movimento reduzido, troca suave em vez de giro. No celular, a estante rola na horizontal.
