@@ -12,13 +12,13 @@ import {
   createTrailSection,
   deleteTrailSection,
   getOwnTrail,
-  removeTrailChapter,
+  removeTrailItem,
   reorderTrail,
-  type TrailBook,
-  updateTrailChapter,
+  type TrailFull,
+  updateTrailItem,
   updateTrailSection,
 } from "../api";
-import { flattenOrder, groupChapters, moveChapter } from "../trail-order";
+import { flattenOrder, groupItems, moveItem } from "../trail-order";
 
 /** Tab colors: the API takes #rrggbb or oklch(L C H). */
 export const TAB_COLORS = [
@@ -32,11 +32,11 @@ export const TAB_COLORS = [
   "oklch(0.8 0.15 115)",
 ];
 
-/** Drag payloads: a chapter being moved, or a document from the list being added. */
-export const DRAG_CHAPTER = "application/x-blklight-chapter";
+/** Drag payloads: a item being moved, or a document from the list being added. */
+export const DRAG_CHAPTER = "application/x-blklight-item";
 export const DRAG_DOCUMENT = "application/x-blklight-document";
 
-type Chapter = TrailBook["chapters"][number];
+type Item = TrailFull["items"][number];
 type Run = (edit: () => Promise<unknown>) => Promise<void>;
 
 const ICON =
@@ -48,25 +48,31 @@ const ICON =
  * Controls show on hover or focus; drag a row to move it, or a document
  * from the list to drop it in place.
  */
-export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
+export function TrailIndexEditor({
+  trail,
+  run,
+}: {
+  trail: TrailFull;
+  run: Run;
+}) {
   const t = useTranslations("trailEditor");
-  const groups = groupChapters(book.sections, book.chapters);
-  const sections = [...book.sections].sort((a, b) => a.position - b.position);
+  const groups = groupItems(trail.sections, trail.items);
+  const sections = [...trail.sections].sort((a, b) => a.position - b.position);
   const [editingTab, setEditingTab] = useState<string>();
   const [openIntro, setOpenIntro] = useState<string>();
   const [dragging, setDragging] = useState<string>();
   const [dropAt, setDropAt] = useState<string>();
   let number = 0;
 
-  /** Saves a chapter's tab (when it changes) and the reading order with it at `index` of that tab. */
-  const place = (chapter: Chapter, sectionId: string | null, index: number) =>
+  /** Saves a item's tab (when it changes) and the reading order with it at `index` of that tab. */
+  const place = (item: Item, sectionId: string | null, index: number) =>
     run(async () => {
-      if ((chapter.sectionId ?? null) !== sectionId) {
-        await updateTrailChapter(book.id, chapter.id, { sectionId });
+      if ((item.sectionId ?? null) !== sectionId) {
+        await updateTrailItem(trail.id, item.id, { sectionId });
       }
       await reorderTrail(
-        book.id,
-        flattenOrder(moveChapter(groups, chapter.id, sectionId, index)),
+        trail.id,
+        flattenOrder(moveItem(groups, item.id, sectionId, index)),
       );
     });
 
@@ -76,12 +82,12 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
     index: number,
   ) =>
     run(async () => {
-      const added = await addTrailDocument(book.id, documentId, sectionId);
-      const fresh = await getOwnTrail(book.id);
-      const regrouped = groupChapters(fresh.sections, fresh.chapters);
+      const added = await addTrailDocument(trail.id, documentId, sectionId);
+      const fresh = await getOwnTrail(trail.id);
+      const regrouped = groupItems(fresh.sections, fresh.items);
       await reorderTrail(
-        book.id,
-        flattenOrder(moveChapter(regrouped, added.id, sectionId, index)),
+        trail.id,
+        flattenOrder(moveItem(regrouped, added.id, sectionId, index)),
       );
     });
 
@@ -91,8 +97,8 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
     if (!a || !b) return;
     return run(() =>
       Promise.all([
-        updateTrailSection(book.id, a.id, { position: b.position }),
-        updateTrailSection(book.id, b.id, { position: a.position }),
+        updateTrailSection(trail.id, a.id, { position: b.position }),
+        updateTrailSection(trail.id, b.id, { position: a.position }),
       ]),
     );
   };
@@ -106,10 +112,10 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
     e.stopPropagation();
     setDropAt(undefined);
     setDragging(undefined);
-    const chapterId = e.dataTransfer.getData(DRAG_CHAPTER);
+    const itemId = e.dataTransfer.getData(DRAG_CHAPTER);
     const documentId = e.dataTransfer.getData(DRAG_DOCUMENT);
-    const chapter = book.chapters.find((c) => c.id === chapterId);
-    if (chapter) place(chapter, sectionId, index);
+    const item = trail.items.find((c) => c.id === itemId);
+    if (item) place(item, sectionId, index);
     else if (documentId) insert(documentId, sectionId, index);
   };
 
@@ -125,8 +131,8 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
       <header className="px-5 pt-6 pb-3">
         <h2 className="text-3xl font-semibold tracking-tight">{t("index")}</h2>
         <div className="mt-3 flex justify-between font-mono text-[0.62rem] uppercase tracking-[0.18em] text-muted-foreground">
-          <span>Memo — {book.code || "—"}</span>
-          <span>{t("documentCount", { count: book.chapters.length })}</span>
+          <span>Memo — {trail.code || "—"}</span>
+          <span>{t("documentCount", { count: trail.items.length })}</span>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
           {t("structureHint")}
@@ -137,7 +143,7 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
         {groups.map((group) => {
           const sIndex = sections.findIndex((s) => s.id === group.sectionId);
           const section = sections[sIndex];
-          if (!section && group.chapters.length === 0 && sections.length > 0)
+          if (!section && group.items.length === 0 && sections.length > 0)
             return null;
           const key = group.sectionId ?? "_loose";
           return (
@@ -155,7 +161,7 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
                 setDropAt(key);
               }}
               onDragLeave={() => setDropAt((k) => (k === key ? undefined : k))}
-              onDrop={(e) => drop(e, group.sectionId, group.chapters.length)}
+              onDrop={(e) => drop(e, group.sectionId, group.items.length)}
             >
               {section ? (
                 <div className="group/tab flex items-center gap-1">
@@ -201,7 +207,7 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
                       className={ICON}
                       aria-label={t("tabRemove")}
                       onClick={() =>
-                        run(() => deleteTrailSection(book.id, section.id))
+                        run(() => deleteTrailSection(trail.id, section.id))
                       }
                     >
                       <Trash2 />
@@ -231,7 +237,7 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
                       const title = e.target.value.trim();
                       if (title && title !== section.title)
                         run(() =>
-                          updateTrailSection(book.id, section.id, { title }),
+                          updateTrailSection(trail.id, section.id, { title }),
                         );
                     }}
                   />
@@ -250,7 +256,7 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
                         aria-label={t("color", { n: i + 1 })}
                         onClick={() =>
                           run(() =>
-                            updateTrailSection(book.id, section.id, { color }),
+                            updateTrailSection(trail.id, section.id, { color }),
                           )
                         }
                         className={cn(
@@ -265,23 +271,23 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
                 </div>
               )}
 
-              {group.chapters.length === 0 ? (
+              {group.items.length === 0 ? (
                 <p className="border-b-2 border-dashed border-foreground/15 pt-3 pb-1 normal-case text-muted-foreground">
                   {t("emptyTab")}
                 </p>
               ) : (
                 <ol>
-                  {group.chapters.map((chapter, i) => {
+                  {group.items.map((item, i) => {
                     number += 1;
-                    const open = openIntro === chapter.id;
+                    const open = openIntro === item.id;
                     return (
                       <li
-                        key={chapter.id}
+                        key={item.id}
                         draggable
                         onDragStart={(e) => {
-                          e.dataTransfer.setData(DRAG_CHAPTER, chapter.id);
+                          e.dataTransfer.setData(DRAG_CHAPTER, item.id);
                           e.dataTransfer.effectAllowed = "move";
-                          setDragging(chapter.id);
+                          setDragging(item.id);
                         }}
                         onDragEnd={() => {
                           setDragging(undefined);
@@ -291,7 +297,7 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
                         onDrop={(e) => drop(e, group.sectionId, i)}
                         className={cn(
                           "group/row",
-                          dragging === chapter.id && "opacity-40",
+                          dragging === item.id && "opacity-40",
                         )}
                       >
                         <div className="flex items-baseline gap-2 border-b-2 border-foreground/20 pt-3 pb-1 tracking-wider shadow-[0_1px_0_rgb(255_255_255/0.5)] hover:border-foreground/50 dark:shadow-none">
@@ -302,12 +308,12 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
                             type="button"
                             aria-expanded={open}
                             onClick={() =>
-                              setOpenIntro(open ? undefined : chapter.id)
+                              setOpenIntro(open ? undefined : item.id)
                             }
                             className="flex-1 text-left leading-snug focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
                           >
-                            {chapter.document.title}
-                            {chapter.introText && (
+                            {item.document.title}
+                            {item.introText && (
                               <span
                                 className="ml-1 text-muted-foreground"
                                 aria-hidden
@@ -323,7 +329,7 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
                               value={group.sectionId ?? ""}
                               onChange={(e) =>
                                 place(
-                                  chapter,
+                                  item,
                                   e.target.value || null,
                                   Number.MAX_SAFE_INTEGER,
                                 )
@@ -343,7 +349,7 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
                               aria-label={t("up")}
                               disabled={i === 0}
                               onClick={() =>
-                                place(chapter, group.sectionId, i - 1)
+                                place(item, group.sectionId, i - 1)
                               }
                             >
                               <ArrowUp />
@@ -352,9 +358,9 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
                               type="button"
                               className={ICON}
                               aria-label={t("down")}
-                              disabled={i === group.chapters.length - 1}
+                              disabled={i === group.items.length - 1}
                               onClick={() =>
-                                place(chapter, group.sectionId, i + 1)
+                                place(item, group.sectionId, i + 1)
                               }
                             >
                               <ArrowDown />
@@ -364,9 +370,7 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
                               className={ICON}
                               aria-label={t("remove")}
                               onClick={() =>
-                                run(() =>
-                                  removeTrailChapter(book.id, chapter.id),
-                                )
+                                run(() => removeTrailItem(trail.id, item.id))
                               }
                             >
                               <X />
@@ -375,21 +379,21 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
                         </div>
                         {open && (
                           <Textarea
-                            key={`${chapter.id}-${chapter.introText ?? ""}`}
+                            key={`${item.id}-${item.introText ?? ""}`}
                             aria-label={t("intro", {
-                              title: chapter.document.title,
+                              title: item.document.title,
                             })}
                             placeholder={t("introPlaceholder")}
-                            defaultValue={chapter.introText ?? ""}
+                            defaultValue={item.introText ?? ""}
                             rows={2}
                             maxLength={1000}
                             autoFocus
                             className="mt-1 ml-8 w-[calc(100%-2rem)] text-xs normal-case"
                             onBlur={(e) => {
                               const introText = e.target.value.trim() || null;
-                              if (introText !== (chapter.introText ?? null))
+                              if (introText !== (item.introText ?? null))
                                 run(() =>
-                                  updateTrailChapter(book.id, chapter.id, {
+                                  updateTrailItem(trail.id, item.id, {
                                     introText,
                                   }),
                                 );
@@ -409,7 +413,7 @@ export function TrailIndexEditor({ book, run }: { book: TrailBook; run: Run }) {
           className="mt-5 inline-flex items-center gap-1.5 border border-dashed border-foreground/40 px-2 py-1 text-[0.65rem] tracking-[0.15em] hover:border-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
           onClick={() =>
             run(() =>
-              createTrailSection(book.id, {
+              createTrailSection(trail.id, {
                 title: t("newTabTitle", { n: sections.length + 1 }),
                 color: TAB_COLORS[sections.length % TAB_COLORS.length] ?? null,
               }),

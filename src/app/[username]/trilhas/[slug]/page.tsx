@@ -32,8 +32,8 @@ function TrailLoader() {
     enabled: signedIn !== null,
     retry: false,
   });
-  const bookId = trail.data?.id;
-  const notes = useRemoteNotes(bookId && signedIn ? { bookId } : null);
+  const trailId = trail.data?.id;
+  const notes = useRemoteNotes(trailId && signedIn ? { trailId } : null);
 
   if (trail.isError || notes.isError) {
     return (
@@ -52,5 +52,5 @@ function TrailLoader() {
       </output>
     );
   }
-  return <TrailReader book={trail.data} signedIn={!!signedIn} />;
+  return <TrailReader trail={trail.data} signedIn={!!signedIn} />;
 }

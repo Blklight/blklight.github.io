@@ -8,15 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useMyDocuments } from "@/features/documents/queries";
 import { Panel } from "@/features/invoices/components/ui";
-import { addTrailDocument, type TrailBook } from "../api";
+import { addTrailDocument, type TrailFull } from "../api";
 import { DRAG_DOCUMENT } from "./trail-index-editor";
 
 /** The author's published documents not yet in the trail, added to the chosen tab. */
 export function DocumentPicker({
-  book,
+  trail,
   run,
 }: {
-  book: TrailBook;
+  trail: TrailFull;
   run: (edit: () => Promise<unknown>) => Promise<void>;
 }) {
   const t = useTranslations("trailEditor");
@@ -24,10 +24,10 @@ export function DocumentPicker({
   // shortcut: the API lists at most 50 of the author's documents; add search/paging when authors have more.
   const docs = useMyDocuments({ limit: 50 });
   const [query, setQuery] = useState("");
-  const sections = [...book.sections].sort((a, b) => a.position - b.position);
+  const sections = [...trail.sections].sort((a, b) => a.position - b.position);
   // null until chosen: new documents go to the first tab, "" means no tab.
   const [target, setTarget] = useState<string | null>(null);
-  const inTrail = new Set(book.chapters.map((c) => c.document.id));
+  const inTrail = new Set(trail.items.map((c) => c.document.id));
   const q = query.trim().toLowerCase();
   const available = (docs.data ?? []).filter(
     (d) =>
@@ -100,7 +100,7 @@ export function DocumentPicker({
                   size="sm"
                   aria-label={t("addDocument", { title: doc.title })}
                   onClick={() =>
-                    run(() => addTrailDocument(book.id, doc.id, tabId || null))
+                    run(() => addTrailDocument(trail.id, doc.id, tabId || null))
                   }
                 >
                   <Plus />

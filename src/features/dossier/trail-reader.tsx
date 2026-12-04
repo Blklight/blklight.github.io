@@ -6,19 +6,19 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { StudyDossier } from "@/components/dossier/study-dossier";
 import { typeKey } from "@/components/feed/cards/card-theme";
-import { getDocumentHtml, markChapterRead, type TrailBook } from "./api";
-import { trailToView } from "./book-adapter";
+import { getDocumentHtml, markItemRead, type TrailFull } from "./api";
+import { trailToView } from "./trail-view";
 
 /**
  * A trail as the dossier. Signed-in readers get notes and progress; anonymous
  * ones and the author's preview get the folder and the documents only.
  */
 export function TrailReader({
-  book,
+  trail,
   signedIn,
   preview,
 }: {
-  book: TrailBook;
+  trail: TrailFull;
   signedIn: boolean;
   /** The author's draft preview: no notes, no progress. */
   preview?: boolean;
@@ -27,7 +27,7 @@ export function TrailReader({
   const tk = useTranslations("kinds");
   const searchParams = useSearchParams();
   const [view] = useState(() =>
-    trailToView(book, {
+    trailToView(trail, {
       status: t("status"),
       subtitle: (count) => t("subtitle", { count }),
       typeLabel: (type) => tk(`${typeKey(type)}.label`),
@@ -40,7 +40,7 @@ export function TrailReader({
     let body = bodies.current.get(sheet.id);
     if (!body) {
       const author =
-        sheet.data.article.author?.username ?? book.author.username;
+        sheet.data.article.author?.username ?? trail.author.username;
       body = getDocumentHtml(author, sheet.slug);
       // A failed load can be retried by opening the document again.
       body.catch(() => bodies.current.delete(sheet.id));
@@ -52,11 +52,11 @@ export function TrailReader({
   return (
     <StudyDossier
       dossier={view}
-      scopeId={book.id}
+      scopeId={trail.id}
       readIds={readIds}
       initialDoc={searchParams.get("doc")}
       lastIndex={view.lastIndex}
-      defaultAuthor={book.author}
+      defaultAuthor={trail.author}
       getBody={bodyOf}
       prefetchBody={(sheet) => {
         bodyOf(sheet).catch(() => {});
@@ -77,12 +77,12 @@ export function TrailReader({
         )
       }
       onRead={(sheet) => {
-        const chapterId = view.chapterOf.get(sheet.id);
-        if (!chapterId || !signedIn || preview) return;
+        const itemId = view.itemOf.get(sheet.id);
+        if (!itemId || !signedIn || preview) return;
         setReadIds((ids) =>
           ids.has(sheet.id) ? ids : new Set(ids).add(sheet.id),
         );
-        markChapterRead(book.id, chapterId).catch(() => {});
+        markItemRead(trail.id, itemId).catch(() => {});
       }}
     />
   );

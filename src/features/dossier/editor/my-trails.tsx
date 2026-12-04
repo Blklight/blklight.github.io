@@ -56,7 +56,7 @@ export function MyTrails() {
                   </span>
                   <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                     {t(trail.status === "published" ? "published" : "draft")} ·{" "}
-                    {t("documentCount", { count: trail.chapterCount })}
+                    {t("documentCount", { count: trail.itemCount })}
                   </span>
                 </span>
               </Link>
