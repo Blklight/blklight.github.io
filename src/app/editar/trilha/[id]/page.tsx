@@ -29,7 +29,7 @@ import {
   type SaveState,
   TrailFields,
 } from "@/features/dossier/editor/trail-fields";
-import { TrailStructure } from "@/features/dossier/editor/trail-structure";
+import { TrailIndexEditor } from "@/features/dossier/editor/trail-index-editor";
 import {
   ownTrailKey,
   useTrailActions,
@@ -159,12 +159,17 @@ function TrailEditor({ book }: { book: TrailBook }) {
         <ActionStatus status={status} />
       </div>
 
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
-        <div className="flex min-w-0 flex-col gap-8">
-          <TrailFields book={book} onSaveState={setSaveState} />
-          <TrailStructure book={book} run={run} />
-        </div>
+      {/* xl: fields | documents | index. lg: fields and documents | index. Phone: fields, index, documents. */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,20rem)_minmax(0,1fr)_22rem]">
         <div className="min-w-0">
+          <TrailFields book={book} onSaveState={setSaveState} />
+        </div>
+        <div className="min-w-0 lg:row-span-2 lg:col-start-2 xl:col-start-3 xl:row-span-1">
+          <div className="lg:sticky lg:top-16">
+            <TrailIndexEditor book={book} run={run} />
+          </div>
+        </div>
+        <div className="min-w-0 lg:col-start-1 xl:col-start-2 xl:row-start-1">
           <DocumentPicker book={book} run={run} />
         </div>
       </div>

@@ -1489,7 +1489,7 @@
     "categoryPlaceholder": "Elige una categoría",
     "description": "Descripción",
     "structure": "Pestañas y documentos",
-    "structureHint": "La lectura sigue el orden de las pestañas. Arrastra un documento, o usa las flechas y el selector de pestaña.",
+    "structureHint": "Arrastra para mover o suelta un documento de la lista. La lectura sigue el orden de las pestañas.",
     "loose": "Sin pestaña",
     "emptyTab": "No hay documentos en esta pestaña.",
     "tabTitle": "Nombre de la pestaña",
@@ -1517,6 +1517,9 @@
     "noDocuments": "Todos tus documentos publicados ya están en la ruta.",
     "add": "Agregar",
     "addDocument": "Agregar {title}",
-    "backToEditor": "Volver al editor"
+    "backToEditor": "Volver al editor",
+    "index": "Índice",
+    "editTab": "editar nombre y color",
+    "editIntro": "editar la introducción"
   }
 }

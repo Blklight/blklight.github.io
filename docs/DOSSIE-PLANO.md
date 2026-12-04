@@ -155,6 +155,7 @@ Ordem combinada: 1) editor no formato do Sumário; 2) separar livro × dossiê (
 - **Encaixe na pasta:** a dobra hoje é só ponto de giro (`SPINE` em `dossier-stack.tsx`, a partir de `PANEL_PAD_X`). Vira largura real `SPINE_W` em `geometry.ts`; `SPREAD_W` soma a lombada entre capa e fundo, e a capa gira na borda da lombada. O resto da pasta deriva de `geometry.ts` e se ajusta. No modo de uma página (celular) a lombada some.
 - **Componente:** um `<Spine>` só (ex.: `src/components/binding/`), que desenha a partir de uma descrição (tipo, código, título, autor, cores, espessura). Usado pela pasta, pela estante e pelo livro.
 - **Riscos:** títulos longos no texto vertical (cortar); lombada grossa aperta a pasta em telas médias (o máximo resolve).
+- **Referência visual (2026-12-04):** `visual-references/dossie/exemplo-lombadas (1..3).jpeg`. Anatomia comum, de cima para baixo: etiqueta horizontal pequena (tipo/categoria) → título grande vertical (1–2 linhas) → meta mono vertical (autor · data) → editora no pé (nome vertical + logo horizontal). Fundo liso ou com manchas de cor. No Blklight: etiqueta = "Trilha"/"Livro"; título; meta = autor · código; pé = Blklight; manchas ou faixas = cores das abas.
 
 #### 4. Estante
 

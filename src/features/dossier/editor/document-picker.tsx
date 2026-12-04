@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useMyDocuments } from "@/features/documents/queries";
 import { Panel } from "@/features/invoices/components/ui";
 import { addTrailDocument, type TrailBook } from "../api";
+import { DRAG_DOCUMENT } from "./trail-index-editor";
 
 /** The author's published documents not yet in the trail, added to the chosen tab. */
 export function DocumentPicker({
@@ -42,7 +43,7 @@ export function DocumentPicker({
         : "";
 
   return (
-    <Panel index="03" title={t("documents")} hint={t("documentsHint")}>
+    <Panel index="02" title={t("documents")} hint={t("documentsHint")}>
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-2">
           <Input
@@ -78,7 +79,15 @@ export function DocumentPicker({
         ) : (
           <ul className="divide-y divide-foreground/10">
             {available.map((doc) => (
-              <li key={doc.id} className="flex items-center gap-3 py-2">
+              <li
+                key={doc.id}
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.setData(DRAG_DOCUMENT, doc.id);
+                  e.dataTransfer.effectAllowed = "copy";
+                }}
+                className="flex cursor-grab items-center gap-3 py-2"
+              >
                 <div className="min-w-0 flex-1">
                   <p className="truncate">{doc.title}</p>
                   <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
