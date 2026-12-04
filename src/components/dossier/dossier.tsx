@@ -73,10 +73,11 @@ export interface DossierProps<T> {
   /** Pinned next to the index inside the cover (e.g. the reader's badge). */
   coverAttachment?: ReactNode;
   /**
-   * The binding between cover and back: the open cover and turned sheets
-   * pivot on its middle. Hidden when one page shows at a time.
+   * Width of the binding between cover and back: the open cover and turned
+   * sheets pivot on its middle. Only its inside (the board's crease) shows,
+   * with the folder open; the printed spine is seen on a shelf, not here.
    */
-  spine?: { width: number; content: ReactNode };
+  spineWidth?: number;
   /** Must return the same promise for the same sheet (cached loader). */
   getBody: (sheet: DossierSheetData<T>) => Promise<string>;
   onFocusChange?: (sheet: DossierSheetData<T> | undefined) => void;
@@ -124,14 +125,13 @@ export function Dossier<T>({
   renderAside,
   renderActions,
   coverAttachment,
-  spine,
+  spineWidth: spineW = 0,
   getBody,
   onFocusChange,
 }: DossierProps<T>) {
   const uid = useId();
   const notesIndex = sheets.length;
   const [state, dispatch] = useDossierState(sheets.length + 1, initialState);
-  const spineW = spine?.width ?? 0;
   const [stageRef, fit] = useFit(spineW);
   const sheet = sheets[state.index];
   const isOpen = state.mode !== "closed";
@@ -280,13 +280,15 @@ export function Dossier<T>({
                       : `translateX(${-(PANEL_W + spineW) / 2}px)`,
                 }}
               >
-                {spine && spineW > 0 && (
+                {spineW > 0 && (
                   <div
-                    className="absolute inset-y-0"
+                    aria-hidden
+                    className={cn(
+                      "dossier-board-inside absolute inset-y-0 shadow-[inset_6px_0_8px_-4px_rgb(0_0_0/0.45),inset_-6px_0_8px_-4px_rgb(0_0_0/0.45)] transition-opacity duration-[900ms] motion-reduce:transition-none",
+                      isOpen ? "opacity-100" : "opacity-0",
+                    )}
                     style={{ left: PANEL_W, width: spineW }}
-                  >
-                    {spine.content}
-                  </div>
+                  />
                 )}
                 <div
                   className="absolute inset-y-0 right-0"
