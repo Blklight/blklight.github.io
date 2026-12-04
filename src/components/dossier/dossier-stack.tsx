@@ -15,7 +15,6 @@ export const TURN_MS = 520;
 const TUCK_MS = 650;
 export const EASE = "cubic-bezier(.22,.8,.3,1)";
 /** Pages turn on the folder's spine, PANEL_PAD_X left of the sheet. */
-const SPINE = `-${PANEL_PAD_X}px 50%`;
 
 /* One function list for every state, so transitions interpolate cleanly. */
 const place = ({ x = 0, y = 0, turn = 0, tilt = 0 }) =>
@@ -41,6 +40,7 @@ export function DossierStack<T>({
   renderSheet,
   bottom,
   width,
+  spine = 0,
 }: {
   sheets: DossierSheetData<T>[];
   index: number;
@@ -50,7 +50,10 @@ export function DossierStack<T>({
   bottom: ReactNode;
   /** Unscaled sheet width, for thresholds. */
   width: number;
+  /** Spine width: turned sheets pivot on its middle, mirroring onto the open cover. */
+  spine?: number;
 }) {
+  const turnOrigin = `-${PANEL_PAD_X + spine / 2}px 50%`;
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
   const start = useRef<{
@@ -197,7 +200,7 @@ export function DossierStack<T>({
               transform,
               transformOrigin:
                 turned || from === sheets.length
-                  ? SPINE
+                  ? turnOrigin
                   : top
                     ? "50% 90%"
                     : "0 0",
