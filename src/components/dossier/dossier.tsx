@@ -285,9 +285,9 @@ export function Dossier<T>({
                     aria-hidden
                     className={cn(
                       "dossier-board-inside absolute inset-y-0 shadow-[inset_6px_0_8px_-4px_rgb(0_0_0/0.45),inset_-6px_0_8px_-4px_rgb(0_0_0/0.45)] transition-opacity motion-reduce:transition-none",
-                      // Gone as soon as the cover starts closing; back once it is past halfway open.
+                      // Quick both ways: a long fade showed the crease while the folder moved.
                       isOpen
-                        ? "opacity-100 delay-[450ms] duration-300"
+                        ? "opacity-100 duration-[250ms]"
                         : "opacity-0 duration-150",
                     )}
                     style={{ left: PANEL_W, width: spineW }}
