@@ -1521,5 +1521,15 @@
     "index": "Contents",
     "editTab": "edit name and color",
     "editIntro": "edit the introduction"
+  },
+  "shelf": {
+    "title": "{name}'s shelf",
+    "lead": "Click a spine to see its cover; open the trail from the cover. Arrow keys walk the shelf.",
+    "empty": "No published trails yet.",
+    "loading": "Opening the shelf…",
+    "notFound": "Shelf not found.",
+    "open": "Open trail →",
+    "spineLabel": "Trail",
+    "spine": "{code} · {title} · {count, plural, one {# document} other {# documents}}"
   }
 }

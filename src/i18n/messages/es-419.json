@@ -1521,5 +1521,15 @@
     "index": "Índice",
     "editTab": "editar nombre y color",
     "editIntro": "editar la introducción"
+  },
+  "shelf": {
+    "title": "Estante de {name}",
+    "lead": "Haz clic en un lomo para ver la portada; ábrela desde la portada. Las flechas del teclado recorren la estante.",
+    "empty": "Todavía no hay rutas publicadas.",
+    "loading": "Abriendo la estante…",
+    "notFound": "Estante no encontrada.",
+    "open": "Abrir ruta →",
+    "spineLabel": "Ruta",
+    "spine": "{code} · {title} · {count, plural, one {# documento} other {# documentos}}"
   }
 }

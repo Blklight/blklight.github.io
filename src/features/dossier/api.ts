@@ -248,3 +248,21 @@ export const deleteTrailSection = (id: string, sectionId: string) =>
   apiClient
     .delete<ApiResponse<unknown>>(`${trails}/${id}/sections/${sectionId}`)
     .then(() => undefined);
+
+/** GET /api/v1/trails?author=: an author's published trails, for their shelf. */
+export interface Shelf {
+  author: Person;
+  trails: {
+    id: string;
+    title: string;
+    slug: string;
+    code: string | null;
+    itemCount: number;
+    colors: string[];
+  }[];
+}
+
+export const getShelf = (username: string): Promise<Shelf> =>
+  apiClient
+    .get<ApiResponse<Shelf>>(trails, { params: { author: username } })
+    .then(unwrap);
