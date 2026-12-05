@@ -86,6 +86,8 @@ export function Shelf({
   onOpen: (id: string) => void;
 }) {
   const [selected, setSelected] = useState<string>();
+  /** Volumes kept above their neighbors while they turn out and back in. */
+  const [raised, setRaised] = useState<string[]>([]);
   /** The turn has finished: the flat cover shows. */
   const [settled, setSettled] = useState(false);
   /** Spine under the pointer or keyboard focus: pulled a little toward the reader. */
@@ -123,7 +125,22 @@ export function Shelf({
     }
     setSettled(false);
     setSelected(id);
+    setRaised((r) => [...r.filter((x) => x !== id), id]);
   };
+
+  // Back on the shelf: drop it below the others only once it has turned back.
+  useEffect(() => {
+    const back = raised.filter((id) => id !== selected);
+    if (back.length === 0) return;
+    const timer = setTimeout(
+      () =>
+        setRaised((r) =>
+          r.filter((id) => id === selected || !back.includes(id)),
+        ),
+      TURN_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [selected, raised]);
 
   // Settle once the turn is over (also when motion is reduced and nothing animates).
   useEffect(() => {
@@ -206,7 +223,7 @@ export function Shelf({
             style={{
               width: s,
               height,
-              zIndex: open ? 10 : undefined,
+              zIndex: open ? 11 : raised.includes(item.id) ? 10 : undefined,
               perspective: PERSPECTIVE,
               perspectiveOrigin: `${s / 2 + (open ? tx : 0)}px 50%`,
             }}
