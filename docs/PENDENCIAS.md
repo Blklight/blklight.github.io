@@ -190,12 +190,18 @@ Falta:
   - `src/features/books/api.ts` (só ele fala com `/books`);
   - editor em `/editar/livro/[id]` e "Livros" em `/escrever`;
   - estante em `/[username]/livros`, com `BookCover` no `Shelf`; link no perfil;
-  - leitor em `/[username]/livros/[slug]` (`features/books/reader/`): colunas CSS do tamanho da janela, uma coluna no celular e página dupla a partir de 1100px; setas, `PageUp/PageDown`, espaço, botões nas bordas e swipe; o redimensionamento mantém o trecho; o lugar fica em localStorage; chegar à última página marca o capítulo lido; sumário em gaveta.
+  - leitor em `/[username]/livros/[slug]` (`features/books/reader/`), como um livro: abre fechado na capa, o verso da capa é o sumário (com a página de cada capítulo) e depois vêm as páginas dos capítulos;
+  - as páginas viram como folhas 3D (`page-turner.tsx`, porta do `magazine.tsx` de `experiments/openzine-next`): clique numa metade, arraste além de 30%, setas, PageUp/PageDown, espaço, Home/End;
+  - página dupla em tela larga e deitada, uma página no resto; o botão troca e a escolha fica salva (`book-mode`);
+  - a paginação usa colunas CSS do tamanho da área de texto, então nenhuma página passa da tela; redimensionar ou trocar o modo mantém o trecho;
+  - cabeço corrido, fólio, grão do papel e grade no fundo; o lugar fica em localStorage e chegar à última página de um capítulo o marca lido.
 - Em aberto:
-  - a virada é um deslize de 500 ms; o "charme" da virada (curva, sombra, dobra) fica com o dono;
-  - capítulo de uma página só é marcado lido ao abrir;
+  - a virada não tem a dobra curva do OpenZine (o motor WebGL de lá vem do Paper Mono e não é MIT);
+  - o sumário cabe numa página só (por volta de 14 capítulos);
+  - todos os capítulos carregam ao abrir o livro, o que pesa em livros longos;
+  - capítulo de uma página só é marcado lido assim que aparece;
   - a lombada do livro usa o papelão da trilha (`dossier-board`);
-  - a capa usa a proporção da pasta (630×808), não a de um livro;
+  - na estante a capa usa a proporção da pasta (630×808); no leitor já é 2:3;
   - capa só por URL, sem upload;
   - imagens maiores que a página encolhem; tabelas e blocos de código longos não foram testados;
   - o seletor de documentos do editor lista só 50;
