@@ -1,6 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import type { BookFull } from "@/features/books/api";
 import { BookReader } from "@/features/books/reader/book-reader";
@@ -14,15 +22,38 @@ vi.mock("@/features/dossier/api", () => ({
     Promise.resolve(`<p>Texto de ${slug}</p>`),
 }));
 
+// jsdom lays nothing out: give the stage a landscape size so the book opens on a spread.
+const sizes = ["clientWidth", "clientHeight"] as const;
+const original = sizes.map((key) =>
+  Object.getOwnPropertyDescriptor(HTMLElement.prototype, key),
+);
+beforeAll(() => {
+  Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+    configurable: true,
+    get: () => 1440,
+  });
+  Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+    configurable: true,
+    get: () => 760,
+  });
+});
+afterAll(() => {
+  sizes.forEach((key, i) => {
+    const descriptor = original[i];
+    if (descriptor)
+      Object.defineProperty(HTMLElement.prototype, key, descriptor);
+  });
+});
+
 const person = { username: "ana", displayName: "Ana", avatarUrl: null };
 const chapter = (n: number) => ({
   id: `c${n}`,
   position: n,
-  introText: n === 1 ? "Abertura" : null,
+  introText: null,
   outroText: null,
   document: {
     id: `d${n}`,
-    title: `Capítulo título ${n}`,
+    title: `Título ${n}`,
     abstract: null,
     slug: `doc-${n}`,
     typeName: "article",
@@ -53,49 +84,69 @@ function setup(signedIn = true) {
   );
 }
 
+const counter = () => screen.getByText(/\/ \d+$/);
+/** Text on the open pages (hidden copies and nearby leaves also hold it). */
+const shown = (text: string) =>
+  [...document.querySelectorAll(".bt-face[data-current]")].some((face) =>
+    face.textContent?.includes(text),
+  );
+const open = async () =>
+  fireEvent.click(await screen.findByRole("button", { name: "Abrir livro →" }));
+
 describe("BookReader", () => {
   beforeEach(() => {
     localStorage.clear();
     markChapterRead.mockClear();
   });
 
-  it("opens on the first chapter, in reading order", async () => {
+  it("opens closed, on the cover", async () => {
     setup();
-    expect(
-      await screen.findByRole("region", { name: "Capítulo título 1" }),
-    ).toBeInTheDocument();
-    expect(await screen.findByText("Texto de doc-1")).toBeInTheDocument();
-    expect(screen.getByText("Abertura")).toBeInTheDocument();
-    expect(screen.getByText("Página 1 de 1")).toBeInTheDocument();
+    await screen.findByRole("button", { name: "Abrir livro →" });
+    expect(counter()).toHaveTextContent("1 / 4");
+    expect(shown("Texto de doc-1")).toBe(false);
   });
 
-  it("marks a chapter read on its last page and turns to the next with the keyboard", async () => {
+  it("opens on the contents beside the first chapter, and marks a chapter read on its last page", async () => {
     setup();
-    await screen.findByText("Texto de doc-1");
+    await open();
+    expect(counter()).toHaveTextContent("2–3 / 4");
+    expect(
+      screen.getByRole("button", { name: /Título 1/ }),
+    ).toBeInTheDocument();
+    expect(shown("Texto de doc-1")).toBe(true);
     await waitFor(() =>
       expect(markChapterRead).toHaveBeenCalledWith("b1", "c1"),
     );
+  });
+
+  it("turns with the keyboard and jumps from the contents", async () => {
+    setup();
+    await open();
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(await screen.findByText("Texto de doc-2")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Próxima página" }),
-    ).toBeDisabled();
-    fireEvent.keyDown(window, { key: "ArrowLeft" });
-    expect(await screen.findByText("Texto de doc-1")).toBeInTheDocument();
+    expect(counter()).toHaveTextContent("4 / 4");
+    expect(shown("Texto de doc-2")).toBe(true);
+    fireEvent.keyDown(window, { key: "Home" });
+    expect(counter()).toHaveTextContent("1 / 4");
+    fireEvent.click(screen.getByRole("button", { name: "Sumário" }));
+    fireEvent.click(screen.getByRole("button", { name: /Título 2/ }));
+    expect(counter()).toHaveTextContent("4 / 4");
+  });
+
+  it("switches to a page at a time and keeps the place", async () => {
+    setup();
+    await open();
+    fireEvent.click(screen.getByRole("button", { name: "Uma página" }));
+    // The reader was on the first chapter's page, beside the contents.
+    expect(counter()).toHaveTextContent(/^3 \/ 4$/);
+    expect(localStorage.getItem("book-mode")).toBe("single");
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(counter()).toHaveTextContent(/^4 \/ 4$/);
   });
 
   it("does not record progress for an anonymous reader", async () => {
     setup(false);
-    await screen.findByText("Texto de doc-1");
+    await open();
+    await waitFor(() => expect(shown("Texto de doc-1")).toBe(true));
     expect(markChapterRead).not.toHaveBeenCalled();
-  });
-
-  it("reopens where the reader stopped", async () => {
-    localStorage.setItem(
-      "book-place:b1",
-      JSON.stringify({ chapterId: "c2", fraction: 0 }),
-    );
-    setup();
-    expect(await screen.findByText("Texto de doc-2")).toBeInTheDocument();
   });
 });

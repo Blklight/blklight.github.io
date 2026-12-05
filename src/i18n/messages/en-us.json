@@ -1619,15 +1619,19 @@
     "shelf": "← Shelf",
     "contents": "Contents",
     "chapter": "Chapter {n}",
-    "page": "Page {page} of {total}",
     "previous": "Previous page",
     "next": "Next page",
-    "progress": "Progress in the book",
     "end": "The end",
     "read": "Read",
     "loading": "Opening the book…",
-    "loadingChapter": "Opening the chapter…",
     "chapterError": "Couldn't open this chapter.",
-    "notFound": "Book not found."
+    "notFound": "Book not found.",
+    "open": "Open book →",
+    "preparing": "Preparing the pages…",
+    "cover": "Cover",
+    "bookNav": "Book navigation",
+    "onePage": "One page",
+    "twoPages": "Two pages",
+    "continue": "Continue where you left off · p. {page} →"
   }
 }

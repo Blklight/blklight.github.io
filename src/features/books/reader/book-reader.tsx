@@ -1,33 +1,38 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronLeft, ChevronRight, List } from "lucide-react";
+import { useQueries } from "@tanstack/react-query";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
-  type PointerEvent,
+  type CSSProperties,
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { BookCover } from "@/components/binding/book-cover";
 import { getDocumentHtml } from "@/features/dossier/api";
 import { cn } from "@/lib/utils";
 import { type BookChapter, type BookFull, markChapterRead } from "../api";
+import { PageTurner } from "./page-turner";
 import {
+  autoMode,
+  type BookPage,
+  bookPages,
   fractionOf,
   GAP,
-  layoutFor,
-  type PageLayout,
-  spreadAt,
-  spreadCount,
+  lastTurn,
+  PAGE_RATIO,
+  type PageBox,
+  type PageMode,
+  pageAt,
+  pageBox,
+  pageCount,
+  pagesAt,
+  turnFor,
 } from "./paging";
 
 interface Place {
@@ -35,30 +40,35 @@ interface Place {
   fraction: number;
 }
 
-const placeKey = (bookId: string) => `book-place:${bookId}`;
+type ModePref = "auto" | PageMode;
 
-function savedPlace(book: BookFull, chapters: BookChapter[]): Place {
+const placeKey = (bookId: string) => `book-place:${bookId}`;
+const MODE_KEY = "book-mode";
+
+function readPlace(bookId: string): Place | null {
   try {
-    const raw = localStorage.getItem(placeKey(book.id));
-    const place = raw ? (JSON.parse(raw) as Place) : null;
-    if (place && chapters.some((c) => c.id === place.chapterId)) return place;
-  } catch {}
-  const last = book.progress?.lastChapterId;
-  return {
-    chapterId: chapters.find((c) => c.id === last)?.id ?? chapters[0].id,
-    fraction: 0,
-  };
+    const raw = localStorage.getItem(placeKey(bookId));
+    return raw ? (JSON.parse(raw) as Place) : null;
+  } catch {
+    return null;
+  }
 }
 
-const chapterBodyKey = (chapter: BookChapter) =>
-  [
+function readModePref(): ModePref {
+  try {
+    const value = localStorage.getItem(MODE_KEY);
+    return value === "single" || value === "spread" ? value : "auto";
+  } catch {
+    return "auto";
+  }
+}
+
+const chapterBody = (chapter: BookChapter) => ({
+  queryKey: [
     "chapter-html",
     chapter.document.author.username,
     chapter.document.slug,
-  ] as const;
-
-const chapterBody = (chapter: BookChapter) => ({
-  queryKey: chapterBodyKey(chapter),
+  ] as const,
   queryFn: () =>
     getDocumentHtml(chapter.document.author.username, chapter.document.slug),
   staleTime: Number.POSITIVE_INFINITY,
@@ -69,12 +79,19 @@ const isEditable = (target: EventTarget | null) =>
   (target.isContentEditable ||
     ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
+const pad = (n: number, total: number) =>
+  String(n).padStart(String(total).length, "0");
+
+/** COVER_W of the shelf: the cover is drawn at this width and scaled to the page. */
+const COVER_W = 630;
+
 /**
- * A book read as pages. The chapter's text is laid out in CSS columns sized
- * to the window (one column on narrow screens, a two-page spread on wide
- * ones) and the reader turns spread by spread; chapters follow one another.
- * Resizing reflows the text and keeps the reader on the same words. Reaching
- * a chapter's last page marks it read.
+ * A book read as a book: the cover, then the contents on the inside of the
+ * cover, then the chapters page by page. Each chapter is laid out by the
+ * browser in CSS columns exactly one text area wide, so a page is a window
+ * on one column and nothing ever runs past the screen. A spread on wide
+ * landscape screens, a page at a time otherwise (the reader can switch);
+ * resizing repaginates and keeps the reader on the same words.
  */
 export function BookReader({
   book,
@@ -84,129 +101,122 @@ export function BookReader({
   signedIn: boolean;
 }) {
   const t = useTranslations("book");
-  const queryClient = useQueryClient();
-  const chapters = [...book.chapters].sort((a, b) => a.position - b.position);
-  const [start] = useState(() => savedPlace(book, chapters));
-  const [index, setIndex] = useState(() =>
-    Math.max(
-      0,
-      chapters.findIndex((c) => c.id === start.chapterId),
-    ),
+  const chapters = useMemo(
+    () => [...book.chapters].sort((a, b) => a.position - b.position),
+    [book.chapters],
   );
-  const chapter = chapters[index];
-  const body = useQuery(chapterBody(chapter));
+  const bodies = useQueries({ queries: chapters.map(chapterBody) });
+  const htmls = bodies.map((b) => b.data);
+  const loaded = htmls.every((h) => h !== undefined);
+  const failed = bodies.some((b) => b.isError);
 
-  const roomRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [layout, setLayout] = useState<PageLayout>();
-  const [spread, setSpread] = useState(0);
-  /** 0 until the chapter is laid out. */
-  const [spreads, setSpreads] = useState(0);
-  /** Reflows jump; only the reader's own turns slide. */
-  const [instant, setInstant] = useState(true);
-  const fraction = useRef(start.fraction);
-  /** Going back into the previous chapter opens it on its last page. */
-  const openAtEnd = useRef(false);
-  const [read, setRead] = useState(
-    () => new Set(chapters.filter((c) => c.progress?.isRead).map((c) => c.id)),
-  );
-  const [contents, setContents] = useState(false);
-  const swipe = useRef<number | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState({ width: 0, height: 0 });
+  const [pref, setPref] = useState<ModePref>("auto");
+  useEffect(() => setPref(readModePref()), []);
+  const mode: PageMode = pref === "auto" ? autoMode(room) : pref;
+  const box = pageBox(room, mode);
 
   useEffect(() => {
-    const room = roomRef.current;
-    if (!room) return;
-    const measure = () => {
-      const next = layoutFor({
-        width: room.clientWidth,
-        height: room.clientHeight,
-      });
-      setLayout((l) =>
-        l &&
-        l.width === next.width &&
-        l.height === next.height &&
-        l.columns === next.columns
-          ? l
-          : next,
+    const stage = stageRef.current;
+    if (!stage) return;
+    const measure = () =>
+      setRoom((r) =>
+        r.width === stage.clientWidth && r.height === stage.clientHeight
+          ? r
+          : { width: stage.clientWidth, height: stage.clientHeight },
       );
-    };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(room);
+    observer.observe(stage);
     return () => observer.disconnect();
   }, []);
 
-  const recount = useCallback(() => {
-    const content = contentRef.current;
-    if (!content || !layout) return;
-    const n = spreadCount(content.scrollWidth, layout.width);
-    setInstant(true);
-    setSpreads(n);
-    setSpread(openAtEnd.current ? n - 1 : spreadAt(fraction.current, n));
-    openAtEnd.current = false;
-  }, [layout]);
+  const measurers = useRef<(HTMLDivElement | null)[]>([]);
+  const [counts, setCounts] = useState<number[] | null>(null);
+  const measure = useCallback(() => {
+    if (!loaded || box.textW <= 0) return;
+    const next = chapters.map((_, i) =>
+      pageCount(measurers.current[i]?.scrollWidth ?? 0, box.textW),
+    );
+    setCounts((c) => (c && c.join() === next.join() ? c : next));
+  }, [loaded, box.textW, chapters]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the hidden chapters relayout when the text area's height or type size changes
   useLayoutEffect(() => {
-    if (body.data === undefined) return;
-    recount();
+    measure();
     let live = true;
-    document.fonts?.ready.then(() => live && recount());
+    document.fonts?.ready.then(() => live && measure());
     return () => {
       live = false;
     };
-  }, [body.data, recount]);
+  }, [measure, box.textH, box.fontSize]);
 
-  const next = chapters[index + 1];
-  useEffect(() => {
-    if (next) queryClient.prefetchQuery(chapterBody(next));
-  }, [next, queryClient]);
+  const ready = counts !== null && counts.length === chapters.length;
+  const { pages, starts } = bookPages(ready ? counts : chapters.map(() => 1));
+  const n = pages.length;
+  const [turn, setTurn] = useState(0);
+  const [saved, setSaved] = useState<Place | null>(null);
+  useEffect(() => setSaved(readPlace(book.id)), [book.id]);
 
-  useEffect(() => {
-    if (!spreads) return;
-    fraction.current = fractionOf(spread, spreads);
-    try {
-      localStorage.setItem(
-        placeKey(book.id),
-        JSON.stringify({ chapterId: chapter.id, fraction: fraction.current }),
-      );
-    } catch {}
-    if (spread === spreads - 1 && signedIn && !read.has(chapter.id)) {
-      setRead((r) => new Set(r).add(chapter.id));
-      markChapterRead(book.id, chapter.id).catch(() => {});
-    }
-  }, [spread, spreads, chapter.id, book.id, signedIn, read]);
+  /** What the reader is looking at, kept across repaginations. */
+  const anchor = useRef<BookPage>({ kind: "cover" });
+  const layoutKey = `${mode}|${ready ? counts.join(",") : ""}`;
+  const [seenLayout, setSeenLayout] = useState(layoutKey);
+  if (layoutKey !== seenLayout) {
+    setSeenLayout(layoutKey);
+    const a = anchor.current;
+    const target =
+      a.kind === "cover"
+        ? 0
+        : a.kind === "toc" || !ready
+          ? 1
+          : starts[a.chapter] +
+            pageAt(fractionOf(a.page, a.pages), counts[a.chapter]);
+    setTurn(turnFor(mode, target));
+  }
 
-  const openChapter = useCallback((i: number, atEnd = false) => {
-    openAtEnd.current = atEnd;
-    fraction.current = 0;
-    setSpreads(0);
-    setSpread(0);
-    setIndex(i);
-  }, []);
-
-  const atStart = index === 0 && spread === 0;
-  const atEnd = !next && spreads > 0 && spread >= spreads - 1;
-
-  const turn = useCallback(
-    (step: 1 | -1) => {
-      if (!spreads) return;
-      const to = spread + step;
-      if (to >= 0 && to < spreads) {
-        setInstant(false);
-        setSpread(to);
-      } else if (step === 1 && index < chapters.length - 1) {
-        openChapter(index + 1);
-      } else if (step === -1 && index > 0) {
-        openChapter(index - 1, true);
-      }
-    },
-    [spread, spreads, index, chapters.length, openChapter],
+  const visible = pagesAt(mode, turn, n);
+  const [read, setRead] = useState(
+    () => new Set(chapters.filter((c) => c.progress?.isRead).map((c) => c.id)),
   );
+
+  useEffect(() => {
+    const seen = visible.map((p) => pages[p]);
+    anchor.current = seen.find((p) => p.kind === "chapter") ??
+      seen[0] ?? { kind: "cover" };
+    if (!ready) return;
+    const a = anchor.current;
+    if (a.kind === "chapter") {
+      const place = {
+        chapterId: chapters[a.chapter].id,
+        fraction: fractionOf(a.page, a.pages),
+      };
+      try {
+        localStorage.setItem(placeKey(book.id), JSON.stringify(place));
+      } catch {}
+    }
+    for (const p of seen) {
+      if (p.kind !== "chapter" || p.page !== p.pages - 1) continue;
+      const id = chapters[p.chapter].id;
+      if (!signedIn || read.has(id)) continue;
+      setRead((r) => new Set(r).add(id));
+      markChapterRead(book.id, id).catch(() => {});
+    }
+  });
+
+  const last = lastTurn(mode, n);
+  const go = useCallback(
+    (to: number) => {
+      if (ready) setTurn(Math.min(last, Math.max(0, to)));
+    },
+    [ready, last],
+  );
+  const toPage = (page: number) => go(turnFor(mode, page));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (
-        contents ||
         e.defaultPrevented ||
         e.altKey ||
         e.ctrlKey ||
@@ -214,211 +224,392 @@ export function BookReader({
         isEditable(e.target)
       )
         return;
-      const forward = ["ArrowRight", "PageDown", " "].includes(e.key);
-      const back = ["ArrowLeft", "PageUp"].includes(e.key);
-      if (e.key === " " && e.shiftKey) {
-        e.preventDefault();
-        turn(-1);
-      } else if (forward || back) {
-        e.preventDefault();
-        turn(forward ? 1 : -1);
-      }
+      const moves: Record<string, number> = {
+        ArrowRight: turn + 1,
+        PageDown: turn + 1,
+        " ": e.shiftKey ? turn - 1 : turn + 1,
+        ArrowLeft: turn - 1,
+        PageUp: turn - 1,
+        Home: 0,
+        End: last,
+      };
+      if (!(e.key in moves)) return;
+      e.preventDefault();
+      go(moves[e.key]);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [turn, contents]);
+  }, [turn, last, go]);
 
-  const onPointerDown = (e: PointerEvent) => {
-    swipe.current = e.pointerType === "mouse" ? null : e.clientX;
-  };
-  const onPointerUp = (e: PointerEvent) => {
-    if (swipe.current === null) return;
-    const dx = e.clientX - swipe.current;
-    swipe.current = null;
-    if (Math.abs(dx) > 50) turn(dx < 0 ? 1 : -1);
+  const setMode = (next: PageMode) => {
+    setPref(next);
+    try {
+      localStorage.setItem(MODE_KEY, next);
+    } catch {}
   };
 
-  const progress =
-    (index + (spreads ? (spread + 1) / spreads : 0)) / chapters.length;
-  const title = chapter.document.title;
+  const savedPage = (() => {
+    if (!ready || !saved) return null;
+    const c = chapters.findIndex((ch) => ch.id === saved.chapterId);
+    return c < 0 ? null : starts[c] + pageAt(saved.fraction, counts[c]);
+  })();
+
+  const renderPage = (page: number) => {
+    const p = pages[page];
+    const left = mode === "spread" && page % 2 === 1;
+    if (p.kind === "cover")
+      return (
+        <CoverPage
+          book={book}
+          box={box}
+          openLabel={ready ? t("open") : t("preparing")}
+          onOpen={() => toPage(1)}
+        />
+      );
+    if (p.kind === "toc")
+      return (
+        <TocPage
+          book={book}
+          box={box}
+          chapters={chapters}
+          starts={starts}
+          read={read}
+          continuePage={savedPage}
+          onGo={toPage}
+        />
+      );
+    const chapter = chapters[p.chapter];
+    return (
+      <div className="absolute inset-0">
+        {p.page > 0 && (
+          <p
+            className={cn(
+              "absolute inset-x-0 truncate px-[inherit] text-center font-mono text-[0.6rem] uppercase tracking-[0.25em] text-muted-foreground",
+            )}
+            style={{
+              top: box.padTop * 0.35,
+              paddingInline: box.padX,
+            }}
+          >
+            {left ? book.title : chapter.document.title}
+          </p>
+        )}
+        <div
+          className="absolute overflow-hidden"
+          style={{
+            left: box.padX,
+            top: box.padTop,
+            width: box.textW,
+            height: box.textH,
+          }}
+        >
+          <div
+            style={{
+              transform: `translateX(${-p.page * (box.textW + GAP)}px)`,
+            }}
+          >
+            <ChapterFlow
+              chapter={chapter}
+              n={p.chapter + 1}
+              html={htmls[p.chapter] ?? ""}
+              end={p.chapter === chapters.length - 1}
+              box={box}
+            />
+          </div>
+        </div>
+        <p
+          className="absolute inset-x-0 text-center font-mono text-xs tabular-nums text-muted-foreground"
+          style={{ bottom: box.padBottom * 0.35 }}
+        >
+          {page + 1}
+        </p>
+      </div>
+    );
+  };
+
+  const counter = visible.length
+    ? `${visible.map((p) => pad(p + 1, n)).join("–")} / ${pad(n, n)}`
+    : "";
+  const control =
+    "inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground";
 
   return (
     <div className="flex h-[calc(100dvh-4.125rem)] flex-col bg-background">
-      <header className="flex items-center gap-3 border-b border-foreground/15 px-4 py-2 md:px-8">
-        <Link
-          href={`/${book.author.username}/livros`}
-          className="font-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
-        >
+      <header className="flex items-center gap-4 border-b border-foreground/15 px-4 py-2 md:px-8">
+        <Link href={`/${book.author.username}/livros`} className={control}>
           {t("shelf")}
         </Link>
-        <h1 className="min-w-0 flex-1 truncate text-center font-serif text-lg">
+        <h1 className="min-w-0 flex-1 truncate text-center font-serif text-lg max-sm:sr-only">
           {book.title}
         </h1>
-        <button
-          type="button"
-          onClick={() => setContents(true)}
-          className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+        <nav
+          className="ml-auto flex items-center gap-4"
+          aria-label={t("bookNav")}
         >
-          <List className="size-4" aria-hidden />
-          {t("contents")}
-        </button>
+          <button type="button" className={control} onClick={() => go(0)}>
+            {t("cover")}
+          </button>
+          <button
+            type="button"
+            className={control}
+            disabled={!ready}
+            onClick={() => toPage(1)}
+          >
+            {t("contents")}
+          </button>
+          <button
+            type="button"
+            className={control}
+            onClick={() => setMode(mode === "spread" ? "single" : "spread")}
+          >
+            {t(mode === "spread" ? "onePage" : "twoPages")}
+          </button>
+        </nav>
       </header>
 
-      <div className="relative min-h-0 flex-1 px-10 py-8 md:px-20 md:py-12">
+      <div
+        ref={stageRef}
+        className="bt-stage grid min-h-0 flex-1 place-items-center"
+      >
+        {failed ? (
+          <p role="alert" className="relative text-muted-foreground">
+            {t("chapterError")}
+          </p>
+        ) : (
+          box.pageW > 0 && (
+            <PageTurner
+              mode={mode}
+              count={n}
+              turn={turn}
+              onTurn={go}
+              pageW={box.pageW}
+              pageH={box.pageH}
+              renderPage={renderPage}
+              isCover={(page) => pages[page]?.kind === "cover"}
+            />
+          )
+        )}
+        {/* Hidden copies of each chapter, laid out to count their pages. */}
         <div
-          ref={roomRef}
-          className="h-full"
-          onPointerDown={onPointerDown}
-          onPointerUp={onPointerUp}
+          aria-hidden
+          inert
+          className="pointer-events-none invisible absolute top-0 left-[-99999px]"
+          onLoadCapture={measure}
         >
-          {layout && (
-            <section
-              aria-label={title}
-              className="mx-auto h-full overflow-hidden"
-              style={{ width: layout.width }}
-            >
-              {body.isError ? (
-                <p role="alert" className="text-muted-foreground">
-                  {t("chapterError")}
-                </p>
-              ) : body.data === undefined ? (
-                <output className="font-mono text-sm text-muted-foreground">
-                  {t("loadingChapter")}
-                </output>
-              ) : (
-                <div
-                  ref={contentRef}
-                  onLoadCapture={recount}
-                  className={cn(
-                    "doc-prose font-serif",
-                    "[&_figure]:break-inside-avoid [&_h1]:break-after-avoid [&_h2]:break-after-avoid [&_h3]:break-after-avoid [&_img]:max-h-[var(--page-h)] [&_img]:break-inside-avoid [&_img]:object-contain [&_pre]:break-inside-avoid [&_pre]:whitespace-pre-wrap",
-                    !instant &&
-                      "transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none",
-                  )}
-                  style={
-                    {
-                      width: layout.width,
-                      height: layout.height,
-                      columnCount: layout.columns,
-                      columnGap: GAP,
-                      columnFill: "auto",
-                      transform: `translateX(${-spread * (layout.width + GAP)}px)`,
-                      "--page-h": `${layout.height}px`,
-                    } as React.CSSProperties
-                  }
-                >
-                  <header className="mb-10 break-inside-avoid">
-                    <p className="font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground">
-                      {t("chapter", { n: index + 1 })}
-                    </p>
-                    <h2 className="mt-3 text-4xl font-semibold leading-tight tracking-tight text-balance">
-                      {title}
-                    </h2>
-                  </header>
-                  {chapter.introText && (
-                    <p className="italic text-muted-foreground">
-                      {chapter.introText}
-                    </p>
-                  )}
-                  <div
-                    // biome-ignore lint/security/noDangerouslySetInnerHtml: rendered from the document's TipTap JSON by renderDocumentContent
-                    dangerouslySetInnerHTML={{ __html: body.data }}
-                  />
-                  {chapter.outroText && (
-                    <p className="mt-8 italic text-muted-foreground">
-                      {chapter.outroText}
-                    </p>
-                  )}
-                  {!next && (
-                    <p className="mt-16 text-center font-mono text-xs uppercase tracking-[0.4em] text-muted-foreground">
-                      {t("end")}
-                    </p>
-                  )}
-                </div>
-              )}
-            </section>
-          )}
+          {loaded &&
+            box.textW > 0 &&
+            chapters.map((chapter, i) => (
+              <div
+                key={chapter.id}
+                ref={(el) => {
+                  measurers.current[i] = el;
+                }}
+                style={{ width: box.textW, height: box.textH }}
+              >
+                <ChapterFlow
+                  chapter={chapter}
+                  n={i + 1}
+                  html={htmls[i] ?? ""}
+                  end={i === chapters.length - 1}
+                  box={box}
+                />
+              </div>
+            ))}
         </div>
-        <button
-          type="button"
-          aria-label={t("previous")}
-          disabled={atStart}
-          onClick={() => turn(-1)}
-          className="absolute inset-y-0 left-0 flex w-10 items-center justify-center text-muted-foreground opacity-50 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground disabled:opacity-0 md:w-20"
-        >
-          <ChevronLeft className="size-6" aria-hidden />
-        </button>
-        <button
-          type="button"
-          aria-label={t("next")}
-          disabled={atEnd}
-          onClick={() => turn(1)}
-          className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground opacity-50 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground disabled:opacity-0 md:w-20"
-        >
-          <ChevronRight className="size-6" aria-hidden />
-        </button>
       </div>
 
-      <footer className="px-4 pb-3 md:px-8">
-        <div className="flex items-baseline justify-between gap-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          <span className="min-w-0 truncate">{title}</span>
-          <span aria-live="polite" className="shrink-0 tabular-nums">
-            {spreads > 0 && t("page", { page: spread + 1, total: spreads })}
-          </span>
-        </div>
-        <div
-          role="progressbar"
-          aria-label={t("progress")}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(progress * 100)}
-          className="mt-2 h-0.5 bg-foreground/15"
+      <footer className="flex items-center justify-between gap-4 border-t border-foreground/15 px-4 py-2 md:px-8">
+        <button
+          type="button"
+          className={control}
+          disabled={turn <= 0}
+          onClick={() => go(turn - 1)}
         >
-          <div
-            className="h-full bg-foreground transition-[width] duration-500 motion-reduce:transition-none"
-            style={{ width: `${progress * 100}%` }}
-          />
-        </div>
+          <ChevronLeft className="size-4" aria-hidden />
+          <span className="max-sm:sr-only">{t("previous")}</span>
+        </button>
+        <p
+          aria-live="polite"
+          className="font-mono text-xs tabular-nums text-muted-foreground"
+        >
+          {counter}
+        </p>
+        <button
+          type="button"
+          className={control}
+          disabled={!ready || turn >= last}
+          onClick={() => go(turn + 1)}
+        >
+          <span className="max-sm:sr-only">{t("next")}</span>
+          <ChevronRight className="size-4" aria-hidden />
+        </button>
       </footer>
+    </div>
+  );
+}
 
-      <Sheet open={contents} onOpenChange={setContents}>
-        <SheetContent
-          side="left"
-          showCloseButton={false}
-          className="pt-[3.5625rem]"
+/** A chapter's whole text in columns one text area wide; a page shows one column of it. */
+function ChapterFlow({
+  chapter,
+  n,
+  html,
+  end,
+  box,
+}: {
+  chapter: BookChapter;
+  n: number;
+  html: string;
+  end: boolean;
+  box: PageBox;
+}) {
+  const t = useTranslations("book");
+  return (
+    <div
+      className="doc-prose font-serif [&_figure]:break-inside-avoid [&_h1]:break-after-avoid [&_h2]:break-after-avoid [&_h3]:break-after-avoid [&_img]:max-h-[var(--text-h)] [&_img]:break-inside-avoid [&_img]:object-contain [&_pre]:break-inside-avoid [&_pre]:whitespace-pre-wrap"
+      style={
+        {
+          width: box.textW,
+          height: box.textH,
+          columnWidth: box.textW,
+          columnGap: GAP,
+          columnFill: "auto",
+          fontSize: box.fontSize,
+          "--text-h": `${box.textH}px`,
+        } as CSSProperties
+      }
+    >
+      <header className="mb-8 break-inside-avoid pt-[12%]">
+        <p className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
+          {t("chapter", { n })}
+        </p>
+        <h2 className="mt-3 text-[1.9em] font-semibold leading-tight tracking-tight text-balance">
+          {chapter.document.title}
+        </h2>
+      </header>
+      {chapter.introText && (
+        <p className="italic text-muted-foreground">{chapter.introText}</p>
+      )}
+      <div
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: rendered from the document's TipTap JSON by renderDocumentContent
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+      {chapter.outroText && (
+        <p className="mt-8 italic text-muted-foreground">{chapter.outroText}</p>
+      )}
+      {end && (
+        <p className="mt-16 text-center font-mono text-xs uppercase tracking-[0.4em] text-muted-foreground">
+          {t("end")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CoverPage({
+  book,
+  box,
+  openLabel,
+  onOpen,
+}: {
+  book: BookFull;
+  box: PageBox;
+  openLabel: string;
+  onOpen: () => void;
+}) {
+  const scale = box.pageW / COVER_W;
+  return (
+    <div
+      className="absolute top-0 left-0 origin-top-left"
+      style={{
+        width: COVER_W,
+        height: COVER_W / PAGE_RATIO,
+        transform: `scale(${scale})`,
+      }}
+    >
+      <BookCover
+        cover={{
+          title: book.title,
+          author: book.author.displayName || book.author.username,
+          imageUrl: book.coverImageUrl,
+          eyebrow: book.category?.name,
+        }}
+        openLabel={openLabel}
+        onOpen={onOpen}
+      />
+    </div>
+  );
+}
+
+function TocPage({
+  book,
+  box,
+  chapters,
+  starts,
+  read,
+  continuePage,
+  onGo,
+}: {
+  book: BookFull;
+  box: PageBox;
+  chapters: BookChapter[];
+  starts: number[];
+  read: Set<string>;
+  continuePage: number | null;
+  onGo: (page: number) => void;
+}) {
+  const t = useTranslations("book");
+  return (
+    // shortcut: the contents fit one page (about 14 chapters); paginate them when books get longer.
+    <div
+      className="absolute inset-0 flex flex-col overflow-hidden"
+      style={{
+        padding: `${box.padTop}px ${box.padX}px ${box.padBottom}px`,
+        fontSize: box.fontSize,
+      }}
+    >
+      <p className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
+        {t("contents")}
+      </p>
+      <h2 className="mt-3 font-serif text-[1.7em] font-semibold leading-tight tracking-tight text-balance">
+        {book.title}
+      </h2>
+      <p className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground">
+        {book.author.displayName || book.author.username}
+      </p>
+      <ol className="mt-[8%] flex flex-col">
+        {chapters.map((chapter, i) => (
+          <li key={chapter.id}>
+            <button
+              type="button"
+              onClick={() => onGo(starts[i])}
+              className="flex w-full items-baseline gap-3 border-b border-foreground/15 py-[0.45em] text-left font-serif hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+            >
+              <span className="w-6 shrink-0 font-mono text-[0.65em] tabular-nums text-muted-foreground">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="min-w-0 flex-1">{chapter.document.title}</span>
+              {read.has(chapter.id) && (
+                <Check
+                  className="size-[0.8em] shrink-0 self-center"
+                  aria-label={t("read")}
+                />
+              )}
+              <span className="shrink-0 font-mono text-[0.65em] tabular-nums text-muted-foreground">
+                {starts[i] + 1}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      {continuePage !== null && (
+        <button
+          type="button"
+          onClick={() => onGo(continuePage)}
+          className="mt-auto self-start font-mono text-[0.65rem] uppercase tracking-widest underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
         >
-          <SheetHeader>
-            <SheetTitle className="font-serif text-2xl">
-              {book.title}
-            </SheetTitle>
-          </SheetHeader>
-          <ol className="flex flex-col overflow-y-auto px-4 pb-6">
-            {chapters.map((c, i) => (
-              <li key={c.id}>
-                <button
-                  type="button"
-                  aria-current={i === index ? "true" : undefined}
-                  onClick={() => {
-                    setContents(false);
-                    if (i !== index) openChapter(i);
-                  }}
-                  className="flex w-full items-baseline gap-3 border-b border-foreground/10 py-3 text-left hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground aria-[current]:font-semibold"
-                >
-                  <span className="w-6 shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="min-w-0 flex-1 font-serif text-lg">
-                    {c.document.title}
-                  </span>
-                  {read.has(c.id) && (
-                    <Check className="size-4 shrink-0" aria-label={t("read")} />
-                  )}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </SheetContent>
-      </Sheet>
+          {t("continue", { page: continuePage + 1 })}
+        </button>
+      )}
     </div>
   );
 }

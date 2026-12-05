@@ -1,0 +1,137 @@
+.bt-stage {
+  --bt-paper: oklch(0.975 0.008 85);
+  --bt-grid: color-mix(in oklch, oklch(0.6 0.08 250) 22%, transparent);
+  position: relative;
+  overflow: hidden;
+}
+.dark .bt-stage {
+  --bt-paper: oklch(0.27 0.006 75);
+  --bt-grid: color-mix(in oklch, oklch(0.7 0.05 250) 12%, transparent);
+}
+.bt-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--bt-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bt-grid) 1px, transparent 1px);
+  background-size: 12px 24px;
+  background-position: calc(50% + 6px) 0;
+  mask-image: radial-gradient(
+    ellipse 70% 75% at 50% 50%,
+    #000 55%,
+    transparent
+  );
+}
+
+.bt-book {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y pinch-zoom;
+  cursor: pointer;
+  perspective: 2600px;
+  -webkit-tap-highlight-color: transparent;
+}
+.bt-book[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.bt-leaves {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform var(--bt-turn) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bt-leaf {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+}
+
+.bt-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+/* Stacked leaves and hidden backfaces still catch the pointer; only the open pages take it. */
+.bt-leaf,
+.bt-face {
+  pointer-events: none;
+}
+.bt-face[data-current] {
+  pointer-events: auto;
+}
+.bt-face[data-side="back"] {
+  transform: rotateY(180deg);
+}
+
+.bt-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--bt-paper);
+}
+.bt-face[data-current="true"] .bt-surface {
+  box-shadow:
+    inset 0 0 0 1px #0000000d,
+    0 0 28px #0000001a;
+}
+/* The spine: pages darken toward the fold. */
+.bt-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    rgb(0 0 0 / 0.2),
+    rgb(0 0 0 / 0.06) 6%,
+    transparent 17%
+  );
+  mix-blend-mode: multiply;
+}
+.bt-face[data-cover="true"] .bt-surface::after {
+  background: linear-gradient(to right, rgb(0 0 0 / 0.35), transparent 4%);
+}
+
+/* Light sweeping across a turning leaf. */
+.bt-leaf[data-turning="true"] .bt-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background-image: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgb(255 255 255 / 0.45) 50%,
+    transparent 58%
+  );
+  background-size: 320% 100%;
+  background-repeat: no-repeat;
+  transform: translateZ(1px);
+  backface-visibility: hidden;
+  animation: bt-sweep var(--bt-turn) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes bt-sweep {
+  from {
+    background-position-x: 100%;
+  }
+  to {
+    background-position-x: 0%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-leaves {
+    transition: none;
+  }
+  .bt-leaf[data-turning="true"] .bt-face::before {
+    animation: none;
+  }
+}

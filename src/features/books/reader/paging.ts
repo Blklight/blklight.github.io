@@ -1,47 +1,116 @@
-/** Space between columns, and between one spread and the next. */
-export const GAP = 64;
-/** Widest single column, so a line stays readable. */
-const ONE_COLUMN_MAX = 720;
-/** Widest two-column spread. */
-const SPREAD_MAX = 1360;
-/** From this width the page splits into two columns, an open book. */
-const TWO_COLUMNS_FROM = 1100;
+export type PageMode = "single" | "spread";
 
-export interface PageLayout {
+/** Width over height of a book page. */
+export const PAGE_RATIO = 2 / 3;
+/** The tallest a single page gets on a narrow screen. */
+const MIN_RATIO = 1 / 2;
+/** Space between text columns; the browser breaks the chapter into columns one page wide. */
+export const GAP = 48;
+/** Room kept around the book inside the stage. */
+const STAGE_PAD = 24;
+
+export interface Room {
   width: number;
   height: number;
-  columns: 1 | 2;
 }
 
-/** The page area for the room available: one column on narrow screens, a two-page spread on wide ones. */
-export function layoutFor(room: { width: number; height: number }): PageLayout {
-  const columns = room.width >= TWO_COLUMNS_FROM ? 2 : 1;
-  const max = columns === 2 ? SPREAD_MAX : ONE_COLUMN_MAX;
+export interface PageBox {
+  mode: PageMode;
+  pageW: number;
+  pageH: number;
+  textW: number;
+  textH: number;
+  padX: number;
+  padTop: number;
+  padBottom: number;
+  fontSize: number;
+}
+
+/** A wide landscape stage opens the book on a spread; a tall or narrow one, a page at a time. */
+export function autoMode(room: Room): PageMode {
+  return room.width >= 768 && room.width > room.height * 1.1
+    ? "spread"
+    : "single";
+}
+
+/** The biggest page that fits the stage (two side by side on a spread), and its text area. */
+export function pageBox(room: Room, mode: PageMode): PageBox {
+  const across = mode === "spread" ? 2 : 1;
+  const availW = Math.max(0, room.width - 2 * STAGE_PAD);
+  const availH = Math.max(0, room.height - 2 * STAGE_PAD);
+  // A page at a time on a tall phone, the page grows taller (down to 1:2) instead of leaving the height empty.
+  const ratio =
+    mode === "single" && availH > 0
+      ? Math.min(PAGE_RATIO, Math.max(MIN_RATIO, availW / availH))
+      : PAGE_RATIO;
+  const pageH = Math.floor(Math.min(availH, availW / (across * ratio)));
+  const pageW = Math.floor(pageH * ratio);
+  const padX = Math.round(Math.max(20, pageW * 0.1));
+  const padTop = Math.round(Math.max(28, pageH * 0.08));
+  const padBottom = Math.round(Math.max(28, pageH * 0.08));
   return {
-    width: Math.floor(Math.min(room.width, max)),
-    height: Math.floor(room.height),
-    columns,
+    mode,
+    pageW,
+    pageH,
+    textW: Math.max(0, pageW - 2 * padX),
+    textH: Math.max(0, pageH - padTop - padBottom),
+    padX,
+    padTop,
+    padBottom,
+    fontSize: Math.round(Math.min(21, Math.max(15, pageW / 24)) * 10) / 10,
   };
 }
 
-/**
- * How many spreads the text fills. The browser lays the text out in columns
- * `width` wide per spread, `GAP` apart, so the content is
- * n·(col + GAP) − GAP wide and each spread steps width + GAP.
- */
-export function spreadCount(scrollWidth: number, width: number): number {
-  if (width <= 0) return 1;
-  return Math.max(1, Math.ceil((scrollWidth + GAP) / (width + GAP) - 0.01));
+/** How many pages a chapter laid out in columns `textW` wide fills. */
+export function pageCount(scrollWidth: number, textW: number): number {
+  if (textW <= 0) return 1;
+  return Math.max(1, Math.ceil((scrollWidth + GAP) / (textW + GAP) - 0.01));
 }
 
-/** Where a spread starts, as a share of the text (0 at the first). */
-export const fractionOf = (spread: number, spreads: number) =>
-  spreads > 0 ? spread / spreads : 0;
+export type BookPage =
+  | { kind: "cover" }
+  | { kind: "toc" }
+  | { kind: "chapter"; chapter: number; page: number; pages: number };
 
-/** The spread holding the text at a share, so a reflow keeps the reader on the same words. */
-export function spreadAt(fraction: number, spreads: number): number {
-  return Math.min(
-    spreads - 1,
-    Math.max(0, Math.floor(fraction * spreads + 1e-6)),
-  );
+/** Cover, contents, then every chapter's pages; `starts` is each chapter's first page. */
+export function bookPages(counts: number[]): {
+  pages: BookPage[];
+  starts: number[];
+} {
+  const pages: BookPage[] = [{ kind: "cover" }, { kind: "toc" }];
+  const starts: number[] = [];
+  counts.forEach((n, chapter) => {
+    starts.push(pages.length);
+    for (let page = 0; page < n; page++)
+      pages.push({ kind: "chapter", chapter, page, pages: n });
+  });
+  return { pages, starts };
+}
+
+/**
+ * Turns: k leaves are turned. On a spread, leaf s carries page 2s on its
+ * front and 2s+1 on its back, so turn k shows pages 2k−1 (left) and 2k
+ * (right); closed (k = 0) shows only the cover. A page at a time, leaf k is page k.
+ */
+export const leavesFor = (mode: PageMode, n: number) =>
+  mode === "spread" ? Math.ceil(n / 2) : n;
+
+export const lastTurn = (mode: PageMode, n: number) =>
+  Math.max(0, mode === "spread" ? Math.ceil((n - 1) / 2) : n - 1);
+
+export function pagesAt(mode: PageMode, k: number, n: number): number[] {
+  const all = mode === "spread" ? [2 * k - 1, 2 * k] : [k];
+  return all.filter((p) => p >= 0 && p < n);
+}
+
+export const turnFor = (mode: PageMode, page: number) =>
+  mode === "spread" ? Math.ceil(page / 2) : page;
+
+/** Where a chapter page starts, as a share of the chapter (0 at its first page). */
+export const fractionOf = (page: number, pages: number) =>
+  pages > 0 ? page / pages : 0;
+
+/** The page holding the text at a share of the chapter, so a reflow keeps the reader on the same words. */
+export function pageAt(fraction: number, pages: number): number {
+  return Math.min(pages - 1, Math.max(0, Math.floor(fraction * pages + 1e-6)));
 }

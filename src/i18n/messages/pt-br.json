@@ -1619,15 +1619,19 @@
     "shelf": "← Estante",
     "contents": "Sumário",
     "chapter": "Capítulo {n}",
-    "page": "Página {page} de {total}",
     "previous": "Página anterior",
     "next": "Próxima página",
-    "progress": "Progresso no livro",
     "end": "Fim",
     "read": "Lido",
     "loading": "Abrindo o livro…",
-    "loadingChapter": "Abrindo o capítulo…",
     "chapterError": "Não foi possível abrir este capítulo.",
-    "notFound": "Livro não encontrado."
+    "notFound": "Livro não encontrado.",
+    "open": "Abrir livro →",
+    "preparing": "Preparando as páginas…",
+    "cover": "Capa",
+    "bookNav": "Navegação do livro",
+    "onePage": "Uma página",
+    "twoPages": "Duas páginas",
+    "continue": "Continuar de onde parou · p. {page} →"
   }
 }
