@@ -27,7 +27,7 @@ export function spineWidth(kind: BindingKind, count: number): number {
 
 /**
  * The spine of a trail or book, read top to bottom: label, title, meta, then
- * the publisher at the foot (as on a printed spine). Fills its box; the
+ * the Blklight mark at the foot (as a publisher's on a printed spine). Fills its box; the
  * caller sets width and height. Visual details are open (see DOSSIE-PLANO).
  */
 export function Spine({
@@ -69,15 +69,12 @@ export function Spine({
           {data.meta}
         </span>
       )}
-      <span className="mt-3 font-mono text-[0.55rem] font-bold uppercase tracking-[0.2em] [writing-mode:vertical-rl]">
-        Blklight
-      </span>
       <Image
         src="/blklight-light.svg"
         alt=""
-        width={16}
-        height={16}
-        className="mt-2"
+        width={20}
+        height={20}
+        className="mt-3"
       />
     </div>
   );

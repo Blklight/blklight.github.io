@@ -1,6 +1,7 @@
 "use client";
 
 import { FileText, Lock } from "lucide-react";
+import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { DocumentFeedCard } from "@/components/feed/document-feed-card";
@@ -152,6 +153,12 @@ export function ProfileView({ username, initialProfile }: ProfileViewProps) {
         </section>
       ) : (
         <section className="flex flex-col gap-4">
+          <Link
+            href={`/${profile.username}/trilhas`}
+            className="self-start border border-foreground px-3 py-1.5 font-mono text-xs uppercase tracking-widest hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+          >
+            {t("shelf")}
+          </Link>
           <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
             {tc("publishedDocs")}
           </h2>

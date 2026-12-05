@@ -58,7 +58,8 @@
     "memberSince": "Member since {date}",
     "private": "Private profile",
     "privateText": "This profile is private. Bio and documents are only visible to followers they approve.",
-    "noDocs": "No published documents."
+    "noDocs": "No published documents.",
+    "shelf": "Shelf of trails →"
   },
   "commandBar": {
     "label": "Search or go to",
@@ -1521,5 +1522,21 @@
     "index": "Contents",
     "editTab": "edit name and color",
     "editIntro": "edit the introduction"
+  },
+  "shelf": {
+    "title": "{name}'s shelf",
+    "lead": "Click a spine to see its cover; open the trail from the cover. Arrow keys walk the shelf.",
+    "empty": "No published trails yet.",
+    "loading": "Opening the shelf…",
+    "notFound": "Shelf not found.",
+    "open": "Open trail →",
+    "spineLabel": "Trail",
+    "spine": "{code} · {title} · {count, plural, one {# document} other {# documents}}",
+    "close": "Back",
+    "counts": "{docs, plural, one {# document} other {# documents}} · {tabs, plural, =0 {no tabs} one {# tab} other {# tabs}}",
+    "tabs": "Tabs",
+    "read": "{read}/{total} read",
+    "continue": "Pick up where you left off →",
+    "backToShelf": "← Shelf"
   }
 }

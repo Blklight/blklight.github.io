@@ -23,6 +23,7 @@ export default function TrailRoute() {
 
 function TrailLoader() {
   const t = useTranslations("trail");
+  const ts = useTranslations("shelf");
   const { username, slug } = useParams<{ username: string; slug: string }>();
   const signedIn = useSignedIn();
   // Keyed by session: signing in refetches it with the reader's progress.
@@ -52,5 +53,15 @@ function TrailLoader() {
       </output>
     );
   }
-  return <TrailReader trail={trail.data} signedIn={!!signedIn} />;
+  return (
+    <>
+      <Link
+        href={`/${trail.data.author.username}/trilhas`}
+        className="fixed bottom-4 left-4 z-40 border border-foreground bg-background px-3 py-1.5 font-mono text-[0.65rem] uppercase tracking-widest shadow-md hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+      >
+        {ts("backToShelf")}
+      </Link>
+      <TrailReader trail={trail.data} signedIn={!!signedIn} />
+    </>
+  );
 }

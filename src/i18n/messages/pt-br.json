@@ -58,7 +58,8 @@
     "memberSince": "Membro desde {date}",
     "private": "Perfil privado",
     "privateText": "Este perfil é privado. Bio e documentos só são visíveis para quem ele aprova como seguidor.",
-    "noDocs": "Nenhum documento publicado."
+    "noDocs": "Nenhum documento publicado.",
+    "shelf": "Estante de trilhas →"
   },
   "commandBar": {
     "label": "Buscar ou ir para",
@@ -1521,5 +1522,21 @@
     "index": "Sumário",
     "editTab": "editar nome e cor",
     "editIntro": "editar a introdução"
+  },
+  "shelf": {
+    "title": "Estante de {name}",
+    "lead": "Clique numa lombada para ver a capa; na capa, abra a trilha. As setas do teclado percorrem a estante.",
+    "empty": "Nenhuma trilha publicada ainda.",
+    "loading": "Abrindo a estante…",
+    "notFound": "Estante não encontrada.",
+    "open": "Abrir trilha →",
+    "spineLabel": "Trilha",
+    "spine": "{code} · {title} · {count, plural, one {# documento} other {# documentos}}",
+    "close": "Voltar",
+    "counts": "{docs, plural, one {# documento} other {# documentos}} · {tabs, plural, =0 {sem abas} one {# aba} other {# abas}}",
+    "tabs": "Abas",
+    "read": "{read}/{total} lidos",
+    "continue": "Continuar de onde parou →",
+    "backToShelf": "← Estante"
   }
 }

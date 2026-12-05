@@ -248,3 +248,25 @@ export const deleteTrailSection = (id: string, sectionId: string) =>
   apiClient
     .delete<ApiResponse<unknown>>(`${trails}/${id}/sections/${sectionId}`)
     .then(() => undefined);
+
+/** GET /api/v1/trails?author=: an author's published trails, for their shelf. */
+export interface Shelf {
+  author: Person;
+  trails: {
+    id: string;
+    title: string;
+    description: string | null;
+    slug: string;
+    code: string | null;
+    itemCount: number;
+    colors: string[];
+    sections: { title: string; color: string | null }[];
+    /** Only for a signed-in reader who has started the trail. */
+    progress?: { read: number; lastSlug: string | null };
+  }[];
+}
+
+export const getShelf = (username: string): Promise<Shelf> =>
+  apiClient
+    .get<ApiResponse<Shelf>>(trails, { params: { author: username } })
+    .then(unwrap);
