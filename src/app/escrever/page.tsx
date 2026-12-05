@@ -16,6 +16,7 @@ import { Navbar } from "@/components/navbar";
 import { RequireAuth } from "@/components/require-auth";
 import { FilletCard } from "@/components/ui/fillet-card";
 import { TextureOverlay } from "@/components/ui/texture-overlay";
+import { MyBooks } from "@/features/books/editor/my-books";
 import {
   DOCUMENT_KINDS,
   type DocumentKind,
@@ -122,6 +123,11 @@ function Choose() {
         {t("trails")}
       </h2>
       <MyTrails />
+
+      <h2 className="mt-12 mb-4 font-sans text-xl font-bold tracking-tight pb-2 border-b-2 border-foreground">
+        {t("books")}
+      </h2>
+      <MyBooks />
 
       <h2 className="mt-12 mb-4 font-sans text-xl font-bold tracking-tight pb-2 border-b-2 border-foreground">
         {t("outsideFeed")}
