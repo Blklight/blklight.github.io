@@ -34,11 +34,11 @@ const COVER_W = 630;
 const COVER_H = 808;
 /** How much bigger the pulled volume shows at most (it comes toward the reader); never taller than the window allows. */
 const MAX_PULL = 1.5;
-/** Window height kept free around the pulled cover (navbar, its button, margin). */
-const WINDOW_ROOM = 150;
+/** Kept free above the pulled cover: the navbar, the "Voltar" button and a margin. */
+const ABOVE_ROOM = 57 + 34 + 16;
 const PERSPECTIVE = 1400;
 /** Room above each row (for a pulled volume and its button) and the board under it. */
-const HEADROOM = 120;
+const HEADROOM = 40;
 const BOARD = 12;
 const TURN_MS = 700;
 /** Width of the details panel beside the pulled cover, and its gap. */
@@ -152,10 +152,9 @@ export function Shelf({
   const pull = (id: string) => {
     const ul = listRef.current;
     const li = ul?.querySelector<HTMLElement>(`[data-shelf-item="${id}"]`);
-    const scale = Math.max(
-      1,
-      Math.min(MAX_PULL, (window.innerHeight - WINDOW_ROOM) / height),
-    );
+    // It grows up from the board, so it may be as tall as the room between the board and the navbar.
+    const base = li?.getBoundingClientRect().bottom ?? window.innerHeight;
+    const scale = Math.max(1, Math.min(MAX_PULL, (base - ABOVE_ROOM) / height));
     setPullScale(scale);
     const coverWPulled = coverW * scale;
     const span = coverWPulled + EAR_W * ((height * scale) / COVER_H);
@@ -202,20 +201,12 @@ export function Shelf({
     return () => clearTimeout(timer);
   }, [selected]);
 
-  // Turned: focus the cover's action and bring the cover to the middle of the window.
+  // Turned: focus the cover's action, without scrolling the page.
   useEffect(() => {
     if (!settled || !selected) return;
-    const flat = listRef.current?.querySelector<HTMLElement>(
-      `[data-shelf-flat="${selected}"]`,
-    );
-    flat?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
-    const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    flat?.scrollIntoView({
-      block: "center",
-      behavior: reduce ? "auto" : "smooth",
-    });
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-shelf-flat="${selected}"] button`)
+      ?.focus({ preventScroll: true });
   }, [settled, selected]);
 
   useEffect(() => {
@@ -259,11 +250,8 @@ export function Shelf({
 
   return (
     // The niche: a textured back panel with depth at the top; a board under each row.
-    // While a volume is pulled, room below lets the page scroll it to the middle of the window.
-    <div
-      className="background-texture relative rounded-xs bg-muted/50 shadow-[inset_0_16px_24px_-16px_rgb(0_0_0/0.35),inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)]"
-      style={{ marginBottom: selected ? (pulledH - height) / 2 + 96 : 0 }}
-    >
+    // A pulled volume rises from its board past the niche's top, over the page.
+    <div className="background-texture relative rounded-xs bg-muted/50 shadow-[inset_0_16px_24px_-16px_rgb(0_0_0/0.35),inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)]">
       <ul
         ref={listRef}
         onKeyDown={onKeyDown}
@@ -283,7 +271,7 @@ export function Shelf({
           const open = selected === item.id;
           const s = item.spineWidth;
           const flatLeft = s / 2 + tx - pulledW / 2;
-          const flatTop = -(pulledH - height) / 2;
+          const flatTop = height - pulledH;
           return (
             <li
               key={item.id}
@@ -294,7 +282,7 @@ export function Shelf({
                 height,
                 zIndex: open ? 11 : raised.includes(item.id) ? 10 : undefined,
                 perspective: PERSPECTIVE,
-                perspectiveOrigin: `${s / 2 + (open ? tx : 0)}px 50%`,
+                perspectiveOrigin: `${s / 2 + (open ? tx : 0)}px 100%`,
               }}
             >
               {/* The volume: a box s wide and coverW deep, front face kept at the same depth. */}
@@ -389,7 +377,7 @@ export function Shelf({
                   </button>
                   {item.details && (
                     <div
-                      className="absolute animate-in fade-in slide-in-from-left-2 border-l-2 border-foreground pl-4 duration-300 motion-reduce:animate-none"
+                      className="absolute animate-in fade-in slide-in-from-left-2 rounded-xs border border-foreground bg-background p-4 shadow-[4px_4px_0_var(--foreground)] duration-300 background-texture motion-reduce:animate-none"
                       style={{
                         top: flatTop,
                         width: DETAILS_W,
