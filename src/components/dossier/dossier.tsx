@@ -72,6 +72,12 @@ export interface DossierProps<T> {
   renderActions?: (sheet: DossierSheetData<T>) => ReactNode;
   /** Pinned next to the index inside the cover (e.g. the reader's badge). */
   coverAttachment?: ReactNode;
+  /**
+   * Width of the binding between cover and back: the open cover and turned
+   * sheets pivot on its middle. Only its inside (the board's crease) shows,
+   * with the folder open; the printed spine is seen on a shelf, not here.
+   */
+  spineWidth?: number;
   /** Must return the same promise for the same sheet (cached loader). */
   getBody: (sheet: DossierSheetData<T>) => Promise<string>;
   onFocusChange?: (sheet: DossierSheetData<T> | undefined) => void;
@@ -80,7 +86,7 @@ export interface DossierProps<T> {
 const EASE = "ease-[cubic-bezier(.25,.8,.25,1)]";
 
 /** Real size laid out once; scaled as one piece to the stage width, filling its height. */
-function useFit() {
+function useFit(spineW: number) {
   const ref = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState<{
     scale: number;
@@ -93,14 +99,17 @@ function useFit() {
     const measure = () => {
       const { width, height } = el.getBoundingClientRect();
       const single = width < SINGLE_BELOW;
-      const scale = Math.min(1, width / (single ? SINGLE_W : SPREAD_W));
+      const scale = Math.min(
+        1,
+        width / (single ? SINGLE_W : SPREAD_W + spineW),
+      );
       setFit({ scale, height: height / scale, single });
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [spineW]);
   return [ref, fit] as const;
 }
 
@@ -116,13 +125,14 @@ export function Dossier<T>({
   renderAside,
   renderActions,
   coverAttachment,
+  spineWidth: spineW = 0,
   getBody,
   onFocusChange,
 }: DossierProps<T>) {
   const uid = useId();
   const notesIndex = sheets.length;
   const [state, dispatch] = useDossierState(sheets.length + 1, initialState);
-  const [stageRef, fit] = useFit();
+  const [stageRef, fit] = useFit(spineW);
   const sheet = sheets[state.index];
   const isOpen = state.mode !== "closed";
   const focused = state.mode === "focus" && sheet ? sheet : undefined;
@@ -251,7 +261,7 @@ export function Dossier<T>({
                 single && "overflow-hidden",
               )}
               style={{
-                width: single ? SINGLE_W : SPREAD_W,
+                width: single ? SINGLE_W : SPREAD_W + spineW,
                 height: fit.height,
                 transform: `translateX(-50%) scale(${fit.scale})`,
               }}
@@ -262,12 +272,27 @@ export function Dossier<T>({
                   EASE,
                 )}
                 style={{
-                  left: single ? -PANEL_W : EAR_W,
-                  width: PANEL_W * 2,
+                  left: single ? -(PANEL_W + spineW) : EAR_W,
+                  width: PANEL_W * 2 + spineW,
                   transform:
-                    isOpen || single ? "none" : `translateX(${-PANEL_W / 2}px)`,
+                    isOpen || single
+                      ? "none"
+                      : `translateX(${-(PANEL_W + spineW) / 2}px)`,
                 }}
               >
+                {spineW > 0 && (
+                  <div
+                    aria-hidden
+                    className={cn(
+                      "dossier-board-inside absolute inset-y-0 shadow-[inset_6px_0_8px_-4px_rgb(0_0_0/0.45),inset_-6px_0_8px_-4px_rgb(0_0_0/0.45)] transition-opacity motion-reduce:transition-none",
+                      // Quick both ways: a long fade showed the crease while the folder moved.
+                      isOpen
+                        ? "opacity-100 duration-[250ms]"
+                        : "opacity-0 duration-150",
+                    )}
+                    style={{ left: PANEL_W, width: spineW }}
+                  />
+                )}
                 <div
                   className="absolute inset-y-0 right-0"
                   style={{ width: PANEL_W }}
@@ -293,6 +318,7 @@ export function Dossier<T>({
                       const i = sheets.findIndex((s) => s.sectionId === id);
                       if (i >= 0) goTo(i);
                     }}
+                    spine={spineW}
                   />
                   <Ear
                     slot={0}
@@ -316,6 +342,7 @@ export function Dossier<T>({
                       sheets={sheets}
                       index={isOpen ? state.index : 0}
                       width={SHEET_W}
+                      spine={spineW}
                       onNext={() => dispatch({ type: "next" })}
                       onPrev={() => dispatch({ type: "prev" })}
                       bottom={renderNotes()}
@@ -372,6 +399,7 @@ export function Dossier<T>({
                     style={{
                       zIndex: LAYER.cover,
                       transform: isOpen ? "rotateY(-180deg)" : "none",
+                      transformOrigin: `${-spineW / 2}px 50%`,
                     }}
                   >
                     <div

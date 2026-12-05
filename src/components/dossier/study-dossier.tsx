@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
+import { spineWidth } from "@/components/binding/spine";
 import { SignatureBlock } from "@/components/document/signature-block";
 import {
   ArticleCard,
@@ -117,6 +118,7 @@ export function StudyDossier({
       <Dossier
         key={`${scopeId}-${reveal?.nonce ?? 0}`}
         {...dossier}
+        spineWidth={spineWidth("trail", dossier.sheets.length)}
         readIds={readIds}
         coverAttachment={coverAttachment}
         getBody={getBody}

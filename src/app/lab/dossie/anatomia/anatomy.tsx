@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { Spine, spineWidth } from "@/components/binding/spine";
 import { ArticleCard } from "@/components/dossier/article-card";
 import { DocumentPaper } from "@/components/dossier/document-paper";
 import { DossierCover, DossierProgress } from "@/components/dossier/dossier-cover";
@@ -194,6 +195,7 @@ const TREE: TreeNode[] = [
           { name: "DossierCover", href: "#cover" },
           { name: "DossierProgress", href: "#progress" },
           { name: "DossierStamp", href: "#stamp" },
+          { name: "Spine", href: "#spine" },
         ],
       },
       {
@@ -387,6 +389,37 @@ export function DossierAnatomy() {
                 openLabel="Continuar · Doc. 06 →"
                 onOpen={noop}
               />
+            </Variant>
+          </Specimen>
+          <Specimen
+            id="spine"
+            name="Spine"
+            file="src/components/binding/spine.tsx"
+            props={["data", "className?", "style?"]}
+            note="A lombada impressa só se vê de lado, na estante. Na pasta, o espaço dela fica entre a capa e o fundo (a capa e as folhas viradas giram no meio) e mostra só o vinco do papelão, com a pasta aberta. Espessura por spineWidth(kind, documentos): trilha fina, livro mais grossa, sempre entre um mínimo e um máximo."
+          >
+            {[4, 12, 30].map((count) => (
+              <Variant
+                key={count}
+                label={`Trilha · ${count} documentos · ${spineWidth("trail", count)}px`}
+                style={{ width: spineWidth("trail", count), height: BOARD_H }}
+              >
+                <Spine
+                  data={{
+                    kind: "trail",
+                    label: "Trilha",
+                    title: dossier.cover.title,
+                    meta: `${AUTHOR.displayName} · ${dossier.cover.code}`,
+                    colors: TRAIL_REACT.sections.flatMap((s) => (s.color ? [s.color] : [])),
+                  }}
+                />
+              </Variant>
+            ))}
+            <Variant
+              label={`Livro · 20 capítulos · ${spineWidth("book", 20)}px`}
+              style={{ width: spineWidth("book", 20), height: BOARD_H }}
+            >
+              <Spine data={{ kind: "book", label: "Livro", title: "Um título longo de livro", meta: AUTHOR.displayName }} />
             </Variant>
           </Specimen>
           <Specimen

@@ -153,6 +153,12 @@ Ordem combinada: 1) editor no formato do Sumário; 2) separar livro × dossiê (
 
 #### 3. Lombada (dossiê e, depois, livro)
 
+**Estado (2026-12-04, branch `feat/spine`):** estrutura feita, estética em aberto.
+
+- `src/components/binding/spine.tsx`: `<Spine>` (etiqueta, título vertical, meta mono, Blklight e logo no pé, faixas com as cores das abas) e `spineWidth(kind, count)` (trilha 36–60 px, livro 52–110 px).
+- Uma lombada nunca é vista de frente: a impressa só aparece de lado, na estante. Na pasta, `Dossier` aceita `spineWidth`: o espaço da lombada fica entre a capa e o fundo (capa, folhas viradas e orelhas giram no meio dela, em `dossier.tsx`, `dossier-stack.tsx`, `dossier-tabs.tsx`) e mostra só o vinco do papelão, com a pasta aberta. Fechada, nada aparece; no modo de uma página, fica fora da área visível.
+- `StudyDossier` passa a espessura da trilha. A `<Spine>` impressa é usada pela estante e pela prancha "Spine" da anatomia (`/lab/dossie/anatomia#spine`).
+
 - **Dados:** a v1 sai do que já existe: código, título, autor, cores das abas (faixas) e número de documentos (espessura). Cor/textura personalizadas da lombada ficam para depois, no estilo do papel dos documentos.
 - **Espessura:** `spineWidth(kind, count)` com faixa por tipo: dossiê fino, crescendo pouco com os documentos; livro mais grosso, crescendo com os capítulos. Sempre entre um mínimo e um máximo.
 - **Encaixe na pasta:** a dobra hoje é só ponto de giro (`SPINE` em `dossier-stack.tsx`, a partir de `PANEL_PAD_X`). Vira largura real `SPINE_W` em `geometry.ts`; `SPREAD_W` soma a lombada entre capa e fundo, e a capa gira na borda da lombada. O resto da pasta deriva de `geometry.ts` e se ajusta. No modo de uma página (celular) a lombada some.
