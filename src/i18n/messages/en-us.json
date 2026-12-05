@@ -1530,6 +1530,7 @@
     "notFound": "Shelf not found.",
     "open": "Open trail →",
     "spineLabel": "Trail",
-    "spine": "{code} · {title} · {count, plural, one {# document} other {# documents}}"
+    "spine": "{code} · {title} · {count, plural, one {# document} other {# documents}}",
+    "close": "Back to the spine"
   }
 }

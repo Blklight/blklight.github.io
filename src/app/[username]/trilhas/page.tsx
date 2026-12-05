@@ -92,6 +92,7 @@ function ShelfPage() {
         <Shelf
           items={items}
           openLabel={t("open")}
+          closeLabel={t("close")}
           onOpen={(slug) => router.push(`/${author.username}/trilhas/${slug}`)}
         />
       )}

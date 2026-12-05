@@ -171,7 +171,7 @@ Ordem combinada: 1) editor no formato do Sumário; 2) separar livro × dossiê (
 **Estado (2026-12-04, branches `feat/shelf`):** estrutura feita, estética em aberto.
 
 - API: `GET /api/v1/trails?author=` com as trilhas publicadas do autor (código, quantidade de documentos, cores das abas), sessão opcional, autor privado escondido.
-- Front: `/[username]/trilhas` mostra a estante (`src/components/binding/shelf.tsx`). Clicar numa lombada a troca pela capa (`DossierCover` em escala); o botão da capa, ou Enter, abre a trilha; Esc volta para a lombada; as setas percorrem a estante. A virada é uma transição simples (lombada encolhe, capa cresce) e respeita movimento reduzido.
+- Front: `/[username]/trilhas` mostra a estante (`src/components/binding/shelf.tsx`). Cada volume é uma caixa 3D (lombada na frente, capa na lateral): escolher um o tira da prateleira (sobe e vem para a frente, com sombra) e gira 90° para mostrar a capa (`DossierCover` em escala). O botão da capa, ou Enter, abre a trilha; "Voltar à lombada", Esc, clique fora ou outra lombada o devolvem; as setas percorrem a estante. Sem transição com movimento reduzido.
 - Em aberto: link para a estante a partir do perfil; conferir com várias trilhas (o seed tem uma só); a rota estática `trilhas` esconde um documento cujo slug seja "trilhas".
 
 - Fileira de lombadas (botões), no perfil ou em rota própria. Primeiro clique gira a lombada para a capa (o mesmo `DossierCover`); segundo clique, ou Enter, abre a trilha. Continuidade lombada → capa → pasta aberta com View Transition ou elemento compartilhado.

@@ -1530,6 +1530,7 @@
     "notFound": "Estante no encontrada.",
     "open": "Abrir ruta →",
     "spineLabel": "Ruta",
-    "spine": "{code} · {title} · {count, plural, one {# documento} other {# documentos}}"
+    "spine": "{code} · {title} · {count, plural, one {# documento} other {# documentos}}",
+    "close": "Volver al lomo"
   }
 }
