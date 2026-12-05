@@ -42,6 +42,8 @@ const TURN_MS = 700;
 /** Width of the details panel beside the pulled cover, and its gap. */
 const DETAILS_W = 280;
 const DETAILS_GAP = 28;
+/** Breathing room between the volumes (and a pulled cover) and the niche's sides. */
+const SIDE = 56;
 const TURN =
   "transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none";
 
@@ -136,12 +138,12 @@ export function Shelf({
     if (ul && li) {
       const center = li.offsetLeft + li.offsetWidth / 2;
       const left = Math.min(
-        Math.max(center - pulledW / 2, 0),
-        Math.max(0, ul.clientWidth - pulledW),
+        Math.max(center - pulledW / 2, SIDE),
+        Math.max(SIDE, ul.clientWidth - SIDE - pulledW),
       );
       setTx(left + pulledW / 2 - center);
       setDetailsSide(
-        left + pulledW + DETAILS_GAP + DETAILS_W <= ul.clientWidth
+        left + pulledW + DETAILS_GAP + DETAILS_W <= ul.clientWidth - SIDE
           ? "right"
           : "left",
       );
@@ -224,12 +226,12 @@ export function Shelf({
 
   return (
     // The niche: a textured back panel with depth at the top; a board under each row.
-    <div className="background-texture relative rounded-xs bg-muted/50 px-4 shadow-[inset_0_16px_24px_-16px_rgb(0_0_0/0.35),inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)] md:px-6">
+    <div className="background-texture relative rounded-xs bg-muted/50 shadow-[inset_0_16px_24px_-16px_rgb(0_0_0/0.35),inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)]">
       <ul
         ref={listRef}
         onKeyDown={onKeyDown}
         aria-label={label}
-        className="relative flex flex-wrap items-end gap-x-3"
+        className="relative flex flex-wrap items-end justify-center gap-x-3"
         style={{
           rowGap: HEADROOM + BOARD,
           paddingTop: HEADROOM,
@@ -237,8 +239,7 @@ export function Shelf({
           // Board: a lighter top face where volumes rest, then its darker front edge.
           backgroundImage: `linear-gradient(to bottom, transparent ${row - BOARD}px, color-mix(in oklab, var(--foreground) 55%, var(--background)) ${row - BOARD}px, color-mix(in oklab, var(--foreground) 55%, var(--background)) ${row - BOARD + 3}px, var(--foreground) ${row - BOARD + 3}px)`,
           backgroundSize: `100% ${row}px`,
-          marginInline: "-1.5rem",
-          paddingInline: "1.5rem",
+          paddingInline: SIDE,
         }}
       >
         {items.map((item) => {
