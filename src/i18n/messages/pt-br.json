@@ -1614,5 +1614,20 @@
     "close": "Voltar",
     "read": "{read}/{total} capítulos lidos",
     "continue": "Continuar de onde parou →"
+  },
+  "book": {
+    "shelf": "← Estante",
+    "contents": "Sumário",
+    "chapter": "Capítulo {n}",
+    "page": "Página {page} de {total}",
+    "previous": "Página anterior",
+    "next": "Próxima página",
+    "progress": "Progresso no livro",
+    "end": "Fim",
+    "read": "Lido",
+    "loading": "Abrindo o livro…",
+    "loadingChapter": "Abrindo o capítulo…",
+    "chapterError": "Não foi possível abrir este capítulo.",
+    "notFound": "Livro não encontrado."
   }
 }
