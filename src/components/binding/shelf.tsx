@@ -22,17 +22,55 @@ export interface ShelfItem {
 /** Real cover size (the folder's board on a 1440×900 screen), scaled to the shelf height. */
 const COVER_W = 630;
 const COVER_H = 808;
-/** Width kept free beside the pulled cover for its close button. */
-const CLOSE_ROOM = 110;
+/** How much bigger the pulled volume shows: it comes toward the reader. */
+const PULL = 1.12;
+const PERSPECTIVE = 1400;
+/** Depth that makes the pulled cover PULL times bigger under the perspective. */
+const PULL_Z = PERSPECTIVE * (1 - 1 / PULL);
+/** Room above each row (for a pulled volume and its button) and the board under it. */
+const HEADROOM = 72;
+const BOARD = 12;
+const TURN_MS = 700;
 const TURN =
-  "transition-[transform,box-shadow] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none";
+  "transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none";
+
+function Cover({
+  item,
+  height,
+  openLabel,
+  onOpen,
+}: {
+  item: ShelfItem;
+  height: number;
+  openLabel: string;
+  onOpen: () => void;
+}) {
+  return (
+    <div
+      className="origin-top-left"
+      style={{
+        width: COVER_W,
+        height: COVER_H,
+        transform: `scale(${height / COVER_H})`,
+      }}
+    >
+      <DossierCover
+        cover={item.cover}
+        readFlags={Array.from({ length: item.count }, () => false)}
+        openLabel={openLabel}
+        onOpen={onOpen}
+      />
+    </div>
+  );
+}
 
 /**
- * A row of volumes standing on a shelf, spine out. Each is a box: the spine
- * on its front face, the cover on its side. Picking one pulls it off the
- * shelf and turns it a quarter to show the cover; the cover's button (or
- * Enter) opens it. "Back to the spine", Escape, a click outside or another
- * spine puts it back. Arrow keys walk the shelf.
+ * Volumes standing on shelves, spine out. Each is a 3D box (spine in front,
+ * cover on its side). Picking one pulls it toward the reader and turns it a
+ * quarter; once turned, a flat cover takes its place so it stays crisp. The
+ * others never move. The cover's button (or Enter) opens it; "Voltar",
+ * Escape, a click outside or another spine puts it back. Arrow keys walk the
+ * shelf. Rows wrap instead of scrolling, so nothing clips the turn.
  */
 export function Shelf({
   items,
@@ -48,19 +86,21 @@ export function Shelf({
   onOpen: (id: string) => void;
 }) {
   const [selected, setSelected] = useState<string>();
+  /** The turn has finished: the flat cover shows. */
+  const [settled, setSettled] = useState(false);
   /** Spine under the pointer or keyboard focus: pulled a little toward the reader. */
   const [lifted, setLifted] = useState<string>();
-  /** Where the pulled volume's cover lands: shift from its spine, and which side gets the close button. */
-  const [place, setPlace] = useState<{ tx: number; side: "right" | "left" }>({
-    tx: 0,
-    side: "right",
-  });
+  /** Shift of the pulled cover from its spine, so it stays inside the shelf. */
+  const [tx, setTx] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
-  const scale = height / COVER_H;
-  const coverW = COVER_W * scale;
+  const coverW = COVER_W * (height / COVER_H);
+  const pulledW = coverW * PULL;
+  const pulledH = height * PULL;
+  const row = HEADROOM + height + BOARD;
 
   const putBack = (focusSpine = true) => {
     const id = selected;
+    setSettled(false);
     setSelected(undefined);
     if (focusSpine && id)
       requestAnimationFrame(() =>
@@ -70,43 +110,54 @@ export function Shelf({
       );
   };
 
+  const pull = (id: string) => {
+    const ul = listRef.current;
+    const li = ul?.querySelector<HTMLElement>(`[data-shelf-item="${id}"]`);
+    if (ul && li) {
+      const center = li.offsetLeft + li.offsetWidth / 2;
+      const left = Math.min(
+        Math.max(center - pulledW / 2, 0),
+        Math.max(0, ul.clientWidth - pulledW),
+      );
+      setTx(left + pulledW / 2 - center);
+    }
+    setSettled(false);
+    setSelected(id);
+  };
+
+  // Settle once the turn is over (also when motion is reduced and nothing animates).
+  useEffect(() => {
+    if (!selected) return;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const timer = setTimeout(() => setSettled(true), reduce ? 0 : TURN_MS);
+    return () => clearTimeout(timer);
+  }, [selected]);
+
+  useEffect(() => {
+    if (!settled || !selected) return;
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-shelf-flat="${selected}"] button`)
+      ?.focus();
+  }, [settled, selected]);
+
   useEffect(() => {
     if (!selected) return;
     const onDown = (e: PointerEvent) => {
-      if (!listRef.current?.contains(e.target as Node)) setSelected(undefined);
+      if (!listRef.current?.contains(e.target as Node)) {
+        setSettled(false);
+        setSelected(undefined);
+      }
     };
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
   }, [selected]);
 
-  /** Centered on its spine, kept inside the shelf; the others don't move. */
-  const pull = (id: string) => {
-    const ul = listRef.current;
-    const li = ul?.querySelector<HTMLElement>(`[data-shelf-item="${id}"]`);
-    if (ul && li) {
-      const room = Math.max(ul.scrollWidth, ul.clientWidth);
-      const center = li.offsetLeft + li.offsetWidth / 2;
-      const left = Math.min(
-        Math.max(center - coverW / 2, 0),
-        Math.max(0, room - coverW),
-      );
-      setPlace({
-        tx: left + coverW / 2 - center,
-        side: left + coverW + CLOSE_ROOM <= room ? "right" : "left",
-      });
-    }
-    setSelected(id);
-    requestAnimationFrame(() =>
-      ul
-        ?.querySelector<HTMLElement>(`[data-shelf-cover="${id}"] button`)
-        ?.focus(),
-    );
-  };
-
   const focusables = () =>
     Array.from(
       listRef.current?.querySelectorAll<HTMLElement>(
-        '[data-shelf-spine]:not([tabindex="-1"]), [data-shelf-cover]:not([inert]) button',
+        '[data-shelf-spine]:not([tabindex="-1"]), [data-shelf-flat] button',
       ) ?? [],
     );
 
@@ -129,116 +180,127 @@ export function Shelf({
   };
 
   return (
-    <div>
-      <ul
-        ref={listRef}
-        onKeyDown={onKeyDown}
-        className="relative flex items-end gap-3 overflow-x-auto px-2 pt-10 pb-1"
-        style={{ minHeight: height + 40 }}
-      >
-        {items.map((item) => {
-          const open = selected === item.id;
-          const s = item.spineWidth;
-          return (
-            <li
-              key={item.id}
-              data-shelf-item={item.id}
-              className="relative shrink-0 [perspective:1400px]"
-              style={{ width: s, height, zIndex: open ? 10 : undefined }}
+    <ul
+      ref={listRef}
+      onKeyDown={onKeyDown}
+      className="relative flex flex-wrap items-end gap-x-3"
+      style={{
+        rowGap: HEADROOM + BOARD,
+        paddingTop: HEADROOM,
+        paddingBottom: BOARD,
+        // One board under each row of volumes.
+        backgroundImage: `linear-gradient(to bottom, transparent ${row - BOARD}px, var(--foreground) ${row - BOARD}px)`,
+        backgroundSize: `100% ${row}px`,
+      }}
+    >
+      {items.map((item) => {
+        const open = selected === item.id;
+        const s = item.spineWidth;
+        const flatLeft = s / 2 + tx - pulledW / 2;
+        const flatTop = -(pulledH - height) / 2;
+        return (
+          <li
+            key={item.id}
+            data-shelf-item={item.id}
+            className="relative shrink-0"
+            style={{
+              width: s,
+              height,
+              zIndex: open ? 10 : undefined,
+              perspective: PERSPECTIVE,
+              perspectiveOrigin: `${s / 2 + (open ? tx : 0)}px 50%`,
+            }}
+          >
+            {/* The volume: a box s wide and coverW deep, front face kept at the same depth. */}
+            <div
+              className={cn(
+                "absolute top-0 [transform-style:preserve-3d]",
+                TURN,
+              )}
+              style={{
+                left: "50%",
+                width: s,
+                height,
+                marginLeft: -s / 2,
+                opacity: open && settled ? 0 : 1,
+                transform: open
+                  ? `translateX(${tx}px) translateZ(${-s / 2 + PULL_Z}px) rotateY(-90deg)`
+                  : `translateX(0px) translateZ(${-coverW / 2 + (lifted === item.id ? 45 : 0)}px) rotateY(0deg)`,
+              }}
             >
-              {/* The volume: a box s wide and coverW deep, front face kept at the same depth. */}
+              <button
+                type="button"
+                data-shelf-spine={item.id}
+                aria-label={item.label}
+                aria-expanded={open}
+                tabIndex={open ? -1 : 0}
+                onPointerEnter={() => setLifted(item.id)}
+                onPointerLeave={() => setLifted(undefined)}
+                onFocus={() => setLifted(item.id)}
+                onBlur={() => setLifted(undefined)}
+                onClick={() => pull(item.id)}
+                className="absolute inset-0 [backface-visibility:hidden] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+                style={{ transform: `translateZ(${coverW / 2}px)` }}
+              >
+                <Spine data={item.spine} />
+              </button>
+              {/* Seen only while turning; the flat cover below takes over when it settles. */}
               <div
-                className={cn(
-                  "absolute top-0 [transform-style:preserve-3d]",
-                  TURN,
-                )}
+                aria-hidden
+                inert
+                className="absolute top-0 overflow-hidden [backface-visibility:hidden]"
                 style={{
-                  left: "50%",
-                  width: s,
+                  width: coverW,
                   height,
-                  marginLeft: -s / 2,
-                  transform: open
-                    ? `translateX(${place.tx}px) translateZ(${-s / 2 + 80}px) rotateY(-90deg)`
-                    : `translateX(0px) translateZ(${-coverW / 2 + (lifted === item.id ? 45 : 0)}px) rotateY(0deg)`,
+                  left: (s - coverW) / 2,
+                  transform: `rotateY(90deg) translateZ(${s / 2}px)`,
                 }}
               >
-                <button
-                  type="button"
-                  data-shelf-spine={item.id}
-                  aria-label={item.label}
-                  aria-expanded={open}
-                  tabIndex={open ? -1 : 0}
-                  onPointerEnter={() => setLifted(item.id)}
-                  onPointerLeave={() => setLifted(undefined)}
-                  onFocus={() => setLifted(item.id)}
-                  onBlur={() => setLifted(undefined)}
-                  onClick={() => pull(item.id)}
-                  className="absolute inset-0 [backface-visibility:hidden] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
-                  style={{ transform: `translateZ(${coverW / 2}px)` }}
-                >
-                  <Spine data={item.spine} />
-                </button>
+                <Cover
+                  item={item}
+                  height={height}
+                  openLabel={openLabel}
+                  onOpen={() => {}}
+                />
+              </div>
+            </div>
+
+            {open && settled && (
+              <>
                 <div
-                  data-shelf-cover={item.id}
-                  aria-hidden={open ? undefined : true}
-                  inert={open ? undefined : true}
-                  className={cn(
-                    "absolute top-0 overflow-hidden [backface-visibility:hidden]",
-                    open
-                      ? "shadow-[0_14px_28px_-10px_rgb(0_0_0/0.5)]"
-                      : "shadow-none",
-                  )}
+                  data-shelf-flat={item.id}
+                  className="absolute overflow-hidden shadow-[0_18px_36px_-12px_rgb(0_0_0/0.5)]"
                   style={{
-                    width: coverW,
-                    height,
-                    left: (s - coverW) / 2,
-                    transform: `rotateY(90deg) translateZ(${s / 2}px)`,
+                    left: flatLeft,
+                    top: flatTop,
+                    width: pulledW,
+                    height: pulledH,
                   }}
                 >
-                  <div
-                    className="origin-top-left"
-                    style={{
-                      width: COVER_W,
-                      height: COVER_H,
-                      transform: `scale(${scale})`,
-                    }}
-                  >
-                    <DossierCover
-                      cover={item.cover}
-                      readFlags={Array.from(
-                        { length: item.count },
-                        () => false,
-                      )}
-                      openLabel={openLabel}
-                      onOpen={() => onOpen(item.id)}
-                    />
-                  </div>
+                  <Cover
+                    item={item}
+                    height={pulledH}
+                    openLabel={openLabel}
+                    onOpen={() => onOpen(item.id)}
+                  />
                 </div>
-              </div>
-              {open && (
                 <button
                   type="button"
                   onClick={() => putBack()}
-                  className="absolute top-0 z-20 inline-flex items-center gap-1.5 border border-foreground bg-background px-2 py-1 font-mono text-[0.65rem] uppercase tracking-widest shadow-md hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
-                  style={
-                    place.side === "right"
-                      ? { left: s / 2 + place.tx + coverW / 2 + 12 }
-                      : { right: s / 2 - place.tx + coverW / 2 + 12 }
-                  }
+                  className="absolute inline-flex items-center gap-1.5 border border-foreground bg-background px-2 py-1 font-mono text-[0.65rem] uppercase tracking-widest shadow-md hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+                  style={{
+                    top: flatTop - 34,
+                    right: s - (flatLeft + pulledW),
+                  }}
                 >
                   <X className="size-3" aria-hidden />
                   {closeLabel}
                 </button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {/* The shelf board the volumes stand on. */}
-      <div
-        aria-hidden
-        className="h-3 bg-foreground shadow-[0_10px_16px_-8px_rgb(0_0_0/0.45)]"
-      />
-    </div>
+              </>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
