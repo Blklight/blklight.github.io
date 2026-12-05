@@ -11,7 +11,12 @@ export const Html = ({
 }) => {
   const language = useLanguageStore((s) => s.language);
   return (
-    <html lang={language} suppressHydrationWarning className={cn(className)}>
+    <html
+      lang={language}
+      suppressHydrationWarning
+      data-scroll-behavior="smooth"
+      className={cn(className)}
+    >
       {children}
     </html>
   );

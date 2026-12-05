@@ -44,6 +44,8 @@ type ModePref = "auto" | PageMode;
 
 const placeKey = (bookId: string) => `book-place:${bookId}`;
 const MODE_KEY = "book-mode";
+const TEXT_KEY = "book-text";
+const TEXT_SCALES = [0.9, 1, 1.15, 1.3, 1.5, 1.75];
 
 function readPlace(bookId: string): Place | null {
   try {
@@ -51,6 +53,15 @@ function readPlace(bookId: string): Place | null {
     return raw ? (JSON.parse(raw) as Place) : null;
   } catch {
     return null;
+  }
+}
+
+function readTextScale(): number {
+  try {
+    const value = Number(localStorage.getItem(TEXT_KEY));
+    return TEXT_SCALES.includes(value) ? value : 1;
+  } catch {
+    return 1;
   }
 }
 
@@ -113,9 +124,13 @@ export function BookReader({
   const stageRef = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState({ width: 0, height: 0 });
   const [pref, setPref] = useState<ModePref>("auto");
-  useEffect(() => setPref(readModePref()), []);
+  const [textScale, setTextScale] = useState(1);
+  useEffect(() => {
+    setPref(readModePref());
+    setTextScale(readTextScale());
+  }, []);
   const mode: PageMode = pref === "auto" ? autoMode(room) : pref;
-  const box = pageBox(room, mode);
+  const box = pageBox(room, mode, textScale);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -161,7 +176,7 @@ export function BookReader({
 
   /** What the reader is looking at, kept across repaginations. */
   const anchor = useRef<BookPage>({ kind: "cover" });
-  const layoutKey = `${mode}|${ready ? counts.join(",") : ""}`;
+  const layoutKey = `${mode}|${textScale}|${ready ? counts.join(",") : ""}`;
   const [seenLayout, setSeenLayout] = useState(layoutKey);
   if (layoutKey !== seenLayout) {
     setSeenLayout(layoutKey);
@@ -245,6 +260,16 @@ export function BookReader({
     setPref(next);
     try {
       localStorage.setItem(MODE_KEY, next);
+    } catch {}
+  };
+
+  const scaleAt = TEXT_SCALES.indexOf(textScale);
+  const changeText = (step: number) => {
+    const next = TEXT_SCALES[scaleAt + step];
+    if (next === undefined) return;
+    setTextScale(next);
+    try {
+      localStorage.setItem(TEXT_KEY, String(next));
     } catch {}
   };
 
@@ -357,6 +382,26 @@ export function BookReader({
           >
             {t("contents")}
           </button>
+          <span className="flex items-center gap-2">
+            <button
+              type="button"
+              className={control}
+              disabled={scaleAt <= 0}
+              aria-label={t("smallerText")}
+              onClick={() => changeText(-1)}
+            >
+              A−
+            </button>
+            <button
+              type="button"
+              className={cn(control, "text-sm")}
+              disabled={scaleAt >= TEXT_SCALES.length - 1}
+              aria-label={t("largerText")}
+              onClick={() => changeText(1)}
+            >
+              A+
+            </button>
+          </span>
           <button
             type="button"
             className={control}
@@ -465,7 +510,7 @@ function ChapterFlow({
   const t = useTranslations("book");
   return (
     <div
-      className="doc-prose font-serif [&_figure]:break-inside-avoid [&_h1]:break-after-avoid [&_h2]:break-after-avoid [&_h3]:break-after-avoid [&_img]:max-h-[var(--text-h)] [&_img]:break-inside-avoid [&_img]:object-contain [&_pre]:break-inside-avoid [&_pre]:whitespace-pre-wrap"
+      className="bt-flow doc-prose font-serif [&_figure]:break-inside-avoid [&_h1]:break-after-avoid [&_h2]:break-after-avoid [&_h3]:break-after-avoid [&_img]:max-h-[var(--text-h)] [&_img]:break-inside-avoid [&_img]:object-contain [&_pre]:break-inside-avoid [&_pre]:whitespace-pre-wrap"
       style={
         {
           width: box.textW,

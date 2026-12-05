@@ -1632,6 +1632,8 @@
     "bookNav": "Navegación del libro",
     "onePage": "Una página",
     "twoPages": "Dos páginas",
+    "smallerText": "Reducir letra",
+    "largerText": "Aumentar letra",
     "continue": "Seguir donde lo dejaste · p. {page} →"
   }
 }

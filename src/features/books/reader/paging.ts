@@ -1,7 +1,8 @@
 export type PageMode = "single" | "spread";
 
 /** Width over height of a book page. */
-export const PAGE_RATIO = 2 / 3;
+/** The shelf cover's proportion (630×808), so the open book is the book on the shelf. */
+export const PAGE_RATIO = 630 / 808;
 /** The tallest a single page gets on a narrow screen. */
 const MIN_RATIO = 1 / 2;
 /** Space between text columns; the browser breaks the chapter into columns one page wide. */
@@ -34,7 +35,8 @@ export function autoMode(room: Room): PageMode {
 }
 
 /** The biggest page that fits the stage (two side by side on a spread), and its text area. */
-export function pageBox(room: Room, mode: PageMode): PageBox {
+/** `textScale` is the reader's own type size, on top of the size the page suits. */
+export function pageBox(room: Room, mode: PageMode, textScale = 1): PageBox {
   const across = mode === "spread" ? 2 : 1;
   const availW = Math.max(0, room.width - 2 * STAGE_PAD);
   const availH = Math.max(0, room.height - 2 * STAGE_PAD);
@@ -57,7 +59,8 @@ export function pageBox(room: Room, mode: PageMode): PageBox {
     padX,
     padTop,
     padBottom,
-    fontSize: Math.round(Math.min(21, Math.max(15, pageW / 24)) * 10) / 10,
+    fontSize:
+      Math.round(Math.min(21, Math.max(15, pageW / 24)) * textScale * 10) / 10,
   };
 }
 

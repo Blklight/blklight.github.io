@@ -135,3 +135,8 @@
     animation: none;
   }
 }
+
+/* Book leading, after the Oz e-book (Crimson Pro 18/32): looser than the article page. */
+.bt-flow.doc-prose {
+  line-height: 1.75;
+}

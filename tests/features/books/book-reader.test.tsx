@@ -143,6 +143,16 @@ describe("BookReader", () => {
     expect(counter()).toHaveTextContent(/^4 \/ 4$/);
   });
 
+  it("lets the reader enlarge the type and remembers it", async () => {
+    setup();
+    await open();
+    const larger = screen.getByRole("button", { name: "Aumentar letra" });
+    for (let i = 0; i < 4; i++) fireEvent.click(larger);
+    expect(larger).toBeDisabled();
+    expect(localStorage.getItem("book-text")).toBe("1.75");
+    expect(counter()).toHaveTextContent("2–3 / 4");
+  });
+
   it("does not record progress for an anonymous reader", async () => {
     setup(false);
     await open();
