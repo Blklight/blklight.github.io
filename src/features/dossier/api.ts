@@ -255,10 +255,14 @@ export interface Shelf {
   trails: {
     id: string;
     title: string;
+    description: string | null;
     slug: string;
     code: string | null;
     itemCount: number;
     colors: string[];
+    sections: { title: string; color: string | null }[];
+    /** Only for a signed-in reader who has started the trail. */
+    progress?: { read: number; lastSlug: string | null };
   }[];
 }
 

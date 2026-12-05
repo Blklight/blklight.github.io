@@ -58,7 +58,8 @@
     "memberSince": "Member since {date}",
     "private": "Private profile",
     "privateText": "This profile is private. Bio and documents are only visible to followers they approve.",
-    "noDocs": "No published documents."
+    "noDocs": "No published documents.",
+    "shelf": "Shelf of trails →"
   },
   "commandBar": {
     "label": "Search or go to",
@@ -1531,6 +1532,11 @@
     "open": "Open trail →",
     "spineLabel": "Trail",
     "spine": "{code} · {title} · {count, plural, one {# document} other {# documents}}",
-    "close": "Back"
+    "close": "Back",
+    "counts": "{docs, plural, one {# document} other {# documents}} · {tabs, plural, =0 {no tabs} one {# tab} other {# tabs}}",
+    "tabs": "Tabs",
+    "read": "{read}/{total} read",
+    "continue": "Pick up where you left off →",
+    "backToShelf": "← Shelf"
   }
 }

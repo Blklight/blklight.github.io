@@ -73,6 +73,49 @@ function ShelfPage() {
       title: trail.title,
       count: trail.itemCount,
     }),
+    details: (
+      <div className="flex flex-col gap-3">
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
+          {trail.code} ·{" "}
+          {t("counts", {
+            docs: trail.itemCount,
+            tabs: trail.sections.length,
+          })}
+        </p>
+        <p className="text-xl font-semibold tracking-tight">{trail.title}</p>
+        {trail.description && (
+          <p className="text-sm text-muted-foreground">{trail.description}</p>
+        )}
+        {trail.sections.length > 0 && (
+          <ul className="flex flex-wrap gap-1.5" aria-label={t("tabs")}>
+            {trail.sections.map((section) => (
+              <li
+                key={section.title}
+                className="px-1.5 py-0.5 font-mono text-[0.65rem] uppercase tracking-[0.12em] text-[oklch(0.18_0_0)]"
+                style={{ background: section.color ?? "var(--muted)" }}
+              >
+                {section.title}
+              </li>
+            ))}
+          </ul>
+        )}
+        {trail.progress && (
+          <div className="flex flex-col gap-2 border-t border-foreground/20 pt-3">
+            <p className="font-mono text-xs uppercase tracking-[0.2em]">
+              {t("read", { read: trail.progress.read, total: trail.itemCount })}
+            </p>
+            {trail.progress.lastSlug && (
+              <Link
+                href={`/${author.username}/trilhas/${trail.slug}?doc=${trail.progress.lastSlug}`}
+                className="self-start font-mono text-xs uppercase tracking-widest underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+              >
+                {t("continue")}
+              </Link>
+            )}
+          </div>
+        )}
+      </div>
+    ),
   }));
 
   return (
@@ -93,6 +136,7 @@ function ShelfPage() {
           items={items}
           openLabel={t("open")}
           closeLabel={t("close")}
+          label={t("title", { name })}
           onOpen={(slug) => router.push(`/${author.username}/trilhas/${slug}`)}
         />
       )}

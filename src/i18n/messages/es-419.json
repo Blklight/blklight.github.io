@@ -58,7 +58,8 @@
     "memberSince": "Miembro desde {date}",
     "private": "Perfil privado",
     "privateText": "Este perfil es privado. La bio y los documentos solo son visibles para quien apruebe como seguidor.",
-    "noDocs": "Ningún documento publicado."
+    "noDocs": "Ningún documento publicado.",
+    "shelf": "Estante de rutas →"
   },
   "commandBar": {
     "label": "Buscar o ir a",
@@ -1531,6 +1532,11 @@
     "open": "Abrir ruta →",
     "spineLabel": "Ruta",
     "spine": "{code} · {title} · {count, plural, one {# documento} other {# documentos}}",
-    "close": "Volver"
+    "close": "Volver",
+    "counts": "{docs, plural, one {# documento} other {# documentos}} · {tabs, plural, =0 {sin pestañas} one {# pestaña} other {# pestañas}}",
+    "tabs": "Pestañas",
+    "read": "{read}/{total} leídos",
+    "continue": "Continuar donde lo dejaste →",
+    "backToShelf": "← Estante"
   }
 }

@@ -172,7 +172,11 @@ Ordem combinada: 1) editor no formato do Sumário; 2) separar livro × dossiê (
 
 - API: `GET /api/v1/trails?author=` com as trilhas publicadas do autor (código, quantidade de documentos, cores das abas), sessão opcional, autor privado escondido.
 - Front: `/[username]/trilhas` mostra a estante (`src/components/binding/shelf.tsx`). Cada volume é uma caixa 3D (lombada na frente, capa na lateral): escolher um o tira da prateleira (sobe e vem para a frente, com sombra) e gira 90° para mostrar a capa (`DossierCover` em escala). O botão da capa, ou Enter, abre a trilha; "Voltar à lombada", Esc, clique fora ou outra lombada o devolvem; as setas percorrem a estante. Sem transição com movimento reduzido.
-- Em aberto: link para a estante a partir do perfil; conferir com várias trilhas (o seed tem uma só); a rota estática `trilhas` esconde um documento cujo slug seja "trilhas".
+- Nicho: fundo com textura e sombra interna no alto; uma tábua por fileira (tampo claro + borda frontal); sombra de contato sob cada lombada. As fileiras quebram em vez de rolar.
+- Ao abrir: painel ao lado da capa com código, contagem de documentos e abas, descrição, abas coloridas e, para quem está logado, "N/M lidos" e "Continuar de onde parou" (a API traz `description`, `sections` e `progress` na listagem).
+- Teclado: uma parada só de Tab na estante (roving tabindex), setas dentro dela.
+- Links: "Estante de trilhas →" no perfil e "← Estante" na trilha. `bun run dev:seed-trail` cria quatro trilhas.
+- Em aberto (estética e próximos): estante no celular (lombadas mais baixas, rolagem com encaixe, capa como folha de baixo); fileiras por categoria; variação dos volumes; a rota estática `trilhas` esconde um documento cujo slug seja "trilhas".
 
 - Fileira de lombadas (botões), no perfil ou em rota própria. Primeiro clique gira a lombada para a capa (o mesmo `DossierCover`); segundo clique, ou Enter, abre a trilha. Continuidade lombada → capa → pasta aberta com View Transition ou elemento compartilhado.
 - **API:** listagem por autor com código, cores das abas, número de documentos e `kind`; hoje os cartões de livro não trazem código nem cores.

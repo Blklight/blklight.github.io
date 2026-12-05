@@ -1,7 +1,13 @@
 "use client";
 
 import { X } from "lucide-react";
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { DossierCover } from "@/components/dossier/dossier-cover";
 import "@/components/dossier/dossier.css";
 import type { DossierCoverData } from "@/features/dossier/types";
@@ -17,6 +23,8 @@ export interface ShelfItem {
   count: number;
   /** Accessible name of the spine button, e.g. "TRL-001 · Desenho do zero · 7 documentos". */
   label: string;
+  /** Shown beside the pulled cover (description, tabs, progress...). */
+  details?: ReactNode;
 }
 
 /** Real cover size (the folder's board on a 1440×900 screen), scaled to the shelf height. */
@@ -31,6 +39,9 @@ const PULL_Z = PERSPECTIVE * (1 - 1 / PULL);
 const HEADROOM = 72;
 const BOARD = 12;
 const TURN_MS = 700;
+/** Width of the details panel beside the pulled cover, and its gap. */
+const DETAILS_W = 280;
+const DETAILS_GAP = 28;
 const TURN =
   "transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none";
 
@@ -77,12 +88,15 @@ export function Shelf({
   height = 440,
   openLabel,
   closeLabel,
+  label,
   onOpen,
 }: {
   items: ShelfItem[];
   height?: number;
   openLabel: string;
   closeLabel: string;
+  /** Accessible name of the shelf. */
+  label: string;
   onOpen: (id: string) => void;
 }) {
   const [selected, setSelected] = useState<string>();
@@ -94,6 +108,10 @@ export function Shelf({
   const [lifted, setLifted] = useState<string>();
   /** Shift of the pulled cover from its spine, so it stays inside the shelf. */
   const [tx, setTx] = useState(0);
+  /** Which side of the pulled cover the details go. */
+  const [detailsSide, setDetailsSide] = useState<"right" | "left">("right");
+  /** The shelf's single Tab stop (roving tabindex); arrows move it. */
+  const [current, setCurrent] = useState(items[0]?.id);
   const listRef = useRef<HTMLUListElement>(null);
   const coverW = COVER_W * (height / COVER_H);
   const pulledW = coverW * PULL;
@@ -122,7 +140,13 @@ export function Shelf({
         Math.max(0, ul.clientWidth - pulledW),
       );
       setTx(left + pulledW / 2 - center);
+      setDetailsSide(
+        left + pulledW + DETAILS_GAP + DETAILS_W <= ul.clientWidth
+          ? "right"
+          : "left",
+      );
     }
+    setCurrent(id);
     setSettled(false);
     setSelected(id);
     setRaised((r) => [...r.filter((x) => x !== id), id]);
@@ -174,7 +198,7 @@ export function Shelf({
   const focusables = () =>
     Array.from(
       listRef.current?.querySelectorAll<HTMLElement>(
-        '[data-shelf-spine]:not([tabindex="-1"]), [data-shelf-flat] button',
+        '[data-shelf-spine]:not([aria-expanded="true"]), [data-shelf-flat] button',
       ) ?? [],
     );
 
@@ -192,132 +216,159 @@ export function Shelf({
       ];
     if (next) {
       e.preventDefault();
+      const id = next.dataset.shelfSpine;
+      if (id) setCurrent(id);
       next.focus();
     }
   };
 
   return (
-    <ul
-      ref={listRef}
-      onKeyDown={onKeyDown}
-      className="relative flex flex-wrap items-end gap-x-3"
-      style={{
-        rowGap: HEADROOM + BOARD,
-        paddingTop: HEADROOM,
-        paddingBottom: BOARD,
-        // One board under each row of volumes.
-        backgroundImage: `linear-gradient(to bottom, transparent ${row - BOARD}px, var(--foreground) ${row - BOARD}px)`,
-        backgroundSize: `100% ${row}px`,
-      }}
-    >
-      {items.map((item) => {
-        const open = selected === item.id;
-        const s = item.spineWidth;
-        const flatLeft = s / 2 + tx - pulledW / 2;
-        const flatTop = -(pulledH - height) / 2;
-        return (
-          <li
-            key={item.id}
-            data-shelf-item={item.id}
-            className="relative shrink-0"
-            style={{
-              width: s,
-              height,
-              zIndex: open ? 11 : raised.includes(item.id) ? 10 : undefined,
-              perspective: PERSPECTIVE,
-              perspectiveOrigin: `${s / 2 + (open ? tx : 0)}px 50%`,
-            }}
-          >
-            {/* The volume: a box s wide and coverW deep, front face kept at the same depth. */}
-            <div
-              className={cn(
-                "absolute top-0 [transform-style:preserve-3d]",
-                TURN,
-              )}
+    // The niche: a textured back panel with depth at the top; a board under each row.
+    <div className="background-texture relative rounded-xs bg-muted/50 px-4 shadow-[inset_0_16px_24px_-16px_rgb(0_0_0/0.35),inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)] md:px-6">
+      <ul
+        ref={listRef}
+        onKeyDown={onKeyDown}
+        aria-label={label}
+        className="relative flex flex-wrap items-end gap-x-3"
+        style={{
+          rowGap: HEADROOM + BOARD,
+          paddingTop: HEADROOM,
+          paddingBottom: BOARD,
+          // Board: a lighter top face where volumes rest, then its darker front edge.
+          backgroundImage: `linear-gradient(to bottom, transparent ${row - BOARD}px, color-mix(in oklab, var(--foreground) 55%, var(--background)) ${row - BOARD}px, color-mix(in oklab, var(--foreground) 55%, var(--background)) ${row - BOARD + 3}px, var(--foreground) ${row - BOARD + 3}px)`,
+          backgroundSize: `100% ${row}px`,
+          marginInline: "-1.5rem",
+          paddingInline: "1.5rem",
+        }}
+      >
+        {items.map((item) => {
+          const open = selected === item.id;
+          const s = item.spineWidth;
+          const flatLeft = s / 2 + tx - pulledW / 2;
+          const flatTop = -(pulledH - height) / 2;
+          return (
+            <li
+              key={item.id}
+              data-shelf-item={item.id}
+              className="relative shrink-0"
               style={{
-                left: "50%",
                 width: s,
                 height,
-                marginLeft: -s / 2,
-                opacity: open && settled ? 0 : 1,
-                transform: open
-                  ? `translateX(${tx}px) translateZ(${-s / 2 + PULL_Z}px) rotateY(-90deg)`
-                  : `translateX(0px) translateZ(${-coverW / 2 + (lifted === item.id ? 45 : 0)}px) rotateY(0deg)`,
+                zIndex: open ? 11 : raised.includes(item.id) ? 10 : undefined,
+                perspective: PERSPECTIVE,
+                perspectiveOrigin: `${s / 2 + (open ? tx : 0)}px 50%`,
               }}
             >
-              <button
-                type="button"
-                data-shelf-spine={item.id}
-                aria-label={item.label}
-                aria-expanded={open}
-                tabIndex={open ? -1 : 0}
-                onPointerEnter={() => setLifted(item.id)}
-                onPointerLeave={() => setLifted(undefined)}
-                onFocus={() => setLifted(item.id)}
-                onBlur={() => setLifted(undefined)}
-                onClick={() => pull(item.id)}
-                className="absolute inset-0 [backface-visibility:hidden] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
-                style={{ transform: `translateZ(${coverW / 2}px)` }}
-              >
-                <Spine data={item.spine} />
-              </button>
-              {/* Seen only while turning; the flat cover below takes over when it settles. */}
+              {/* The volume: a box s wide and coverW deep, front face kept at the same depth. */}
               <div
-                aria-hidden
-                inert
-                className="absolute top-0 overflow-hidden [backface-visibility:hidden]"
+                className={cn(
+                  "absolute top-0 [transform-style:preserve-3d]",
+                  TURN,
+                )}
                 style={{
-                  width: coverW,
+                  left: "50%",
+                  width: s,
                   height,
-                  left: (s - coverW) / 2,
-                  transform: `rotateY(90deg) translateZ(${s / 2}px)`,
+                  marginLeft: -s / 2,
+                  opacity: open && settled ? 0 : 1,
+                  transform: open
+                    ? `translateX(${tx}px) translateZ(${-s / 2 + PULL_Z}px) rotateY(-90deg)`
+                    : `translateX(0px) translateZ(${-coverW / 2 + (lifted === item.id ? 45 : 0)}px) rotateY(0deg)`,
                 }}
               >
-                <Cover
-                  item={item}
-                  height={height}
-                  openLabel={openLabel}
-                  onOpen={() => {}}
-                />
-              </div>
-            </div>
-
-            {open && settled && (
-              <>
+                <button
+                  type="button"
+                  data-shelf-spine={item.id}
+                  aria-label={item.label}
+                  aria-expanded={open}
+                  tabIndex={!open && current === item.id ? 0 : -1}
+                  onPointerEnter={() => setLifted(item.id)}
+                  onPointerLeave={() => setLifted(undefined)}
+                  onFocus={() => setLifted(item.id)}
+                  onBlur={() => setLifted(undefined)}
+                  onClick={() => pull(item.id)}
+                  className="absolute inset-0 [backface-visibility:hidden] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+                  style={{ transform: `translateZ(${coverW / 2}px)` }}
+                >
+                  <Spine data={item.spine} />
+                </button>
+                {/* Seen only while turning; the flat cover below takes over when it settles. */}
                 <div
-                  data-shelf-flat={item.id}
-                  className="absolute overflow-hidden shadow-[0_18px_36px_-12px_rgb(0_0_0/0.5)]"
+                  aria-hidden
+                  inert
+                  className="absolute top-0 overflow-hidden [backface-visibility:hidden]"
                   style={{
-                    left: flatLeft,
-                    top: flatTop,
-                    width: pulledW,
-                    height: pulledH,
+                    width: coverW,
+                    height,
+                    left: (s - coverW) / 2,
+                    transform: `rotateY(90deg) translateZ(${s / 2}px)`,
                   }}
                 >
                   <Cover
                     item={item}
-                    height={pulledH}
+                    height={height}
                     openLabel={openLabel}
-                    onOpen={() => onOpen(item.id)}
+                    onOpen={() => {}}
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => putBack()}
-                  className="absolute inline-flex items-center gap-1.5 border border-foreground bg-background px-2 py-1 font-mono text-[0.65rem] uppercase tracking-widest shadow-md hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
-                  style={{
-                    top: flatTop - 34,
-                    right: s - (flatLeft + pulledW),
-                  }}
-                >
-                  <X className="size-3" aria-hidden />
-                  {closeLabel}
-                </button>
-              </>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+              </div>
+
+              <span
+                aria-hidden
+                className="pointer-events-none absolute -bottom-1 left-1/2 h-2 -translate-x-1/2 rounded-[50%] bg-black/35 blur-[3px]"
+                style={{ width: s * 1.2 }}
+              />
+              {open && settled && (
+                <>
+                  <div
+                    data-shelf-flat={item.id}
+                    className="absolute overflow-hidden shadow-[0_18px_36px_-12px_rgb(0_0_0/0.5)]"
+                    style={{
+                      left: flatLeft,
+                      top: flatTop,
+                      width: pulledW,
+                      height: pulledH,
+                    }}
+                  >
+                    <Cover
+                      item={item}
+                      height={pulledH}
+                      openLabel={openLabel}
+                      onOpen={() => onOpen(item.id)}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => putBack()}
+                    className="absolute inline-flex items-center gap-1.5 border border-foreground bg-background px-2 py-1 font-mono text-[0.65rem] uppercase tracking-widest shadow-md hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+                    style={{
+                      top: flatTop - 34,
+                      right: s - (flatLeft + pulledW),
+                    }}
+                  >
+                    <X className="size-3" aria-hidden />
+                    {closeLabel}
+                  </button>
+                  {item.details && (
+                    <div
+                      className="absolute animate-in fade-in slide-in-from-left-2 border-l-2 border-foreground pl-4 duration-300 motion-reduce:animate-none"
+                      style={{
+                        top: flatTop,
+                        width: DETAILS_W,
+                        ...(detailsSide === "right"
+                          ? { left: flatLeft + pulledW + DETAILS_GAP }
+                          : { right: s - flatLeft + DETAILS_GAP }),
+                      }}
+                    >
+                      {item.details}
+                    </div>
+                  )}
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
