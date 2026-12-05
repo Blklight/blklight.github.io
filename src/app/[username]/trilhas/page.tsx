@@ -119,7 +119,8 @@ function ShelfPage() {
   }));
 
   return (
-    <main className="px-4 py-10 md:px-8">
+    // pb-40: room under the shelf for a pulled volume, so opening one never grows the page.
+    <main className="px-4 pt-10 pb-40 md:px-8">
       <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
         <Link href={`/${author.username}`} className="hover:underline">
           @{author.username}

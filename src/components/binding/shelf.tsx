@@ -152,9 +152,12 @@ export function Shelf({
   const pull = (id: string) => {
     const ul = listRef.current;
     const li = ul?.querySelector<HTMLElement>(`[data-shelf-item="${id}"]`);
-    // It grows up from the board, so it may be as tall as the room between the board and the navbar.
-    const base = li?.getBoundingClientRect().bottom ?? window.innerHeight;
-    const scale = Math.max(1, Math.min(MAX_PULL, (base - ABOVE_ROOM) / height));
+    // It grows from the middle of its spine: as tall as the room to the navbar and to the window's bottom allows.
+    const rect = li?.getBoundingClientRect();
+    const middle = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+    const room =
+      2 * Math.min(middle - ABOVE_ROOM, window.innerHeight - middle - 16);
+    const scale = Math.max(1, Math.min(MAX_PULL, room / height));
     setPullScale(scale);
     const coverWPulled = coverW * scale;
     const span = coverWPulled + EAR_W * ((height * scale) / COVER_H);
@@ -250,7 +253,7 @@ export function Shelf({
 
   return (
     // The niche: a textured back panel with depth at the top; a board under each row.
-    // A pulled volume rises from its board past the niche's top, over the page.
+    // A pulled volume grows from the middle of its spine, past the niche's edges, over the page.
     <div className="background-texture relative rounded-xs bg-muted/50 shadow-[inset_0_16px_24px_-16px_rgb(0_0_0/0.35),inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)]">
       <ul
         ref={listRef}
@@ -271,7 +274,7 @@ export function Shelf({
           const open = selected === item.id;
           const s = item.spineWidth;
           const flatLeft = s / 2 + tx - pulledW / 2;
-          const flatTop = height - pulledH;
+          const flatTop = -(pulledH - height) / 2;
           return (
             <li
               key={item.id}
@@ -282,7 +285,7 @@ export function Shelf({
                 height,
                 zIndex: open ? 11 : raised.includes(item.id) ? 10 : undefined,
                 perspective: PERSPECTIVE,
-                perspectiveOrigin: `${s / 2 + (open ? tx : 0)}px 100%`,
+                perspectiveOrigin: `${s / 2 + (open ? tx : 0)}px 50%`,
               }}
             >
               {/* The volume: a box s wide and coverW deep, front face kept at the same depth. */}
