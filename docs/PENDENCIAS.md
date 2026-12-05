@@ -201,7 +201,7 @@ Falta:
   - todos os capítulos carregam ao abrir o livro, o que pesa em livros longos;
   - capítulo de uma página só é marcado lido assim que aparece;
   - a lombada do livro usa o papelão da trilha (`dossier-board`);
-  - a página do leitor tem a proporção da capa da estante (630×808); entrelinha 1,75 como no Oz; A−/A+ muda o tamanho da letra (0,9× a 1,75×, salvo em `book-text`) e repagina no mesmo trecho;
+  - a página do leitor tem a proporção da capa da estante (630×808); tipografia do Oz: Crimson Pro (carregada só no leitor), ~18px, entrelinha 1,78, recuo 1,78em, abertura de capítulo centrada; uma página por vez desliza para o lado como no Oz (a folha 3D fica para a dupla); a dupla salva não vale em tela estreita; A−/A+ muda o tamanho da letra (0,9× a 1,75×, salvo em `book-text`) e repagina no mesmo trecho;
   - capítulo sempre começa em página nova, mas na dupla pode cair à esquerda (livro impresso abre à direita);
   - capa só por URL, sem upload;
   - imagens maiores que a página encolhem; tabelas e blocos de código longos não foram testados;

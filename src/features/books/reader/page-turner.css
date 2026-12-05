@@ -136,7 +136,20 @@
   }
 }
 
-/* Book leading, after the Oz e-book (Crimson Pro 18/32): looser than the article page. */
+/* Book measure after the Oz e-book (Crimson Pro 18/32, 32px indent). */
 .bt-flow.doc-prose {
-  line-height: 1.75;
+  line-height: 1.78;
+}
+.bt-flow.doc-prose p {
+  text-indent: 1.78em;
+}
+.bt-flow.doc-prose p:first-child,
+.bt-flow.doc-prose
+  :is(header, h1, h2, h3, h4, hr, blockquote, ul, ol, pre, img, figure, div)
+  + p {
+  text-indent: 0;
+}
+
+.font-book {
+  font-family: var(--font-crimson), "Crimson Pro", ui-serif, Georgia, serif;
 }

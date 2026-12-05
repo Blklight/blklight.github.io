@@ -17,6 +17,7 @@ import { BookCover } from "@/components/binding/book-cover";
 import { getDocumentHtml } from "@/features/dossier/api";
 import { cn } from "@/lib/utils";
 import { type BookChapter, type BookFull, markChapterRead } from "../api";
+import { crimsonPro } from "./fonts";
 import { PageTurner } from "./page-turner";
 import {
   autoMode,
@@ -129,7 +130,10 @@ export function BookReader({
     setPref(readModePref());
     setTextScale(readTextScale());
   }, []);
-  const mode: PageMode = pref === "auto" ? autoMode(room) : pref;
+  // A spread chosen on a wide screen doesn't follow the reader to a phone.
+  const narrow = room.width > 0 && room.width < 640;
+  const mode: PageMode =
+    pref === "auto" || (pref === "spread" && narrow) ? autoMode(room) : pref;
   const box = pageBox(room, mode, textScale);
 
   useEffect(() => {
@@ -359,12 +363,17 @@ export function BookReader({
     "inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground";
 
   return (
-    <div className="flex h-[calc(100dvh-4.125rem)] flex-col bg-background">
+    <div
+      className={cn(
+        "flex h-[calc(100dvh-4.125rem)] flex-col bg-background",
+        crimsonPro.variable,
+      )}
+    >
       <header className="flex items-center gap-4 border-b border-foreground/15 px-4 py-2 md:px-8">
         <Link href={`/${book.author.username}/livros`} className={control}>
           {t("shelf")}
         </Link>
-        <h1 className="min-w-0 flex-1 truncate text-center font-serif text-lg max-sm:sr-only">
+        <h1 className="min-w-0 flex-1 truncate text-center font-book text-lg max-sm:sr-only">
           {book.title}
         </h1>
         <nav
@@ -404,7 +413,7 @@ export function BookReader({
           </span>
           <button
             type="button"
-            className={control}
+            className={cn(control, narrow && "hidden")}
             onClick={() => setMode(mode === "spread" ? "single" : "spread")}
           >
             {t(mode === "spread" ? "onePage" : "twoPages")}
@@ -510,7 +519,7 @@ function ChapterFlow({
   const t = useTranslations("book");
   return (
     <div
-      className="bt-flow doc-prose font-serif [&_figure]:break-inside-avoid [&_h1]:break-after-avoid [&_h2]:break-after-avoid [&_h3]:break-after-avoid [&_img]:max-h-[var(--text-h)] [&_img]:break-inside-avoid [&_img]:object-contain [&_pre]:break-inside-avoid [&_pre]:whitespace-pre-wrap"
+      className="bt-flow doc-prose font-book [&_figure]:break-inside-avoid [&_h1]:break-after-avoid [&_h2]:break-after-avoid [&_h3]:break-after-avoid [&_img]:max-h-[var(--text-h)] [&_img]:break-inside-avoid [&_img]:object-contain [&_pre]:break-inside-avoid [&_pre]:whitespace-pre-wrap"
       style={
         {
           width: box.textW,
@@ -523,13 +532,14 @@ function ChapterFlow({
         } as CSSProperties
       }
     >
-      <header className="mb-8 break-inside-avoid pt-[12%]">
-        <p className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
+      <header className="mb-[2em] break-inside-avoid pt-[10%] text-center">
+        <p className="text-center font-mono text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
           {t("chapter", { n })}
         </p>
-        <h2 className="mt-3 text-[1.9em] font-semibold leading-tight tracking-tight text-balance">
+        <h2 className="mt-2 text-[1.7em] font-bold leading-tight text-balance">
           {chapter.document.title}
         </h2>
+        <hr className="mx-auto mt-[0.9em] w-[5.5em] border-foreground/80" />
       </header>
       {chapter.introText && (
         <p className="italic text-muted-foreground">{chapter.introText}</p>
@@ -615,7 +625,7 @@ function TocPage({
       <p className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
         {t("contents")}
       </p>
-      <h2 className="mt-3 font-serif text-[1.7em] font-semibold leading-tight tracking-tight text-balance">
+      <h2 className="mt-3 font-book text-[1.7em] font-semibold leading-tight tracking-tight text-balance">
         {book.title}
       </h2>
       <p className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground">
@@ -627,7 +637,7 @@ function TocPage({
             <button
               type="button"
               onClick={() => onGo(starts[i])}
-              className="flex w-full items-baseline gap-3 border-b border-foreground/15 py-[0.45em] text-left font-serif hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+              className="flex w-full items-baseline gap-3 border-b border-foreground/15 py-[0.45em] text-left font-book hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
             >
               <span className="w-6 shrink-0 font-mono text-[0.65em] tabular-nums text-muted-foreground">
                 {String(i + 1).padStart(2, "0")}

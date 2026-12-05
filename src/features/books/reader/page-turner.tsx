@@ -19,6 +19,9 @@ const LEAF_DEPTH = 0.6;
 /** Only leaves this close to the open one render their pages. */
 const RENDER_WINDOW = 2;
 const EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
+/** A page at a time slides like the Oz e-book: quick, easing out. */
+const SLIDE_MS = 450;
+const SLIDE_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 interface Drag {
   leaf: number;
@@ -38,9 +41,168 @@ const clamp = (n: number, min: number, max: number) =>
  * the right half to go on and the left to go back, or drag a page past 30%.
  * On a spread the closed book sits centred, as does the back once the last
  * page is read. With reduced motion nothing animates and dragging is off.
- * Ported from the owner's openzine-next magazine.
+ * Ported from the owner's openzine-next magazine. A page at a time, pages
+ * slide sideways instead (a single leaf flipping shows its blank back).
  */
-export function PageTurner({
+export function PageTurner(props: {
+  mode: PageMode;
+  count: number;
+  turn: number;
+  onTurn: (turn: number) => void;
+  pageW: number;
+  pageH: number;
+  renderPage: (page: number) => ReactNode;
+  isCover?: (page: number) => boolean;
+}) {
+  return props.mode === "single" ? (
+    <PageSlider {...props} />
+  ) : (
+    <LeafBook {...props} />
+  );
+}
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  return reduced;
+}
+
+const fromControl = (target: EventTarget) =>
+  !!(target as HTMLElement).closest?.("a,button,input,textarea,select");
+
+function PageSlider({
+  count,
+  turn,
+  onTurn,
+  pageW,
+  pageH,
+  renderPage,
+  isCover,
+}: {
+  count: number;
+  turn: number;
+  onTurn: (turn: number) => void;
+  pageW: number;
+  pageH: number;
+  renderPage: (page: number) => ReactNode;
+  isCover?: (page: number) => boolean;
+}) {
+  const reduced = useReducedMotion();
+  const [dx, setDx] = useState<number | null>(null);
+  const start = useRef<{ x: number; active: boolean } | null>(null);
+  const dragged = useRef(false);
+  /** Animate only one page at a time; a jump (contents, cover) cuts. */
+  const [sliding, setSliding] = useState(false);
+  const shown = useRef(turn);
+  const step = turn - shown.current;
+
+  useLayoutEffect(() => {
+    const before = shown.current;
+    shown.current = turn;
+    if (Math.abs(turn - before) !== 1 || reduced) return;
+    setSliding(true);
+    const timer = setTimeout(() => setSliding(false), SLIDE_MS);
+    return () => clearTimeout(timer);
+  }, [turn, reduced]);
+
+  const animate = !reduced && dx === null && (sliding || Math.abs(step) === 1);
+  // Neighbours wait just off screen: half the viewport past the page's centre.
+  const stride = `(50vw + ${pageW / 2}px)`;
+
+  const onClick = (e: MouseEvent<HTMLDivElement>) => {
+    if (dragged.current) {
+      dragged.current = false;
+      return;
+    }
+    if (fromControl(e.target)) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const next = turn + (e.clientX - rect.left >= rect.width / 2 ? 1 : -1);
+    if (next >= 0 && next < count) onTurn(next);
+  };
+
+  const startDrag = (e: PointerEvent<HTMLDivElement>) => {
+    if (reduced || fromControl(e.target)) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    dragged.current = false;
+    start.current = { x: e.clientX, active: false };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+
+  const moveDrag = (e: PointerEvent<HTMLDivElement>) => {
+    const s = start.current;
+    if (!s) return;
+    let d = e.clientX - s.x;
+    if (!s.active && Math.abs(d) <= 6) return;
+    s.active = true;
+    dragged.current = true;
+    // Past the first or last page the page resists.
+    if ((d > 0 && turn <= 0) || (d < 0 && turn >= count - 1)) d *= 0.25;
+    setDx(d);
+  };
+
+  const endDrag = (e: PointerEvent<HTMLDivElement>) => {
+    const s = start.current;
+    start.current = null;
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId))
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    if (!s?.active || dx === null) return;
+    setDx(null);
+    const next = turn + (dx < 0 ? 1 : -1);
+    if (Math.abs(dx) >= pageW * 0.3 && next >= 0 && next < count) onTurn(next);
+    else {
+      setSliding(true);
+      setTimeout(() => setSliding(false), SLIDE_MS);
+    }
+  };
+
+  const near = [turn - 1, turn, turn + 1].filter((p) => p >= 0 && p < count);
+  return (
+    <div className="relative" style={{ width: pageW, height: pageH }}>
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: the reader turns pages from the keyboard on window; clicks are a pointer shortcut */}
+      <div
+        className="bt-book bt-slider"
+        data-dragging={dx !== null ? "true" : undefined}
+        onClick={onClick}
+        onPointerDown={startDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
+        {near.map((page) => {
+          const here = page === turn;
+          return (
+            <div
+              key={page}
+              className="bt-face"
+              data-current={here ? "true" : undefined}
+              data-cover={isCover?.(page) ? "true" : undefined}
+              aria-hidden={here ? undefined : true}
+              inert={!here}
+              style={{
+                transform: `translateX(calc(${page - turn} * ${stride} + ${dx ?? 0}px))`,
+                transition: animate
+                  ? `transform ${SLIDE_MS}ms ${SLIDE_EASE}`
+                  : "none",
+              }}
+            >
+              <div className="bt-surface background-texture">
+                {renderPage(page)}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function LeafBook({
   mode,
   count,
   turn,
@@ -64,20 +226,12 @@ export function PageTurner({
   const [drag, setDrag] = useState<Drag | null>(null);
   const dragRef = useRef<Drag | null>(null);
   const dragged = useRef(false);
-  const [reduced, setReduced] = useState(false);
+  const reduced = useReducedMotion();
   /** The leaf turning now and until when; it rides above the others. */
   const [turning, setTurning] = useState<number | null>(null);
   const shown = useRef({ turn, mode });
   const step = shown.current.mode === mode ? turn - shown.current.turn : 0;
   const animate = !reduced && Math.abs(step) === 1;
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduced(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
 
   useLayoutEffect(() => {
     const before = shown.current;
@@ -128,9 +282,6 @@ export function PageTurner({
         ? leaf === turn
         : leaf === turn - 1
       : side === "front" && leaf === turn;
-
-  const fromControl = (target: EventTarget) =>
-    !!(target as HTMLElement).closest?.("a,button,input,textarea,select");
 
   const onClick = (e: MouseEvent<HTMLDivElement>) => {
     if (dragged.current) {

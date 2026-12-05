@@ -47,7 +47,7 @@ export function pageBox(room: Room, mode: PageMode, textScale = 1): PageBox {
       : PAGE_RATIO;
   const pageH = Math.floor(Math.min(availH, availW / (across * ratio)));
   const pageW = Math.floor(pageH * ratio);
-  const padX = Math.round(Math.max(20, pageW * 0.1));
+  const padX = Math.round(Math.max(20, pageW * 0.085));
   const padTop = Math.round(Math.max(28, pageH * 0.08));
   const padBottom = Math.round(Math.max(28, pageH * 0.08));
   return {
@@ -60,7 +60,7 @@ export function pageBox(room: Room, mode: PageMode, textScale = 1): PageBox {
     padTop,
     padBottom,
     fontSize:
-      Math.round(Math.min(21, Math.max(15, pageW / 24)) * textScale * 10) / 10,
+      Math.round(Math.min(20, Math.max(17, pageW / 30)) * textScale * 10) / 10,
   };
 }
 

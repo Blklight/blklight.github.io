@@ -17,6 +17,9 @@ const markChapterRead = vi.fn(() => Promise.resolve());
 vi.mock("@/features/books/api", () => ({
   markChapterRead: (...args: unknown[]) => markChapterRead(...(args as [])),
 }));
+vi.mock("next/font/google", () => ({
+  Crimson_Pro: () => ({ variable: "font-crimson" }),
+}));
 vi.mock("@/features/dossier/api", () => ({
   getDocumentHtml: (_: string, slug: string) =>
     Promise.resolve(`<p>Texto de ${slug}</p>`),
