@@ -147,9 +147,55 @@ Falta:
 
 ## Leitura e Dossiê
 
-### Dossiê e anotações → plataforma
+### Retomar aqui (2026-12-05)
 
-Plano em `docs/DOSSIE-PLANO.md` (2026-12-01): trilha sobre `books`, tabela nova `annotations`, notas só privadas, localStorage descartado. Primeira fase: anatomia em `/lab/dossie/anatomia`. Levantamento original em `docs/DOSSIE-PLATAFORMA.md` (persistência de notas e progresso na API, rotas reais, anotações fora do dossiê, pendências de interface).
+**PRs abertos.** A ordem de merge é: front #41 (`feat/spine`) → front #42 (`feat/shelf`, empilhado; trocar a base para `main` antes do merge) → API #13 (`feat/shelf`).
+
+**Dossiê, estética (com o dono).** A anatomia está em `/lab/dossie/anatomia`. Já registrado em `docs/DOSSIE-PLANO.md`: orelhas, abas, capa, lombada impressa, vinco da pasta e timing do vinco (250 ms ao abrir, 150 ms ao fechar).
+
+**Estante (`src/components/binding/shelf.tsx`, `/[username]/trilhas`).**
+- Feito:
+  - o volume puxado cresce a partir do meio da lombada (até 1,5×, limitado pela navbar e pelo fim da janela);
+  - a página não rola ao abrir;
+  - a orelha da capa aparece no volume;
+  - o painel de detalhes tem fundo.
+- Em aberto:
+  - celular;
+  - fileiras por categoria;
+  - variação dos volumes;
+  - meio do giro não conferido quadro a quadro;
+  - temas escuro e livro não conferidos;
+  - a página carrega 26px mais alta que uma janela de 900px por causa do espaço reservado (`pb-40`);
+  - a rota estática `trilhas` esconde um documento com esse slug.
+
+**Trilhas, em aberto.**
+- Editor e leitura:
+  - não há botão de apagar trilha (a API tem `DELETE`);
+  - o seletor de documentos lista só 50;
+  - textos fixos em português em `study-dossier.tsx` e nos componentes de notas ("Soltas", "fundo da pasta", "Bolso de anotações", "Quadro", "Doc.");
+  - `PageHeader`, `Panel` e `PRIMARY` ainda vêm de `features/invoices`.
+- Notas:
+  - a janela de 500 ms do debounce pode perder a última edição se a aba fechar;
+  - não há limite de notas por usuário.
+- Sessão: sessão vencida manda para `/` no app inteiro, inclusive em páginas públicas (estante, trilha). Afeta leitores reais.
+
+**Livros (`books`), próxima frente.** Desde 2026-12-04 trilha e livro são separados: as trilhas têm tabelas e rotas próprias (`/api/v1/trails`), e `books` ficou só para livro.
+- API (`blklight-api/src/features/books/`), pronta mas sem uso:
+  - tabelas `books`, `book_chapters`, `book_category`, `book_tags`, `book_progress` e `book_chapter_progress`;
+  - rotas `GET /` (feed), `GET /:id`, `GET /:username/:slug` (leitura com sessão opcional), `GET /me`, CRUD, `PATCH /:id/publish`, capítulos (criar, editar, remover, `reorder`), `PATCH /:id/progress/:chapterId` e `PATCH /:id/toc`;
+  - correções já feitas: slug com sufixo `-1` corrigido, edição após publicar, posições renumeradas.
+- Front: nada. Só tipos gerados (`api.generated.ts`, `api.types.ts`) e textos soltos.
+- Base pronta para reaproveitar:
+  - `<Spine>` com `spineWidth("book", n)` (52–110px, mais grossa que a trilha);
+  - a estante (`Shelf` recebe `ShelfItem[]`; um livro é só outro `spine` e outra `cover`);
+  - o editor no formato do Sumário (`features/dossier/editor/`), como modelo.
+- A decidir na próxima sessão:
+  - o formato de leitura do livro: contínua, capítulos em sequência, sem abas, quadro nem progresso por folha (ver "Livro × dossiê" no plano);
+  - a capa do livro;
+  - se notas valem em livro (`annotations` hoje tem `trailId` e `documentId`);
+  - se livros e trilhas dividem a mesma estante ou se cada tipo tem a sua.
+
+Histórico do plano: `docs/DOSSIE-PLANO.md` (fases 0–5 e itens 1–4 feitos). Levantamento original: `docs/DOSSIE-PLATAFORMA.md`.
 
 ### Fase de Leitura (aberta desde 16/11)
 
