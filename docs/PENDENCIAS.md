@@ -179,21 +179,28 @@ Falta:
   - não há limite de notas por usuário.
 - Sessão: sessão vencida manda para `/` no app inteiro, inclusive em páginas públicas (estante, trilha). Afeta leitores reais.
 
-**Livros (`books`), próxima frente.** Desde 2026-12-04 trilha e livro são separados: as trilhas têm tabelas e rotas próprias (`/api/v1/trails`), e `books` ficou só para livro.
-- API (`blklight-api/src/features/books/`), pronta mas sem uso:
-  - tabelas `books`, `book_chapters`, `book_category`, `book_tags`, `book_progress` e `book_chapter_progress`;
-  - rotas `GET /` (feed), `GET /:id`, `GET /:username/:slug` (leitura com sessão opcional), `GET /me`, CRUD, `PATCH /:id/publish`, capítulos (criar, editar, remover, `reorder`), `PATCH /:id/progress/:chapterId` e `PATCH /:id/toc`;
-  - correções já feitas: slug com sufixo `-1` corrigido, edição após publicar, posições renumeradas.
-- Front: nada. Só tipos gerados (`api.generated.ts`, `api.types.ts`) e textos soltos.
-- Base pronta para reaproveitar:
-  - `<Spine>` com `spineWidth("book", n)` (52–110px, mais grossa que a trilha);
-  - a estante (`Shelf` recebe `ShelfItem[]`; um livro é só outro `spine` e outra `cover`);
-  - o editor no formato do Sumário (`features/dossier/editor/`), como modelo.
-- A decidir na próxima sessão:
-  - o formato de leitura do livro: contínua, capítulos em sequência, sem abas, quadro nem progresso por folha (ver "Livro × dossiê" no plano);
-  - a capa do livro;
-  - se notas valem em livro (`annotations` hoje tem `trailId` e `documentId`);
-  - se livros e trilhas dividem a mesma estante ou se cada tipo tem a sua.
+**Livros (`books`), v1 feita em 2026-12-05 (branches `feat/books` no front e na API).**
+- Decisões do dono:
+  - leitura em páginas que se refluem no espaço da tela (o charme do livro);
+  - capa com imagem e título; sem imagem, capa tipográfica;
+  - sem notas na v1;
+  - estante própria, separada da de trilhas.
+- API: `GET /api/v1/books?author=` (estante, sessão opcional, progresso do leitor).
+- Front:
+  - `src/features/books/api.ts` (só ele fala com `/books`);
+  - editor em `/editar/livro/[id]` e "Livros" em `/escrever`;
+  - estante em `/[username]/livros`, com `BookCover` no `Shelf`; link no perfil;
+  - leitor em `/[username]/livros/[slug]` (`features/books/reader/`): colunas CSS do tamanho da janela, uma coluna no celular e página dupla a partir de 1100px; setas, `PageUp/PageDown`, espaço, botões nas bordas e swipe; o redimensionamento mantém o trecho; o lugar fica em localStorage; chegar à última página marca o capítulo lido; sumário em gaveta.
+- Em aberto:
+  - a virada é um deslize de 500 ms; o "charme" da virada (curva, sombra, dobra) fica com o dono;
+  - capítulo de uma página só é marcado lido ao abrir;
+  - a lombada do livro usa o papelão da trilha (`dossier-board`);
+  - a capa usa a proporção da pasta (630×808), não a de um livro;
+  - capa só por URL, sem upload;
+  - imagens maiores que a página encolhem; tabelas e blocos de código longos não foram testados;
+  - o seletor de documentos do editor lista só 50;
+  - o feed público de livros (`GET /books` sem `author`) ainda exige login;
+  - a rota estática `livros` esconde um documento com esse slug, como `trilhas`.
 
 Histórico do plano: `docs/DOSSIE-PLANO.md` (fases 0–5 e itens 1–4 feitos). Levantamento original: `docs/DOSSIE-PLATAFORMA.md`.
 
