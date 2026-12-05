@@ -9,6 +9,8 @@ import {
   useState,
 } from "react";
 import { DossierCover } from "@/components/dossier/dossier-cover";
+import { Ear } from "@/components/dossier/dossier-tabs";
+import { BOARD_EAR_SLOTS, EAR_W } from "@/components/dossier/geometry";
 import "@/components/dossier/dossier.css";
 import type { DossierCoverData } from "@/features/dossier/types";
 import { cn } from "@/lib/utils";
@@ -30,11 +32,11 @@ export interface ShelfItem {
 /** Real cover size (the folder's board on a 1440×900 screen), scaled to the shelf height. */
 const COVER_W = 630;
 const COVER_H = 808;
-/** How much bigger the pulled volume shows: it comes toward the reader. */
-const PULL = 1.35;
+/** How much bigger the pulled volume shows at most (it comes toward the reader); never taller than the window allows. */
+const MAX_PULL = 1.5;
+/** Window height kept free around the pulled cover (navbar, its button, margin). */
+const WINDOW_ROOM = 150;
 const PERSPECTIVE = 1400;
-/** Depth that makes the pulled cover PULL times bigger under the perspective. */
-const PULL_Z = PERSPECTIVE * (1 - 1 / PULL);
 /** Room above each row (for a pulled volume and its button) and the board under it. */
 const HEADROOM = 120;
 const BOARD = 12;
@@ -60,7 +62,7 @@ function Cover({
 }) {
   return (
     <div
-      className="origin-top-left"
+      className="relative origin-top-left"
       style={{
         width: COVER_W,
         height: COVER_H,
@@ -73,6 +75,17 @@ function Cover({
         openLabel={openLabel}
         onOpen={onOpen}
       />
+      {/* The cover's ear, as on the folder; decorative here ("Abrir trilha" is the action). */}
+      <div aria-hidden inert>
+        <Ear
+          slot={0}
+          total={BOARD_EAR_SLOTS}
+          active
+          label={null}
+          onClick={onOpen}
+          className="dossier-ear-outside"
+        />
+      </div>
     </div>
   );
 }
@@ -110,14 +123,18 @@ export function Shelf({
   const [lifted, setLifted] = useState<string>();
   /** Shift of the pulled cover from its spine, so it stays inside the shelf. */
   const [tx, setTx] = useState(0);
+  /** Scale of the pulled volume, fitted to the window when it was pulled. */
+  const [pullScale, setPullScale] = useState(MAX_PULL);
   /** Which side of the pulled cover the details go. */
   const [detailsSide, setDetailsSide] = useState<"right" | "left">("right");
   /** The shelf's single Tab stop (roving tabindex); arrows move it. */
   const [current, setCurrent] = useState(items[0]?.id);
   const listRef = useRef<HTMLUListElement>(null);
   const coverW = COVER_W * (height / COVER_H);
-  const pulledW = coverW * PULL;
-  const pulledH = height * PULL;
+  const pulledW = coverW * pullScale;
+  const pulledH = height * pullScale;
+  /** The cover's ear sticks out on the right at the pulled scale. */
+  const earW = EAR_W * (pulledH / COVER_H);
   const row = HEADROOM + height + BOARD;
 
   const putBack = (focusSpine = true) => {
@@ -135,15 +152,22 @@ export function Shelf({
   const pull = (id: string) => {
     const ul = listRef.current;
     const li = ul?.querySelector<HTMLElement>(`[data-shelf-item="${id}"]`);
+    const scale = Math.max(
+      1,
+      Math.min(MAX_PULL, (window.innerHeight - WINDOW_ROOM) / height),
+    );
+    setPullScale(scale);
+    const coverWPulled = coverW * scale;
+    const span = coverWPulled + EAR_W * ((height * scale) / COVER_H);
     if (ul && li) {
       const center = li.offsetLeft + li.offsetWidth / 2;
       const left = Math.min(
-        Math.max(center - pulledW / 2, SIDE),
-        Math.max(SIDE, ul.clientWidth - SIDE - pulledW),
+        Math.max(center - coverWPulled / 2, SIDE),
+        Math.max(SIDE, ul.clientWidth - SIDE - span),
       );
-      setTx(left + pulledW / 2 - center);
+      setTx(left + coverWPulled / 2 - center);
       setDetailsSide(
-        left + pulledW + DETAILS_GAP + DETAILS_W <= ul.clientWidth - SIDE
+        left + span + DETAILS_GAP + DETAILS_W <= ul.clientWidth - SIDE
           ? "right"
           : "left",
       );
@@ -178,11 +202,20 @@ export function Shelf({
     return () => clearTimeout(timer);
   }, [selected]);
 
+  // Turned: focus the cover's action and bring the cover to the middle of the window.
   useEffect(() => {
     if (!settled || !selected) return;
-    listRef.current
-      ?.querySelector<HTMLElement>(`[data-shelf-flat="${selected}"] button`)
-      ?.focus();
+    const flat = listRef.current?.querySelector<HTMLElement>(
+      `[data-shelf-flat="${selected}"]`,
+    );
+    flat?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    flat?.scrollIntoView({
+      block: "center",
+      behavior: reduce ? "auto" : "smooth",
+    });
   }, [settled, selected]);
 
   useEffect(() => {
@@ -226,7 +259,11 @@ export function Shelf({
 
   return (
     // The niche: a textured back panel with depth at the top; a board under each row.
-    <div className="background-texture relative rounded-xs bg-muted/50 shadow-[inset_0_16px_24px_-16px_rgb(0_0_0/0.35),inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)]">
+    // While a volume is pulled, room below lets the page scroll it to the middle of the window.
+    <div
+      className="background-texture relative rounded-xs bg-muted/50 shadow-[inset_0_16px_24px_-16px_rgb(0_0_0/0.35),inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)]"
+      style={{ marginBottom: selected ? (pulledH - height) / 2 + 96 : 0 }}
+    >
       <ul
         ref={listRef}
         onKeyDown={onKeyDown}
@@ -273,7 +310,7 @@ export function Shelf({
                   marginLeft: -s / 2,
                   opacity: open && settled ? 0 : 1,
                   transform: open
-                    ? `translateX(${tx}px) translateZ(${-s / 2 + PULL_Z}px) rotateY(-90deg)`
+                    ? `translateX(${tx}px) translateZ(${-s / 2 + PERSPECTIVE * (1 - 1 / pullScale)}px) rotateY(-90deg)`
                     : `translateX(0px) translateZ(${-coverW / 2 + (lifted === item.id ? 45 : 0)}px) rotateY(0deg)`,
                 }}
               >
@@ -297,7 +334,7 @@ export function Shelf({
                 <div
                   aria-hidden
                   inert
-                  className="absolute top-0 overflow-hidden [backface-visibility:hidden]"
+                  className="absolute top-0 [backface-visibility:hidden]"
                   style={{
                     width: coverW,
                     height,
@@ -323,7 +360,7 @@ export function Shelf({
                 <>
                   <div
                     data-shelf-flat={item.id}
-                    className="absolute overflow-hidden shadow-[0_18px_36px_-12px_rgb(0_0_0/0.5)]"
+                    className="absolute shadow-[0_18px_36px_-12px_rgb(0_0_0/0.5)]"
                     style={{
                       left: flatLeft,
                       top: flatTop,
@@ -357,7 +394,7 @@ export function Shelf({
                         top: flatTop,
                         width: DETAILS_W,
                         ...(detailsSide === "right"
-                          ? { left: flatLeft + pulledW + DETAILS_GAP }
+                          ? { left: flatLeft + pulledW + earW + DETAILS_GAP }
                           : { right: s - flatLeft + DETAILS_GAP }),
                       }}
                     >
