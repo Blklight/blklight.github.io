@@ -31,12 +31,12 @@ export interface ShelfItem {
 const COVER_W = 630;
 const COVER_H = 808;
 /** How much bigger the pulled volume shows: it comes toward the reader. */
-const PULL = 1.12;
+const PULL = 1.35;
 const PERSPECTIVE = 1400;
 /** Depth that makes the pulled cover PULL times bigger under the perspective. */
 const PULL_Z = PERSPECTIVE * (1 - 1 / PULL);
 /** Room above each row (for a pulled volume and its button) and the board under it. */
-const HEADROOM = 72;
+const HEADROOM = 120;
 const BOARD = 12;
 const TURN_MS = 700;
 /** Width of the details panel beside the pulled cover, and its gap. */
