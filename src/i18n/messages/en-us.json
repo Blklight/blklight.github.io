@@ -59,7 +59,8 @@
     "private": "Private profile",
     "privateText": "This profile is private. Bio and documents are only visible to followers they approve.",
     "noDocs": "No published documents.",
-    "shelf": "Shelf of trails →"
+    "shelf": "Shelf of trails →",
+    "bookShelf": "Shelf of books →"
   },
   "commandBar": {
     "label": "Search or go to",
@@ -1598,5 +1599,20 @@
     "noDocuments": "All your published documents are already in the book.",
     "add": "Add",
     "addDocument": "Add {title}"
+  },
+  "bookShelf": {
+    "title": "{name}'s books",
+    "lead": "Click a spine to see the cover; on the cover, open the book. Arrow keys walk the shelf.",
+    "empty": "No published books yet.",
+    "loading": "Opening the shelf…",
+    "notFound": "Shelf not found.",
+    "back": "Back",
+    "open": "Open book →",
+    "spineLabel": "Book",
+    "spine": "{title} · {count, plural, one {# chapter} other {# chapters}}",
+    "chapters": "{count, plural, one {# chapter} other {# chapters}}",
+    "close": "Back",
+    "read": "{read}/{total} chapters read",
+    "continue": "Continue where you left off →"
   }
 }

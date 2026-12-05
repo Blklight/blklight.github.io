@@ -14,13 +14,15 @@ import { BOARD_EAR_SLOTS, EAR_W } from "@/components/dossier/geometry";
 import "@/components/dossier/dossier.css";
 import type { DossierCoverData } from "@/features/dossier/types";
 import { cn } from "@/lib/utils";
+import { BookCover, type BookCoverData } from "./book-cover";
 import { Spine, type SpineData } from "./spine";
 
 export interface ShelfItem {
   id: string;
   spine: SpineData;
   spineWidth: number;
-  cover: DossierCoverData;
+  /** A trail's folder cover, or a book's cover. */
+  cover: DossierCoverData | BookCoverData;
   /** Documents (or chapters): the cover's count. */
   count: number;
   /** Accessible name of the spine button, e.g. "TRL-001 · Desenho do zero · 7 documentos". */
@@ -69,23 +71,29 @@ function Cover({
         transform: `scale(${height / COVER_H})`,
       }}
     >
-      <DossierCover
-        cover={item.cover}
-        readFlags={Array.from({ length: item.count }, () => false)}
-        openLabel={openLabel}
-        onOpen={onOpen}
-      />
-      {/* The cover's ear, as on the folder; decorative here ("Abrir trilha" is the action). */}
-      <div aria-hidden inert>
-        <Ear
-          slot={0}
-          total={BOARD_EAR_SLOTS}
-          active
-          label={null}
-          onClick={onOpen}
-          className="dossier-ear-outside"
-        />
-      </div>
+      {"code" in item.cover ? (
+        <>
+          <DossierCover
+            cover={item.cover}
+            readFlags={Array.from({ length: item.count }, () => false)}
+            openLabel={openLabel}
+            onOpen={onOpen}
+          />
+          {/* The cover's ear, as on the folder; decorative here ("Abrir trilha" is the action). */}
+          <div aria-hidden inert>
+            <Ear
+              slot={0}
+              total={BOARD_EAR_SLOTS}
+              active
+              label={null}
+              onClick={onOpen}
+              className="dossier-ear-outside"
+            />
+          </div>
+        </>
+      ) : (
+        <BookCover cover={item.cover} openLabel={openLabel} onOpen={onOpen} />
+      )}
     </div>
   );
 }

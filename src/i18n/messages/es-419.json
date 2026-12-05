@@ -59,7 +59,8 @@
     "private": "Perfil privado",
     "privateText": "Este perfil es privado. La bio y los documentos solo son visibles para quien apruebe como seguidor.",
     "noDocs": "Ningún documento publicado.",
-    "shelf": "Estante de rutas →"
+    "shelf": "Estante de rutas →",
+    "bookShelf": "Estante de libros →"
   },
   "commandBar": {
     "label": "Buscar o ir a",
@@ -1598,5 +1599,20 @@
     "noDocuments": "Todos tus documentos publicados ya están en el libro.",
     "add": "Agregar",
     "addDocument": "Agregar {title}"
+  },
+  "bookShelf": {
+    "title": "Libros de {name}",
+    "lead": "Haz clic en un lomo para ver la portada; en la portada, abre el libro. Las flechas del teclado recorren el estante.",
+    "empty": "Aún no hay libros publicados.",
+    "loading": "Abriendo el estante…",
+    "notFound": "Estante no encontrado.",
+    "back": "Volver",
+    "open": "Abrir libro →",
+    "spineLabel": "Libro",
+    "spine": "{title} · {count, plural, one {# capítulo} other {# capítulos}}",
+    "chapters": "{count, plural, one {# capítulo} other {# capítulos}}",
+    "close": "Volver",
+    "read": "{read}/{total} capítulos leídos",
+    "continue": "Seguir donde lo dejaste →"
   }
 }
