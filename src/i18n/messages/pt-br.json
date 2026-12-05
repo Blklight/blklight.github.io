@@ -1531,6 +1531,6 @@
     "open": "Abrir trilha →",
     "spineLabel": "Trilha",
     "spine": "{code} · {title} · {count, plural, one {# documento} other {# documentos}}",
-    "close": "Voltar à lombada"
+    "close": "Voltar"
   }
 }

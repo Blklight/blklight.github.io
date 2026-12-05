@@ -22,6 +22,8 @@ export interface ShelfItem {
 /** Real cover size (the folder's board on a 1440×900 screen), scaled to the shelf height. */
 const COVER_W = 630;
 const COVER_H = 808;
+/** Width kept free beside the pulled cover for its close button. */
+const CLOSE_ROOM = 110;
 const TURN =
   "transition-[transform,box-shadow] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none";
 
@@ -46,8 +48,13 @@ export function Shelf({
   onOpen: (id: string) => void;
 }) {
   const [selected, setSelected] = useState<string>();
-  /** Spine under the pointer or keyboard focus: it lifts a little off the shelf. */
+  /** Spine under the pointer or keyboard focus: pulled a little toward the reader. */
   const [lifted, setLifted] = useState<string>();
+  /** Where the pulled volume's cover lands: shift from its spine, and which side gets the close button. */
+  const [place, setPlace] = useState<{ tx: number; side: "right" | "left" }>({
+    tx: 0,
+    side: "right",
+  });
   const listRef = useRef<HTMLUListElement>(null);
   const scale = height / COVER_H;
   const coverW = COVER_W * scale;
@@ -71,6 +78,30 @@ export function Shelf({
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
   }, [selected]);
+
+  /** Centered on its spine, kept inside the shelf; the others don't move. */
+  const pull = (id: string) => {
+    const ul = listRef.current;
+    const li = ul?.querySelector<HTMLElement>(`[data-shelf-item="${id}"]`);
+    if (ul && li) {
+      const room = Math.max(ul.scrollWidth, ul.clientWidth);
+      const center = li.offsetLeft + li.offsetWidth / 2;
+      const left = Math.min(
+        Math.max(center - coverW / 2, 0),
+        Math.max(0, room - coverW),
+      );
+      setPlace({
+        tx: left + coverW / 2 - center,
+        side: left + coverW + CLOSE_ROOM <= room ? "right" : "left",
+      });
+    }
+    setSelected(id);
+    requestAnimationFrame(() =>
+      ul
+        ?.querySelector<HTMLElement>(`[data-shelf-cover="${id}"] button`)
+        ?.focus(),
+    );
+  };
 
   const focusables = () =>
     Array.from(
@@ -102,7 +133,7 @@ export function Shelf({
       <ul
         ref={listRef}
         onKeyDown={onKeyDown}
-        className="flex items-end gap-1.5 overflow-x-auto px-2 pt-10"
+        className="relative flex items-end gap-3 overflow-x-auto px-2 pt-10 pb-1"
         style={{ minHeight: height + 40 }}
       >
         {items.map((item) => {
@@ -111,12 +142,9 @@ export function Shelf({
           return (
             <li
               key={item.id}
-              className="relative shrink-0 transition-[width] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] [perspective:1400px] motion-reduce:transition-none"
-              style={{
-                width: open ? coverW : s,
-                height,
-                zIndex: open ? 10 : undefined,
-              }}
+              data-shelf-item={item.id}
+              className="relative shrink-0 [perspective:1400px]"
+              style={{ width: s, height, zIndex: open ? 10 : undefined }}
             >
               {/* The volume: a box s wide and coverW deep, front face kept at the same depth. */}
               <div
@@ -130,8 +158,8 @@ export function Shelf({
                   height,
                   marginLeft: -s / 2,
                   transform: open
-                    ? `translateY(-24px) translateZ(${-s / 2 + 60}px) rotateY(-90deg)`
-                    : `translateY(${lifted === item.id ? -10 : 0}px) translateZ(${-coverW / 2}px) rotateY(0deg)`,
+                    ? `translateX(${place.tx}px) translateZ(${-s / 2 + 80}px) rotateY(-90deg)`
+                    : `translateX(0px) translateZ(${-coverW / 2 + (lifted === item.id ? 45 : 0)}px) rotateY(0deg)`,
                 }}
               >
                 <button
@@ -144,16 +172,7 @@ export function Shelf({
                   onPointerLeave={() => setLifted(undefined)}
                   onFocus={() => setLifted(item.id)}
                   onBlur={() => setLifted(undefined)}
-                  onClick={() => {
-                    setSelected(item.id);
-                    requestAnimationFrame(() =>
-                      listRef.current
-                        ?.querySelector<HTMLElement>(
-                          `[data-shelf-cover="${item.id}"] button`,
-                        )
-                        ?.focus(),
-                    );
-                  }}
+                  onClick={() => pull(item.id)}
                   className="absolute inset-0 [backface-visibility:hidden] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
                   style={{ transform: `translateZ(${coverW / 2}px)` }}
                 >
@@ -166,7 +185,7 @@ export function Shelf({
                   className={cn(
                     "absolute top-0 overflow-hidden [backface-visibility:hidden]",
                     open
-                      ? "shadow-[0_30px_50px_-18px_rgb(0_0_0/0.55)]"
+                      ? "shadow-[0_14px_28px_-10px_rgb(0_0_0/0.5)]"
                       : "shadow-none",
                   )}
                   style={{
@@ -200,7 +219,12 @@ export function Shelf({
                 <button
                   type="button"
                   onClick={() => putBack()}
-                  className="absolute -top-9 right-0 inline-flex items-center gap-1.5 border border-foreground bg-background px-2 py-1 font-mono text-[0.65rem] uppercase tracking-widest shadow-md hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+                  className="absolute top-0 z-20 inline-flex items-center gap-1.5 border border-foreground bg-background px-2 py-1 font-mono text-[0.65rem] uppercase tracking-widest shadow-md hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+                  style={
+                    place.side === "right"
+                      ? { left: s / 2 + place.tx + coverW / 2 + 12 }
+                      : { right: s / 2 - place.tx + coverW / 2 + 12 }
+                  }
                 >
                   <X className="size-3" aria-hidden />
                   {closeLabel}
