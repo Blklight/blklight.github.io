@@ -46,6 +46,8 @@ export function Shelf({
   onOpen: (id: string) => void;
 }) {
   const [selected, setSelected] = useState<string>();
+  /** Spine under the pointer or keyboard focus: it lifts a little off the shelf. */
+  const [lifted, setLifted] = useState<string>();
   const listRef = useRef<HTMLUListElement>(null);
   const scale = height / COVER_H;
   const coverW = COVER_W * scale;
@@ -129,7 +131,7 @@ export function Shelf({
                   marginLeft: -s / 2,
                   transform: open
                     ? `translateY(-24px) translateZ(${-s / 2 + 60}px) rotateY(-90deg)`
-                    : `translateZ(${-coverW / 2}px) rotateY(0deg)`,
+                    : `translateY(${lifted === item.id ? -10 : 0}px) translateZ(${-coverW / 2}px) rotateY(0deg)`,
                 }}
               >
                 <button
@@ -138,6 +140,10 @@ export function Shelf({
                   aria-label={item.label}
                   aria-expanded={open}
                   tabIndex={open ? -1 : 0}
+                  onPointerEnter={() => setLifted(item.id)}
+                  onPointerLeave={() => setLifted(undefined)}
+                  onFocus={() => setLifted(item.id)}
+                  onBlur={() => setLifted(undefined)}
                   onClick={() => {
                     setSelected(item.id);
                     requestAnimationFrame(() =>
