@@ -674,51 +674,6 @@ export type OrganizationRole = "owner" | "admin" | "member";
 // =============================================================================
 
 /**
- * Book card for feed
- */
-export interface BookCard {
-  id: string;
-  title: string;
-  description: string | null;
-  coverImageUrl: string | null;
-  slug: string;
-  status: BookStatus;
-  publishedAt: string | null;
-  updatedAt: string;
-  createdAt: string;
-  authorship: Authorship | null;
-  author: DocumentAuthor;
-  chaptersCount: number;
-  likesCount: number;
-  category?: CategorySummary;
-  tags: TagSummary[];
-  likedByMe: boolean | null;
-}
-
-/**
- * Book chapter
- */
-export interface BookChapter {
-  id: string;
-  bookId: string;
-  documentId: string;
-  position: number;
-  introText: string | null;
-  outroText: string | null;
-  document: ChapterDocument;
-}
-
-/**
- * Chapter document (minimal - title, abstract, slug only)
- */
-export interface ChapterDocument {
-  id: string;
-  title: string;
-  abstract: string | null;
-  slug: string;
-}
-
-/**
  * Table of contents item
  */
 export interface TocItem {
@@ -734,32 +689,6 @@ export interface Heading {
   level: number;
   text: string;
   anchor: string;
-}
-
-/**
- * Book full response
- */
-export interface BookFull extends BookCard {
-  description: string | null;
-  toc: TocItem[] | null;
-  chapters: BookChapter[];
-  myProgress?: BookProgress;
-}
-
-/**
- * Reading progress
- */
-export interface BookProgress {
-  lastChapterId: string | null;
-  chapterProgress: Record<string, ChapterProgress>;
-}
-
-/**
- * Chapter progress
- */
-export interface ChapterProgress {
-  isRead: boolean;
-  readAt: string | null;
 }
 
 /**
