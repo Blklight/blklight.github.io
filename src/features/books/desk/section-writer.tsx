@@ -2,18 +2,17 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import type { Content } from "@tiptap/core";
-import { EditorContent } from "@tiptap/react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { type Editor, EditorContent, useEditorState } from "@tiptap/react";
+import { ArrowLeft, ArrowRight, Redo, Undo } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { EditorStyles } from "@/components/document/editor-styles";
 import { BlockHandle } from "@/components/escrever/block-handle";
 import {
   BOOK_INSERT_GROUPS,
   BOOK_TEXT_BLOCKS,
-  EditorBlockMenu,
   EditorBubbleMenu,
 } from "@/components/escrever/editor-toolbar";
 import { ImageInsertDialog } from "@/components/escrever/image-insert";
@@ -76,6 +75,7 @@ export function SectionWriter({
   const tk = useTranslations("book.kinds");
   const router = useRouter();
   const flush = useRef<() => Promise<unknown>>(() => Promise.resolve());
+  const [editor, setEditor] = useState<Editor | null>(null);
 
   const order = [...book.chapters]
     .sort((a, b) => a.position - b.position)
@@ -113,7 +113,7 @@ export function SectionWriter({
     <div className={cn("px-4 py-6 md:px-8", crimsonPro.variable)}>
       <nav
         aria-label={t("bar")}
-        className="mx-auto mb-6 flex max-w-[44rem] flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground"
+        className="sticky top-12 z-30 mx-auto mb-6 flex max-w-[44rem] flex-wrap items-center gap-x-4 gap-y-2 border-b border-foreground/20 bg-background/90 py-2 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground backdrop-blur lg:top-[3.6rem]"
       >
         <Link
           href={desk}
@@ -127,6 +127,7 @@ export function SectionWriter({
             ? t("chapterOf", { n: chapterNo, total: chapters.length })
             : tk(section.kind)}
         </span>
+        {editor && <WriterTools editor={editor} />}
         {saveState && (
           <span
             className="ml-auto normal-case tracking-normal"
@@ -145,6 +146,7 @@ export function SectionWriter({
             section={section}
             onSaveState={onSaveState}
             flushRef={flush}
+            onEditor={setEditor}
           />
         )}
       </div>
@@ -165,11 +167,13 @@ function OwnText({
   section,
   onSaveState,
   flushRef,
+  onEditor,
 }: {
   book: BookFull;
   section: BookSection;
   onSaveState: (state: SaveState) => void;
   flushRef: React.RefObject<() => Promise<unknown>>;
+  onEditor: (editor: Editor | null) => void;
 }) {
   const t = useTranslations("bookEditor");
   const tk = useTranslations("book.kinds");
@@ -186,6 +190,11 @@ function OwnText({
     variant: "book",
     onUpdate: (e) => setContent(e.getJSON()),
   });
+
+  useEffect(() => {
+    onEditor(editor);
+    return () => onEditor(null);
+  }, [editor, onEditor]);
 
   const values = { title: title.trim() || null, content };
   const save = async (patch = values) => {
@@ -268,7 +277,6 @@ function OwnText({
               variant="book"
               onShowLinkModal={() => setShowLink(true)}
             />
-            <EditorBlockMenu editor={editor} groups={BOOK_INSERT_GROUPS} />
             <BlockHandle editor={editor} blocks={BOOK_TEXT_BLOCKS} />
             <SlashMenu />
             <ImageInsertDialog />
@@ -359,5 +367,77 @@ function LinkedChapter({
         </label>
       </div>
     </article>
+  );
+}
+
+const BAR_BLOCKS = BOOK_INSERT_GROUPS.flatMap((group) => group.blocks);
+const tool =
+  "grid size-7 place-items-center text-foreground hover:bg-foreground/10 disabled:opacity-30 aria-pressed:bg-foreground aria-pressed:text-background focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-solid focus-visible:outline-foreground [&_svg]:size-4";
+
+/** The book's blocks, in the bar above the sheet: the same set as "/". */
+function WriterTools({ editor }: { editor: Editor }) {
+  const t = useTranslations("editor");
+  const tb = useTranslations("blocks");
+  const state = useEditorState({
+    editor,
+    selector: ({ editor: e }) => ({
+      undo: e.can().undo(),
+      redo: e.can().redo(),
+      active: BAR_BLOCKS.map((block) => block.isActive?.(e) ?? false),
+    }),
+  });
+  let at = 0;
+  return (
+    <div
+      role="toolbar"
+      aria-label={t("formatting")}
+      className="flex items-center gap-0.5 normal-case tracking-normal"
+    >
+      {BOOK_INSERT_GROUPS.map((group, g) => (
+        <Fragment key={group.id}>
+          {g > 0 && (
+            <span aria-hidden className="mx-1 h-4 w-px bg-foreground/25" />
+          )}
+          {group.blocks.map((block) => {
+            const i = at++;
+            return (
+              <button
+                key={block.id}
+                type="button"
+                title={tb(`items.${block.id}`)}
+                aria-label={tb(`items.${block.id}`)}
+                aria-pressed={block.isActive ? state.active[i] : undefined}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => block.run(editor)}
+                className={tool}
+              >
+                {block.icon}
+              </button>
+            );
+          })}
+        </Fragment>
+      ))}
+      <span aria-hidden className="mx-1 h-4 w-px bg-foreground/25" />
+      <button
+        type="button"
+        title={t("undo")}
+        aria-label={t("undo")}
+        disabled={!state.undo}
+        onClick={() => editor.chain().focus().undo().run()}
+        className={tool}
+      >
+        <Undo />
+      </button>
+      <button
+        type="button"
+        title={t("redo")}
+        aria-label={t("redo")}
+        disabled={!state.redo}
+        onClick={() => editor.chain().focus().redo().run()}
+        className={tool}
+      >
+        <Redo />
+      </button>
+    </div>
   );
 }

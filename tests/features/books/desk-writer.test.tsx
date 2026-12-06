@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import type { BookFull, BookSection } from "@/features/books/api";
@@ -98,5 +104,19 @@ describe("SectionWriter", () => {
       expect.objectContaining({ title: "Segundo, revisto" }),
     );
     expect(calls).toEqual(["save", "go"]);
+  });
+
+  it("keeps the book's blocks in the top bar", async () => {
+    writer();
+    const bar = await screen.findByRole("toolbar", { name: /formata/i });
+    expect(
+      within(bar).getByRole("button", { name: "Divisória" }),
+    ).toBeInTheDocument();
+    expect(
+      within(bar).getByRole("button", { name: "Citação" }),
+    ).toBeInTheDocument();
+    expect(
+      within(bar).queryByRole("button", { name: "Bloco de código" }),
+    ).not.toBeInTheDocument();
   });
 });

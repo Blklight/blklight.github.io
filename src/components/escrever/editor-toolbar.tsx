@@ -365,13 +365,7 @@ export function InsertMenuList({
  * editor wrapper (position: relative) and placed from the line's coordinates,
  * so it scrolls with the text instead of floating over the viewport.
  */
-export function EditorBlockMenu({
-  editor,
-  groups = INSERT_GROUPS,
-}: {
-  editor: Editor;
-  groups?: BlockGroup[];
-}) {
+export function EditorBlockMenu({ editor }: { editor: Editor }) {
   const t = useTranslations("blocks");
   const [open, setOpen] = useState(false);
   // Open upward when the line is too close to the bottom of the screen.
@@ -457,7 +451,7 @@ export function EditorBlockMenu({
           )}
         >
           <InsertMenuList
-            groups={groups}
+            groups={INSERT_GROUPS}
             onPick={(block) => {
               block.run(editor);
               setOpen(false);
