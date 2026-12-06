@@ -3,15 +3,12 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import type { BookFull } from "@/features/books/api";
-import { CoverStudio } from "@/features/books/editor/cover-studio";
 import { SectionRail } from "@/features/books/editor/section-rail";
 
 const reorderChapters = vi.fn(() => Promise.resolve());
-const updateBook = vi.fn(() => Promise.resolve());
 vi.mock("@/features/books/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/books/api")>()),
   reorderChapters: (...args: unknown[]) => reorderChapters(...(args as [])),
-  updateBook: (...args: unknown[]) => updateBook(...(args as [])),
 }));
 vi.mock("next/font/google", () => ({
   Crimson_Pro: () => ({ variable: "font-crimson" }),
@@ -44,6 +41,7 @@ const book: BookFull = {
   category: null,
   tags: [],
   coverStyle: null,
+  face: "serif",
   chapters: [
     section("s2", "chapter", 2, "Primeiro"),
     section("s0", "dedication", 0),
@@ -61,7 +59,6 @@ const wrap = (ui: React.ReactNode) =>
 describe("book desk", () => {
   beforeEach(() => {
     reorderChapters.mockClear();
-    updateBook.mockClear();
   });
 
   it("lists the sections in reading order and moves the contents down", async () => {
@@ -112,24 +109,5 @@ describe("book desk", () => {
     ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("menuitem", { name: "Agradecimentos" }));
     expect(onAdd).toHaveBeenCalledWith("acknowledgements");
-  });
-
-  it("saves the cover's look a moment after the last choice", async () => {
-    wrap(<CoverStudio book={book} onSaveState={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "No alto" }));
-    fireEvent.click(screen.getByRole("button", { name: "Mata" }));
-    expect(screen.getByRole("button", { name: "Mata" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await waitFor(
-      () =>
-        expect(updateBook).toHaveBeenCalledWith("b1", {
-          coverImageUrl: null,
-          coverStyle: { layout: "top", palette: "forest" },
-        }),
-      { timeout: 2000 },
-    );
-    expect(updateBook).toHaveBeenCalledTimes(1);
   });
 });

@@ -37,7 +37,6 @@ import {
 } from "@/features/books/api";
 import { BookDocumentPicker } from "@/features/books/editor/book-chapters";
 import { BookFields } from "@/features/books/editor/book-fields";
-import { CoverStudio } from "@/features/books/editor/cover-studio";
 import { SectionEditor } from "@/features/books/editor/section-editor";
 import {
   type DeskPane,
@@ -251,8 +250,6 @@ function BookEditor({ book }: { book: BookFull }) {
             <div className="mx-auto max-w-xl">
               <BookFields book={book} onSaveState={setSaveState} />
             </div>
-          ) : shownPane === "cover" ? (
-            <CoverStudio book={book} onSaveState={setSaveState} />
           ) : open?.kind === "toc" ? (
             <div className="mx-auto max-w-[40rem]">
               <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">

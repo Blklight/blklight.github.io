@@ -692,11 +692,27 @@ export interface Heading {
 }
 
 /** How a book's cover is drawn; every field optional (the cover falls back to its defaults). */
+/** The book's typeface, in the reader and the editor. */
+export type BookFace = "serif" | "sans" | "mono";
+
+/** How a book's cover is drawn: a model, a plain colour, or an image. Colours are #rrggbb. */
 export interface CoverStyle {
+  mode: "model" | "plain" | "image";
+  model?: "typographic" | "frame" | "band" | "pattern";
+  face?: BookFace;
+  background?: string;
+  accent?: string;
+  uppercase?: boolean;
+  ornament?: "fleuron" | "diamond" | "star" | "none";
+  bandDirection?: "horizontal" | "diagonal";
+  /** Band position, 10..90 (% of the height). */
+  bandAt?: number;
+  pattern?: "circles" | "grid" | "stripes";
+  seed?: number;
+  /** Image runs across the open jacket, not only the front. */
+  wrap?: boolean;
   layout?: "top" | "center" | "bottom";
   align?: "left" | "center";
-  face?: "crimson" | "garamond" | "mono";
-  palette?: "oxblood" | "ink" | "forest" | "ochre" | "paper";
   shade?: "none" | "soft" | "strong";
   filter?: "none" | "grayscale" | "sepia";
   focus?:
@@ -730,6 +746,7 @@ export interface CreateBookRequest {
   description?: string | null;
   coverImageUrl?: string | null;
   coverStyle?: CoverStyle | null;
+  face?: BookFace;
   slug?: string;
   categoryId?: string | null;
   tags?: string[];
@@ -743,6 +760,7 @@ export interface UpdateBookRequest {
   description?: string | null;
   coverImageUrl?: string | null;
   coverStyle?: CoverStyle | null;
+  face?: BookFace;
   slug?: string;
   categoryId?: string | null;
   tags?: string[];

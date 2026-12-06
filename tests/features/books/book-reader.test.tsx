@@ -79,6 +79,7 @@ const book: BookFull = {
   category: null,
   tags: [],
   coverStyle: null,
+  face: "serif",
   chapters: [
     chapter(2),
     chapter(1),

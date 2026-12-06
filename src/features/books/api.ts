@@ -2,6 +2,7 @@ import { apiClient, unwrap } from "@/lib/api-client";
 import type {
   AddChapterRequest,
   ApiResponse,
+  BookFace,
   CoverStyle,
   CreateBookRequest,
   SectionKind,
@@ -30,6 +31,7 @@ export interface BookFull {
   description: string | null;
   coverImageUrl: string | null;
   coverStyle: CoverStyle | null;
+  face: BookFace;
   slug: string;
   status: string;
   author: Person;
@@ -92,6 +94,7 @@ export interface BookShelf {
     slug: string;
     coverImageUrl: string | null;
     coverStyle: CoverStyle | null;
+    face: BookFace;
     chapterCount: number;
     category: { name: string; slug: string } | null;
     /** Only for a signed-in reader who has started the book. */
@@ -113,6 +116,7 @@ export interface MyBook {
   status: string;
   coverImageUrl: string | null;
   coverStyle: CoverStyle | null;
+  face: BookFace;
   chapterCount: number;
   updatedAt: string;
 }
