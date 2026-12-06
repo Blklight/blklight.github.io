@@ -1657,7 +1657,9 @@
       "about": "About the author"
     },
     "backToDesk": "← Book desk",
-    "preview": "Preview"
+    "preview": "Preview",
+    "publishedOn": "Published {date}",
+    "updatedOn": "updated {date}"
   },
   "bookDesk": {
     "jacket": {

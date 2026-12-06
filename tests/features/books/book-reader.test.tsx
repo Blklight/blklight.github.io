@@ -78,6 +78,8 @@ const book: BookFull = {
   author: person,
   category: null,
   tags: [],
+  publishedAt: "2026-03-02T12:00:00Z",
+  updatedAt: "2026-12-01T12:00:00Z",
   coverStyle: null,
   face: "serif" as BookFull["face"],
   chapters: [
@@ -136,6 +138,11 @@ describe("BookReader", () => {
       screen.getByRole("button", { name: /Título 1/ }),
     ).toBeInTheDocument();
     expect(shown("Texto de doc-1")).toBe(true);
+    expect(
+      screen.getAllByText(
+        "Publicado em 2 de março de 2026 · atualizado em 1 de dezembro de 2026",
+      )[0],
+    ).toBeInTheDocument();
     await waitFor(() =>
       expect(markChapterRead).toHaveBeenCalledWith("b1", "c1"),
     );

@@ -37,6 +37,10 @@ export interface BookFull {
   author: Person;
   category: Category | null;
   tags: { id: string; name: string; slug: string }[];
+  /** First publication (ISO); null until the book is published. */
+  publishedAt: string | null;
+  /** The latest change to the book or any of its sections (ISO). */
+  updatedAt: string;
   /** The book's sections in reading order (the API keeps the name `chapters`). */
   chapters: {
     id: string;

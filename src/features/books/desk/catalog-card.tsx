@@ -15,6 +15,7 @@ import { useCategories } from "@/features/documents/queries";
 import { cn } from "@/lib/utils";
 import type { BookFace } from "@/types/api.types";
 import { type BookFull, updateBook } from "../api";
+import { BookDates } from "../book-dates";
 import { ownBookKey } from "../editor/use-book-actions";
 import { DESK_PAPER } from "./paper";
 import type { SaveBook } from "./use-book-save";
@@ -104,8 +105,13 @@ export function CatalogCard({
         <p>
           {filed(author)}.
           <br />
-          <em>{book.title}</em> / {author}. — blklight.dev.
+          <em>{book.title}</em> / {author}. — blklight.dev
+          {book.publishedAt && `, ${new Date(book.publishedAt).getFullYear()}`}.
         </p>
+        <BookDates
+          book={book}
+          className="mt-1 font-mono text-[0.65rem] text-muted-foreground"
+        />
         <hr className="my-3 border-foreground/15" />
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span>1.</span>

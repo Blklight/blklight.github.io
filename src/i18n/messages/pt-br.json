@@ -1657,7 +1657,9 @@
       "about": "Sobre o autor"
     },
     "backToDesk": "← Mesa do livro",
-    "preview": "Prévia"
+    "preview": "Prévia",
+    "publishedOn": "Publicado em {date}",
+    "updatedOn": "atualizado em {date}"
   },
   "bookDesk": {
     "jacket": {

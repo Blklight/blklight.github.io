@@ -28,6 +28,8 @@ const book = (coverStyle: CoverStyle | null = null): BookFull => ({
   author: { username: "ana", displayName: "Ana Ribeiro", avatarUrl: null },
   category: null,
   tags: [],
+  publishedAt: null,
+  updatedAt: "2026-12-01T12:00:00Z",
   coverStyle,
   face: "serif",
   chapters: [],

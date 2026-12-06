@@ -25,6 +25,7 @@ import {
   markChapterRead,
   sectionTitle,
 } from "../api";
+import { BookDates } from "../book-dates";
 import { crimsonPro } from "./fonts";
 import { PageTurner } from "./page-turner";
 import {
@@ -180,10 +181,8 @@ export function BookReader({
   const [counts, setCounts] = useState<number[] | null>(null);
   const measure = useCallback(() => {
     if (!loaded || box.textW <= 0) return;
-    const next = sections.map((s, i) =>
-      s.kind === "toc"
-        ? 1
-        : pageCount(measurers.current[i]?.scrollWidth ?? 0, box.textW),
+    const next = sections.map((_, i) =>
+      pageCount(measurers.current[i]?.scrollWidth ?? 0, box.textW),
     );
     setCounts((c) => (c && c.join() === next.join() ? c : next));
   }, [loaded, box.textW, sections]);
@@ -332,22 +331,10 @@ export function BookReader({
       );
     if (p.kind === "back") return <BackPage book={book} box={box} />;
     const section = sections[p.section];
-    if (section.kind === "toc")
-      return (
-        <TocPage
-          book={book}
-          box={box}
-          sections={sections}
-          chapterNo={chapterNo}
-          starts={starts}
-          read={read}
-          continuePage={savedPage}
-          onGo={toPage}
-        />
-      );
+    const toc = section.kind === "toc";
     return (
       <div className="absolute inset-0">
-        {p.page > 0 && !BARE.includes(section.kind) && (
+        {p.page > 0 && !toc && !BARE.includes(section.kind) && (
           <p
             className={cn(
               "absolute inset-x-0 truncate px-[inherit] text-center font-mono text-[0.6rem] uppercase tracking-[0.25em] text-muted-foreground",
@@ -374,13 +361,26 @@ export function BookReader({
               transform: `translateX(${-p.page * (box.textW + GAP)}px)`,
             }}
           >
-            <SectionFlow
-              section={section}
-              n={chapterNo[p.section]}
-              html={htmls[p.section] ?? ""}
-              end={p.section === lastChapter}
-              box={box}
-            />
+            {toc ? (
+              <TocFlow
+                book={book}
+                box={box}
+                sections={sections}
+                chapterNo={chapterNo}
+                starts={starts}
+                read={read}
+                continuePage={savedPage}
+                onGo={toPage}
+              />
+            ) : (
+              <SectionFlow
+                section={section}
+                n={chapterNo[p.section]}
+                html={htmls[p.section] ?? ""}
+                end={p.section === lastChapter}
+                box={box}
+              />
+            )}
           </div>
         </div>
         <p
@@ -502,15 +502,26 @@ export function BookReader({
         >
           {loaded &&
             box.textW > 0 &&
-            sections.map((section, i) =>
-              section.kind === "toc" ? null : (
-                <div
-                  key={section.id}
-                  ref={(el) => {
-                    measurers.current[i] = el;
-                  }}
-                  style={{ width: box.textW, height: box.textH }}
-                >
+            sections.map((section, i) => (
+              <div
+                key={section.id}
+                ref={(el) => {
+                  measurers.current[i] = el;
+                }}
+                style={{ width: box.textW, height: box.textH }}
+              >
+                {section.kind === "toc" ? (
+                  <TocFlow
+                    book={book}
+                    box={box}
+                    sections={sections}
+                    chapterNo={chapterNo}
+                    starts={starts}
+                    read={read}
+                    continuePage={savedPage}
+                    onGo={() => {}}
+                  />
+                ) : (
                   <SectionFlow
                     section={section}
                     n={chapterNo[i]}
@@ -518,9 +529,9 @@ export function BookReader({
                     end={i === lastChapter}
                     box={box}
                   />
-                </div>
-              ),
-            )}
+                )}
+              </div>
+            ))}
         </div>
       </div>
 
@@ -683,7 +694,8 @@ function BackPage({ book, box }: { book: BookFull; box: PageBox }) {
   );
 }
 
-function TocPage({
+/** The contents in columns one text area wide, like a chapter, so a long book's contents run over several pages. */
+function TocFlow({
   book,
   box,
   sections,
@@ -704,27 +716,44 @@ function TocPage({
 }) {
   const t = useTranslations("book");
   return (
-    // shortcut: the contents fit one page (about 14 chapters); paginate them when books get longer.
     <div
-      className="absolute inset-0 flex flex-col overflow-hidden"
       style={{
-        padding: `${box.padTop}px ${box.padX}px ${box.padBottom}px`,
+        width: box.textW,
+        height: box.textH,
+        columnWidth: box.textW,
+        columnGap: GAP,
+        columnFill: "auto",
         fontSize: box.fontSize,
       }}
     >
-      <p className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
-        {t("contents")}
-      </p>
-      <h2 className="mt-3 font-book text-[1.7em] font-semibold leading-tight tracking-tight text-balance">
-        {book.title}
-      </h2>
-      <p className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground">
-        {book.author.displayName || book.author.username}
-      </p>
-      <ol className="mt-[8%] flex flex-col">
+      <header className="break-inside-avoid">
+        <p className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
+          {t("contents")}
+        </p>
+        <h2 className="mt-3 font-book text-[1.7em] font-semibold leading-tight tracking-tight text-balance">
+          {book.title}
+        </h2>
+        <p className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground">
+          {book.author.displayName || book.author.username}
+        </p>
+        <BookDates
+          book={book}
+          className="mt-2 font-mono text-[0.6rem] text-muted-foreground"
+        />
+        {continuePage !== null && (
+          <button
+            type="button"
+            onClick={() => onGo(continuePage)}
+            className="mt-4 font-mono text-[0.65rem] uppercase tracking-widest underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+          >
+            {t("continue", { page: continuePage + 1 })}
+          </button>
+        )}
+      </header>
+      <ol className="mt-[2.5em]">
         {sections.map((section, i) =>
           section.kind === "toc" ? null : (
-            <li key={section.id}>
+            <li key={section.id} className="break-inside-avoid">
               <button
                 type="button"
                 onClick={() => onGo(starts[i])}
@@ -752,15 +781,6 @@ function TocPage({
           ),
         )}
       </ol>
-      {continuePage !== null && (
-        <button
-          type="button"
-          onClick={() => onGo(continuePage)}
-          className="mt-auto self-start font-mono text-[0.65rem] uppercase tracking-widest underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
-        >
-          {t("continue", { page: continuePage + 1 })}
-        </button>
-      )}
     </div>
   );
 }
