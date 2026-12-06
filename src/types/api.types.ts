@@ -691,6 +691,37 @@ export interface Heading {
   anchor: string;
 }
 
+/** How a book's cover is drawn; every field optional (the cover falls back to its defaults). */
+export interface CoverStyle {
+  layout?: "top" | "center" | "bottom";
+  align?: "left" | "center";
+  face?: "crimson" | "garamond" | "mono";
+  palette?: "oxblood" | "ink" | "forest" | "ochre" | "paper";
+  shade?: "none" | "soft" | "strong";
+  filter?: "none" | "grayscale" | "sepia";
+  focus?:
+    | "top-left"
+    | "top"
+    | "top-right"
+    | "left"
+    | "center"
+    | "right"
+    | "bottom-left"
+    | "bottom"
+    | "bottom-right";
+}
+
+/** A section of a book: front matter, the contents page, a chapter, back matter. */
+export type SectionKind =
+  | "dedication"
+  | "epigraph"
+  | "preface"
+  | "toc"
+  | "chapter"
+  | "afterword"
+  | "acknowledgements"
+  | "about";
+
 /**
  * POST /api/v1/books
  */
@@ -698,6 +729,7 @@ export interface CreateBookRequest {
   title: string;
   description?: string | null;
   coverImageUrl?: string | null;
+  coverStyle?: CoverStyle | null;
   slug?: string;
   categoryId?: string | null;
   tags?: string[];
@@ -710,6 +742,7 @@ export interface UpdateBookRequest {
   title?: string;
   description?: string | null;
   coverImageUrl?: string | null;
+  coverStyle?: CoverStyle | null;
   slug?: string;
   categoryId?: string | null;
   tags?: string[];
@@ -719,7 +752,10 @@ export interface UpdateBookRequest {
  * POST /api/v1/books/:id/chapters
  */
 export interface AddChapterRequest {
-  documentId: string;
+  kind?: SectionKind;
+  title?: string | null;
+  /** Chapters only: read a published document in place of own text. */
+  documentId?: string;
   position?: number;
   introText?: string | null;
   outroText?: string | null;
@@ -729,6 +765,9 @@ export interface AddChapterRequest {
  * PATCH /api/v1/books/:id/chapters/:chapterId
  */
 export interface UpdateChapterRequest {
+  title?: string | null;
+  /** The section's text, as TipTap JSON. */
+  content?: Record<string, unknown> | null;
   introText?: string | null;
   outroText?: string | null;
   position?: number;

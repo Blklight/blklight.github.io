@@ -1634,6 +1634,16 @@
     "twoPages": "Two pages",
     "smallerText": "Smaller text",
     "largerText": "Larger text",
-    "continue": "Continue where you left off · p. {page} →"
+    "continue": "Continue where you left off · p. {page} →",
+    "kinds": {
+      "dedication": "Dedication",
+      "epigraph": "Epigraph",
+      "preface": "Preface",
+      "toc": "Contents",
+      "chapter": "Chapter",
+      "afterword": "Afterword",
+      "acknowledgements": "Acknowledgements",
+      "about": "About the author"
+    }
   }
 }

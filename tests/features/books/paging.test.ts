@@ -57,20 +57,19 @@ describe("book paging", () => {
     expect(pageCount(500, 0)).toBe(1);
   });
 
-  it("lists cover, contents and each chapter's pages", () => {
+  it("lists the cover, then each section's pages", () => {
     const { pages, starts } = bookPages([1, 3]);
     expect(pages.map((p) => p.kind)).toEqual([
       "cover",
-      "toc",
-      "chapter",
-      "chapter",
-      "chapter",
-      "chapter",
+      "section",
+      "section",
+      "section",
+      "section",
     ]);
-    expect(starts).toEqual([2, 3]);
-    expect(pages[4]).toEqual({
-      kind: "chapter",
-      chapter: 1,
+    expect(starts).toEqual([1, 2]);
+    expect(pages[3]).toEqual({
+      kind: "section",
+      section: 1,
       page: 1,
       pages: 3,
     });

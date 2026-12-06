@@ -2,7 +2,9 @@ import { apiClient, unwrap } from "@/lib/api-client";
 import type {
   AddChapterRequest,
   ApiResponse,
+  CoverStyle,
   CreateBookRequest,
+  SectionKind,
   UpdateBookRequest,
   UpdateChapterRequest,
 } from "@/types/api.types";
@@ -27,16 +29,23 @@ export interface BookFull {
   title: string;
   description: string | null;
   coverImageUrl: string | null;
+  coverStyle: CoverStyle | null;
   slug: string;
   status: string;
   author: Person;
   category: Category | null;
   tags: { id: string; name: string; slug: string }[];
+  /** The book's sections in reading order (the API keeps the name `chapters`). */
   chapters: {
     id: string;
+    kind: SectionKind;
+    title: string | null;
+    /** The section's own text (TipTap JSON); null for a linked chapter and the contents. */
+    content: Record<string, unknown> | null;
     position: number;
     introText: string | null;
     outroText: string | null;
+    /** Only a chapter that reads a published document has one. */
     document: {
       id: string;
       title: string;
@@ -45,13 +54,17 @@ export interface BookFull {
       typeName: string;
       publishedAt: string | null;
       author: Person;
-    };
+    } | null;
     progress?: { isRead: boolean; readAt: string | null };
   }[];
   progress?: { lastChapterId: string | null };
 }
 
-export type BookChapter = BookFull["chapters"][number];
+export type BookSection = BookFull["chapters"][number];
+
+/** A section's title as the reader shows it: its own, else its document's. */
+export const sectionTitle = (section: BookSection) =>
+  section.title || section.document?.title || "";
 
 const books = "/api/v1/books";
 
@@ -78,6 +91,7 @@ export interface BookShelf {
     description: string | null;
     slug: string;
     coverImageUrl: string | null;
+    coverStyle: CoverStyle | null;
     chapterCount: number;
     category: { name: string; slug: string } | null;
     /** Only for a signed-in reader who has started the book. */
@@ -98,6 +112,7 @@ export interface MyBook {
   slug: string;
   status: string;
   coverImageUrl: string | null;
+  coverStyle: CoverStyle | null;
   chapterCount: number;
   updatedAt: string;
 }

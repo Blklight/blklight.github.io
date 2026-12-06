@@ -14,7 +14,8 @@ import type { BookFull } from "@/features/books/api";
 import { BookReader } from "@/features/books/reader/book-reader";
 
 const markChapterRead = vi.fn(() => Promise.resolve());
-vi.mock("@/features/books/api", () => ({
+vi.mock("@/features/books/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/books/api")>()),
   markChapterRead: (...args: unknown[]) => markChapterRead(...(args as [])),
 }));
 vi.mock("next/font/google", () => ({
@@ -51,6 +52,9 @@ afterAll(() => {
 const person = { username: "ana", displayName: "Ana", avatarUrl: null };
 const chapter = (n: number) => ({
   id: `c${n}`,
+  kind: "chapter" as const,
+  title: null,
+  content: null,
   position: n,
   introText: null,
   outroText: null,
@@ -74,7 +78,21 @@ const book: BookFull = {
   author: person,
   category: null,
   tags: [],
-  chapters: [chapter(2), chapter(1)],
+  coverStyle: null,
+  chapters: [
+    chapter(2),
+    chapter(1),
+    {
+      id: "toc",
+      kind: "toc",
+      title: null,
+      content: null,
+      position: 0,
+      introText: null,
+      outroText: null,
+      document: null,
+    },
+  ],
 };
 
 function setup(signedIn = true) {

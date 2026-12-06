@@ -10,9 +10,10 @@ import { useMyDocuments } from "@/features/documents/queries";
 import { Panel } from "@/features/invoices/components/ui";
 import {
   addChapter,
-  type BookChapter,
   type BookFull,
+  type BookSection,
   removeChapter,
+  sectionTitle,
   updateChapter,
 } from "../api";
 
@@ -53,13 +54,13 @@ function ChapterRow({
   run,
 }: {
   book: BookFull;
-  chapter: BookChapter;
+  chapter: BookSection;
   n: number;
   last: boolean;
   run: Run;
 }) {
   const t = useTranslations("bookEditor");
-  const title = chapter.document.title;
+  const title = sectionTitle(chapter);
   const move = (position: number) =>
     run(() => updateChapter(book.id, chapter.id, { position }));
   const saveNote = (key: "introText" | "outroText", value: string) => {
@@ -144,7 +145,7 @@ export function BookDocumentPicker({
   // shortcut: the API lists at most 50 of the author's documents; add search/paging when authors have more.
   const docs = useMyDocuments({ limit: 50 });
   const [query, setQuery] = useState("");
-  const inBook = new Set(book.chapters.map((c) => c.document.id));
+  const inBook = new Set(book.chapters.map((c) => c.document?.id));
   const q = query.trim().toLowerCase();
   const available = (docs.data ?? []).filter(
     (d) =>

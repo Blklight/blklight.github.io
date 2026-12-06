@@ -153,3 +153,20 @@
 .font-book {
   font-family: var(--font-crimson), "Crimson Pro", ui-serif, Georgia, serif;
 }
+
+/* Dedication and epigraph: a short text set alone, low on the page's upper third. */
+.bt-flow[data-kind="dedication"] .bt-bare {
+  padding-top: 30%;
+  text-align: center;
+  font-style: italic;
+}
+.bt-flow[data-kind="epigraph"] .bt-bare {
+  padding-top: 30%;
+  margin-left: 30%;
+  font-style: italic;
+}
+.bt-flow:is([data-kind="dedication"], [data-kind="epigraph"]) .bt-bare p {
+  text-indent: 0;
+  text-align: inherit;
+  hyphens: manual;
+}

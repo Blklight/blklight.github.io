@@ -72,20 +72,19 @@ export function pageCount(scrollWidth: number, textW: number): number {
 
 export type BookPage =
   | { kind: "cover" }
-  | { kind: "toc" }
-  | { kind: "chapter"; chapter: number; page: number; pages: number };
+  | { kind: "section"; section: number; page: number; pages: number };
 
-/** Cover, contents, then every chapter's pages; `starts` is each chapter's first page. */
+/** The cover, then every section's pages in order; `starts` is each section's first page. */
 export function bookPages(counts: number[]): {
   pages: BookPage[];
   starts: number[];
 } {
-  const pages: BookPage[] = [{ kind: "cover" }, { kind: "toc" }];
+  const pages: BookPage[] = [{ kind: "cover" }];
   const starts: number[] = [];
-  counts.forEach((n, chapter) => {
+  counts.forEach((n, section) => {
     starts.push(pages.length);
     for (let page = 0; page < n; page++)
-      pages.push({ kind: "chapter", chapter, page, pages: n });
+      pages.push({ kind: "section", section, page, pages: n });
   });
   return { pages, starts };
 }
@@ -109,11 +108,11 @@ export function pagesAt(mode: PageMode, k: number, n: number): number[] {
 export const turnFor = (mode: PageMode, page: number) =>
   mode === "spread" ? Math.ceil(page / 2) : page;
 
-/** Where a chapter page starts, as a share of the chapter (0 at its first page). */
+/** Where a section's page starts, as a share of the section (0 at its first page). */
 export const fractionOf = (page: number, pages: number) =>
   pages > 0 ? page / pages : 0;
 
-/** The page holding the text at a share of the chapter, so a reflow keeps the reader on the same words. */
+/** The page holding the text at a share of the section, so a reflow keeps the reader on the same words. */
 export function pageAt(fraction: number, pages: number): number {
   return Math.min(pages - 1, Math.max(0, Math.floor(fraction * pages + 1e-6)));
 }

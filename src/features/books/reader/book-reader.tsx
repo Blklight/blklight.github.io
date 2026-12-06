@@ -14,9 +14,15 @@ import {
   useState,
 } from "react";
 import { BookCover } from "@/components/binding/book-cover";
+import { renderDocumentContent } from "@/features/documents/document-read";
 import { getDocumentHtml } from "@/features/dossier/api";
 import { cn } from "@/lib/utils";
-import { type BookChapter, type BookFull, markChapterRead } from "../api";
+import {
+  type BookFull,
+  type BookSection,
+  markChapterRead,
+  sectionTitle,
+} from "../api";
 import { crimsonPro } from "./fonts";
 import { PageTurner } from "./page-turner";
 import {
@@ -75,16 +81,19 @@ function readModePref(): ModePref {
   }
 }
 
-const chapterBody = (chapter: BookChapter) => ({
-  queryKey: [
-    "chapter-html",
-    chapter.document.author.username,
-    chapter.document.slug,
-  ] as const,
-  queryFn: () =>
-    getDocumentHtml(chapter.document.author.username, chapter.document.slug),
-  staleTime: Number.POSITIVE_INFINITY,
-});
+/** A chapter that reads a published document fetches its text; other sections carry their own. */
+const linkedBody = (section: BookSection) => {
+  const doc = section.document;
+  return {
+    queryKey: ["chapter-html", doc?.author.username, doc?.slug] as const,
+    queryFn: () => (doc ? getDocumentHtml(doc.author.username, doc.slug) : ""),
+    enabled: !!doc,
+    staleTime: Number.POSITIVE_INFINITY,
+  };
+};
+
+/** Front and back matter set on their own, without a running head. */
+const BARE: BookSection["kind"][] = ["dedication", "epigraph"];
 
 const isEditable = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -98,8 +107,8 @@ const pad = (n: number, total: number) =>
 const COVER_W = 630;
 
 /**
- * A book read as a book: the cover, then the contents on the inside of the
- * cover, then the chapters page by page. Each chapter is laid out by the
+ * A book read as a book: the cover, then its sections in the author's order
+ * (dedication, contents, chapters, acknowledgements…), each from a new page. Each chapter is laid out by the
  * browser in CSS columns exactly one text area wide, so a page is a window
  * on one column and nothing ever runs past the screen. A spread on wide
  * landscape screens, a page at a time otherwise (the reader can switch);
@@ -113,14 +122,25 @@ export function BookReader({
   signedIn: boolean;
 }) {
   const t = useTranslations("book");
-  const chapters = useMemo(
+  const sections = useMemo(
     () => [...book.chapters].sort((a, b) => a.position - b.position),
     [book.chapters],
   );
-  const bodies = useQueries({ queries: chapters.map(chapterBody) });
-  const htmls = bodies.map((b) => b.data);
+  const linked = useQueries({ queries: sections.map(linkedBody) });
+  const own = useMemo(
+    () => sections.map((s) => renderDocumentContent(s.content)),
+    [sections],
+  );
+  const htmls = sections.map((s, i) => (s.document ? linked[i].data : own[i]));
   const loaded = htmls.every((h) => h !== undefined);
-  const failed = bodies.some((b) => b.isError);
+  const failed = linked.some((b) => b.isError);
+  /** "Capítulo N" for chapters only. */
+  const chapterNo = useMemo(() => {
+    let n = 0;
+    return sections.map((s) => (s.kind === "chapter" ? ++n : 0));
+  }, [sections]);
+  const lastChapter = chapterNo.lastIndexOf(Math.max(0, ...chapterNo));
+  const tocAt = sections.findIndex((s) => s.kind === "toc");
 
   const stageRef = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState({ width: 0, height: 0 });
@@ -155,11 +175,13 @@ export function BookReader({
   const [counts, setCounts] = useState<number[] | null>(null);
   const measure = useCallback(() => {
     if (!loaded || box.textW <= 0) return;
-    const next = chapters.map((_, i) =>
-      pageCount(measurers.current[i]?.scrollWidth ?? 0, box.textW),
+    const next = sections.map((s, i) =>
+      s.kind === "toc"
+        ? 1
+        : pageCount(measurers.current[i]?.scrollWidth ?? 0, box.textW),
     );
     setCounts((c) => (c && c.join() === next.join() ? c : next));
-  }, [loaded, box.textW, chapters]);
+  }, [loaded, box.textW, sections]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the hidden chapters relayout when the text area's height or type size changes
   useLayoutEffect(() => {
@@ -171,8 +193,8 @@ export function BookReader({
     };
   }, [measure, box.textH, box.fontSize]);
 
-  const ready = counts !== null && counts.length === chapters.length;
-  const { pages, starts } = bookPages(ready ? counts : chapters.map(() => 1));
+  const ready = counts !== null && counts.length === sections.length;
+  const { pages, starts } = bookPages(ready ? counts : sections.map(() => 1));
   const n = pages.length;
   const [turn, setTurn] = useState(0);
   const [saved, setSaved] = useState<Place | null>(null);
@@ -188,27 +210,29 @@ export function BookReader({
     const target =
       a.kind === "cover"
         ? 0
-        : a.kind === "toc" || !ready
+        : !ready
           ? 1
-          : starts[a.chapter] +
-            pageAt(fractionOf(a.page, a.pages), counts[a.chapter]);
+          : starts[a.section] +
+            pageAt(fractionOf(a.page, a.pages), counts[a.section]);
     setTurn(turnFor(mode, target));
   }
 
   const visible = pagesAt(mode, turn, n);
   const [read, setRead] = useState(
-    () => new Set(chapters.filter((c) => c.progress?.isRead).map((c) => c.id)),
+    () => new Set(sections.filter((c) => c.progress?.isRead).map((c) => c.id)),
   );
 
   useEffect(() => {
     const seen = visible.map((p) => pages[p]);
-    anchor.current = seen.find((p) => p.kind === "chapter") ??
+    anchor.current = seen.find(
+      (p) => p.kind === "section" && sections[p.section].kind !== "toc",
+    ) ??
       seen[0] ?? { kind: "cover" };
     if (!ready) return;
     const a = anchor.current;
-    if (a.kind === "chapter") {
+    if (a.kind === "section") {
       const place = {
-        chapterId: chapters[a.chapter].id,
+        chapterId: sections[a.section].id,
         fraction: fractionOf(a.page, a.pages),
       };
       try {
@@ -216,8 +240,9 @@ export function BookReader({
       } catch {}
     }
     for (const p of seen) {
-      if (p.kind !== "chapter" || p.page !== p.pages - 1) continue;
-      const id = chapters[p.chapter].id;
+      if (p.kind !== "section" || p.page !== p.pages - 1) continue;
+      if (sections[p.section].kind !== "chapter") continue;
+      const id = sections[p.section].id;
       if (!signedIn || read.has(id)) continue;
       setRead((r) => new Set(r).add(id));
       markChapterRead(book.id, id).catch(() => {});
@@ -279,7 +304,7 @@ export function BookReader({
 
   const savedPage = (() => {
     if (!ready || !saved) return null;
-    const c = chapters.findIndex((ch) => ch.id === saved.chapterId);
+    const c = sections.findIndex((ch) => ch.id === saved.chapterId);
     return c < 0 ? null : starts[c] + pageAt(saved.fraction, counts[c]);
   })();
 
@@ -295,22 +320,23 @@ export function BookReader({
           onOpen={() => toPage(1)}
         />
       );
-    if (p.kind === "toc")
+    const section = sections[p.section];
+    if (section.kind === "toc")
       return (
         <TocPage
           book={book}
           box={box}
-          chapters={chapters}
+          sections={sections}
+          chapterNo={chapterNo}
           starts={starts}
           read={read}
           continuePage={savedPage}
           onGo={toPage}
         />
       );
-    const chapter = chapters[p.chapter];
     return (
       <div className="absolute inset-0">
-        {p.page > 0 && (
+        {p.page > 0 && !BARE.includes(section.kind) && (
           <p
             className={cn(
               "absolute inset-x-0 truncate px-[inherit] text-center font-mono text-[0.6rem] uppercase tracking-[0.25em] text-muted-foreground",
@@ -320,7 +346,7 @@ export function BookReader({
               paddingInline: box.padX,
             }}
           >
-            {left ? book.title : chapter.document.title}
+            {left ? book.title : sectionTitle(section) || book.title}
           </p>
         )}
         <div
@@ -337,11 +363,11 @@ export function BookReader({
               transform: `translateX(${-p.page * (box.textW + GAP)}px)`,
             }}
           >
-            <ChapterFlow
-              chapter={chapter}
-              n={p.chapter + 1}
-              html={htmls[p.chapter] ?? ""}
-              end={p.chapter === chapters.length - 1}
+            <SectionFlow
+              section={section}
+              n={chapterNo[p.section]}
+              html={htmls[p.section] ?? ""}
+              end={p.section === lastChapter}
               box={box}
             />
           </div>
@@ -386,8 +412,8 @@ export function BookReader({
           <button
             type="button"
             className={control}
-            disabled={!ready}
-            onClick={() => toPage(1)}
+            disabled={!ready || tocAt < 0}
+            onClick={() => toPage(starts[tocAt])}
           >
             {t("contents")}
           </button>
@@ -452,23 +478,25 @@ export function BookReader({
         >
           {loaded &&
             box.textW > 0 &&
-            chapters.map((chapter, i) => (
-              <div
-                key={chapter.id}
-                ref={(el) => {
-                  measurers.current[i] = el;
-                }}
-                style={{ width: box.textW, height: box.textH }}
-              >
-                <ChapterFlow
-                  chapter={chapter}
-                  n={i + 1}
-                  html={htmls[i] ?? ""}
-                  end={i === chapters.length - 1}
-                  box={box}
-                />
-              </div>
-            ))}
+            sections.map((section, i) =>
+              section.kind === "toc" ? null : (
+                <div
+                  key={section.id}
+                  ref={(el) => {
+                    measurers.current[i] = el;
+                  }}
+                  style={{ width: box.textW, height: box.textH }}
+                >
+                  <SectionFlow
+                    section={section}
+                    n={chapterNo[i]}
+                    html={htmls[i] ?? ""}
+                    end={i === lastChapter}
+                    box={box}
+                  />
+                </div>
+              ),
+            )}
         </div>
       </div>
 
@@ -502,24 +530,30 @@ export function BookReader({
   );
 }
 
-/** A chapter's whole text in columns one text area wide; a page shows one column of it. */
-function ChapterFlow({
-  chapter,
+/** A section's whole text in columns one text area wide; a page shows one column of it. */
+function SectionFlow({
+  section,
   n,
   html,
   end,
   box,
 }: {
-  chapter: BookChapter;
+  section: BookSection;
+  /** The chapter's number; 0 for any other section. */
   n: number;
   html: string;
   end: boolean;
   box: PageBox;
 }) {
   const t = useTranslations("book");
+  const { kind } = section;
+  const bare = BARE.includes(kind);
+  const title =
+    sectionTitle(section) || (kind === "chapter" ? "" : t(`kinds.${kind}`));
   return (
     <div
       className="bt-flow doc-prose font-book [&_figure]:break-inside-avoid [&_h1]:break-after-avoid [&_h2]:break-after-avoid [&_h3]:break-after-avoid [&_img]:max-h-[var(--text-h)] [&_img]:break-inside-avoid [&_img]:object-contain [&_pre]:break-inside-avoid [&_pre]:whitespace-pre-wrap"
+      data-kind={kind}
       style={
         {
           width: box.textW,
@@ -532,24 +566,29 @@ function ChapterFlow({
         } as CSSProperties
       }
     >
-      <header className="mb-[2em] break-inside-avoid pt-[10%] text-center">
-        <p className="text-center font-mono text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
-          {t("chapter", { n })}
-        </p>
-        <h2 className="mt-2 text-[1.7em] font-bold leading-tight text-balance">
-          {chapter.document.title}
-        </h2>
-        <hr className="mx-auto mt-[0.9em] w-[5.5em] border-foreground/80" />
-      </header>
-      {chapter.introText && (
-        <p className="italic text-muted-foreground">{chapter.introText}</p>
+      {!bare && (
+        <header className="mb-[2em] break-inside-avoid pt-[10%] text-center">
+          {kind === "chapter" && (
+            <p className="text-center font-mono text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
+              {t("chapter", { n })}
+            </p>
+          )}
+          <h2 className="mt-2 text-[1.7em] font-bold leading-tight text-balance">
+            {title}
+          </h2>
+          <hr className="mx-auto mt-[0.9em] w-[5.5em] border-foreground/80" />
+        </header>
+      )}
+      {kind === "chapter" && section.introText && (
+        <p className="italic text-muted-foreground">{section.introText}</p>
       )}
       <div
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: rendered from the document's TipTap JSON by renderDocumentContent
+        className={cn(bare && "bt-bare")}
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: rendered from TipTap JSON by renderDocumentContent
         dangerouslySetInnerHTML={{ __html: html }}
       />
-      {chapter.outroText && (
-        <p className="mt-8 italic text-muted-foreground">{chapter.outroText}</p>
+      {kind === "chapter" && section.outroText && (
+        <p className="mt-8 italic text-muted-foreground">{section.outroText}</p>
       )}
       {end && (
         <p className="mt-16 text-center font-mono text-xs uppercase tracking-[0.4em] text-muted-foreground">
@@ -598,7 +637,8 @@ function CoverPage({
 function TocPage({
   book,
   box,
-  chapters,
+  sections,
+  chapterNo,
   starts,
   read,
   continuePage,
@@ -606,7 +646,8 @@ function TocPage({
 }: {
   book: BookFull;
   box: PageBox;
-  chapters: BookChapter[];
+  sections: BookSection[];
+  chapterNo: number[];
   starts: number[];
   read: Set<string>;
   continuePage: number | null;
@@ -632,29 +673,35 @@ function TocPage({
         {book.author.displayName || book.author.username}
       </p>
       <ol className="mt-[8%] flex flex-col">
-        {chapters.map((chapter, i) => (
-          <li key={chapter.id}>
-            <button
-              type="button"
-              onClick={() => onGo(starts[i])}
-              className="flex w-full items-baseline gap-3 border-b border-foreground/15 py-[0.45em] text-left font-book hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
-            >
-              <span className="w-6 shrink-0 font-mono text-[0.65em] tabular-nums text-muted-foreground">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="min-w-0 flex-1">{chapter.document.title}</span>
-              {read.has(chapter.id) && (
-                <Check
-                  className="size-[0.8em] shrink-0 self-center"
-                  aria-label={t("read")}
-                />
-              )}
-              <span className="shrink-0 font-mono text-[0.65em] tabular-nums text-muted-foreground">
-                {starts[i] + 1}
-              </span>
-            </button>
-          </li>
-        ))}
+        {sections.map((section, i) =>
+          section.kind === "toc" ? null : (
+            <li key={section.id}>
+              <button
+                type="button"
+                onClick={() => onGo(starts[i])}
+                className="flex w-full items-baseline gap-3 border-b border-foreground/15 py-[0.45em] text-left font-book hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+              >
+                <span className="w-6 shrink-0 font-mono text-[0.65em] tabular-nums text-muted-foreground">
+                  {chapterNo[i] ? String(chapterNo[i]).padStart(2, "0") : ""}
+                </span>
+                <span
+                  className={cn("min-w-0 flex-1", !chapterNo[i] && "italic")}
+                >
+                  {sectionTitle(section) || t(`kinds.${section.kind}`)}
+                </span>
+                {read.has(section.id) && (
+                  <Check
+                    className="size-[0.8em] shrink-0 self-center"
+                    aria-label={t("read")}
+                  />
+                )}
+                <span className="shrink-0 font-mono text-[0.65em] tabular-nums text-muted-foreground">
+                  {starts[i] + 1}
+                </span>
+              </button>
+            </li>
+          ),
+        )}
       </ol>
       {continuePage !== null && (
         <button
