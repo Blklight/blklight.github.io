@@ -1821,6 +1821,39 @@
           "sepia": "Sepia"
         }
       }
+    },
+    "flatplan": {
+      "label": "Plano del libro",
+      "hint": "arrastra las páginas, o Alt+← →, para cambiar el orden",
+      "count": "{count, plural, =0 {ninguna sección} one {# sección} other {# secciones}}",
+      "auto": "automático",
+      "empty": "vacía",
+      "chapterNo": "Capítulo {n}",
+      "add": "Nueva página",
+      "newChapter": "Nuevo capítulo",
+      "addPublished": "Capítulo de un texto publicado…",
+      "frontMatter": "Antes de los capítulos",
+      "backMatter": "Después de los capítulos",
+      "remove": "Quitar {title} del libro"
+    },
+    "catalog": {
+      "label": "Ficha catalográfica",
+      "category": "Categoría",
+      "categoryPlaceholder": "elige la categoría",
+      "tags": "Etiquetas",
+      "addTag": "+ etiqueta",
+      "removeTag": "Quitar la etiqueta {tag}",
+      "face": "Tipografía del libro",
+      "faces": {
+        "serif": "Serif",
+        "sans": "Sans",
+        "mono": "Mono"
+      },
+      "slugLabel": "Dirección del libro",
+      "editSlug": "Editar dirección",
+      "slugInvalid": "Usa solo minúsculas, números y guiones.",
+      "missing": "Falta para publicar",
+      "delete": "Borrar libro"
     }
   }
 }
