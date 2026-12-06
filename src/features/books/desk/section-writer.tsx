@@ -67,8 +67,9 @@ const BOOK_FACES = [
   { id: "mono", name: "JetBrains Mono", family: "font-mono" },
 ];
 const BAR_BLOCKS = BOOK_INSERT_GROUPS.map((group) => group.blocks);
+/** The sheet has no border, so a shadow on every side shows where the page ends. */
 const SHEET =
-  "bt-sheet background-texture px-6 py-12 text-[oklch(0.2_0_0)] dark:text-[oklch(0.92_0.01_85)] md:px-14 md:py-16";
+  "bt-sheet background-texture relative px-6 py-12 text-[oklch(0.2_0_0)] shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_0_28px_-4px_rgb(0_0_0/0.22),0_28px_48px_-20px_rgb(0_0_0/0.35)] dark:text-[oklch(0.92_0.01_85)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),0_0_28px_-4px_rgb(0_0_0/0.65),0_28px_48px_-20px_rgb(0_0_0/0.8)] md:px-14 md:py-16";
 
 /**
  * One section written full screen, on a sheet like the book's page that grows
