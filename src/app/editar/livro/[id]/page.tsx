@@ -62,7 +62,7 @@ export default function BookEditorPage() {
   return (
     <RequireAuth>
       <Navbar />
-      <section className="bg-light trail:bg-sepia dark:bg-dark background-texture rounded-xs relative z-0 min-h-[calc(100dvh-4.125rem)]">
+      <section className="bg-light book:bg-sepia dark:bg-dark background-texture rounded-xs relative z-0 min-h-[calc(100dvh-4.125rem)]">
         <TextureOverlay texture="grid" className="mix-blend-overlay" />
         <div className="relative z-10">
           <Suspense>

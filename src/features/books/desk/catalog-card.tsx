@@ -12,9 +12,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useCategories } from "@/features/documents/queries";
+import { cn } from "@/lib/utils";
 import type { BookFace } from "@/types/api.types";
 import { type BookFull, updateBook } from "../api";
 import { ownBookKey } from "../editor/use-book-actions";
+import { DESK_PAPER } from "./paper";
 import type { SaveBook } from "./use-book-save";
 
 const FACES: BookFace[] = ["serif", "sans", "mono"];
@@ -93,7 +95,7 @@ export function CatalogCard({
   return (
     <section
       aria-label={t("label")}
-      className="border border-foreground bg-[oklch(0.985_0.008_85)] p-6 text-[oklch(0.2_0_0)] dark:bg-card dark:text-card-foreground"
+      className={cn("border border-foreground p-6", DESK_PAPER)}
     >
       <h2 className="mb-4 font-mono text-[0.65rem] font-normal uppercase tracking-[0.25em] text-muted-foreground">
         {t("label")}

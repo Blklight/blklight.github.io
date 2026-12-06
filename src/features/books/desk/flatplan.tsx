@@ -23,6 +23,7 @@ import {
   sectionTitle,
 } from "../api";
 import { ownBookKey } from "../editor/use-book-actions";
+import { DESK_PAPER } from "./paper";
 
 type Run = (edit: () => Promise<unknown>) => Promise<void>;
 export type Band = "front" | "body" | "back";
@@ -169,7 +170,8 @@ export function Flatplan({
                     }
                   }}
                   className={cn(
-                    "relative h-36 w-28 overflow-hidden border border-foreground/15 bg-[oklch(0.985_0.008_85)] p-3 text-left text-[oklch(0.2_0_0)] dark:bg-[oklch(0.27_0.006_75)] dark:text-[oklch(0.92_0.01_85)] shadow-[0_6px_14px_-8px_rgb(0_0_0/0.4)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-solid focus-visible:outline-foreground",
+                    "relative h-36 w-28 overflow-hidden border border-foreground/15 p-3 text-left shadow-[0_6px_14px_-8px_rgb(0_0_0/0.4)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-solid focus-visible:outline-foreground",
+                    DESK_PAPER,
                     empty && "opacity-55",
                   )}
                 >
