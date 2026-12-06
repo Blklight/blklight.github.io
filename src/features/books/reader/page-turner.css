@@ -199,3 +199,11 @@
   text-align: inherit;
   hyphens: manual;
 }
+
+/* The desk's writing sheet: the reader's paper, growing down without pages. */
+.bt-sheet {
+  background-color: oklch(0.975 0.008 85);
+}
+.dark .bt-sheet {
+  background-color: oklch(0.27 0.006 75);
+}

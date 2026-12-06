@@ -1574,15 +1574,6 @@
     "cancel": "Back",
     "publishedNow": "Book published.",
     "saveError": "Couldn't save. Try again.",
-    "title": "Title",
-    "category": "Category",
-    "categoryPlaceholder": "Pick a category",
-    "tags": "Tags",
-    "tagsPlaceholder": "Up to 5, comma separated",
-    "description": "Description",
-    "up": "Move {title} up",
-    "down": "Move {title} down",
-    "remove": "Remove {title} from the book",
     "introPlaceholder": "Text before the chapter (optional)",
     "outroPlaceholder": "Text after the chapter (optional)",
     "documentsHint": "Only pieces you've published. Each one becomes the next chapter.",
@@ -1592,15 +1583,7 @@
     "noDocuments": "All your published documents are already in the book.",
     "add": "Add",
     "addDocument": "Add {title}",
-    "deskNav": "Parts of the book",
-    "openCover": "Open the cover studio",
-    "details": "Book details",
-    "sections": "Sections, in reading order",
-    "addSection": "Add section",
-    "newChapter": "New chapter",
     "addPublished": "Chapter from a published piece…",
-    "frontMatter": "Before the chapters",
-    "backMatter": "After the chapters",
     "preview": "Preview",
     "tocNote": "The contents fill themselves in with the book's sections and each one's page. Move it to where it should appear.",
     "removeTitle": "Take “{title}” out of the book?",
@@ -1621,61 +1604,6 @@
       "afterword": "A few words after the last page…",
       "acknowledgements": "Who do you thank?",
       "about": "Who wrote this book?"
-    },
-    "coverStudio": {
-      "image": "Image",
-      "addImage": "Add image",
-      "changeImage": "Change image",
-      "removeImage": "Remove image",
-      "focus": "Focal point",
-      "focusAt": {
-        "top-left": "Focus top left",
-        "top": "Focus top",
-        "top-right": "Focus top right",
-        "left": "Focus left",
-        "center": "Focus centre",
-        "right": "Focus right",
-        "bottom-left": "Focus bottom left",
-        "bottom": "Focus bottom",
-        "bottom-right": "Focus bottom right"
-      },
-      "shade": "Shade under the title",
-      "shades": {
-        "none": "None",
-        "soft": "Soft",
-        "strong": "Strong"
-      },
-      "filter": "Filter",
-      "filters": {
-        "none": "None",
-        "grayscale": "B&W",
-        "sepia": "Sepia"
-      },
-      "layout": "Title",
-      "layouts": {
-        "top": "Top",
-        "center": "Middle",
-        "bottom": "Bottom"
-      },
-      "align": "Alignment",
-      "aligns": {
-        "left": "Left",
-        "center": "Centred"
-      },
-      "face": "Typeface",
-      "faces": {
-        "crimson": "Crimson",
-        "garamond": "Garamond",
-        "mono": "Mono"
-      },
-      "palette": "Cloth colour",
-      "palettes": {
-        "oxblood": "Oxblood",
-        "ink": "Ink",
-        "forest": "Forest",
-        "ochre": "Ochre",
-        "paper": "Paper"
-      }
     }
   },
   "bookShelf": {
@@ -1854,6 +1782,13 @@
       "slugInvalid": "Use only lowercase letters, numbers and hyphens.",
       "missing": "Still needed to publish",
       "delete": "Delete book"
+    },
+    "writer": {
+      "bar": "Section writing",
+      "desk": "Desk",
+      "chapterOf": "Chapter {n} of {total}",
+      "prev": "Previous",
+      "next": "Next"
     }
   }
 }

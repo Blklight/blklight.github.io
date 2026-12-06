@@ -309,6 +309,11 @@ export const BOOK_INSERT_GROUPS: BlockGroup[] = [
   { id: "media", blocks: (["image"] as const).map(byId) },
 ];
 
+/** What a book block can turn into from its handle. */
+export const BOOK_TEXT_BLOCKS: Block[] = (
+  ["paragraph", "heading2", "heading3", "blockquote"] as const
+).map(byId);
+
 /** Grouped block list (the "+" panel and the "/" menu). */
 export function InsertMenuList({
   groups,

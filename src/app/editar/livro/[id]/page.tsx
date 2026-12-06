@@ -2,9 +2,9 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Navbar } from "@/components/navbar";
 import { RequireAuth } from "@/components/require-auth";
 import {
@@ -35,13 +35,11 @@ import {
   removeChapter,
   sectionTitle,
 } from "@/features/books/api";
+import { CatalogCard } from "@/features/books/desk/catalog-card";
+import { Flatplan, hasText } from "@/features/books/desk/flatplan";
+import { JacketEditor } from "@/features/books/desk/jacket-editor";
+import { SectionWriter } from "@/features/books/desk/section-writer";
 import { BookDocumentPicker } from "@/features/books/editor/book-chapters";
-import { BookFields } from "@/features/books/editor/book-fields";
-import { SectionEditor } from "@/features/books/editor/section-editor";
-import {
-  type DeskPane,
-  SectionRail,
-} from "@/features/books/editor/section-rail";
 import {
   ownBookKey,
   useBookActions,
@@ -51,7 +49,6 @@ import type { SaveState } from "@/features/dossier/editor/trail-fields";
 import {
   ActionStatus,
   CTA,
-  PageHeader,
   PRIMARY,
   PrimaryArrow,
   useActionStatus,
@@ -67,7 +64,9 @@ export default function BookEditorPage() {
       <section className="bg-light trail:bg-sepia dark:bg-dark background-texture rounded-xs relative z-0 min-h-[calc(100dvh-4.125rem)]">
         <TextureOverlay texture="grid" className="mix-blend-overlay" />
         <div className="relative z-10">
-          <BookEditorLoader />
+          <Suspense>
+            <BookEditorLoader />
+          </Suspense>
         </div>
       </section>
     </RequireAuth>
@@ -102,24 +101,16 @@ function BookEditorLoader() {
   return <BookEditor book={book.data} />;
 }
 
-/** Whether TipTap JSON holds any text (an image alone counts too). */
-function hasText(node: unknown): boolean {
-  if (!node || typeof node !== "object") return false;
-  const n = node as { type?: string; text?: string; content?: unknown[] };
-  if (n.type === "image") return true;
-  if (n.text?.trim()) return true;
-  return Array.isArray(n.content) && n.content.some(hasText);
-}
-
 /**
- * The book desk: the book's spine on the left (cover, details, sections in
- * reading order) and, beside it, whatever is open: a section to write, the
- * book's details, or the cover studio.
+ * The book desk, a production table: the open jacket and its controls beside
+ * the catalogue card, and under them the flatplan of pages. With `?secao=` a
+ * section opens full screen to be written.
  */
 function BookEditor({ book }: { book: BookFull }) {
   const t = useTranslations("bookEditor");
   const tk = useTranslations("book.kinds");
   const router = useRouter();
+  const params = useSearchParams();
   const queryClient = useQueryClient();
   const [status, announce] = useActionStatus();
   const run = useBookActions(book.id, announce);
@@ -130,32 +121,28 @@ function BookEditor({ book }: { book: BookFull }) {
   usePrimaryEnter();
 
   const sections = [...book.chapters].sort((a, b) => a.position - b.position);
-  const [pane, setPane] = useState<DeskPane>(
-    () => sections.find((s) => s.kind !== "toc")?.id ?? "details",
+  const writing = sections.find(
+    (s) => s.id === params.get("secao") && s.kind !== "toc",
   );
-  const open = sections.find((s) => s.id === pane);
-  const shownPane =
-    pane === "details" || pane === "cover" || open ? pane : "details";
+  const desk = `/editar/livro/${book.id}`;
 
   const published = book.status === "published";
   const empty = sections.filter(
     (s) => s.kind !== "toc" && !s.document && !hasText(s.content),
   );
-  const blocker = !book.category
-    ? t("blocker.category")
-    : !sections.some((s) => s.kind === "chapter")
-      ? t("blocker.chapters")
-      : empty.length > 0
-        ? t("blocker.empty", {
-            list: empty.map((s) => sectionTitle(s) || tk(s.kind)).join(", "),
-          })
-        : null;
-  const outline = cn(buttonVariants({ variant: "outline" }), CTA, "h-10");
+  const blockers = [
+    !book.category && t("blocker.category"),
+    !sections.some((s) => s.kind === "chapter") && t("blocker.chapters"),
+    empty.length > 0 &&
+      t("blocker.empty", {
+        list: empty.map((s) => sectionTitle(s) || tk(s.kind)).join(", "),
+      }),
+  ].filter((b): b is string => !!b);
 
   const add = (kind: SectionKind) =>
     run(async () => {
       const created = await addChapter(book.id, { kind });
-      setPane(created.id);
+      router.push(`${desk}?secao=${created.id}`);
     });
 
   const remove = async () => {
@@ -168,104 +155,88 @@ function BookEditor({ book }: { book: BookFull }) {
     }
   };
 
+  if (writing)
+    return (
+      <SectionWriter
+        key={writing.id}
+        book={book}
+        section={writing}
+        saveState={saveState}
+        onSaveState={setSaveState}
+      />
+    );
+
   return (
-    <div className={cn("px-4 py-8 md:px-8", crimsonPro.variable)}>
-      <PageHeader
-        eyebrow={
-          <span className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/escrever"
-              className="hover:underline underline-offset-4"
-            >
-              {t("back")}
-            </Link>
-            <span>{t(published ? "published" : "draft")}</span>
-            <span className="normal-case tracking-normal" aria-live="polite">
-              {t(`save.${saveState}`)}
-            </span>
+    <div className={cn("px-4 py-6 md:px-8", crimsonPro.variable)}>
+      <h1 className="sr-only">{book.title || t("untitled")}</h1>
+      <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-foreground pb-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground">
+          <Link
+            href="/escrever"
+            className="text-foreground hover:underline underline-offset-4"
+          >
+            {t("back")}
+          </Link>
+          <span>{t(published ? "published" : "draft")}</span>
+          <span className="normal-case tracking-normal" aria-live="polite">
+            {t(`save.${saveState}`)}
           </span>
-        }
-        title={book.title || t("untitled")}
-        actions={
-          <>
+        </div>
+        <div className="ml-auto flex flex-wrap items-center gap-3">
+          <Link
+            href={`${desk}/previa`}
+            className={cn(buttonVariants({ variant: "outline" }), CTA, "h-10")}
+          >
+            {t("preview")}
+          </Link>
+          {published ? (
+            <Link
+              href={`/${book.author.username}/livros/${book.slug}`}
+              data-primary
+              className={PRIMARY}
+            >
+              {t("view")}
+              <PrimaryArrow />
+            </Link>
+          ) : (
             <button
               type="button"
-              className={outline}
-              onClick={() => setDialog("delete")}
+              data-primary
+              className={PRIMARY}
+              disabled={blockers.length > 0}
+              onClick={() => setDialog("publish")}
             >
-              {t("delete")}
+              {t("publish")}
+              <PrimaryArrow />
             </button>
-            <Link href={`/editar/livro/${book.id}/previa`} className={outline}>
-              {t("preview")}
-            </Link>
-            {published ? (
-              <Link
-                href={`/${book.author.username}/livros/${book.slug}`}
-                data-primary
-                className={PRIMARY}
-              >
-                {t("view")}
-                <PrimaryArrow />
-              </Link>
-            ) : (
-              <button
-                type="button"
-                data-primary
-                className={PRIMARY}
-                disabled={!!blocker}
-                onClick={() => setDialog("publish")}
-              >
-                {t("publish")}
-                <PrimaryArrow />
-              </button>
-            )}
-          </>
-        }
-      />
-      <div className="-mt-6 mb-8 flex flex-col gap-1">
-        {!published && blocker && (
-          <p className="text-sm text-muted-foreground">{blocker}</p>
-        )}
+          )}
+        </div>
         <ActionStatus status={status} />
       </div>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
-        <div className="lg:sticky lg:top-20">
-          <SectionRail
-            book={book}
-            pane={shownPane}
-            onPane={setPane}
-            onAdd={add}
-            onAddPublished={() => setPicking(true)}
-            onRemove={setRemoving}
-            run={run}
-          />
-        </div>
-        <main
-          className={cn(
-            "min-w-0 border border-foreground/15 bg-background/60 px-5 py-10 md:px-12",
-          )}
-        >
-          {shownPane === "details" ? (
-            <div className="mx-auto max-w-xl">
-              <BookFields book={book} onSaveState={setSaveState} />
-            </div>
-          ) : open?.kind === "toc" ? (
-            <div className="mx-auto max-w-[40rem]">
-              <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
-                {tk("toc")}
-              </p>
-              <p className="mt-4 font-book text-xl">{t("tocNote")}</p>
-            </div>
-          ) : open ? (
-            <SectionEditor
-              key={open.id}
-              book={book}
-              section={open}
-              onSaveState={setSaveState}
-            />
-          ) : null}
-        </main>
+      <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <JacketEditor book={book} onSaveState={setSaveState} />
+        <CatalogCard
+          book={book}
+          onSaveState={setSaveState}
+          blockers={published ? [] : blockers}
+          onDelete={() => setDialog("delete")}
+        />
+      </div>
+
+      <div className="mt-12">
+        <Flatplan
+          book={book}
+          run={run}
+          onOpen={(section) =>
+            section.kind === "toc"
+              ? announce(t("tocNote"))
+              : router.push(`${desk}?secao=${section.id}`)
+          }
+          onAdd={add}
+          onAddPublished={() => setPicking(true)}
+          onRemove={setRemoving}
+        />
       </div>
 
       <Dialog open={picking} onOpenChange={setPicking}>

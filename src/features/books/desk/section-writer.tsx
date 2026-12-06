@@ -3,12 +3,16 @@
 import { useQueryClient } from "@tanstack/react-query";
 import type { Content } from "@tiptap/core";
 import { EditorContent } from "@tiptap/react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { EditorStyles } from "@/components/document/editor-styles";
 import { BlockHandle } from "@/components/escrever/block-handle";
 import {
+  BOOK_INSERT_GROUPS,
+  BOOK_TEXT_BLOCKS,
   EditorBlockMenu,
   EditorBubbleMenu,
 } from "@/components/escrever/editor-toolbar";
@@ -20,9 +24,14 @@ import { useDocumentTiptap } from "@/components/escrever/use-document-tiptap";
 import { Textarea } from "@/components/ui/textarea";
 import type { SaveState } from "@/features/dossier/editor/trail-fields";
 import { cn } from "@/lib/utils";
-import { type BookFull, type BookSection, updateChapter } from "../api";
+import {
+  type BookFull,
+  type BookSection,
+  sectionTitle,
+  updateChapter,
+} from "../api";
+import { ownBookKey } from "../editor/use-book-actions";
 import { crimsonPro } from "../reader/fonts";
-import { ownBookKey } from "./use-book-actions";
 import "../reader/page-turner.css";
 
 /** Front matter set alone, without a title of its own. */
@@ -46,20 +55,104 @@ function useCacheSection(bookId: string, sectionId: string) {
     );
 }
 
-/** One section of the book open on the desk; key it by the section's id. */
-export function SectionEditor({
+/**
+ * One section written full screen, on a sheet like the book's page that grows
+ * down. Previous/next save what is pending before they turn; key it by the
+ * section's id.
+ */
+export function SectionWriter({
   book,
   section,
   onSaveState,
+  saveState,
 }: {
   book: BookFull;
   section: BookSection;
   onSaveState: (state: SaveState) => void;
+  saveState?: SaveState;
 }) {
-  return section.document ? (
-    <LinkedChapter book={book} section={section} />
-  ) : (
-    <OwnText book={book} section={section} onSaveState={onSaveState} />
+  const t = useTranslations("bookDesk.writer");
+  const ts = useTranslations("bookEditor.save");
+  const tk = useTranslations("book.kinds");
+  const router = useRouter();
+  const flush = useRef<() => Promise<unknown>>(() => Promise.resolve());
+
+  const order = [...book.chapters]
+    .sort((a, b) => a.position - b.position)
+    .filter((s) => s.kind !== "toc");
+  const at = order.findIndex((s) => s.id === section.id);
+  const chapters = order.filter((s) => s.kind === "chapter");
+  const chapterNo = chapters.findIndex((s) => s.id === section.id) + 1;
+  const desk = `/editar/livro/${book.id}`;
+
+  const go = async (target?: BookSection) => {
+    if (!target) return;
+    await flush.current();
+    router.push(`${desk}?secao=${target.id}`);
+  };
+  const neighbour = (target: BookSection | undefined, dir: "prev" | "next") =>
+    target && (
+      <button
+        type="button"
+        onClick={() => go(target)}
+        className="inline-flex max-w-[45%] items-center gap-2 font-mono text-[0.65rem] uppercase tracking-[0.2em] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+      >
+        {dir === "prev" && (
+          <ArrowLeft className="size-3.5 shrink-0" aria-hidden />
+        )}
+        <span className="truncate">
+          {t(dir)} · {sectionTitle(target) || tk(target.kind)}
+        </span>
+        {dir === "next" && (
+          <ArrowRight className="size-3.5 shrink-0" aria-hidden />
+        )}
+      </button>
+    );
+
+  return (
+    <div className={cn("px-4 py-6 md:px-8", crimsonPro.variable)}>
+      <nav
+        aria-label={t("bar")}
+        className="mx-auto mb-6 flex max-w-[44rem] flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground"
+      >
+        <Link
+          href={desk}
+          className="inline-flex items-center gap-1.5 text-foreground hover:underline underline-offset-4"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden />
+          {t("desk")}
+        </Link>
+        <span>
+          {chapterNo > 0
+            ? t("chapterOf", { n: chapterNo, total: chapters.length })
+            : tk(section.kind)}
+        </span>
+        {saveState && (
+          <span
+            className="ml-auto normal-case tracking-normal"
+            aria-live="polite"
+          >
+            {ts(saveState)}
+          </span>
+        )}
+      </nav>
+      <div className="bt-sheet background-texture mx-auto max-w-[44rem] px-6 py-12 text-[oklch(0.2_0_0)] shadow-[0_18px_40px_-24px_rgb(0_0_0/0.45)] dark:text-[oklch(0.92_0.01_85)] md:px-14 md:py-16">
+        {section.document ? (
+          <LinkedChapter book={book} section={section} />
+        ) : (
+          <OwnText
+            book={book}
+            section={section}
+            onSaveState={onSaveState}
+            flushRef={flush}
+          />
+        )}
+      </div>
+      <div className="mx-auto mt-6 flex max-w-[44rem] justify-between gap-4">
+        <span>{neighbour(order[at - 1], "prev")}</span>
+        <span>{neighbour(order[at + 1], "next")}</span>
+      </div>
+    </div>
   );
 }
 
@@ -67,10 +160,12 @@ function OwnText({
   book,
   section,
   onSaveState,
+  flushRef,
 }: {
   book: BookFull;
   section: BookSection;
   onSaveState: (state: SaveState) => void;
+  flushRef: React.RefObject<() => Promise<unknown>>;
 }) {
   const t = useTranslations("bookEditor");
   const tk = useTranslations("book.kinds");
@@ -83,7 +178,8 @@ function OwnText({
   const editor = useDocumentTiptap({
     content: section.content as Content | null,
     placeholder: t(`placeholder.${section.kind}`),
-    className: "focus:outline-none min-h-[40vh]",
+    className: "focus:outline-none min-h-[50vh]",
+    variant: "book",
     onUpdate: (e) => setContent(e.getJSON()),
   });
 
@@ -110,27 +206,35 @@ function OwnText({
     if (hasUnsavedChanges) onSaveState("pending");
   }, [hasUnsavedChanges, onSaveState]);
 
-  // Leaving the section (another one picked) saves what the timer hadn't yet.
+  // Turning to another section, or leaving, saves what the timer hadn't yet.
   const latest = useRef({ values, hasUnsavedChanges, save });
   latest.current = { values, hasUnsavedChanges, save };
+  flushRef.current = () => {
+    const {
+      values: last,
+      hasUnsavedChanges: dirty,
+      save: run,
+    } = latest.current;
+    if (!dirty) return Promise.resolve();
+    latest.current = { ...latest.current, hasUnsavedChanges: false };
+    return run(last);
+  };
   useEffect(
     () => () => {
       const {
         values: last,
         hasUnsavedChanges: dirty,
-        save: flush,
+        save: run,
       } = latest.current;
-      if (dirty) void flush(last);
+      if (dirty) void run(last);
     },
     [],
   );
 
   return (
-    <article
-      className={cn("mx-auto w-full max-w-[40rem]", crimsonPro.variable)}
-    >
+    <article data-face={book.face}>
       <EditorStyles />
-      <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
+      <p className="text-center font-mono text-[0.65rem] uppercase tracking-[0.3em] opacity-60">
         {tk(section.kind)}
       </p>
       {hasTitle && (
@@ -142,11 +246,11 @@ function OwnText({
           value={title}
           maxLength={200}
           onChange={(e) => setTitle(e.target.value)}
-          className="mt-2 w-full bg-transparent font-book text-4xl font-bold leading-tight outline-none placeholder:text-foreground/25"
+          className="mt-3 w-full bg-transparent text-center font-book text-4xl font-bold leading-tight outline-none placeholder:opacity-25"
         />
       )}
       <div
-        className="bt-flow doc-prose font-book mt-8 text-[1.15rem]"
+        className="bt-flow doc-prose font-book mt-10 text-[1.15rem]"
         data-kind={section.kind}
       >
         {editor && (
@@ -157,10 +261,11 @@ function OwnText({
             />
             <EditorBubbleMenu
               editor={editor}
+              variant="book"
               onShowLinkModal={() => setShowLink(true)}
             />
-            <EditorBlockMenu editor={editor} />
-            <BlockHandle editor={editor} />
+            <EditorBlockMenu editor={editor} groups={BOOK_INSERT_GROUPS} />
+            <BlockHandle editor={editor} blocks={BOOK_TEXT_BLOCKS} />
             <SlashMenu />
             <ImageInsertDialog />
             <LinkModal
@@ -204,28 +309,24 @@ function LinkedChapter({
   };
   if (!doc) return null;
   return (
-    <article
-      className={cn("mx-auto w-full max-w-[40rem]", crimsonPro.variable)}
-    >
-      <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
+    <article data-face={book.face} className="font-book">
+      <p className="text-center font-mono text-[0.65rem] uppercase tracking-[0.3em] opacity-60">
         {t("linkedLabel")}
       </p>
-      <h2 className="mt-2 font-book text-4xl font-bold leading-tight">
+      <h2 className="mt-3 text-center text-4xl font-bold leading-tight">
         {doc.title}
       </h2>
       {doc.abstract && (
-        <p className="mt-3 font-book text-lg text-muted-foreground">
-          {doc.abstract}
-        </p>
+        <p className="mt-4 text-center text-lg opacity-75">{doc.abstract}</p>
       )}
-      <p className="mt-6 text-sm text-muted-foreground">{t("linkedNote")}</p>
+      <p className="mt-8 font-sans text-sm opacity-75">{t("linkedNote")}</p>
       <Link
         href={`/editar/${doc.id}`}
         className="mt-2 inline-block font-mono text-xs uppercase tracking-widest underline underline-offset-4 hover:no-underline"
       >
         {t("editArticle")}
       </Link>
-      <div className="mt-10 grid gap-4">
+      <div className="mt-10 grid gap-4 font-sans">
         <label
           htmlFor={`introText-${section.id}`}
           className="grid gap-1.5 text-sm"
