@@ -64,8 +64,21 @@ describe("front mark and textures", () => {
     ).toBeNull();
     const corner = front({ logo: "corner" }).querySelector(
       'img[src="/blklight-black.svg"]',
-    )?.parentElement;
-    expect(corner).toHaveStyle({ right: "48px" });
+    )?.parentElement?.parentElement;
+    expect(corner).toHaveStyle({ right: "48px", bottom: "48px" });
+  });
+
+  it("moves the mark to the head when an image cover's title sits at the foot", () => {
+    const c = render(
+      <CoverPart
+        part="front"
+        data={{ title: "Um livro", author: "Ana", imageUrl: "/x.webp" }}
+        style={normalizeCoverStyle({ mode: "image", logo: "corner" }, true)}
+      />,
+    ).container;
+    const mark = c.querySelector('img[src^="/blklight-"]')?.parentElement
+      ?.parentElement;
+    expect(mark).toHaveStyle({ top: "48px" });
   });
 
   it("lays the chosen textures over the cover", () => {

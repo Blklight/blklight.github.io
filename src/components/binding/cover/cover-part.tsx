@@ -261,13 +261,26 @@ export function CoverPart({
         <div
           className="absolute"
           style={{
-            bottom: footer ? 150 : 48,
+            // The title sits at the foot of an image cover, so the mark goes to the head.
+            ...(style.mode === "image" &&
+            (style.layout ?? "bottom") === "bottom"
+              ? { top: 48 }
+              : { bottom: 48 }),
             ...(style.logo === "corner"
               ? { right: 48 }
               : { left: "50%", transform: "translateX(-50%)" }),
           }}
         >
-          <Logo ink={style.ink} size={40} />
+          {/* On the pattern the mark gets a patch of the cloth, like the title's. */}
+          <div
+            style={
+              style.mode === "model" && style.model === "pattern"
+                ? { background: style.background, padding: 10 }
+                : undefined
+            }
+          >
+            <Logo ink={style.ink} size={40} />
+          </div>
         </div>
       )}
       {style.textures?.includes("grain") && (

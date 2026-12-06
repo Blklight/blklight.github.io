@@ -206,14 +206,12 @@ Falta:
   - cabeço corrido, fólio, grão do papel e grade no fundo; o lugar fica em localStorage e chegar à última página de um capítulo o marca lido.
 - Em aberto:
   - a virada não tem a dobra curva do OpenZine (o motor WebGL de lá vem do Paper Mono e não é MIT);
-  - o sumário cabe numa página só (por volta de 14 capítulos);
   - todos os capítulos carregam ao abrir o livro, o que pesa em livros longos;
   - capítulo de uma página só é marcado lido assim que aparece;
   - a página do leitor tem a proporção da capa da estante (630×808); tipografia do Oz: Crimson Pro (carregada só no leitor), ~18px, entrelinha 1,78, recuo 1,78em, abertura de capítulo centrada; uma página por vez desliza para o lado como no Oz (a folha 3D fica para a dupla); a dupla salva não vale em tela estreita; A−/A+ muda o tamanho da letra (0,9× a 1,75×, salvo em `book-text`) e repagina no mesmo trecho;
   - capítulo sempre começa em página nova, mas na dupla pode cair à esquerda (livro impresso abre à direita);
   - divisões de parte (Parte I…) ficaram para depois;
   - o título digitado só aparece no espelho depois do autosave da seção;
-  - a ficha catalográfica não mostra ano (o livro não guarda data de publicação);
   - no celular a capa aberta rola de lado dentro da própria faixa;
   - código em livro fica para depois (trilhas servem melhor a programação);
   - ao trocar de seção com texto pendente, o save sai sem aviso se falhar;
@@ -222,7 +220,6 @@ Falta:
   - o seletor de documentos do editor lista só 50;
   - o feed público de livros (`GET /books` sem `author`) ainda exige login;
   - ao fechar a aba, o save pendente da mesa sai sem `keepalive` (o aviso do navegador costuma dar tempo);
-  - o logo na capa pode encostar no título nas capas com imagem (título embaixo) e no modelo faixa; texturas e logo não foram conferidos no escuro, no tema livro, na estante nem no leitor;
   - o leitor e a prévia mantêm o papel creme no tema livro;
   - a rota estática `livros` esconde um documento com esse slug, como `trilhas`.
 

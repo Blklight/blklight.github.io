@@ -730,7 +730,7 @@ function TocFlow({
         <p className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
           {t("contents")}
         </p>
-        <h2 className="mt-3 font-book text-[1.7em] font-semibold leading-tight tracking-tight text-balance">
+        <h2 className="mt-3 font-book text-[1.7em] font-semibold leading-tight tracking-tight text-balance hyphens-auto break-words">
           {book.title}
         </h2>
         <p className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground">
