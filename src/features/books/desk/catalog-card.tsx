@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -11,10 +12,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useCategories } from "@/features/documents/queries";
-import type { SaveState } from "@/features/dossier/editor/trail-fields";
 import type { BookFace } from "@/types/api.types";
-import type { BookFull } from "../api";
-import { useBookSave } from "./use-book-save";
+import { type BookFull, updateBook } from "../api";
+import { ownBookKey } from "../editor/use-book-actions";
+import type { SaveBook } from "./use-book-save";
 
 const FACES: BookFace[] = ["serif", "sans", "mono"];
 const SLUG = /^[a-z0-9-]+$/;
@@ -37,18 +38,17 @@ function filed(name: string) {
  */
 export function CatalogCard({
   book,
-  onSaveState,
+  save,
   blockers,
   onDelete,
 }: {
   book: BookFull;
-  onSaveState: (state: SaveState) => void;
+  save: SaveBook;
   /** What still keeps the book from being published. */
   blockers: string[];
   onDelete: () => void;
 }) {
   const t = useTranslations("bookDesk.catalog");
-  const save = useBookSave(book, onSaveState);
   const categories = useCategories();
   const [categoryId, setCategoryId] = useState(book.category?.id ?? "");
   const [tags, setTags] = useState(book.tags.map((tag) => tag.name));
@@ -57,6 +57,8 @@ export function CatalogCard({
   const [slug, setSlug] = useState(book.slug);
   const [editingSlug, setEditingSlug] = useState(false);
   const [slugDraft, setSlugDraft] = useState(book.slug);
+  const [slugTaken, setSlugTaken] = useState(false);
+  const queryClient = useQueryClient();
   const author = book.author.displayName || book.author.username;
   const slugInvalid = !SLUG.test(slugDraft) || slugDraft.length > 100;
 
@@ -73,10 +75,19 @@ export function CatalogCard({
   const commitSlug = () => {
     if (slugInvalid) return;
     setEditingSlug(false);
-    if (slugDraft !== slug) {
-      setSlug(slugDraft);
-      save({ slug: slugDraft });
-    }
+    if (slugDraft === slug) return;
+    const previous = slug;
+    setSlug(slugDraft);
+    setSlugTaken(false);
+    updateBook(book.id, { slug: slugDraft })
+      .then(() =>
+        queryClient.invalidateQueries({ queryKey: ownBookKey(book.id) }),
+      )
+      .catch(() => {
+        setSlug(previous);
+        setSlugDraft(previous);
+        setSlugTaken(true);
+      });
   };
 
   return (
@@ -219,6 +230,11 @@ export function CatalogCard({
               >
                 {t("editSlug")}
               </button>
+              {slugTaken && (
+                <span role="alert" className="mt-1 block text-destructive">
+                  {t("slugTaken")}
+                </span>
+              )}
             </span>
           )}
         </div>

@@ -36,6 +36,8 @@ const ORNAMENT = { fleuron: "❦", diamond: "◇", star: "✦", none: "" } as co
 
 /** Glyph width as a share of the type size, per face, for fitting the title. */
 const EM = { serif: 0.5, sans: 0.62, mono: 0.62 } as const;
+/** Capitals run about a fifth wider than mixed case. */
+const CAPS_WIDTH = 1.2;
 
 const SHADES = { none: 0, soft: 0.55, strong: 0.85 } as const;
 const FILTERS = {
@@ -286,8 +288,10 @@ function Front({
         fontSize: titleSize(data.title, {
           width: COVER_W - 112,
           max,
-          min: 36,
-          em: EM[style.face],
+          min: 16,
+          em:
+            EM[style.face] *
+            (extra?.textTransform === "uppercase" ? CAPS_WIDTH : 1),
         }),
         hyphens: "none",
         overflowWrap: "normal",

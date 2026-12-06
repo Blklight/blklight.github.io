@@ -1781,7 +1781,8 @@
       "editSlug": "Edit address",
       "slugInvalid": "Use only lowercase letters, numbers and hyphens.",
       "missing": "Still needed to publish",
-      "delete": "Delete book"
+      "delete": "Delete book",
+      "slugTaken": "That address couldn't be used. Another of your books may already have it."
     },
     "writer": {
       "bar": "Section writing",

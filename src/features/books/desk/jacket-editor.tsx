@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import {
   type CoverPartName,
   JACKET_W,
@@ -12,11 +12,10 @@ import {
   normalizeCoverStyle,
 } from "@/components/binding/cover/style";
 import { CoverUrlDialog } from "@/components/document/cover-url-dialog";
-import type { SaveState } from "@/features/dossier/editor/trail-fields";
 import type { CoverStyle } from "@/types/api.types";
 import type { BookFull } from "../api";
 import { CoverControls } from "./cover-controls";
-import { useBookSave } from "./use-book-save";
+import type { SaveBook } from "./use-book-save";
 
 /** The open jacket's scale on the desk. */
 const SCALE = 0.6;
@@ -28,13 +27,12 @@ const SCALE = 0.6;
  */
 export function JacketEditor({
   book,
-  onSaveState,
+  save,
 }: {
   book: BookFull;
-  onSaveState: (state: SaveState) => void;
+  save: SaveBook;
 }) {
   const t = useTranslations("bookDesk.jacket");
-  const save = useBookSave(book, onSaveState);
   const [title, setTitle] = useState(book.title);
   const [blurb, setBlurb] = useState(book.description ?? "");
   const [imageUrl, setImageUrl] = useState(book.coverImageUrl);
@@ -52,16 +50,21 @@ export function JacketEditor({
     setStyle(next);
     save({ coverStyle: next });
   };
+  const lastTitle = useRef(book.title);
+  const typeTitle = (value: string) => {
+    setTitle(value);
+    const next = value.trim();
+    if (!next || next === lastTitle.current) return;
+    lastTitle.current = next;
+    save({ title: next });
+  };
   const commitTitle = () => {
     setEditing(null);
-    const next = title.trim();
-    if (!next) return setTitle(book.title);
-    if (next !== book.title) save({ title: next });
+    if (!title.trim()) setTitle(lastTitle.current);
   };
-  const commitBlurb = () => {
-    setEditing(null);
-    const next = blurb.trim();
-    if (next !== (book.description ?? "")) save({ description: next || null });
+  const typeBlurb = (value: string) => {
+    setBlurb(value);
+    save({ description: value.trim() || null });
   };
 
   const author = book.author.displayName || book.author.username;
@@ -86,14 +89,11 @@ export function JacketEditor({
             aria-label={t("titleLabel")}
             value={title}
             maxLength={200}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => typeTitle(e.target.value)}
             onBlur={commitTitle}
             onKeyDown={(e) => {
               if (e.key === "Enter") e.currentTarget.blur();
-              if (e.key === "Escape") {
-                setTitle(book.title);
-                setEditing(null);
-              }
+              if (e.key === "Escape") e.currentTarget.blur();
             }}
             className="w-full bg-transparent text-6xl font-semibold text-foreground outline-none"
             style={{ fontFamily: family }}
@@ -108,8 +108,8 @@ export function JacketEditor({
             placeholder={t("blurbPlaceholder")}
             value={blurb}
             maxLength={500}
-            onChange={(e) => setBlurb(e.target.value)}
-            onBlur={commitBlurb}
+            onChange={(e) => typeBlurb(e.target.value)}
+            onBlur={() => setEditing(null)}
             onKeyDown={(e) => {
               if (e.key === "Escape") e.currentTarget.blur();
             }}
@@ -160,7 +160,10 @@ export function JacketEditor({
         onPickImage={() => setPicking(true)}
         onRemoveImage={() => {
           setImageUrl(null);
-          const next: CoverStyle = { ...style, mode: "plain" };
+          const next: CoverStyle = {
+            ...style,
+            mode: style.mode === "image" ? "plain" : style.mode,
+          };
           setStyle(next);
           save({ coverImageUrl: null, coverStyle: next });
         }}

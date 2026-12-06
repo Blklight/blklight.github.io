@@ -7,10 +7,14 @@ import type { UpdateBookRequest } from "@/types/api.types";
 import { type BookFull, updateBook } from "../api";
 import { ownBookKey } from "../editor/use-book-actions";
 
+export type SaveBook = (patch: UpdateBookRequest) => void;
+
 /**
- * Saves the book's own fields from anywhere on the desk: patches gather and
- * go out 800 ms after the last one, and what is still waiting goes out when
- * the desk closes (a reload or closed tab also asks the browser to wait).
+ * Saves the book's own fields for the whole desk (one per desk): patches
+ * gather and go out 800 ms after the last one, a failed patch waits for the
+ * next one, and what is still waiting goes out when the desk closes (a reload
+ * or closed tab also asks the browser to wait). `discard` drops it all, for a
+ * book about to be deleted.
  */
 export function useBookSave(
   book: BookFull,
@@ -33,7 +37,10 @@ export function useBookSave(
         stateRef.current("saved");
         return queryClient.invalidateQueries({ queryKey: ownBookKey(book.id) });
       })
-      .catch(() => stateRef.current("error"));
+      .catch(() => {
+        pending.current = { ...patch, ...pending.current };
+        stateRef.current("error");
+      });
   }, [book.id, queryClient]);
 
   useEffect(() => {
@@ -49,8 +56,8 @@ export function useBookSave(
     };
   }, [flush]);
 
-  return useCallback(
-    (patch: UpdateBookRequest) => {
+  const save = useCallback<SaveBook>(
+    (patch) => {
       pending.current = { ...pending.current, ...patch };
       stateRef.current("pending");
       clearTimeout(timer.current);
@@ -58,4 +65,9 @@ export function useBookSave(
     },
     [flush],
   );
+  const discard = useCallback(() => {
+    clearTimeout(timer.current);
+    pending.current = {};
+  }, []);
+  return { save, discard };
 }

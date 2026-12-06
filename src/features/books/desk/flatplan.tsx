@@ -1,9 +1,10 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Plus, X } from "lucide-react";
 import { Reorder } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +22,7 @@ import {
   reorderChapters,
   sectionTitle,
 } from "../api";
+import { ownBookKey } from "../editor/use-book-actions";
 
 type Run = (edit: () => Promise<unknown>) => Promise<void>;
 export type Band = "front" | "body" | "back";
@@ -70,18 +72,41 @@ export function Flatplan({
   const sorted = [...book.chapters].sort((a, b) => a.position - b.position);
   const serverOrder = sorted.map((s) => s.id).join();
   const [order, setOrder] = useState(() => sorted.map((s) => s.id));
-  useEffect(
-    () => setOrder(serverOrder.split(",").filter(Boolean)),
-    [serverOrder],
-  );
+  const queryClient = useQueryClient();
+  const inFlight = useRef(0);
+  const latest = useRef<string[]>([]);
+  const chain = useRef<Promise<unknown>>(Promise.resolve());
+  useEffect(() => {
+    if (inFlight.current === 0)
+      setOrder(serverOrder.split(",").filter(Boolean));
+  }, [serverOrder]);
   const byId = new Map(sorted.map((s) => [s.id, s]));
   const sections = order.flatMap((id) => byId.get(id) ?? []);
   const bands = sectionBands(sections);
   const hasToc = sorted.some((s) => s.kind === "toc");
   let chapterNo = 0;
 
+  // Moves go out one at a time and only the newest order is sent, so a
+  // slower older reply can't put the pages back while the author moves on.
   const commit = (next: string[]) => {
-    if (next.join() !== serverOrder) run(() => reorderChapters(book.id, next));
+    latest.current = next;
+    inFlight.current += 1;
+    chain.current = chain.current
+      .then(() =>
+        latest.current === next
+          ? run(() => reorderChapters(book.id, next))
+          : undefined,
+      )
+      .finally(() => {
+        inFlight.current -= 1;
+        const saved = queryClient.getQueryData<BookFull>(ownBookKey(book.id));
+        if (inFlight.current === 0 && saved)
+          setOrder(
+            [...saved.chapters]
+              .sort((a, b) => a.position - b.position)
+              .map((s) => s.id),
+          );
+      });
   };
   const move = (id: string, by: number) => {
     const at = order.indexOf(id);
@@ -124,7 +149,7 @@ export function Flatplan({
               <Reorder.Item
                 key={section.id}
                 value={section.id}
-                onDragEnd={() => commit(order)}
+                onDragEnd={() => order.join() !== serverOrder && commit(order)}
                 className={cn(
                   "relative flex w-28 shrink-0 cursor-grab flex-col items-center gap-2 active:cursor-grabbing",
                   i > 0 &&

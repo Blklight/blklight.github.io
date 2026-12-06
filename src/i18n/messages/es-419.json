@@ -1781,7 +1781,8 @@
       "editSlug": "Editar dirección",
       "slugInvalid": "Usa solo minúsculas, números y guiones.",
       "missing": "Falta para publicar",
-      "delete": "Borrar libro"
+      "delete": "Borrar libro",
+      "slugTaken": "No se pudo usar esa dirección. Quizás otro libro tuyo ya la tiene."
     },
     "writer": {
       "bar": "Escritura de la sección",

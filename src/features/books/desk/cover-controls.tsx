@@ -114,6 +114,15 @@ export function CoverControls({
         >
           {t("modes.image")}
         </button>
+        {hasImage && mode !== "image" && onRemoveImage && (
+          <button
+            type="button"
+            onClick={onRemoveImage}
+            className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+          >
+            {t("image.remove")}
+          </button>
+        )}
       </div>
 
       {mode === "model" && (

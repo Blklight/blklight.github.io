@@ -39,6 +39,7 @@ import { CatalogCard } from "@/features/books/desk/catalog-card";
 import { Flatplan, hasText } from "@/features/books/desk/flatplan";
 import { JacketEditor } from "@/features/books/desk/jacket-editor";
 import { SectionWriter } from "@/features/books/desk/section-writer";
+import { useBookSave } from "@/features/books/desk/use-book-save";
 import { BookDocumentPicker } from "@/features/books/editor/book-chapters";
 import {
   ownBookKey,
@@ -115,6 +116,7 @@ function BookEditor({ book }: { book: BookFull }) {
   const [status, announce] = useActionStatus();
   const run = useBookActions(book.id, announce);
   const [saveState, setSaveState] = useState<SaveState>("saved");
+  const { save, discard } = useBookSave(book, setSaveState);
   const [dialog, setDialog] = useState<"publish" | "delete" | null>(null);
   const [removing, setRemoving] = useState<BookSection | null>(null);
   const [picking, setPicking] = useState(false);
@@ -147,6 +149,7 @@ function BookEditor({ book }: { book: BookFull }) {
 
   const remove = async () => {
     try {
+      discard();
       await deleteBook(book.id);
       await queryClient.invalidateQueries({ queryKey: ["my-books"] });
       router.push("/escrever");
@@ -215,10 +218,10 @@ function BookEditor({ book }: { book: BookFull }) {
       </div>
 
       <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <JacketEditor book={book} onSaveState={setSaveState} />
+        <JacketEditor book={book} save={save} />
         <CatalogCard
           book={book}
-          onSaveState={setSaveState}
+          save={save}
           blockers={published ? [] : blockers}
           onDelete={() => setDialog("delete")}
         />

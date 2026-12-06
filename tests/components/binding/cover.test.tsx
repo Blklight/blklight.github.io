@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { BookCover } from "@/components/binding/book-cover";
+import { CoverPart } from "@/components/binding/cover/cover-part";
 import { patternShapes, seedFrom } from "@/components/binding/cover/pattern";
 import { normalizeCoverStyle } from "@/components/binding/cover/style";
 import { titleSize } from "@/components/binding/cover/title-fit";
@@ -20,6 +21,30 @@ describe("titleSize", () => {
 
   it("keeps the largest size when every word fits", () => {
     expect(titleSize("Um livro", opts)).toBe(120);
+  });
+});
+
+describe("long titles on the front", () => {
+  it.each([
+    ["sans", false, 0.62],
+    ["mono", false, 0.62],
+    ["sans", true, 0.62 * 1.2],
+  ] as const)("fit one long word in %s (caps %s)", (face, uppercase, em) => {
+    const { container } = render(
+      <CoverPart
+        part="front"
+        data={{ title: "Anticonstitucionalissimamente", author: "" }}
+        style={normalizeCoverStyle(
+          { mode: "model", model: "typographic", face, uppercase },
+          false,
+        )}
+      />,
+    );
+    const title = [...container.querySelectorAll("p")].find(
+      (p) => p.textContent === "Anticonstitucionalissimamente",
+    ) as HTMLElement;
+    const size = Number.parseFloat(title.style.fontSize);
+    expect(size * 29 * em).toBeLessThanOrEqual(630 - 112);
   });
 });
 

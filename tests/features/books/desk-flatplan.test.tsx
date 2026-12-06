@@ -5,13 +5,14 @@ import { I18nProvider } from "@/components/i18n-provider";
 import type { BookFull, BookSection } from "@/features/books/api";
 import { CatalogCard } from "@/features/books/desk/catalog-card";
 import { Flatplan, sectionBands } from "@/features/books/desk/flatplan";
+import { useBookSave } from "@/features/books/desk/use-book-save";
 
 const reorderChapters = vi.fn(() => Promise.resolve());
-const updateBook = vi.fn(() => Promise.resolve());
+const updateBook = vi.fn((..._args: unknown[]) => Promise.resolve());
 vi.mock("@/features/books/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/books/api")>()),
   reorderChapters: (...args: unknown[]) => reorderChapters(...(args as [])),
-  updateBook: (...args: unknown[]) => updateBook(...(args as [])),
+  updateBook: (...args: unknown[]) => updateBook(...args),
 }));
 vi.mock("@/features/documents/queries", () => ({
   useCategories: () => ({ data: [{ id: "cat1", name: "Arte" }] }),
@@ -110,6 +111,7 @@ describe("Flatplan", () => {
         "s1",
       ]),
     );
+    expect(reorderChapters).toHaveBeenCalledTimes(1);
   });
 
   it("offers the contents only when the book has none", () => {
@@ -134,15 +136,18 @@ describe("Flatplan", () => {
 
 describe("CatalogCard", () => {
   beforeEach(() => updateBook.mockClear());
-  const card = () =>
-    wrap(
+  function Card() {
+    const { save } = useBookSave(withToc, () => {});
+    return (
       <CatalogCard
         book={withToc}
-        onSaveState={() => {}}
+        save={save}
         blockers={[]}
         onDelete={() => {}}
-      />,
+      />
     );
+  }
+  const card = () => wrap(<Card />);
 
   it("credits the author as a catalogue card does", () => {
     card();
@@ -167,5 +172,17 @@ describe("CatalogCard", () => {
     expect(screen.getByRole("alert")).toBeInTheDocument();
     await new Promise((r) => setTimeout(r, 900));
     expect(updateBook).not.toHaveBeenCalled();
+  });
+
+  it("puts the address back when the server refuses it", async () => {
+    updateBook.mockImplementationOnce(() => Promise.reject(new Error("409")));
+    card();
+    fireEvent.click(screen.getByRole("button", { name: /Editar endereço/ }));
+    const input = screen.getByRole("textbox", { name: "Endereço do livro" });
+    fireEvent.change(input, { target: { value: "tomado" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(updateBook).toHaveBeenCalledWith("b1", { slug: "tomado" });
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.getByText("um-livro")).toBeInTheDocument();
   });
 });

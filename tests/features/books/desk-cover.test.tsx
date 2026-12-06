@@ -6,12 +6,13 @@ import { I18nProvider } from "@/components/i18n-provider";
 import type { BookFull } from "@/features/books/api";
 import { CoverControls } from "@/features/books/desk/cover-controls";
 import { JacketEditor } from "@/features/books/desk/jacket-editor";
+import { useBookSave } from "@/features/books/desk/use-book-save";
 import type { CoverStyle } from "@/types/api.types";
 
-const updateBook = vi.fn(() => Promise.resolve());
+const updateBook = vi.fn((..._args: unknown[]) => Promise.resolve());
 vi.mock("@/features/books/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/books/api")>()),
-  updateBook: (...args: unknown[]) => updateBook(...(args as [])),
+  updateBook: (...args: unknown[]) => updateBook(...args),
 }));
 vi.mock("next/font/google", () => ({
   Crimson_Pro: () => ({ variable: "font-crimson" }),
@@ -39,6 +40,11 @@ const wrap = (ui: React.ReactNode) =>
     </I18nProvider>,
   );
 
+function Desk({ b }: { b: BookFull }) {
+  const { save } = useBookSave(b, () => {});
+  return <JacketEditor book={b} save={save} />;
+}
+
 function Controls({ onChange }: { onChange: (s: CoverStyle) => void }) {
   const [style, setStyle] = useState<CoverStyle>({ mode: "plain" });
   return (
@@ -59,7 +65,7 @@ describe("book desk cover", () => {
   beforeEach(() => updateBook.mockClear());
 
   it("edits the title on the cover itself", async () => {
-    wrap(<JacketEditor book={book()} onSaveState={() => {}} />);
+    wrap(<Desk b={book()} />);
     fireEvent.click(screen.getByRole("button", { name: /Capa · título/ }));
     const input = screen.getByRole("textbox", { name: "Título do livro" });
     fireEvent.change(input, { target: { value: "Novo título" } });
@@ -90,13 +96,32 @@ describe("book desk cover", () => {
   });
 
   it("sets dark text on a light plain cover", () => {
-    wrap(
-      <JacketEditor
-        book={book({ mode: "plain", background: "#ffffff" })}
-        onSaveState={() => {}}
-      />,
-    );
+    wrap(<Desk b={book({ mode: "plain", background: "#ffffff" })} />);
     const front = document.querySelector('[data-cover-part="front"]');
     expect(front).toHaveStyle({ color: "#1A1A1A" });
+  });
+
+  it("keeps a refused change for the next save", async () => {
+    updateBook.mockImplementationOnce(() => Promise.reject(new Error("500")));
+    wrap(<Desk b={book()} />);
+    fireEvent.click(screen.getByRole("button", { name: /Capa · título/ }));
+    const input = screen.getByRole("textbox", { name: "Título do livro" });
+    fireEvent.change(input, { target: { value: "Novo título" } });
+    await waitFor(() => expect(updateBook).toHaveBeenCalledTimes(1), {
+      timeout: 1500,
+    });
+    fireEvent.blur(input);
+    fireEvent.click(screen.getByRole("button", { name: /Capa · título/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Modelos" }));
+    await waitFor(() => expect(updateBook).toHaveBeenCalledTimes(2), {
+      timeout: 1500,
+    });
+    expect(updateBook).toHaveBeenLastCalledWith(
+      "b1",
+      expect.objectContaining({
+        title: "Novo título",
+        coverStyle: expect.anything(),
+      }),
+    );
   });
 });
