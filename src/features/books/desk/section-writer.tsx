@@ -95,7 +95,7 @@ export function SectionWriter({
       <button
         type="button"
         onClick={() => go(target)}
-        className="inline-flex max-w-[45%] items-center gap-2 font-mono text-[0.65rem] uppercase tracking-[0.2em] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+        className="inline-flex min-w-0 max-w-full items-center gap-2 font-mono text-[0.65rem] uppercase tracking-[0.2em] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
       >
         {dir === "prev" && (
           <ArrowLeft className="size-3.5 shrink-0" aria-hidden />
@@ -149,8 +149,12 @@ export function SectionWriter({
         )}
       </div>
       <div className="mx-auto mt-6 flex max-w-[44rem] justify-between gap-4">
-        <span>{neighbour(order[at - 1], "prev")}</span>
-        <span>{neighbour(order[at + 1], "next")}</span>
+        <div className="flex min-w-0 flex-1">
+          {neighbour(order[at - 1], "prev")}
+        </div>
+        <div className="flex min-w-0 flex-1 justify-end">
+          {neighbour(order[at + 1], "next")}
+        </div>
       </div>
     </div>
   );

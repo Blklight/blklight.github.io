@@ -214,7 +214,7 @@ function BookEditor({ book }: { book: BookFull }) {
         <ActionStatus status={status} />
       </div>
 
-      <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <JacketEditor book={book} onSaveState={setSaveState} />
         <CatalogCard
           book={book}

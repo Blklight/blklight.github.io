@@ -94,7 +94,7 @@ export function Flatplan({
   };
 
   return (
-    <section aria-label={t("label")} className="flex flex-col gap-3">
+    <section aria-label={t("label")} className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
           {t("label")} · {t("hint")}
@@ -144,7 +144,7 @@ export function Flatplan({
                     }
                   }}
                   className={cn(
-                    "relative h-36 w-28 overflow-hidden border border-foreground/15 bg-[oklch(0.985_0.008_85)] p-3 text-left text-[oklch(0.2_0_0)] shadow-[0_6px_14px_-8px_rgb(0_0_0/0.4)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-solid focus-visible:outline-foreground",
+                    "relative h-36 w-28 overflow-hidden border border-foreground/15 bg-[oklch(0.985_0.008_85)] p-3 text-left text-[oklch(0.2_0_0)] dark:bg-[oklch(0.27_0.006_75)] dark:text-[oklch(0.92_0.01_85)] shadow-[0_6px_14px_-8px_rgb(0_0_0/0.4)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-solid focus-visible:outline-foreground",
                     empty && "opacity-55",
                   )}
                 >

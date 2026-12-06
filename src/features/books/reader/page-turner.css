@@ -172,7 +172,10 @@
 /* The divider between scenes: three spaced stars, as books set it. */
 .bt-flow hr {
   border: 0;
+  width: auto;
   height: auto;
+  background: none;
+  opacity: 1;
   margin: 1.4em 0;
   text-align: center;
   overflow: visible;

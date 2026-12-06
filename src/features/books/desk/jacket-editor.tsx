@@ -2,7 +2,10 @@
 
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
-import type { CoverPartName } from "@/components/binding/cover/cover-part";
+import {
+  type CoverPartName,
+  JACKET_W,
+} from "@/components/binding/cover/cover-part";
 import { Jacket } from "@/components/binding/cover/jacket";
 import {
   FACE_FAMILY,
@@ -16,7 +19,7 @@ import { CoverControls } from "./cover-controls";
 import { useBookSave } from "./use-book-save";
 
 /** The open jacket's scale on the desk. */
-const SCALE = 0.42;
+const SCALE = 0.6;
 
 /**
  * The cover opened flat (back, spine, front) as the desk's centrepiece: the
@@ -121,7 +124,7 @@ export function JacketEditor({
   const resolved = normalizeCoverStyle(style, !!imageUrl);
 
   return (
-    <section aria-label={t("label")} className="flex flex-col gap-6">
+    <section aria-label={t("label")} className="flex min-w-0 flex-col gap-6">
       <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
         {t("hint")}
       </p>
@@ -139,7 +142,10 @@ export function JacketEditor({
             scale={SCALE}
             renderPart={part}
           />
-          <div className="mt-2 grid grid-cols-[630fr_96fr_630fr] text-center font-mono text-[0.6rem] uppercase tracking-[0.2em] text-muted-foreground">
+          <div
+            style={{ width: JACKET_W * SCALE }}
+            className="mt-2 grid grid-cols-[minmax(0,630fr)_minmax(0,96fr)_minmax(0,630fr)] whitespace-nowrap [&>span]:flex [&>span]:justify-center font-mono text-[0.6rem] uppercase tracking-[0.2em] text-muted-foreground"
+          >
             <span>{t("parts.back")}</span>
             <span>{t("parts.spine")}</span>
             <span>{t("parts.front")}</span>

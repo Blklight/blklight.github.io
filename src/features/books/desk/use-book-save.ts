@@ -10,7 +10,7 @@ import { ownBookKey } from "../editor/use-book-actions";
 /**
  * Saves the book's own fields from anywhere on the desk: patches gather and
  * go out 800 ms after the last one, and what is still waiting goes out when
- * the desk closes.
+ * the desk closes (a reload or closed tab also asks the browser to wait).
  */
 export function useBookSave(
   book: BookFull,
@@ -36,7 +36,18 @@ export function useBookSave(
       .catch(() => stateRef.current("error"));
   }, [book.id, queryClient]);
 
-  useEffect(() => flush, [flush]);
+  useEffect(() => {
+    const leaving = (e: BeforeUnloadEvent) => {
+      if (Object.keys(pending.current).length === 0) return;
+      flush();
+      e.preventDefault();
+    };
+    window.addEventListener("beforeunload", leaving);
+    return () => {
+      window.removeEventListener("beforeunload", leaving);
+      flush();
+    };
+  }, [flush]);
 
   return useCallback(
     (patch: UpdateBookRequest) => {
