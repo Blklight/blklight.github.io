@@ -5,10 +5,13 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
+import { BookSpine } from "@/components/binding/book-cover";
 import { Shelf, type ShelfItem } from "@/components/binding/shelf";
-import { spineWidth } from "@/components/binding/spine";
 import { Navbar } from "@/components/navbar";
 import { getBookShelf } from "@/features/books/api";
+
+/** A book's spine on the shelf: one width for every book, as the cover draws it. */
+const SHELF_SPINE_W = 64;
 
 /** An author's books as a shelf of spines. */
 export default function BookShelfRoute() {
@@ -52,7 +55,17 @@ function BookShelfPage() {
   const name = author.displayName || author.username;
   const items: ShelfItem[] = books.map((book) => ({
     id: book.slug,
-    spineWidth: spineWidth("book", book.chapterCount),
+    spineWidth: SHELF_SPINE_W,
+    spineNode: (
+      <BookSpine
+        cover={{
+          title: book.title,
+          author: name,
+          imageUrl: book.coverImageUrl,
+        }}
+        style={book.coverStyle}
+      />
+    ),
     spine: {
       kind: "book",
       label: t("spineLabel"),

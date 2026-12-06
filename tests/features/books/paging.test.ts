@@ -65,6 +65,7 @@ describe("book paging", () => {
       "section",
       "section",
       "section",
+      "back",
     ]);
     expect(starts).toEqual([1, 2]);
     expect(pages[3]).toEqual({

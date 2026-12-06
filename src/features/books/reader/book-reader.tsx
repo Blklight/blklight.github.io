@@ -14,6 +14,8 @@ import {
   useState,
 } from "react";
 import { BookCover } from "@/components/binding/book-cover";
+import { CoverPart } from "@/components/binding/cover/cover-part";
+import { normalizeCoverStyle } from "@/components/binding/cover/style";
 import { renderDocumentContent } from "@/features/documents/document-read";
 import { getDocumentHtml } from "@/features/dossier/api";
 import { cn } from "@/lib/utils";
@@ -216,10 +218,12 @@ export function BookReader({
     const target =
       a.kind === "cover"
         ? 0
-        : !ready
-          ? 1
-          : starts[a.section] +
-            pageAt(fractionOf(a.page, a.pages), counts[a.section]);
+        : a.kind === "back"
+          ? n - 1
+          : !ready
+            ? 1
+            : starts[a.section] +
+              pageAt(fractionOf(a.page, a.pages), counts[a.section]);
     setTurn(turnFor(mode, target));
   }
 
@@ -326,6 +330,7 @@ export function BookReader({
           onOpen={() => toPage(1)}
         />
       );
+    if (p.kind === "back") return <BackPage book={book} box={box} />;
     const section = sections[p.section];
     if (section.kind === "toc")
       return (
@@ -400,6 +405,7 @@ export function BookReader({
         "flex h-[calc(100dvh-4.125rem)] flex-col bg-background",
         crimsonPro.variable,
       )}
+      data-face={book.face}
     >
       <header className="flex items-center gap-4 border-b border-foreground/15 px-4 py-2 md:px-8">
         <Link
@@ -648,6 +654,30 @@ function CoverPage({
         }}
         openLabel={openLabel}
         onOpen={onOpen}
+      />
+    </div>
+  );
+}
+
+function BackPage({ book, box }: { book: BookFull; box: PageBox }) {
+  return (
+    <div
+      className="absolute top-0 left-0 origin-top-left"
+      style={{
+        width: COVER_W,
+        height: COVER_W / PAGE_RATIO,
+        transform: `scale(${box.pageW / COVER_W})`,
+      }}
+    >
+      <CoverPart
+        part="back"
+        data={{
+          title: book.title,
+          author: book.author.displayName || book.author.username,
+          imageUrl: book.coverImageUrl,
+          blurb: book.description,
+        }}
+        style={normalizeCoverStyle(book.coverStyle, !!book.coverImageUrl)}
       />
     </div>
   );

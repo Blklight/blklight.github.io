@@ -72,9 +72,10 @@ export function pageCount(scrollWidth: number, textW: number): number {
 
 export type BookPage =
   | { kind: "cover" }
+  | { kind: "back" }
   | { kind: "section"; section: number; page: number; pages: number };
 
-/** The cover, then every section's pages in order; `starts` is each section's first page. */
+/** The cover, every section's pages in order, then the back cover; `starts` is each section's first page. */
 export function bookPages(counts: number[]): {
   pages: BookPage[];
   starts: number[];
@@ -86,6 +87,7 @@ export function bookPages(counts: number[]): {
     for (let page = 0; page < n; page++)
       pages.push({ kind: "section", section, page, pages: n });
   });
+  pages.push({ kind: "back" });
   return { pages, starts };
 }
 

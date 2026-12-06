@@ -71,7 +71,7 @@ const chapter = (n: number) => ({
 const book: BookFull = {
   id: "b1",
   title: "Um livro",
-  description: null,
+  description: "Uma sinopse",
   coverImageUrl: null,
   slug: "um-livro",
   status: "published",
@@ -79,7 +79,7 @@ const book: BookFull = {
   category: null,
   tags: [],
   coverStyle: null,
-  face: "serif",
+  face: "serif" as BookFull["face"],
   chapters: [
     chapter(2),
     chapter(1),
@@ -124,14 +124,14 @@ describe("BookReader", () => {
   it("opens closed, on the cover", async () => {
     setup();
     await screen.findByRole("button", { name: "Abrir livro →" });
-    expect(counter()).toHaveTextContent("1 / 4");
+    expect(counter()).toHaveTextContent("1 / 5");
     expect(shown("Texto de doc-1")).toBe(false);
   });
 
   it("opens on the contents beside the first chapter, and marks a chapter read on its last page", async () => {
     setup();
     await open();
-    expect(counter()).toHaveTextContent("2–3 / 4");
+    expect(counter()).toHaveTextContent("2–3 / 5");
     expect(
       screen.getByRole("button", { name: /Título 1/ }),
     ).toBeInTheDocument();
@@ -145,13 +145,13 @@ describe("BookReader", () => {
     setup();
     await open();
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(counter()).toHaveTextContent("4 / 4");
+    expect(counter()).toHaveTextContent("4–5 / 5");
     expect(shown("Texto de doc-2")).toBe(true);
     fireEvent.keyDown(window, { key: "Home" });
-    expect(counter()).toHaveTextContent("1 / 4");
+    expect(counter()).toHaveTextContent("1 / 5");
     fireEvent.click(screen.getByRole("button", { name: "Sumário" }));
     fireEvent.click(screen.getByRole("button", { name: /Título 2/ }));
-    expect(counter()).toHaveTextContent("4 / 4");
+    expect(counter()).toHaveTextContent("4–5 / 5");
   });
 
   it("switches to a page at a time and keeps the place", async () => {
@@ -159,10 +159,10 @@ describe("BookReader", () => {
     await open();
     fireEvent.click(screen.getByRole("button", { name: "Uma página" }));
     // The reader was on the first chapter's page, beside the contents.
-    expect(counter()).toHaveTextContent(/^3 \/ 4$/);
+    expect(counter()).toHaveTextContent(/^3 \/ 5$/);
     expect(localStorage.getItem("book-mode")).toBe("single");
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(counter()).toHaveTextContent(/^4 \/ 4$/);
+    expect(counter()).toHaveTextContent(/^4 \/ 5$/);
   });
 
   it("lets the reader enlarge the type and remembers it", async () => {
@@ -172,7 +172,7 @@ describe("BookReader", () => {
     for (let i = 0; i < 4; i++) fireEvent.click(larger);
     expect(larger).toBeDisabled();
     expect(localStorage.getItem("book-text")).toBe("1.75");
-    expect(counter()).toHaveTextContent("2–3 / 4");
+    expect(counter()).toHaveTextContent("2–3 / 5");
   });
 
   it("does not record progress for an anonymous reader", async () => {
@@ -192,5 +192,22 @@ describe("BookReader", () => {
     await new Promise((r) => setTimeout(r, 50));
     expect(markChapterRead).not.toHaveBeenCalled();
     expect(localStorage.getItem("book-place:b1")).toBeNull();
+  });
+
+  it("closes on the back cover with the blurb", async () => {
+    setup();
+    await open();
+    fireEvent.keyDown(window, { key: "End" });
+    await waitFor(() => expect(shown("Uma sinopse")).toBe(true));
+  });
+
+  it("sets the text in the book's face", async () => {
+    book.face = "mono";
+    setup();
+    await open();
+    expect(
+      document.querySelector(".bt-flow")?.closest("[data-face]"),
+    ).toHaveAttribute("data-face", "mono");
+    book.face = "serif";
   });
 });

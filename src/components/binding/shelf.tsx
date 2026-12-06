@@ -21,6 +21,8 @@ export interface ShelfItem {
   id: string;
   spine: SpineData;
   spineWidth: number;
+  /** Drawn in place of the default spine (a book's follows its cover). */
+  spineNode?: ReactNode;
   /** A trail's folder cover, or a book's cover. */
   cover: DossierCoverData | BookCoverData;
   /** Documents (or chapters): the cover's count. */
@@ -327,7 +329,7 @@ export function Shelf({
                   className="absolute inset-0 [backface-visibility:hidden] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
                   style={{ transform: `translateZ(${coverW / 2}px)` }}
                 >
-                  <Spine data={item.spine} />
+                  {item.spineNode ?? <Spine data={item.spine} />}
                 </button>
                 {/* Seen only while turning; the flat cover below takes over when it settles. */}
                 <div

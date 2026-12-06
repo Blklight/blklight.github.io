@@ -153,6 +153,35 @@
 .font-book {
   font-family: var(--font-crimson), "Crimson Pro", ui-serif, Georgia, serif;
 }
+[data-face="sans"] .font-book,
+.font-book[data-face="sans"] {
+  font-family: var(--font-inter), "Inter", ui-sans-serif, sans-serif;
+}
+[data-face="mono"] .font-book,
+.font-book[data-face="mono"] {
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+[data-face="sans"] .bt-flow {
+  line-height: 1.7;
+}
+[data-face="mono"] .bt-flow {
+  font-size: 0.92em;
+  line-height: 1.75;
+}
+
+/* The divider between scenes: three spaced stars, as books set it. */
+.bt-flow hr {
+  border: 0;
+  height: auto;
+  margin: 1.4em 0;
+  text-align: center;
+  overflow: visible;
+}
+.bt-flow hr::after {
+  content: "*\2002*\2002*";
+  display: block;
+  line-height: 1;
+}
 
 /* Dedication and epigraph: a short text set alone, low on the page's upper third. */
 .bt-flow[data-kind="dedication"] .bt-bare {
