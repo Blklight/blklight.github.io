@@ -1725,5 +1725,102 @@
     },
     "backToDesk": "← Mesa do livro",
     "preview": "Prévia"
+  },
+  "bookDesk": {
+    "jacket": {
+      "label": "Capa aberta",
+      "hint": "Capa aberta · clique na capa ou na contracapa para editar ali mesmo",
+      "parts": {
+        "back": "Contracapa · sinopse",
+        "spine": "Lombada",
+        "front": "Capa · título"
+      },
+      "edit": {
+        "back": "Contracapa · sinopse: editar",
+        "front": "Capa · título: editar"
+      },
+      "titleLabel": "Título do livro",
+      "blurbLabel": "Sinopse da contracapa",
+      "blurbPlaceholder": "Uma ou duas frases para quem pega o livro…"
+    },
+    "cover": {
+      "modes": {
+        "model": "Modelos",
+        "plain": "Simples",
+        "image": "usar uma imagem…"
+      },
+      "models": {
+        "typographic": "Tipográfica",
+        "frame": "Moldura",
+        "band": "Faixa",
+        "pattern": "Padrão"
+      },
+      "uppercase": "Caixa alta",
+      "ornament": "Ornamento",
+      "ornaments": {
+        "fleuron": "❦",
+        "diamond": "◇",
+        "star": "✦",
+        "none": "Nenhum"
+      },
+      "direction": "Direção da faixa",
+      "directions": {
+        "horizontal": "Horizontal",
+        "diagonal": "Diagonal"
+      },
+      "position": "Altura da faixa",
+      "pattern": "Estampa",
+      "patterns": {
+        "circles": "Círculos",
+        "grid": "Grade",
+        "stripes": "Listras"
+      },
+      "reroll": "Sortear de novo",
+      "background": "Cor de fundo",
+      "accent": "Cor de destaque",
+      "swatch": "Usar {colour}",
+      "face": "Tipografia da capa",
+      "faces": {
+        "serif": "Serif",
+        "sans": "Sans",
+        "mono": "Mono"
+      },
+      "image": {
+        "label": "Imagem",
+        "change": "Trocar imagem",
+        "remove": "Tirar imagem",
+        "wrap": "Correr pela capa aberta",
+        "focus": "Ponto de foco",
+        "focusAt": {
+          "top-left": "Foco no canto superior esquerdo",
+          "top": "Foco no alto",
+          "top-right": "Foco no canto superior direito",
+          "left": "Foco à esquerda",
+          "center": "Foco no centro",
+          "right": "Foco à direita",
+          "bottom-left": "Foco no canto inferior esquerdo",
+          "bottom": "Foco embaixo",
+          "bottom-right": "Foco no canto inferior direito"
+        },
+        "layout": "Título",
+        "layouts": {
+          "top": "No alto",
+          "center": "No meio",
+          "bottom": "Embaixo"
+        },
+        "shade": "Sombra sob o título",
+        "shades": {
+          "none": "Nenhuma",
+          "soft": "Suave",
+          "strong": "Forte"
+        },
+        "filter": "Filtro",
+        "filters": {
+          "none": "Nenhum",
+          "grayscale": "P&B",
+          "sepia": "Sépia"
+        }
+      }
+    }
   }
 }

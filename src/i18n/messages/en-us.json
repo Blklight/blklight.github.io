@@ -1725,5 +1725,102 @@
     },
     "backToDesk": "← Book desk",
     "preview": "Preview"
+  },
+  "bookDesk": {
+    "jacket": {
+      "label": "Open jacket",
+      "hint": "Open jacket · click the front or the back to edit it right there",
+      "parts": {
+        "back": "Back · blurb",
+        "spine": "Spine",
+        "front": "Front · title"
+      },
+      "edit": {
+        "back": "Back · blurb: edit",
+        "front": "Front · title: edit"
+      },
+      "titleLabel": "Book title",
+      "blurbLabel": "Back cover blurb",
+      "blurbPlaceholder": "A sentence or two for whoever picks up the book…"
+    },
+    "cover": {
+      "modes": {
+        "model": "Models",
+        "plain": "Plain",
+        "image": "use an image…"
+      },
+      "models": {
+        "typographic": "Typographic",
+        "frame": "Frame",
+        "band": "Band",
+        "pattern": "Pattern"
+      },
+      "uppercase": "Capitals",
+      "ornament": "Ornament",
+      "ornaments": {
+        "fleuron": "❦",
+        "diamond": "◇",
+        "star": "✦",
+        "none": "None"
+      },
+      "direction": "Band direction",
+      "directions": {
+        "horizontal": "Horizontal",
+        "diagonal": "Diagonal"
+      },
+      "position": "Band height",
+      "pattern": "Print",
+      "patterns": {
+        "circles": "Circles",
+        "grid": "Grid",
+        "stripes": "Stripes"
+      },
+      "reroll": "Shuffle again",
+      "background": "Background colour",
+      "accent": "Accent colour",
+      "swatch": "Use {colour}",
+      "face": "Cover typeface",
+      "faces": {
+        "serif": "Serif",
+        "sans": "Sans",
+        "mono": "Mono"
+      },
+      "image": {
+        "label": "Image",
+        "change": "Change image",
+        "remove": "Remove image",
+        "wrap": "Run across the open jacket",
+        "focus": "Focal point",
+        "focusAt": {
+          "top-left": "Focus top left",
+          "top": "Focus top",
+          "top-right": "Focus top right",
+          "left": "Focus left",
+          "center": "Focus centre",
+          "right": "Focus right",
+          "bottom-left": "Focus bottom left",
+          "bottom": "Focus bottom",
+          "bottom-right": "Focus bottom right"
+        },
+        "layout": "Title",
+        "layouts": {
+          "top": "Top",
+          "center": "Middle",
+          "bottom": "Bottom"
+        },
+        "shade": "Shade under the title",
+        "shades": {
+          "none": "None",
+          "soft": "Soft",
+          "strong": "Strong"
+        },
+        "filter": "Filter",
+        "filters": {
+          "none": "None",
+          "grayscale": "B&W",
+          "sepia": "Sepia"
+        }
+      }
+    }
   }
 }

@@ -1,0 +1,50 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useRef } from "react";
+import type { SaveState } from "@/features/dossier/editor/trail-fields";
+import type { UpdateBookRequest } from "@/types/api.types";
+import { type BookFull, updateBook } from "../api";
+import { ownBookKey } from "../editor/use-book-actions";
+
+/**
+ * Saves the book's own fields from anywhere on the desk: patches gather and
+ * go out 800 ms after the last one, and what is still waiting goes out when
+ * the desk closes.
+ */
+export function useBookSave(
+  book: BookFull,
+  onSaveState: (state: SaveState) => void,
+) {
+  const queryClient = useQueryClient();
+  const pending = useRef<UpdateBookRequest>({});
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const stateRef = useRef(onSaveState);
+  stateRef.current = onSaveState;
+
+  const flush = useCallback(() => {
+    clearTimeout(timer.current);
+    const patch = pending.current;
+    if (Object.keys(patch).length === 0) return;
+    pending.current = {};
+    stateRef.current("saving");
+    updateBook(book.id, patch)
+      .then(() => {
+        stateRef.current("saved");
+        return queryClient.invalidateQueries({ queryKey: ownBookKey(book.id) });
+      })
+      .catch(() => stateRef.current("error"));
+  }, [book.id, queryClient]);
+
+  useEffect(() => flush, [flush]);
+
+  return useCallback(
+    (patch: UpdateBookRequest) => {
+      pending.current = { ...pending.current, ...patch };
+      stateRef.current("pending");
+      clearTimeout(timer.current);
+      timer.current = setTimeout(flush, 800);
+    },
+    [flush],
+  );
+}
