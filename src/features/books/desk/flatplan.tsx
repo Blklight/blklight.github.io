@@ -129,7 +129,8 @@ export function Flatplan({
           {t("count", { count: sections.length })}
         </p>
       </div>
-      <div className="flex items-start gap-4 overflow-x-auto pt-2 pb-4">
+      {/* The shelf's niche (textured back, depth at the top), without its boards. */}
+      <div className="background-texture relative flex items-start gap-4 overflow-x-auto rounded-xs bg-muted/50 px-6 pt-8 pb-6 shadow-[inset_0_16px_24px_-16px_rgb(0_0_0/0.35),inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)]">
         <Reorder.Group
           as="ol"
           axis="x"

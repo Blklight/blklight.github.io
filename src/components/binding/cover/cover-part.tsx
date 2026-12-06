@@ -257,6 +257,30 @@ export function CoverPart({
       {part === "front" && <Front data={data} style={style} footer={footer} />}
       {part === "spine" && <Spine data={data} style={style} ink={ink} />}
       {part === "back" && <Back data={data} style={style} ink={ink} />}
+      {part === "front" && style.logo && style.logo !== "none" && (
+        <div
+          className="absolute"
+          style={{
+            bottom: footer ? 150 : 48,
+            ...(style.logo === "corner"
+              ? { right: 48 }
+              : { left: "50%", transform: "translateX(-50%)" }),
+          }}
+        >
+          <Logo ink={style.ink} size={40} />
+        </div>
+      )}
+      {style.textures?.includes("grain") && (
+        <div
+          aria-hidden
+          className="background-texture pointer-events-none absolute inset-0"
+        />
+      )}
+      {style.textures?.includes("veil") && (
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="texture-item size-full" />
+        </div>
+      )}
     </div>
   );
 }
@@ -488,7 +512,7 @@ function Spine({
       >
         {data.title}
       </span>
-      <Logo ink={plate ? style.ink : ink} size={26} />
+      <Logo ink={plate ? style.ink : ink} size={32} />
     </div>
   );
 }
@@ -517,8 +541,14 @@ function Back({
         </p>
       )}
       <div className="mt-auto flex items-end justify-between">
-        <span style={plate ? { ...plate, padding: 10 } : undefined}>
-          <Logo ink={plate ? style.ink : ink} size={34} />
+        <span
+          className="flex items-center gap-3"
+          style={plate ? { ...plate, padding: 10 } : undefined}
+        >
+          <Logo ink={plate ? style.ink : ink} size={42} />
+          <span className="font-sans text-[1.7rem] font-semibold tracking-tight">
+            Blklight
+          </span>
         </span>
         <span
           aria-hidden

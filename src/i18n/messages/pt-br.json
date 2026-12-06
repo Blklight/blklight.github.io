@@ -1753,6 +1753,17 @@
           "grayscale": "P&B",
           "sepia": "Sépia"
         }
+      },
+      "logo": "Logo na capa",
+      "logos": {
+        "none": "Sem logo",
+        "center": "Centro",
+        "corner": "Canto"
+      },
+      "textures": "Texturas",
+      "textureNames": {
+        "grain": "Grão",
+        "veil": "Véu"
       }
     },
     "flatplan": {

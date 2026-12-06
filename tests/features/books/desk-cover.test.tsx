@@ -95,6 +95,18 @@ describe("book desk cover", () => {
     );
   });
 
+  it("marks textures and places the logo", () => {
+    const onChange = vi.fn();
+    wrap(<Controls onChange={onChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "Grão" }));
+    fireEvent.click(screen.getByRole("button", { name: "Véu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Grão" }));
+    fireEvent.click(screen.getByRole("button", { name: "Canto" }));
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ textures: ["veil"], logo: "corner" }),
+    );
+  });
+
   it("sets dark text on a light plain cover", () => {
     wrap(<Desk b={book({ mode: "plain", background: "#ffffff" })} />);
     const front = document.querySelector('[data-cover-part="front"]');

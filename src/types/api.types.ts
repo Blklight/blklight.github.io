@@ -725,6 +725,10 @@ export interface CoverStyle {
     | "bottom-left"
     | "bottom"
     | "bottom-right";
+  /** The Blklight mark on the front: none, centred at the foot, or in the bottom-right corner. */
+  logo?: "none" | "center" | "corner";
+  /** Textures laid over the whole jacket: fine grain, and a veil of grain and shade. */
+  textures?: ("grain" | "veil")[];
 }
 
 /** A section of a book: front matter, the contents page, a chapter, back matter. */

@@ -48,6 +48,34 @@ describe("long titles on the front", () => {
   });
 });
 
+describe("front mark and textures", () => {
+  const front = (extra: object) =>
+    render(
+      <CoverPart
+        part="front"
+        data={{ title: "Um livro", author: "Ana" }}
+        style={normalizeCoverStyle({ mode: "plain", ...extra }, false)}
+      />,
+    ).container;
+
+  it("sets the logo on the front only when asked", () => {
+    expect(
+      front({}).querySelector('img[src="/blklight-black.svg"]'),
+    ).toBeNull();
+    const corner = front({ logo: "corner" }).querySelector(
+      'img[src="/blklight-black.svg"]',
+    )?.parentElement;
+    expect(corner).toHaveStyle({ right: "48px" });
+  });
+
+  it("lays the chosen textures over the cover", () => {
+    const c = front({ textures: ["grain", "veil"] });
+    expect(c.querySelector(".background-texture")).not.toBeNull();
+    expect(c.querySelector(".texture-item")).not.toBeNull();
+    expect(front({}).querySelector(".texture-item")).toBeNull();
+  });
+});
+
 describe("normalizeCoverStyle", () => {
   it("sets dark text on a light colour and light text on a dark one", () => {
     expect(

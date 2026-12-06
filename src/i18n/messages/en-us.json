@@ -1753,6 +1753,17 @@
           "grayscale": "B&W",
           "sepia": "Sepia"
         }
+      },
+      "logo": "Logo on the front",
+      "logos": {
+        "none": "No logo",
+        "center": "Centre",
+        "corner": "Corner"
+      },
+      "textures": "Textures",
+      "textureNames": {
+        "grain": "Grain",
+        "veil": "Veil"
       }
     },
     "flatplan": {
