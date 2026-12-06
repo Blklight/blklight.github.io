@@ -95,7 +95,7 @@ export function CatalogCard({
   return (
     <section
       aria-label={t("label")}
-      className={cn("border border-foreground p-6", DESK_PAPER)}
+      className={cn("flex flex-col border border-foreground p-6", DESK_PAPER)}
     >
       <h2 className="mb-4 font-mono text-[0.65rem] font-normal uppercase tracking-[0.25em] text-muted-foreground">
         {t("label")}
@@ -257,7 +257,7 @@ export function CatalogCard({
       <button
         type="button"
         onClick={onDelete}
-        className="mt-5 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4 hover:text-destructive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+        className="mt-auto self-start pt-5 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4 hover:text-destructive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
       >
         {t("delete")}
       </button>

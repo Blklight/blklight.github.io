@@ -218,15 +218,18 @@ function BookEditor({ book }: { book: BookFull }) {
         <ActionStatus status={status} />
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <JacketEditor book={book} save={save} />
-        <CatalogCard
-          book={book}
-          save={save}
-          blockers={published ? [] : blockers}
-          onDelete={() => setDialog("delete")}
-        />
-      </div>
+      <JacketEditor
+        book={book}
+        save={save}
+        aside={
+          <CatalogCard
+            book={book}
+            save={save}
+            blockers={published ? [] : blockers}
+            onDelete={() => setDialog("delete")}
+          />
+        }
+      />
 
       <div className="mt-12">
         <Flatplan
