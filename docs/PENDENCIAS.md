@@ -192,9 +192,10 @@ Falta:
     - tipos: dedicatória, epígrafe, apresentação, sumário, capítulo, posfácio, agradecimentos, sobre o autor;
     - o texto mora no livro (`book_chapters.kind/title/content`), não vira documento;
     - um capítulo pode ler um texto publicado em vez de ter texto próprio;
-    - o trilho à esquerda tem a capa, os detalhes e as seções (arrastar ou setas; o sumário se move e sai);
-    - no meio fica o editor TipTap do documento (`use-document-tiptap.ts`), em Crimson Pro, com autosave por seção;
-    - estúdio da capa (`cover-studio.tsx`, `books.cover_style`): imagem por upload/URL, ponto de foco, título no alto/meio/embaixo, alinhamento, face, cor do tecido, sombra e filtro;
+    - redesenhada como "mesa de produção" (2026-12-06, `src/features/books/desk/`): capa aberta (contracapa, lombada, capa) editável ali mesmo, com o título na capa e a sinopse na contracapa (`jacket-editor.tsx`); controles embaixo (`cover-controls.tsx`); ficha catalográfica com categoria, tags, face do livro, endereço, o que falta e apagar (`catalog-card.tsx`); espelho de páginas embaixo, com arrastar, Alt+←/→ e "+" que abre para baixo (`flatplan.tsx`);
+    - capas (`src/components/binding/cover/`, `books.cover_style` v2 com `mode`): modelos tipográfica, moldura, faixa e padrão (gerado do título, com sorteio); modo simples com qualquer cor e texto em contraste ≥ 4,5:1; imagem fica escondida em "usar uma imagem…"; só o logo do Blklight, sem texto; lombada de largura fixa; a lombada da estante segue a capa; a contracapa é a última página do leitor;
+    - face do livro (`books.face`): serif (Crimson Pro, padrão), sans (Inter) ou mono;
+    - escrever: `?secao=<id>` abre a seção em tela cheia numa folha como a página do livro, que cresce para baixo (`section-writer.tsx`), com anterior/próxima que salvam antes de trocar; editor enxuto (`useDocumentTiptap({ variant: "book" })`): parágrafo, subtítulos, citação, divisória `* * *` e imagem;
     - prévia em `/editar/livro/[id]/previa` com o leitor de verdade, sem gravar lugar nem progresso;
   - "Livros" em `/escrever`;
   - estante em `/[username]/livros`, com `BookCover` no `Shelf`; link no perfil;
@@ -212,7 +213,11 @@ Falta:
   - a página do leitor tem a proporção da capa da estante (630×808); tipografia do Oz: Crimson Pro (carregada só no leitor), ~18px, entrelinha 1,78, recuo 1,78em, abertura de capítulo centrada; uma página por vez desliza para o lado como no Oz (a folha 3D fica para a dupla); a dupla salva não vale em tela estreita; A−/A+ muda o tamanho da letra (0,9× a 1,75×, salvo em `book-text`) e repagina no mesmo trecho;
   - capítulo sempre começa em página nova, mas na dupla pode cair à esquerda (livro impresso abre à direita);
   - divisões de parte (Parte I…) ficaram para depois;
-  - o título digitado só aparece no trilho depois do autosave da seção;
+  - o título digitado só aparece no espelho depois do autosave da seção;
+  - endereço já usado (409) aparece só como "Erro ao salvar" na barra, não ao lado do campo;
+  - a ficha catalográfica não mostra ano (o livro não guarda data de publicação);
+  - no celular a capa aberta rola de lado dentro da própria faixa;
+  - código em livro fica para depois (trilhas servem melhor a programação);
   - ao trocar de seção com texto pendente, o save sai sem aviso se falhar;
   - todo o texto das seções vem junto com o livro (`content` inline); mover para uma rota por seção se livros longos pesarem;
   - imagens maiores que a página encolhem; tabelas e blocos de código longos não foram testados;
