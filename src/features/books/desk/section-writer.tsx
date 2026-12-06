@@ -2,14 +2,19 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import type { Content } from "@tiptap/core";
-import { type Editor, EditorContent, useEditorState } from "@tiptap/react";
-import { ArrowLeft, ArrowRight, Redo, Undo } from "lucide-react";
+import { EditorContent, useEditorState } from "@tiptap/react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { EditorStyles } from "@/components/document/editor-styles";
 import { BlockHandle } from "@/components/escrever/block-handle";
+import { DocumentPaperFooter } from "@/components/escrever/document-paper-footer";
+import {
+  ACTION,
+  DocumentPaperHeader,
+} from "@/components/escrever/document-paper-header";
 import {
   BOOK_INSERT_GROUPS,
   BOOK_TEXT_BLOCKS,
@@ -31,6 +36,7 @@ import {
 } from "../api";
 import { ownBookKey } from "../editor/use-book-actions";
 import { crimsonPro } from "../reader/fonts";
+import type { SaveBook } from "./use-book-save";
 import "../reader/page-turner.css";
 
 /** Front matter set alone, without a title of its own. */
@@ -54,28 +60,41 @@ function useCacheSection(bookId: string, sectionId: string) {
     );
 }
 
+/** The faces a book is set in, named as the reader sets them. */
+const BOOK_FACES = [
+  { id: "serif", name: "Crimson Pro", family: "font-book" },
+  { id: "sans", name: "Inter", family: "font-sans" },
+  { id: "mono", name: "JetBrains Mono", family: "font-mono" },
+];
+const BAR_BLOCKS = BOOK_INSERT_GROUPS.map((group) => group.blocks);
+const SHEET =
+  "bt-sheet background-texture px-6 py-12 text-[oklch(0.2_0_0)] dark:text-[oklch(0.92_0.01_85)] md:px-14 md:py-16";
+
 /**
  * One section written full screen, on a sheet like the book's page that grows
- * down. Previous/next save what is pending before they turn; key it by the
- * section's id.
+ * down, between the article editor's ink bars: tabs and blocks on top, word
+ * count under it. Previous/next save what is pending before they turn; key it
+ * by the section's id.
  */
 export function SectionWriter({
   book,
   section,
   onSaveState,
   saveState,
+  save,
 }: {
   book: BookFull;
   section: BookSection;
   onSaveState: (state: SaveState) => void;
   saveState?: SaveState;
+  /** Saves the book's own fields (its face, from the bar). */
+  save?: SaveBook;
 }) {
   const t = useTranslations("bookDesk.writer");
-  const ts = useTranslations("bookEditor.save");
   const tk = useTranslations("book.kinds");
+  const tf = useTranslations("bookDesk.flatplan");
   const router = useRouter();
   const flush = useRef<() => Promise<unknown>>(() => Promise.resolve());
-  const [editor, setEditor] = useState<Editor | null>(null);
 
   const order = [...book.chapters]
     .sort((a, b) => a.position - b.position)
@@ -84,6 +103,8 @@ export function SectionWriter({
   const chapters = order.filter((s) => s.kind === "chapter");
   const chapterNo = chapters.findIndex((s) => s.id === section.id) + 1;
   const desk = `/editar/livro/${book.id}`;
+  const where =
+    chapterNo > 0 ? tf("chapterNo", { n: chapterNo }) : tk(section.kind);
 
   const go = async (target?: BookSection) => {
     if (!target) return;
@@ -108,58 +129,62 @@ export function SectionWriter({
         )}
       </button>
     );
+  const back = (
+    <Link href={desk} className={cn(ACTION, "px-2")}>
+      <ArrowLeft aria-hidden />
+      {t("desk")}
+    </Link>
+  );
 
   return (
-    <div className={cn("px-4 py-6 md:px-8", crimsonPro.variable)}>
-      <nav
-        aria-label={t("bar")}
-        className="sticky top-12 z-30 mx-auto mb-6 flex max-w-[44rem] flex-wrap items-center gap-x-4 gap-y-2 border-b border-foreground/20 bg-background/90 py-2 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground backdrop-blur lg:top-[3.6rem]"
-      >
-        <Link
-          href={desk}
-          className="inline-flex items-center gap-1.5 text-foreground hover:underline underline-offset-4"
-        >
-          <ArrowLeft className="size-3.5" aria-hidden />
-          {t("desk")}
-        </Link>
-        <span>
-          {chapterNo > 0
-            ? t("chapterOf", { n: chapterNo, total: chapters.length })
-            : tk(section.kind)}
-        </span>
-        {editor && <WriterTools editor={editor} />}
-        {saveState && (
-          <span
-            className="ml-auto normal-case tracking-normal"
-            aria-live="polite"
-          >
-            {ts(saveState)}
-          </span>
-        )}
-      </nav>
-      <div className="bt-sheet background-texture mx-auto max-w-[44rem] px-6 py-12 text-[oklch(0.2_0_0)] shadow-[0_18px_40px_-24px_rgb(0_0_0/0.45)] dark:text-[oklch(0.92_0.01_85)] md:px-14 md:py-16">
+    <div className={cn("px-4 py-8 md:px-6", crimsonPro.variable)}>
+      <div className="mx-auto max-w-3xl">
         {section.document ? (
-          <LinkedChapter book={book} section={section} />
+          <>
+            <nav
+              aria-label={t("bar")}
+              className="mb-6 flex items-center gap-4 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground"
+            >
+              <Link
+                href={desk}
+                className="inline-flex items-center gap-1.5 text-foreground hover:underline underline-offset-4"
+              >
+                <ArrowLeft className="size-3.5" aria-hidden />
+                {t("desk")}
+              </Link>
+              <span>{where}</span>
+            </nav>
+            <div className={SHEET}>
+              <LinkedChapter book={book} section={section} />
+            </div>
+          </>
         ) : (
           <OwnText
             book={book}
             section={section}
             onSaveState={onSaveState}
             flushRef={flush}
-            onEditor={setEditor}
+            chrome={{ where, back, saveState, save }}
           />
         )}
-      </div>
-      <div className="mx-auto mt-6 flex max-w-[44rem] justify-between gap-4">
-        <div className="flex min-w-0 flex-1">
-          {neighbour(order[at - 1], "prev")}
-        </div>
-        <div className="flex min-w-0 flex-1 justify-end">
-          {neighbour(order[at + 1], "next")}
+        <div className="mt-6 flex justify-between gap-4">
+          <div className="flex min-w-0 flex-1">
+            {neighbour(order[at - 1], "prev")}
+          </div>
+          <div className="flex min-w-0 flex-1 justify-end">
+            {neighbour(order[at + 1], "next")}
+          </div>
         </div>
       </div>
     </div>
   );
+}
+
+interface Chrome {
+  where: string;
+  back: ReactNode;
+  saveState?: SaveState;
+  save?: SaveBook;
 }
 
 function OwnText({
@@ -167,16 +192,17 @@ function OwnText({
   section,
   onSaveState,
   flushRef,
-  onEditor,
+  chrome,
 }: {
   book: BookFull;
   section: BookSection;
   onSaveState: (state: SaveState) => void;
   flushRef: React.RefObject<() => Promise<unknown>>;
-  onEditor: (editor: Editor | null) => void;
+  chrome: Chrome;
 }) {
   const t = useTranslations("bookEditor");
   const tk = useTranslations("book.kinds");
+  const tErr = useTranslations("bookEditor.save");
   const cache = useCacheSection(book.id, section.id);
   const [title, setTitle] = useState(section.title ?? "");
   const [content, setContent] = useState(section.content);
@@ -191,10 +217,24 @@ function OwnText({
     onUpdate: (e) => setContent(e.getJSON()),
   });
 
+  const [face, setFace] = useState(book.face);
+  const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  const wasSaving = useRef(false);
   useEffect(() => {
-    onEditor(editor);
-    return () => onEditor(null);
-  }, [editor, onEditor]);
+    if (chrome.saveState === "saved" && wasSaving.current)
+      setLastSaved(new Date());
+    wasSaving.current = chrome.saveState === "saving";
+  }, [chrome.saveState]);
+  const counts = useEditorState({
+    editor,
+    selector: ({ editor: e }) => {
+      const text = e?.getText() ?? "";
+      return {
+        words: text.split(/\s+/).filter(Boolean).length,
+        chars: text.length,
+      };
+    },
+  });
 
   const values = { title: title.trim() || null, content };
   const save = async (patch = values) => {
@@ -244,60 +284,91 @@ function OwnText({
     [],
   );
 
+  if (!editor) return null;
   return (
-    <article data-face={book.face}>
-      <EditorStyles />
-      <p className="text-center font-mono text-[0.65rem] uppercase tracking-[0.3em] opacity-60">
-        {tk(section.kind)}
-      </p>
-      {hasTitle && (
-        <input
-          aria-label={t("sectionTitle")}
-          placeholder={
-            section.kind === "chapter" ? t("chapterTitle") : tk(section.kind)
-          }
-          value={title}
-          maxLength={200}
-          onChange={(e) => setTitle(e.target.value)}
-          className="mt-3 w-full bg-transparent text-center font-book text-4xl font-bold leading-tight outline-none placeholder:opacity-25"
-        />
-      )}
-      <div
-        className="bt-flow doc-prose font-book mt-10 text-[1.15rem]"
-        data-kind={section.kind}
-      >
-        {editor && (
-          <>
-            <EditorContent
-              editor={editor}
-              className={cn(UNTITLED.includes(section.kind) && "bt-bare")}
+    <div className="relative">
+      <DocumentPaperHeader
+        editor={editor}
+        status={book.status === "published" ? "published" : "draft"}
+        type="book"
+        typeLabel={chrome.where}
+        typography={face}
+        typographyOptions={BOOK_FACES}
+        onTypographyChange={(next) => {
+          setFace(next);
+          chrome.save?.({ face: next });
+        }}
+        blocks={BAR_BLOCKS}
+        actions={chrome.back}
+        save={{ lastSaved, isSaving: chrome.saveState === "saving" }}
+      />
+      <div className={SHEET}>
+        <article data-face={face}>
+          <EditorStyles />
+          <p className="text-center font-mono text-[0.65rem] uppercase tracking-[0.3em] opacity-60">
+            {tk(section.kind)}
+          </p>
+          {hasTitle && (
+            <input
+              aria-label={t("sectionTitle")}
+              placeholder={
+                section.kind === "chapter"
+                  ? t("chapterTitle")
+                  : tk(section.kind)
+              }
+              value={title}
+              maxLength={200}
+              onChange={(e) => setTitle(e.target.value)}
+              className="mt-3 w-full bg-transparent text-center font-book text-4xl font-bold leading-tight outline-none placeholder:opacity-25"
             />
-            <EditorBubbleMenu
-              editor={editor}
-              variant="book"
-              onShowLinkModal={() => setShowLink(true)}
-            />
-            <BlockHandle editor={editor} blocks={BOOK_TEXT_BLOCKS} />
-            <SlashMenu />
-            <ImageInsertDialog />
-            <LinkModal
-              isOpen={showLink}
-              onClose={() => setShowLink(false)}
-              onSubmit={(url: string) => {
-                editor
-                  .chain()
-                  .focus()
-                  .extendMarkRange("link")
-                  .setLink({ href: url })
-                  .run();
-                setShowLink(false);
-              }}
-              initialUrl={editor.getAttributes("link").href || ""}
-            />
-          </>
-        )}
+          )}
+          <div
+            className="bt-flow doc-prose font-book mt-10 text-[1.15rem]"
+            data-kind={section.kind}
+          >
+            {editor && (
+              <>
+                <EditorContent
+                  editor={editor}
+                  className={cn(UNTITLED.includes(section.kind) && "bt-bare")}
+                />
+                <EditorBubbleMenu
+                  editor={editor}
+                  variant="book"
+                  onShowLinkModal={() => setShowLink(true)}
+                />
+                <BlockHandle editor={editor} blocks={BOOK_TEXT_BLOCKS} />
+                <SlashMenu />
+                <ImageInsertDialog />
+                <LinkModal
+                  isOpen={showLink}
+                  onClose={() => setShowLink(false)}
+                  onSubmit={(url: string) => {
+                    editor
+                      .chain()
+                      .focus()
+                      .extendMarkRange("link")
+                      .setLink({ href: url })
+                      .run();
+                    setShowLink(false);
+                  }}
+                  initialUrl={editor.getAttributes("link").href || ""}
+                />
+              </>
+            )}
+          </div>
+        </article>
       </div>
-    </article>
+      <DocumentPaperFooter
+        wordCount={counts?.words ?? 0}
+        charCount={counts?.chars ?? 0}
+      />
+      {chrome.saveState === "error" && (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {tErr("error")}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -367,77 +438,5 @@ function LinkedChapter({
         </label>
       </div>
     </article>
-  );
-}
-
-const BAR_BLOCKS = BOOK_INSERT_GROUPS.flatMap((group) => group.blocks);
-const tool =
-  "grid size-7 place-items-center text-foreground hover:bg-foreground/10 disabled:opacity-30 aria-pressed:bg-foreground aria-pressed:text-background focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-solid focus-visible:outline-foreground [&_svg]:size-4";
-
-/** The book's blocks, in the bar above the sheet: the same set as "/". */
-function WriterTools({ editor }: { editor: Editor }) {
-  const t = useTranslations("editor");
-  const tb = useTranslations("blocks");
-  const state = useEditorState({
-    editor,
-    selector: ({ editor: e }) => ({
-      undo: e.can().undo(),
-      redo: e.can().redo(),
-      active: BAR_BLOCKS.map((block) => block.isActive?.(e) ?? false),
-    }),
-  });
-  let at = 0;
-  return (
-    <div
-      role="toolbar"
-      aria-label={t("formatting")}
-      className="flex items-center gap-0.5 normal-case tracking-normal"
-    >
-      {BOOK_INSERT_GROUPS.map((group, g) => (
-        <Fragment key={group.id}>
-          {g > 0 && (
-            <span aria-hidden className="mx-1 h-4 w-px bg-foreground/25" />
-          )}
-          {group.blocks.map((block) => {
-            const i = at++;
-            return (
-              <button
-                key={block.id}
-                type="button"
-                title={tb(`items.${block.id}`)}
-                aria-label={tb(`items.${block.id}`)}
-                aria-pressed={block.isActive ? state.active[i] : undefined}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => block.run(editor)}
-                className={tool}
-              >
-                {block.icon}
-              </button>
-            );
-          })}
-        </Fragment>
-      ))}
-      <span aria-hidden className="mx-1 h-4 w-px bg-foreground/25" />
-      <button
-        type="button"
-        title={t("undo")}
-        aria-label={t("undo")}
-        disabled={!state.undo}
-        onClick={() => editor.chain().focus().undo().run()}
-        className={tool}
-      >
-        <Undo />
-      </button>
-      <button
-        type="button"
-        title={t("redo")}
-        aria-label={t("redo")}
-        disabled={!state.redo}
-        onClick={() => editor.chain().focus().redo().run()}
-        className={tool}
-      >
-        <Redo />
-      </button>
-    </div>
   );
 }

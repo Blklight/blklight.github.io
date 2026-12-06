@@ -86,7 +86,7 @@ describe("SectionWriter", () => {
       "href",
       "/editar/livro/b1",
     );
-    expect(screen.getByText(/Capítulo 2 de 3/)).toBeInTheDocument();
+    expect(screen.getByText("Capítulo 2")).toBeInTheDocument();
   });
 
   it("saves the title before going to the next section", async () => {

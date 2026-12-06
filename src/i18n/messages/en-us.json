@@ -414,7 +414,12 @@
     "close": "Close",
     "addLink": "Add link",
     "linkPlaceholder": "https://example.com",
-    "add": "Add"
+    "add": "Add",
+    "paperFooter": {
+      "words": "{count, plural, one {# word} other {# words}}",
+      "chars": "{count, plural, one {# character} other {# characters}}",
+      "reading": "~{minutes} min read"
+    }
   },
   "admin": {
     "crumbOverview": "admin / overview",
@@ -1787,7 +1792,6 @@
     "writer": {
       "bar": "Section writing",
       "desk": "Desk",
-      "chapterOf": "Chapter {n} of {total}",
       "prev": "Previous",
       "next": "Next"
     }

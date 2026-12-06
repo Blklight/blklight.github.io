@@ -414,7 +414,12 @@
     "close": "Cerrar",
     "addLink": "Agregar enlace",
     "linkPlaceholder": "https://ejemplo.com",
-    "add": "Agregar"
+    "add": "Agregar",
+    "paperFooter": {
+      "words": "{count, plural, one {# palabra} other {# palabras}}",
+      "chars": "{count, plural, one {# carácter} other {# caracteres}}",
+      "reading": "~{minutes} min de lectura"
+    }
   },
   "admin": {
     "crumbOverview": "admin / resumen",
@@ -1787,7 +1792,6 @@
     "writer": {
       "bar": "Escritura de la sección",
       "desk": "Mesa",
-      "chapterOf": "Capítulo {n} de {total}",
       "prev": "Anterior",
       "next": "Siguiente"
     }

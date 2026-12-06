@@ -166,6 +166,7 @@ function BookEditor({ book }: { book: BookFull }) {
         section={writing}
         saveState={saveState}
         onSaveState={setSaveState}
+        save={save}
       />
     );
 
