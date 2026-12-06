@@ -1542,7 +1542,7 @@
     "backToShelf": "← Shelf"
   },
   "bookEditor": {
-    "lead": "Gather your published documents into a book, in chapters, to read from start to finish.",
+    "lead": "Write a book section by section: dedication, chapters, acknowledgements. You can bring in pieces you've already published.",
     "new": "New book",
     "untitled": "Untitled book",
     "createError": "Couldn't create the book. Try again.",
@@ -1563,7 +1563,8 @@
     "delete": "Delete",
     "blocker": {
       "category": "Pick a category to publish.",
-      "chapters": "Add at least one chapter to publish."
+      "chapters": "Add at least one chapter to publish.",
+      "empty": "Sections without text: {list}."
     },
     "confirmTitle": "Publish this book?",
     "confirmBody": "It opens at your public address and on your shelf. You can keep editing chapters afterwards.",
@@ -1572,33 +1573,109 @@
     "cancel": "Back",
     "publishedNow": "Book published.",
     "saveError": "Couldn't save. Try again.",
-    "fields": "Book",
     "title": "Title",
-    "cover": "Cover image (URL)",
     "category": "Category",
     "categoryPlaceholder": "Pick a category",
     "tags": "Tags",
     "tagsPlaceholder": "Up to 5, comma separated",
     "description": "Description",
-    "chapters": "Chapters",
-    "chaptersHint": "Reading follows this order, one chapter after another.",
-    "noChapters": "No chapters yet. Add documents from the list.",
     "up": "Move {title} up",
     "down": "Move {title} down",
     "remove": "Remove {title} from the book",
-    "notes": "Opening and closing",
-    "intro": "Opening of {title}",
     "introPlaceholder": "Text before the chapter (optional)",
-    "outro": "Closing of {title}",
     "outroPlaceholder": "Text after the chapter (optional)",
-    "documents": "Your documents",
-    "documentsHint": "Only documents you published. Each one becomes the next chapter.",
+    "documentsHint": "Only pieces you've published. Each one becomes the next chapter.",
     "search": "Search documents",
     "loadingDocuments": "Loading documents…",
     "noMatch": "No document with that name.",
     "noDocuments": "All your published documents are already in the book.",
     "add": "Add",
-    "addDocument": "Add {title}"
+    "addDocument": "Add {title}",
+    "deskNav": "Parts of the book",
+    "openCover": "Open the cover studio",
+    "details": "Book details",
+    "sections": "Sections, in reading order",
+    "addSection": "Add section",
+    "newChapter": "New chapter",
+    "addPublished": "Chapter from a published piece…",
+    "frontMatter": "Before the chapters",
+    "backMatter": "After the chapters",
+    "preview": "Preview",
+    "tocNote": "The contents fill themselves in with the book's sections and each one's page. Move it to where it should appear.",
+    "removeTitle": "Take “{title}” out of the book?",
+    "removeBody": "This section's text will be deleted. This can't be undone.",
+    "removeLinkedBody": "The chapter leaves the book. The published piece stays on your profile.",
+    "removeConfirm": "Take out",
+    "sectionTitle": "Section title",
+    "chapterTitle": "Chapter title",
+    "linkedLabel": "Chapter from a published piece",
+    "linkedNote": "This chapter reads a piece you've already published. Edit it in the document editor; the book shows the published version.",
+    "editArticle": "Edit the piece →",
+    "placeholder": {
+      "dedication": "Who is this book for?",
+      "epigraph": "A quotation that opens the book — and who said it.",
+      "preface": "Introduce the book to the reader…",
+      "toc": "",
+      "chapter": "Start writing, or type / to insert blocks…",
+      "afterword": "A few words after the last page…",
+      "acknowledgements": "Who do you thank?",
+      "about": "Who wrote this book?"
+    },
+    "coverStudio": {
+      "image": "Image",
+      "addImage": "Add image",
+      "changeImage": "Change image",
+      "removeImage": "Remove image",
+      "focus": "Focal point",
+      "focusAt": {
+        "top-left": "Focus top left",
+        "top": "Focus top",
+        "top-right": "Focus top right",
+        "left": "Focus left",
+        "center": "Focus centre",
+        "right": "Focus right",
+        "bottom-left": "Focus bottom left",
+        "bottom": "Focus bottom",
+        "bottom-right": "Focus bottom right"
+      },
+      "shade": "Shade under the title",
+      "shades": {
+        "none": "None",
+        "soft": "Soft",
+        "strong": "Strong"
+      },
+      "filter": "Filter",
+      "filters": {
+        "none": "None",
+        "grayscale": "B&W",
+        "sepia": "Sepia"
+      },
+      "layout": "Title",
+      "layouts": {
+        "top": "Top",
+        "center": "Middle",
+        "bottom": "Bottom"
+      },
+      "align": "Alignment",
+      "aligns": {
+        "left": "Left",
+        "center": "Centred"
+      },
+      "face": "Typeface",
+      "faces": {
+        "crimson": "Crimson",
+        "garamond": "Garamond",
+        "mono": "Mono"
+      },
+      "palette": "Cloth colour",
+      "palettes": {
+        "oxblood": "Oxblood",
+        "ink": "Ink",
+        "forest": "Forest",
+        "ochre": "Ochre",
+        "paper": "Paper"
+      }
+    }
   },
   "bookShelf": {
     "title": "{name}'s books",
@@ -1644,6 +1721,8 @@
       "afterword": "Afterword",
       "acknowledgements": "Acknowledgements",
       "about": "About the author"
-    }
+    },
+    "backToDesk": "← Book desk",
+    "preview": "Preview"
   }
 }

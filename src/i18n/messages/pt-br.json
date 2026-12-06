@@ -1542,7 +1542,7 @@
     "backToShelf": "← Estante"
   },
   "bookEditor": {
-    "lead": "Junte seus documentos publicados num livro, em capítulos, para ler do começo ao fim.",
+    "lead": "Escreva um livro seção por seção: dedicatória, capítulos, agradecimentos. Dá para trazer textos que você já publicou.",
     "new": "Novo livro",
     "untitled": "Livro sem título",
     "createError": "Não foi possível criar o livro. Tente de novo.",
@@ -1563,7 +1563,8 @@
     "delete": "Apagar",
     "blocker": {
       "category": "Escolha uma categoria para publicar.",
-      "chapters": "Adicione ao menos um capítulo para publicar."
+      "chapters": "Adicione ao menos um capítulo para publicar.",
+      "empty": "Seções sem texto: {list}."
     },
     "confirmTitle": "Publicar este livro?",
     "confirmBody": "Ele passa a abrir no seu endereço público e na sua estante. Dá para continuar editando os capítulos depois.",
@@ -1572,33 +1573,109 @@
     "cancel": "Voltar",
     "publishedNow": "Livro publicado.",
     "saveError": "Não foi possível salvar. Tente de novo.",
-    "fields": "Livro",
     "title": "Título",
-    "cover": "Imagem da capa (URL)",
     "category": "Categoria",
     "categoryPlaceholder": "Escolha uma categoria",
     "tags": "Tags",
     "tagsPlaceholder": "Até 5, separadas por vírgula",
     "description": "Descrição",
-    "chapters": "Capítulos",
-    "chaptersHint": "A leitura segue esta ordem, um capítulo depois do outro.",
-    "noChapters": "Nenhum capítulo ainda. Adicione documentos da lista.",
     "up": "Subir {title}",
     "down": "Descer {title}",
     "remove": "Tirar {title} do livro",
-    "notes": "Abertura e fechamento",
-    "intro": "Abertura de {title}",
     "introPlaceholder": "Texto antes do capítulo (opcional)",
-    "outro": "Fechamento de {title}",
     "outroPlaceholder": "Texto depois do capítulo (opcional)",
-    "documents": "Seus documentos",
-    "documentsHint": "Só documentos publicados por você. Cada um entra como o próximo capítulo.",
+    "documentsHint": "Só textos publicados por você. Cada um entra como o próximo capítulo.",
     "search": "Buscar documento",
     "loadingDocuments": "Carregando documentos…",
     "noMatch": "Nenhum documento com esse nome.",
     "noDocuments": "Todos os seus documentos publicados já estão no livro.",
     "add": "Adicionar",
-    "addDocument": "Adicionar {title}"
+    "addDocument": "Adicionar {title}",
+    "deskNav": "Partes do livro",
+    "openCover": "Abrir o estúdio da capa",
+    "details": "Detalhes do livro",
+    "sections": "Seções, em ordem de leitura",
+    "addSection": "Adicionar seção",
+    "newChapter": "Novo capítulo",
+    "addPublished": "Capítulo de um texto publicado…",
+    "frontMatter": "Antes dos capítulos",
+    "backMatter": "Depois dos capítulos",
+    "preview": "Prévia",
+    "tocNote": "O sumário se preenche sozinho com as seções do livro e a página de cada uma. Mova-o para onde ele deve aparecer.",
+    "removeTitle": "Tirar “{title}” do livro?",
+    "removeBody": "O texto desta seção será apagado. Não dá para desfazer.",
+    "removeLinkedBody": "O capítulo sai do livro. O texto publicado continua no seu perfil.",
+    "removeConfirm": "Tirar do livro",
+    "sectionTitle": "Título da seção",
+    "chapterTitle": "Título do capítulo",
+    "linkedLabel": "Capítulo de um texto publicado",
+    "linkedNote": "Este capítulo lê um texto que você já publicou. Edite-o no editor de documentos; o livro mostra a versão publicada.",
+    "editArticle": "Editar o texto →",
+    "placeholder": {
+      "dedication": "Para quem é este livro?",
+      "epigraph": "Uma citação que abre o livro — e quem a disse.",
+      "preface": "Apresente o livro ao leitor…",
+      "toc": "",
+      "chapter": "Comece a escrever, ou digite / para inserir blocos…",
+      "afterword": "Algumas palavras depois da última página…",
+      "acknowledgements": "A quem você agradece?",
+      "about": "Quem escreveu este livro?"
+    },
+    "coverStudio": {
+      "image": "Imagem",
+      "addImage": "Adicionar imagem",
+      "changeImage": "Trocar imagem",
+      "removeImage": "Tirar imagem",
+      "focus": "Ponto de foco",
+      "focusAt": {
+        "top-left": "Foco no canto superior esquerdo",
+        "top": "Foco no alto",
+        "top-right": "Foco no canto superior direito",
+        "left": "Foco à esquerda",
+        "center": "Foco no centro",
+        "right": "Foco à direita",
+        "bottom-left": "Foco no canto inferior esquerdo",
+        "bottom": "Foco embaixo",
+        "bottom-right": "Foco no canto inferior direito"
+      },
+      "shade": "Sombra sob o título",
+      "shades": {
+        "none": "Nenhuma",
+        "soft": "Suave",
+        "strong": "Forte"
+      },
+      "filter": "Filtro",
+      "filters": {
+        "none": "Nenhum",
+        "grayscale": "P&B",
+        "sepia": "Sépia"
+      },
+      "layout": "Título",
+      "layouts": {
+        "top": "No alto",
+        "center": "No meio",
+        "bottom": "Embaixo"
+      },
+      "align": "Alinhamento",
+      "aligns": {
+        "left": "À esquerda",
+        "center": "Centrado"
+      },
+      "face": "Tipografia",
+      "faces": {
+        "crimson": "Crimson",
+        "garamond": "Garamond",
+        "mono": "Mono"
+      },
+      "palette": "Cor do tecido",
+      "palettes": {
+        "oxblood": "Vinho",
+        "ink": "Tinta",
+        "forest": "Mata",
+        "ochre": "Ocre",
+        "paper": "Papel"
+      }
+    }
   },
   "bookShelf": {
     "title": "Livros de {name}",
@@ -1644,6 +1721,8 @@
       "afterword": "Posfácio",
       "acknowledgements": "Agradecimentos",
       "about": "Sobre o autor"
-    }
+    },
+    "backToDesk": "← Mesa do livro",
+    "preview": "Prévia"
   }
 }

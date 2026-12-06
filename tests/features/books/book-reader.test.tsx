@@ -95,11 +95,11 @@ const book: BookFull = {
   ],
 };
 
-function setup(signedIn = true) {
+function setup(signedIn = true, preview = false) {
   render(
     <I18nProvider>
       <QueryClientProvider client={new QueryClient()}>
-        <BookReader book={book} signedIn={signedIn} />
+        <BookReader book={book} signedIn={signedIn} preview={preview} />
       </QueryClientProvider>
     </I18nProvider>,
   );
@@ -179,5 +179,17 @@ describe("BookReader", () => {
     await open();
     await waitFor(() => expect(shown("Texto de doc-1")).toBe(true));
     expect(markChapterRead).not.toHaveBeenCalled();
+  });
+
+  it("previews a draft without keeping the reading place or progress", async () => {
+    setup(true, true);
+    expect(
+      screen.getByRole("link", { name: "← Mesa do livro" }),
+    ).toHaveAttribute("href", "/editar/livro/b1");
+    await open();
+    expect(shown("Texto de doc-1")).toBe(true);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(markChapterRead).not.toHaveBeenCalled();
+    expect(localStorage.getItem("book-place:b1")).toBeNull();
   });
 });

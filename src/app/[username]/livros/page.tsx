@@ -63,6 +63,7 @@ function BookShelfPage() {
       title: book.title,
       author: name,
       imageUrl: book.coverImageUrl,
+      style: book.coverStyle,
       eyebrow: book.category?.name,
     },
     count: book.chapterCount,

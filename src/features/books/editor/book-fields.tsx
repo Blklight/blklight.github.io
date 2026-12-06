@@ -19,15 +19,7 @@ import { Panel } from "@/features/invoices/components/ui";
 import { type BookFull, updateBook } from "../api";
 import { ownBookKey } from "./use-book-actions";
 
-const isUrl = (value: string) => {
-  try {
-    return ["http:", "https:"].includes(new URL(value).protocol);
-  } catch {
-    return false;
-  }
-};
-
-/** Title, cover, category, tags and description, saved 800 ms after the last change. */
+/** Title, category, tags and description, saved 800 ms after the last change. */
 export function BookFields({
   book,
   onSaveState,
@@ -40,24 +32,20 @@ export function BookFields({
   const categories = useCategories();
   const [values, setValues] = useState({
     title: book.title,
-    coverImageUrl: book.coverImageUrl ?? "",
     description: book.description ?? "",
     categoryId: book.category?.id ?? "",
     tags: book.tags.map((tag) => tag.name).join(", "),
   });
   const saved = useRef(JSON.stringify(values));
-  const cover = values.coverImageUrl.trim();
-  const coverInvalid = !!cover && !isUrl(cover);
 
   useEffect(() => {
     const json = JSON.stringify(values);
-    if (json === saved.current || !values.title.trim() || coverInvalid) return;
+    if (json === saved.current || !values.title.trim()) return;
     onSaveState("pending");
     const timer = setTimeout(() => {
       onSaveState("saving");
       updateBook(book.id, {
         title: values.title.trim(),
-        coverImageUrl: values.coverImageUrl.trim() || null,
         description: values.description.trim() || null,
         categoryId: values.categoryId || null,
         tags: values.tags
@@ -76,13 +64,13 @@ export function BookFields({
         .catch(() => onSaveState("error"));
     }, 800);
     return () => clearTimeout(timer);
-  }, [values, coverInvalid, book.id, onSaveState, queryClient]);
+  }, [values, book.id, onSaveState, queryClient]);
 
   const set = (key: keyof typeof values) => (value: string) =>
     setValues((v) => ({ ...v, [key]: value }));
 
   return (
-    <Panel index="01" title={t("fields")}>
+    <Panel index="01" title={t("details")}>
       <FieldGroup className="grid gap-3">
         <Field>
           <FieldLabel htmlFor="book-title">{t("title")}</FieldLabel>
@@ -92,18 +80,6 @@ export function BookFields({
             maxLength={200}
             aria-invalid={!values.title.trim()}
             onChange={(e) => set("title")(e.target.value)}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="book-cover">{t("cover")}</FieldLabel>
-          <Input
-            id="book-cover"
-            type="url"
-            inputMode="url"
-            placeholder="https://"
-            value={values.coverImageUrl}
-            aria-invalid={coverInvalid}
-            onChange={(e) => set("coverImageUrl")(e.target.value)}
           />
         </Field>
         <Field>

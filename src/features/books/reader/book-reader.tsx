@@ -117,9 +117,12 @@ const COVER_W = 630;
 export function BookReader({
   book,
   signedIn,
+  preview = false,
 }: {
   book: BookFull;
   signedIn: boolean;
+  /** The author's look at a draft: back to the desk, no reading place kept. */
+  preview?: boolean;
 }) {
   const t = useTranslations("book");
   const sections = useMemo(
@@ -198,7 +201,10 @@ export function BookReader({
   const n = pages.length;
   const [turn, setTurn] = useState(0);
   const [saved, setSaved] = useState<Place | null>(null);
-  useEffect(() => setSaved(readPlace(book.id)), [book.id]);
+  useEffect(
+    () => setSaved(preview ? null : readPlace(book.id)),
+    [book.id, preview],
+  );
 
   /** What the reader is looking at, kept across repaginations. */
   const anchor = useRef<BookPage>({ kind: "cover" });
@@ -228,7 +234,7 @@ export function BookReader({
       (p) => p.kind === "section" && sections[p.section].kind !== "toc",
     ) ??
       seen[0] ?? { kind: "cover" };
-    if (!ready) return;
+    if (!ready || preview) return;
     const a = anchor.current;
     if (a.kind === "section") {
       const place = {
@@ -396,9 +402,21 @@ export function BookReader({
       )}
     >
       <header className="flex items-center gap-4 border-b border-foreground/15 px-4 py-2 md:px-8">
-        <Link href={`/${book.author.username}/livros`} className={control}>
-          {t("shelf")}
+        <Link
+          href={
+            preview
+              ? `/editar/livro/${book.id}`
+              : `/${book.author.username}/livros`
+          }
+          className={control}
+        >
+          {t(preview ? "backToDesk" : "shelf")}
         </Link>
+        {preview && (
+          <span className="border border-foreground px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.25em]">
+            {t("preview")}
+          </span>
+        )}
         <h1 className="min-w-0 flex-1 truncate text-center font-book text-lg max-sm:sr-only">
           {book.title}
         </h1>
@@ -626,6 +644,7 @@ function CoverPage({
           author: book.author.displayName || book.author.username,
           imageUrl: book.coverImageUrl,
           eyebrow: book.category?.name,
+          style: book.coverStyle,
         }}
         openLabel={openLabel}
         onOpen={onOpen}

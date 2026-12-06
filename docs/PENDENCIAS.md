@@ -188,7 +188,15 @@ Falta:
 - API: `GET /api/v1/books?author=` (estante, sessão opcional, progresso do leitor).
 - Front:
   - `src/features/books/api.ts` (só ele fala com `/books`);
-  - editor em `/editar/livro/[id]` e "Livros" em `/escrever`;
+  - mesa do livro em `/editar/livro/[id]` (2026-12-06, `feat/book-desk`): o livro é uma lista de seções com tipo, cada uma salva sozinha:
+    - tipos: dedicatória, epígrafe, apresentação, sumário, capítulo, posfácio, agradecimentos, sobre o autor;
+    - o texto mora no livro (`book_chapters.kind/title/content`), não vira documento;
+    - um capítulo pode ler um texto publicado em vez de ter texto próprio;
+    - o trilho à esquerda tem a capa, os detalhes e as seções (arrastar ou setas; o sumário se move e sai);
+    - no meio fica o editor TipTap do documento (`use-document-tiptap.ts`), em Crimson Pro, com autosave por seção;
+    - estúdio da capa (`cover-studio.tsx`, `books.cover_style`): imagem por upload/URL, ponto de foco, título no alto/meio/embaixo, alinhamento, face, cor do tecido, sombra e filtro;
+    - prévia em `/editar/livro/[id]/previa` com o leitor de verdade, sem gravar lugar nem progresso;
+  - "Livros" em `/escrever`;
   - estante em `/[username]/livros`, com `BookCover` no `Shelf`; link no perfil;
   - leitor em `/[username]/livros/[slug]` (`features/books/reader/`), como um livro: abre fechado na capa, o verso da capa é o sumário (com a página de cada capítulo) e depois vêm as páginas dos capítulos;
   - as páginas viram como folhas 3D (`page-turner.tsx`, porta do `magazine.tsx` de `experiments/openzine-next`): clique numa metade, arraste além de 30%, setas, PageUp/PageDown, espaço, Home/End;
@@ -203,7 +211,10 @@ Falta:
   - a lombada do livro usa o papelão da trilha (`dossier-board`);
   - a página do leitor tem a proporção da capa da estante (630×808); tipografia do Oz: Crimson Pro (carregada só no leitor), ~18px, entrelinha 1,78, recuo 1,78em, abertura de capítulo centrada; uma página por vez desliza para o lado como no Oz (a folha 3D fica para a dupla); a dupla salva não vale em tela estreita; A−/A+ muda o tamanho da letra (0,9× a 1,75×, salvo em `book-text`) e repagina no mesmo trecho;
   - capítulo sempre começa em página nova, mas na dupla pode cair à esquerda (livro impresso abre à direita);
-  - capa só por URL, sem upload;
+  - divisões de parte (Parte I…) ficaram para depois;
+  - o título digitado só aparece no trilho depois do autosave da seção;
+  - ao trocar de seção com texto pendente, o save sai sem aviso se falhar;
+  - todo o texto das seções vem junto com o livro (`content` inline); mover para uma rota por seção se livros longos pesarem;
   - imagens maiores que a página encolhem; tabelas e blocos de código longos não foram testados;
   - o seletor de documentos do editor lista só 50;
   - o feed público de livros (`GET /books` sem `author`) ainda exige login;
