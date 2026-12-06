@@ -8,6 +8,7 @@ import Typography from "@tiptap/extension-typography";
 import { useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useRef } from "react";
+import { BOOK_INSERT_GROUPS } from "@/components/escrever/editor-toolbar";
 import {
   imageFiles,
   pastedImageFiles,
@@ -26,8 +27,11 @@ export function useDocumentTiptap({
   placeholder,
   onUpdate,
   className = "focus:outline-none min-h-[50vh] text-foreground",
+  variant = "document",
 }: {
   content?: Content | null;
+  /** A book section offers only the blocks a book page takes; every extension stays loaded so older text keeps its nodes. */
+  variant?: "document" | "book";
   /** Read on each render, so a language switch shows without rebuilding the editor. */
   placeholder: string;
   onUpdate?: (editor: Editor) => void;
@@ -63,7 +67,9 @@ export function useDocumentTiptap({
       }),
       Typography,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
-      SlashCommand,
+      variant === "book"
+        ? SlashCommand.configure({ groups: BOOK_INSERT_GROUPS })
+        : SlashCommand,
     ],
     editorProps: {
       attributes: { class: className },

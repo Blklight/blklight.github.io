@@ -660,7 +660,8 @@
       "blockquote": "Quote",
       "codeBlock": "Code block",
       "image": "Image",
-      "rule": "Divider"
+      "rule": "Divider",
+      "divider": "Divider"
     },
     "groups": {
       "text": "Text",

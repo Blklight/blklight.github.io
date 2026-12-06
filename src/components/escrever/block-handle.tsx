@@ -6,7 +6,7 @@ import { Copy, CopyPlus, GripVertical, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { TEXT_BLOCKS } from "./editor-toolbar";
+import { type Block, TEXT_BLOCKS } from "./editor-toolbar";
 
 interface Hovered {
   /** Position before the top-level block. */
@@ -22,7 +22,14 @@ const ITEM =
  * for a menu: turn into, duplicate, copy, delete. Rendered inside the editor
  * wrapper (position: relative), like the "+".
  */
-export function BlockHandle({ editor }: { editor: Editor }) {
+export function BlockHandle({
+  editor,
+  blocks = TEXT_BLOCKS,
+}: {
+  editor: Editor;
+  /** The "turn into" choices. */
+  blocks?: Block[];
+}) {
   const t = useTranslations("blocks");
   const [hovered, setHovered] = useState<Hovered | null>(null);
   const [menu, setMenu] = useState(false);
@@ -148,7 +155,7 @@ export function BlockHandle({ editor }: { editor: Editor }) {
           <p className="px-2 pb-1 font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">
             {t("turnInto")}
           </p>
-          {TEXT_BLOCKS.map((block) => (
+          {blocks.map((block) => (
             <button
               key={block.id}
               type="button"

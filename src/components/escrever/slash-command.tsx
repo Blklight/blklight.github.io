@@ -27,16 +27,21 @@ const matches = (q: string, pick: (blocks: typeof ptBr.blocks) => string) =>
   NAMES.some((blocks) => normalize(pick(blocks)).includes(q));
 
 /** Groups whose blocks match the typed query (accent- and case-insensitive). */
-export function filterGroups(query: string): BlockGroup[] {
+export function filterGroups(
+  query: string,
+  groups: BlockGroup[] = INSERT_GROUPS,
+): BlockGroup[] {
   const q = normalize(query.trim());
-  return INSERT_GROUPS.map((group) => ({
-    ...group,
-    blocks: group.blocks.filter(
-      (block) =>
-        matches(q, (b) => b.items[block.id]) ||
-        matches(q, (b) => b.groups[group.id]),
-    ),
-  })).filter((group) => group.blocks.length > 0);
+  return groups
+    .map((group) => ({
+      ...group,
+      blocks: group.blocks.filter(
+        (block) =>
+          matches(q, (b) => b.items[block.id]) ||
+          matches(q, (b) => b.groups[group.id]),
+      ),
+    }))
+    .filter((group) => group.blocks.length > 0);
 }
 
 interface MenuState {
@@ -57,9 +62,9 @@ const setState = (next: MenuState) => {
 };
 const flat = () => state.groups.flatMap((group) => group.blocks);
 
-const open = (props: SuggestionProps<Block>, index = 0) =>
+const open = (props: SuggestionProps<Block>, groups: BlockGroup[], index = 0) =>
   setState({
-    groups: filterGroups(props.query),
+    groups: filterGroups(props.query, groups),
     index,
     rect: props.clientRect?.() ?? null,
     pick: (block) => props.command(block as never),
@@ -71,12 +76,18 @@ export const SlashCommand = Extension.create({
   // Above the default keymaps, so Enter and arrows reach the menu first.
   priority: 1000,
 
+  addOptions() {
+    return { groups: INSERT_GROUPS };
+  },
+
   addProseMirrorPlugins() {
+    const { groups } = this.options;
     return [
       Suggestion<Block, Block>({
         editor: this.editor,
         char: "/",
-        items: ({ query }) => filterGroups(query).flatMap((g) => g.blocks),
+        items: ({ query }) =>
+          filterGroups(query, groups).flatMap((g) => g.blocks),
         command: ({
           editor,
           range,
@@ -90,8 +101,8 @@ export const SlashCommand = Extension.create({
           block.run(editor);
         },
         render: () => ({
-          onStart: (props) => open(props),
-          onUpdate: (props) => open(props, 0),
+          onStart: (props) => open(props, groups),
+          onUpdate: (props) => open(props, groups, 0),
           onKeyDown: ({ event }) => {
             const blocks = flat();
             if (blocks.length === 0) return false;
