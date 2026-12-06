@@ -113,8 +113,7 @@ type CoverStyle = {
 **Interfaces:**
 - Produces: `export type BookFace = "serif" | "sans" | "mono"`; `export interface CoverStyle {…}` exatamente como na Task 1.
 
-- [ ] **Step 1:** Atualizar os tipos. `bun run typecheck` vai listar os usos quebrados (`cover-studio.tsx`, `book-cover.tsx`). Nessa task, só os tipos e as fixtures; os componentes quebrados ficam com `// @ts-expect-error` NÃO. Em vez disso, a Task 2 termina junto com a Task 3, num commit só, se o typecheck exigir.
-- [ ] **Step 2:** Fazer o commit junto com a Task 3.
+- [ ] **Step 1:** Atualizar os tipos e as fixtures. O typecheck só fica limpo quando a Task 3 reescreve `book-cover.tsx` e apaga `cover-studio.tsx`; por isso as Tasks 2 e 3 saem num commit só.
 
 ### Task 3: Motor da capa (front, contracapa, lombada)
 
@@ -140,7 +139,7 @@ type CoverStyle = {
   - `pattern.ts`: `export function patternShapes(seed: number, kind: "circles" | "grid" | "stripes", width: number, height: number): Shape[]`, com `Shape = { t: "circle" | "rect" | "line" | "half"; x: number; y: number; s: number; c: 0 | 1 }`. É determinístico: o PRNG xorshift sai do seed. A estampa cobre a capa aberta inteira (`COVER_W*2 + BOOK_SPINE_W` × `COVER_H`). Os algoritmos dos rascunhos servem de ponto de partida.
   - `export function seedFrom(title: string): number`: hash FNV-1a.
   - `title-fit.ts`: `export function titleSize(title: string, opts: { width: number; max: number; min: number; em: number }): number`. Devolve o maior tamanho ≤ `max` em que a palavra mais longa cabe em `width`, usando `em` como largura média de um caractere em fração do tamanho; nunca menos que `min`.
-  - `cover-part.tsx`: `export function CoverPart({ part, data, style }: { part: "front" | "spine" | "back"; data: BookCoverData & { blurb?: string | null }; style: ResolvedCover })`. Desenha na escala real: front e back em 630×808, spine em 96×808.
+  - `cover-part.tsx`: `export function CoverPart({ part, data, style }: { part: "front" | "spine" | "back"; data: BookCoverData & { blurb?: string | null }; style: ResolvedCover })`. Desenha na escala real: front e back em 630×808, spine em 96×808; `part="spine"` preenche a caixa do pai (a estante dá a altura e a largura).
     - Os modelos seguem a spec: tipográfica, moldura, faixa e padrão.
     - A faixa e a estampa usam coordenadas da capa aberta, e cada parte mostra só a sua fatia via `viewBox`.
     - A lombada leva o título vertical, o sobrenome do autor e o logo.
@@ -167,7 +166,7 @@ type CoverStyle = {
 
 **Files:**
 - Modify: `src/components/binding/shelf.tsx` (`ShelfItem.spineNode?: ReactNode`; se existir, é renderizado no lugar de `<Spine data>`)
-- Modify: `src/app/[username]/livros/page.tsx` (`spineWidth: BOOK_SPINE_W * scale` da estante, onde `scale` é a mesma escala usada para a altura da lombada na estante; `spineNode: <BookSpine …/>`)
+- Modify: `src/app/[username]/livros/page.tsx` (`spineWidth: BOOK_SPINE_W`, nas mesmas unidades de `COVER_W` que a estante já escala; `spineNode: <BookSpine …/>`)
 - Modify: `src/features/books/reader/paging.ts` (`BookPage` ganha `{ kind: "back" }` como última página)
 - Modify: `src/features/books/reader/book-reader.tsx` (desenha a contracapa via `CoverPart part="back"` na página `back`; `data-face={book.face}` no palco)
 - Modify: `src/features/books/reader/page-turner.css` (`.font-book[data-face="sans"]` usa `--font-inter` com entrelinha 1.7; `[data-face="mono"]` usa `--font-mono` com 0.92em e entrelinha 1.75; `.bt-flow hr` vira `* * *` centrado, sem borda e com margem 1.4em)
