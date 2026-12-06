@@ -211,5 +211,5 @@
   background-color: oklch(0.27 0.006 75);
 }
 .book .bt-sheet {
-  background-color: color-mix(in oklch, var(--color-sepia) 55%, white);
+  background-color: var(--color-sepia);
 }
