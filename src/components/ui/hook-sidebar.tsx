@@ -9,7 +9,8 @@ import { usePathname } from "next/navigation";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-const CORNER = 6;
+// Blklight: a tighter hook (radius 3, was 6) in the theme's ink (was #FC4C01).
+const CORNER = 3;
 const DASH =
   "repeating-linear-gradient(to top, transparent 0 2px, currentColor 2px 4px)";
 
@@ -76,13 +77,13 @@ const Rail = ({
         animate={{ top: (y ?? 0) - CORNER }}
         transition={travel}
         width="12"
-        height="7"
-        viewBox="0 0 12 7"
+        height="4"
+        viewBox="0 0 12 4"
         fill="none"
         className="absolute left-0.5"
       >
         <path
-          d="M0.5 0a6 6 0 0 0 6 6H12"
+          d="M0.5 0a3 3 0 0 0 3 3H12"
           stroke="currentColor"
           strokeDasharray={dashed ? "2 2" : undefined}
         />
@@ -97,7 +98,7 @@ export function HookSidebar({
   value,
   defaultValue = 0,
   onChange,
-  color = "#FC4C01",
+  color = "var(--foreground)",
   dashed = true,
   className,
   ...props

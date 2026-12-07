@@ -1871,6 +1871,7 @@
     "linkCopied": "Link copied",
     "follow": "Follow",
     "moreAbout": "More about {name}",
-    "viewProfile": "View profile"
+    "viewProfile": "View profile",
+    "sections": "{count, plural, one {# section} other {# sections}}"
   }
 }

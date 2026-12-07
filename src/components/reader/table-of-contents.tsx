@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { ContentsPanel } from "@/components/reader/contents-panel";
 import { RailToc } from "@/components/ui/rail-toc";
 import type { DocumentHeading } from "@/features/documents/document-read";
 
@@ -19,9 +20,12 @@ function depths(headings: DocumentHeading[]) {
 export function TableOfContents({
   headings,
   variant,
+  minutes,
 }: {
   headings: DocumentHeading[];
   variant: "aside" | "inline";
+  /** Reading time, for the panel's meta line. */
+  minutes?: number;
 }) {
   const t = useTranslations("reader");
   if (headings.length < 2) return null;
@@ -29,20 +33,31 @@ export function TableOfContents({
 
   if (variant === "aside") {
     return (
-      <RailToc
+      <ContentsPanel
         title={t("contents")}
-        items={headings.map((h, i) => ({
-          id: h.id,
-          label: h.text,
-          depth: depth[i],
-        }))}
-        className="max-w-64"
-      />
+        meta={[
+          t("sections", { count: headings.length }),
+          minutes ? t("readingTime", { minutes }) : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+        footer="Blklight"
+      >
+        <RailToc
+          title={t("contents")}
+          items={headings.map((h, i) => ({
+            id: h.id,
+            label: h.text,
+            depth: depth[i],
+          }))}
+          className="w-full [&_[data-slot=rail-toc-title]]:hidden"
+        />
+      </ContentsPanel>
     );
   }
 
   return (
-    <details className="mb-4 border border-border px-3 py-2 lg:hidden">
+    <details className="mb-4 border border-border px-3 py-2 xl:hidden">
       <summary className="cursor-pointer font-mono text-xs uppercase tracking-wider text-muted-foreground">
         {t("contents")}
       </summary>

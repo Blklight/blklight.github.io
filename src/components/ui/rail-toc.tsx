@@ -23,7 +23,9 @@ const TURN_SPRING = { stiffness: 260, damping: 30 };
 // rail length the plane must back up before it turns around, so scroll jitter can't flip it
 const TURN_SLACK = 2;
 
-const PLANE = "M12 2 20.5 21 12 17.5 3.5 21z";
+// Blklight: the marker is the logo's nested diamonds instead of the original plane, and it does not turn.
+const DIAMOND = "M12 1.5 22.5 12 12 22.5 1.5 12z";
+const DIAMOND_CORE = "M12 8 16 12 12 16 8 12z";
 // the plane is narrower than a dot, so the rail and dots under it are cut away
 const PLANE_HOLE = 4;
 
@@ -420,7 +422,7 @@ const RailToc = ({
           <motion.div
             data-slot="rail-toc-plane"
             className="pointer-events-none absolute left-0 top-0 -ml-2 -mt-2 h-4 w-4 text-foreground [filter:drop-shadow(0_0_2px_rgb(0_0_0/0.35))]"
-            style={{ x, y, rotate: reduceMotion ? heading : turn }}
+            style={{ x, y }}
             aria-hidden="true"
           >
             <svg
@@ -429,12 +431,12 @@ const RailToc = ({
               className="h-4 w-4 overflow-visible"
             >
               <path
-                d={PLANE}
-                fill="currentColor"
+                d={DIAMOND}
+                className="fill-background"
                 stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinejoin="round"
+                strokeWidth="2.5"
               />
+              <path d={DIAMOND_CORE} fill="currentColor" />
             </svg>
           </motion.div>
         )}

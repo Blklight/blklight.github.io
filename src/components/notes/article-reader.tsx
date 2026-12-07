@@ -49,8 +49,8 @@ export function ArticleReader({
       </div>
 
       {/* pt-12 = the action bar's height, so the side columns start at the paper's top edge. */}
-      <div className="hidden lg:col-start-1 lg:row-start-2 lg:block lg:pt-12">
-        <div className="sticky top-20 flex justify-end">{aside}</div>
+      <div className="hidden lg:col-start-1 lg:row-start-2 lg:pt-12 xl:block">
+        <div className="sticky top-20 flex justify-end pl-4">{aside}</div>
       </div>
 
       <div className="min-w-0 px-4 md:px-6 lg:col-start-2 lg:row-start-2 lg:px-0">

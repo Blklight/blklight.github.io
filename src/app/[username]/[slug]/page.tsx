@@ -22,12 +22,14 @@ import type { LetterheadTextContext } from "@/features/documents/design/letterhe
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import type { SignatureContext } from "@/features/documents/design/signature";
 import {
+  contentWordCount,
   coverFilterCss,
   deriveReadDesign,
   documentHeadings,
   renderDocumentContent,
 } from "@/features/documents/document-read";
 import { getPublicDocument } from "@/features/documents/public-api.server";
+import { readingMinutes } from "@/lib/reading-time";
 import { cn } from "@/lib/utils";
 import type { DocumentFull } from "@/types/api.types";
 
@@ -117,7 +119,13 @@ export default async function PublicDocumentPage({
               <TableOfContents headings={headings} variant="inline" />
             </>
           }
-          aside={<TableOfContents headings={headings} variant="aside" />}
+          aside={
+            <TableOfContents
+              headings={headings}
+              variant="aside"
+              minutes={readingMinutes(contentWordCount(document.content))}
+            />
+          }
           actions={
             <ReaderActions
               documentId={document.id}

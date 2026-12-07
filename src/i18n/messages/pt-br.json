@@ -1871,6 +1871,7 @@
     "linkCopied": "Link copiado",
     "follow": "Seguir",
     "moreAbout": "Ver mais sobre {name}",
-    "viewProfile": "Ver perfil"
+    "viewProfile": "Ver perfil",
+    "sections": "{count, plural, one {# seção} other {# seções}}"
   }
 }

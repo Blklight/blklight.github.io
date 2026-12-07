@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Navbar } from "@/components/navbar";
+import { ContentsPanel } from "@/components/reader/contents-panel";
 import { HookSidebar } from "@/components/ui/hook-sidebar";
 import { RailToc } from "@/components/ui/rail-toc";
 import { cn } from "@/lib/utils";
@@ -31,7 +32,6 @@ function HookOutline() {
   const [index, setIndex] = useState(0);
   return (
     <HookSidebar
-      label="Sumário"
       items={SECTIONS.map((s) => s.title)}
       value={index}
       onChange={(i) => {
@@ -75,20 +75,27 @@ export default function ReaderTocLab() {
         </div>
 
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_48rem_minmax(0,1fr)] lg:gap-x-8">
-          <div className="hidden lg:block">
-            <div className="sticky top-20 flex justify-end">
-              {variant === "rail" && (
-                <RailToc
-                  title="Sumário"
-                  className="max-w-64"
-                  items={SECTIONS.map((s) => ({
-                    id: s.id,
-                    label: s.title,
-                    depth: s.depth,
-                  }))}
-                />
-              )}
-              {variant === "hook" && <HookOutline />}
+          <div className="hidden xl:block">
+            <div className="sticky top-20 flex justify-end pl-4">
+              <ContentsPanel
+                title="Sumário"
+                meta={`${SECTIONS.length} seções · 3 min de leitura`}
+                footer="Blklight"
+              >
+                {variant === "rail" ? (
+                  <RailToc
+                    title="Sumário"
+                    className="w-full [&_[data-slot=rail-toc-title]]:hidden"
+                    items={SECTIONS.map((s) => ({
+                      id: s.id,
+                      label: s.title,
+                      depth: s.depth,
+                    }))}
+                  />
+                ) : (
+                  <HookOutline />
+                )}
+              </ContentsPanel>
             </div>
           </div>
 
