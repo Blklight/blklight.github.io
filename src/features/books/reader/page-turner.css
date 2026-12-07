@@ -1,0 +1,215 @@
+.bt-stage {
+  --bt-paper: oklch(0.975 0.008 85);
+  --bt-grid: color-mix(in oklch, oklch(0.6 0.08 250) 22%, transparent);
+  position: relative;
+  overflow: hidden;
+}
+.dark .bt-stage {
+  --bt-paper: oklch(0.27 0.006 75);
+  --bt-grid: color-mix(in oklch, oklch(0.7 0.05 250) 12%, transparent);
+}
+.bt-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--bt-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bt-grid) 1px, transparent 1px);
+  background-size: 12px 24px;
+  background-position: calc(50% + 6px) 0;
+  mask-image: radial-gradient(
+    ellipse 70% 75% at 50% 50%,
+    #000 55%,
+    transparent
+  );
+}
+
+.bt-book {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y pinch-zoom;
+  cursor: pointer;
+  perspective: 2600px;
+  -webkit-tap-highlight-color: transparent;
+}
+.bt-book[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.bt-leaves {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform var(--bt-turn) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bt-leaf {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+}
+
+.bt-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+/* Stacked leaves and hidden backfaces still catch the pointer; only the open pages take it. */
+.bt-leaf,
+.bt-face {
+  pointer-events: none;
+}
+.bt-face[data-current] {
+  pointer-events: auto;
+}
+.bt-face[data-side="back"] {
+  transform: rotateY(180deg);
+}
+
+.bt-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--bt-paper);
+}
+.bt-face[data-current="true"] .bt-surface {
+  box-shadow:
+    inset 0 0 0 1px #0000000d,
+    0 0 28px #0000001a;
+}
+/* The spine: pages darken toward the fold. */
+.bt-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    rgb(0 0 0 / 0.2),
+    rgb(0 0 0 / 0.06) 6%,
+    transparent 17%
+  );
+  mix-blend-mode: multiply;
+}
+.bt-face[data-cover="true"] .bt-surface::after {
+  background: linear-gradient(to right, rgb(0 0 0 / 0.35), transparent 4%);
+}
+
+/* Light sweeping across a turning leaf. */
+.bt-leaf[data-turning="true"] .bt-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background-image: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgb(255 255 255 / 0.45) 50%,
+    transparent 58%
+  );
+  background-size: 320% 100%;
+  background-repeat: no-repeat;
+  transform: translateZ(1px);
+  backface-visibility: hidden;
+  animation: bt-sweep var(--bt-turn) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes bt-sweep {
+  from {
+    background-position-x: 100%;
+  }
+  to {
+    background-position-x: 0%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-leaves {
+    transition: none;
+  }
+  .bt-leaf[data-turning="true"] .bt-face::before {
+    animation: none;
+  }
+}
+
+/* Book measure after the Oz e-book (Crimson Pro 18/32, 32px indent). */
+.bt-flow.doc-prose {
+  line-height: 1.78;
+}
+.bt-flow.doc-prose p {
+  text-indent: 1.78em;
+}
+.bt-flow.doc-prose p:first-child,
+.bt-flow.doc-prose
+  :is(header, h1, h2, h3, h4, hr, blockquote, ul, ol, pre, img, figure, div)
+  + p {
+  text-indent: 0;
+}
+
+.font-book {
+  font-family: var(--font-crimson), "Crimson Pro", ui-serif, Georgia, serif;
+}
+[data-face="sans"] .font-book,
+.font-book[data-face="sans"] {
+  font-family: var(--font-inter), "Inter", ui-sans-serif, sans-serif;
+}
+[data-face="mono"] .font-book,
+.font-book[data-face="mono"] {
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+[data-face="sans"] .bt-flow {
+  line-height: 1.7;
+}
+[data-face="mono"] .bt-flow {
+  font-size: 0.92em;
+  line-height: 1.75;
+}
+
+/* The divider between scenes: three spaced stars, as books set it. */
+.bt-flow hr {
+  border: 0;
+  width: auto;
+  height: auto;
+  background: none;
+  opacity: 1;
+  margin: 1.4em 0;
+  text-align: center;
+  overflow: visible;
+}
+.bt-flow hr::after {
+  content: "*\2002*\2002*";
+  display: block;
+  line-height: 1;
+}
+
+/* Dedication and epigraph: a short text set alone, low on the page's upper third. */
+.bt-flow[data-kind="dedication"] .bt-bare {
+  padding-top: 30%;
+  text-align: center;
+  font-style: italic;
+}
+.bt-flow[data-kind="epigraph"] .bt-bare {
+  padding-top: 30%;
+  margin-left: 30%;
+  font-style: italic;
+}
+.bt-flow:is([data-kind="dedication"], [data-kind="epigraph"]) .bt-bare p {
+  text-indent: 0;
+  text-align: inherit;
+  hyphens: manual;
+}
+
+/* The desk's writing sheet: the reader's paper, growing down without pages. */
+.bt-sheet {
+  background-color: oklch(0.975 0.008 85);
+}
+.dark .bt-sheet {
+  background-color: oklch(0.27 0.006 75);
+}
+.book .bt-sheet {
+  background-color: var(--color-sepia);
+}

@@ -59,7 +59,8 @@
     "private": "Perfil privado",
     "privateText": "Este perfil es privado. La bio y los documentos solo son visibles para quien apruebe como seguidor.",
     "noDocs": "Ningún documento publicado.",
-    "shelf": "Estante de rutas →"
+    "shelf": "Estante de rutas →",
+    "bookShelf": "Estante de libros →"
   },
   "commandBar": {
     "label": "Buscar o ir a",
@@ -228,7 +229,8 @@
     "title": "¿Qué vas a escribir?",
     "lead": "Cada tipo abre el mismo editor, preparado para él. Artículos, tutoriales y proyectos van al feed.",
     "outsideFeed": "Fuera del feed",
-    "trails": "Rutas"
+    "trails": "Rutas",
+    "books": "Libros"
   },
   "home": {
     "mockTitle": "Sobre escribir despacio",
@@ -412,7 +414,12 @@
     "close": "Cerrar",
     "addLink": "Agregar enlace",
     "linkPlaceholder": "https://ejemplo.com",
-    "add": "Agregar"
+    "add": "Agregar",
+    "paperFooter": {
+      "words": "{count, plural, one {# palabra} other {# palabras}}",
+      "chars": "{count, plural, one {# carácter} other {# caracteres}}",
+      "reading": "~{minutes} min de lectura"
+    }
   },
   "admin": {
     "crumbOverview": "admin / resumen",
@@ -658,7 +665,8 @@
       "blockquote": "Cita",
       "codeBlock": "Bloque de código",
       "image": "Imagen",
-      "rule": "Línea"
+      "rule": "Línea",
+      "divider": "Divisoria"
     },
     "groups": {
       "text": "Texto",
@@ -1020,7 +1028,9 @@
     "invoicesTitle": "Facturas · Blklight",
     "invoiceClientsTitle": "Clientes · Facturas · Blklight",
     "invoiceBrandTitle": "Marca · Facturas · Blklight",
-    "publicInvoiceTitle": "Documento · Blklight"
+    "publicInvoiceTitle": "Documento · Blklight",
+    "bookNotFound": "Libro no encontrado",
+    "bookDescription": "Libro de {author} en Blklight."
   },
   "invoices": {
     "doc": {
@@ -1538,5 +1548,271 @@
     "read": "{read}/{total} leídos",
     "continue": "Continuar donde lo dejaste →",
     "backToShelf": "← Estante"
+  },
+  "bookEditor": {
+    "lead": "Escribe un libro sección por sección: dedicatoria, capítulos, agradecimientos. Puedes traer textos que ya publicaste.",
+    "new": "Nuevo libro",
+    "untitled": "Libro sin título",
+    "createError": "No se pudo crear el libro. Inténtalo de nuevo.",
+    "chapterCount": "{count, plural, =0 {ningún capítulo} one {# capítulo} other {# capítulos}}",
+    "back": "Volver",
+    "loading": "Abriendo el libro…",
+    "notFound": "Libro no encontrado.",
+    "draft": "Borrador",
+    "published": "Publicado",
+    "save": {
+      "saved": "Guardado",
+      "pending": "Cambios sin guardar…",
+      "saving": "Guardando…",
+      "error": "Error al guardar"
+    },
+    "view": "Ver libro",
+    "publish": "Publicar",
+    "delete": "Borrar",
+    "blocker": {
+      "category": "Elige una categoría para publicar.",
+      "chapters": "Agrega al menos un capítulo para publicar.",
+      "empty": "Secciones sin texto: {list}."
+    },
+    "confirmTitle": "¿Publicar este libro?",
+    "confirmBody": "Se abre en tu dirección pública y en tu estante. Puedes seguir editando los capítulos después.",
+    "deleteTitle": "¿Borrar este libro?",
+    "deleteBody": "El libro sale de tu estante y de tu dirección pública. Los documentos de los capítulos siguen publicados.",
+    "cancel": "Volver",
+    "publishedNow": "Libro publicado.",
+    "saveError": "No se pudo guardar. Inténtalo de nuevo.",
+    "introPlaceholder": "Texto antes del capítulo (opcional)",
+    "outroPlaceholder": "Texto después del capítulo (opcional)",
+    "documentsHint": "Solo textos que publicaste. Cada uno entra como el siguiente capítulo.",
+    "search": "Buscar documento",
+    "loadingDocuments": "Cargando documentos…",
+    "noMatch": "Ningún documento con ese nombre.",
+    "noDocuments": "Todos tus documentos publicados ya están en el libro.",
+    "add": "Agregar",
+    "addDocument": "Agregar {title}",
+    "addPublished": "Capítulo de un texto publicado…",
+    "preview": "Vista previa",
+    "tocNote": "El índice se completa solo con las secciones del libro y la página de cada una. Muévelo adonde debe aparecer.",
+    "removeTitle": "¿Quitar “{title}” del libro?",
+    "removeBody": "El texto de esta sección se borrará. No se puede deshacer.",
+    "removeLinkedBody": "El capítulo sale del libro. El texto publicado sigue en tu perfil.",
+    "removeConfirm": "Quitar del libro",
+    "sectionTitle": "Título de la sección",
+    "chapterTitle": "Título del capítulo",
+    "linkedLabel": "Capítulo de un texto publicado",
+    "linkedNote": "Este capítulo lee un texto que ya publicaste. Edítalo en el editor de documentos; el libro muestra la versión publicada.",
+    "editArticle": "Editar el texto →",
+    "placeholder": {
+      "dedication": "¿Para quién es este libro?",
+      "epigraph": "Una cita que abre el libro — y quién la dijo.",
+      "preface": "Presenta el libro al lector…",
+      "toc": "",
+      "chapter": "Empieza a escribir, o escribe / para insertar bloques…",
+      "afterword": "Unas palabras después de la última página…",
+      "acknowledgements": "¿A quién agradeces?",
+      "about": "¿Quién escribió este libro?"
+    },
+    "unpublish": "Despublicar",
+    "unpublishTitle": "¿Despublicar el libro?",
+    "unpublishBody": "Sale de tu estante y de su dirección pública y vuelve a ser borrador. La fecha de la primera publicación se conserva.",
+    "unpublishedNow": "El libro volvió a ser borrador."
+  },
+  "bookShelf": {
+    "title": "Libros de {name}",
+    "lead": "Haz clic en un lomo para ver la portada; en la portada, abre el libro. Las flechas del teclado recorren el estante.",
+    "empty": "Aún no hay libros publicados.",
+    "loading": "Abriendo el estante…",
+    "notFound": "Estante no encontrado.",
+    "back": "Volver",
+    "open": "Abrir libro →",
+    "spineLabel": "Libro",
+    "spine": "{title} · {count, plural, one {# capítulo} other {# capítulos}}",
+    "chapters": "{count, plural, one {# capítulo} other {# capítulos}}",
+    "close": "Volver",
+    "read": "{read}/{total} capítulos leídos",
+    "continue": "Seguir donde lo dejaste →"
+  },
+  "book": {
+    "shelf": "← Estante",
+    "contents": "Índice",
+    "chapter": "Capítulo {n}",
+    "previous": "Página anterior",
+    "next": "Página siguiente",
+    "end": "Fin",
+    "read": "Leído",
+    "loading": "Abriendo el libro…",
+    "chapterError": "No se pudo abrir este capítulo.",
+    "notFound": "Libro no encontrado.",
+    "open": "Abrir libro →",
+    "preparing": "Preparando las páginas…",
+    "cover": "Portada",
+    "bookNav": "Navegación del libro",
+    "onePage": "Una página",
+    "twoPages": "Dos páginas",
+    "smallerText": "Reducir letra",
+    "largerText": "Aumentar letra",
+    "continue": "Seguir donde lo dejaste · p. {page} →",
+    "kinds": {
+      "dedication": "Dedicatoria",
+      "epigraph": "Epígrafe",
+      "preface": "Presentación",
+      "toc": "Índice",
+      "chapter": "Capítulo",
+      "afterword": "Epílogo",
+      "acknowledgements": "Agradecimientos",
+      "about": "Sobre el autor"
+    },
+    "backToDesk": "← Mesa del libro",
+    "preview": "Vista previa",
+    "publishedOn": "Publicado el {date}",
+    "updatedOn": "actualizado el {date}"
+  },
+  "bookDesk": {
+    "jacket": {
+      "label": "Portada abierta",
+      "hint": "Portada abierta · haz clic en la portada o la contraportada para editarla ahí mismo",
+      "parts": {
+        "back": "Contraportada · sinopsis",
+        "spine": "Lomo",
+        "front": "Portada · título"
+      },
+      "edit": {
+        "back": "Contraportada · sinopsis: editar",
+        "front": "Portada · título: editar"
+      },
+      "titleLabel": "Título del libro",
+      "blurbLabel": "Sinopsis de la contraportada",
+      "blurbPlaceholder": "Una o dos frases para quien toma el libro…"
+    },
+    "cover": {
+      "modes": {
+        "model": "Modelos",
+        "plain": "Simple",
+        "image": "usar una imagen…"
+      },
+      "models": {
+        "typographic": "Tipográfica",
+        "frame": "Marco",
+        "band": "Franja",
+        "pattern": "Estampado"
+      },
+      "uppercase": "Mayúsculas",
+      "ornament": "Ornamento",
+      "ornaments": {
+        "fleuron": "❦",
+        "diamond": "◇",
+        "star": "✦",
+        "none": "Ninguno"
+      },
+      "direction": "Dirección de la franja",
+      "directions": {
+        "horizontal": "Horizontal",
+        "diagonal": "Diagonal"
+      },
+      "position": "Altura de la franja",
+      "pattern": "Estampado",
+      "patterns": {
+        "circles": "Círculos",
+        "grid": "Cuadrícula",
+        "stripes": "Rayas"
+      },
+      "reroll": "Sortear de nuevo",
+      "background": "Color de fondo",
+      "accent": "Color de acento",
+      "swatch": "Usar {colour}",
+      "face": "Tipografía de la portada",
+      "faces": {
+        "serif": "Serif",
+        "sans": "Sans",
+        "mono": "Mono"
+      },
+      "image": {
+        "label": "Imagen",
+        "change": "Cambiar imagen",
+        "remove": "Quitar imagen",
+        "wrap": "Extender por la portada abierta",
+        "focus": "Punto de foco",
+        "focusAt": {
+          "top-left": "Foco arriba a la izquierda",
+          "top": "Foco arriba",
+          "top-right": "Foco arriba a la derecha",
+          "left": "Foco a la izquierda",
+          "center": "Foco al centro",
+          "right": "Foco a la derecha",
+          "bottom-left": "Foco abajo a la izquierda",
+          "bottom": "Foco abajo",
+          "bottom-right": "Foco abajo a la derecha"
+        },
+        "layout": "Título",
+        "layouts": {
+          "top": "Arriba",
+          "center": "Al medio",
+          "bottom": "Abajo"
+        },
+        "shade": "Sombra bajo el título",
+        "shades": {
+          "none": "Ninguna",
+          "soft": "Suave",
+          "strong": "Fuerte"
+        },
+        "filter": "Filtro",
+        "filters": {
+          "none": "Ninguno",
+          "grayscale": "B/N",
+          "sepia": "Sepia"
+        }
+      },
+      "logo": "Logo en la portada",
+      "logos": {
+        "none": "Sin logo",
+        "center": "Centro",
+        "corner": "Esquina"
+      },
+      "textures": "Texturas",
+      "textureNames": {
+        "grain": "Grano",
+        "veil": "Velo"
+      }
+    },
+    "flatplan": {
+      "label": "Plano del libro",
+      "hint": "arrastra las páginas, o Alt+← →, para cambiar el orden",
+      "count": "{count, plural, =0 {ninguna sección} one {# sección} other {# secciones}}",
+      "auto": "automático",
+      "empty": "vacía",
+      "chapterNo": "Capítulo {n}",
+      "add": "Nueva página",
+      "newChapter": "Nuevo capítulo",
+      "addPublished": "Capítulo de un texto publicado…",
+      "frontMatter": "Antes de los capítulos",
+      "backMatter": "Después de los capítulos",
+      "remove": "Quitar {title} del libro"
+    },
+    "catalog": {
+      "label": "Ficha catalográfica",
+      "category": "Categoría",
+      "categoryPlaceholder": "elige la categoría",
+      "tags": "Etiquetas",
+      "addTag": "+ etiqueta",
+      "removeTag": "Quitar la etiqueta {tag}",
+      "face": "Tipografía del libro",
+      "faces": {
+        "serif": "Serif",
+        "sans": "Sans",
+        "mono": "Mono"
+      },
+      "slugLabel": "Dirección del libro",
+      "editSlug": "Editar dirección",
+      "slugInvalid": "Usa solo minúsculas, números y guiones.",
+      "missing": "Falta para publicar",
+      "delete": "Borrar libro",
+      "slugTaken": "No se pudo usar esa dirección. Quizás otro libro tuyo ya la tiene."
+    },
+    "writer": {
+      "bar": "Escritura de la sección",
+      "desk": "Mesa",
+      "prev": "Anterior",
+      "next": "Siguiente"
+    }
   }
 }

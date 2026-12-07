@@ -153,12 +153,17 @@ export function ProfileView({ username, initialProfile }: ProfileViewProps) {
         </section>
       ) : (
         <section className="flex flex-col gap-4">
-          <Link
-            href={`/${profile.username}/trilhas`}
-            className="self-start border border-foreground px-3 py-1.5 font-mono text-xs uppercase tracking-widest hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
-          >
-            {t("shelf")}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            {(["trilhas", "livros"] as const).map((shelf) => (
+              <Link
+                key={shelf}
+                href={`/${profile.username}/${shelf}`}
+                className="border border-foreground px-3 py-1.5 font-mono text-xs uppercase tracking-widest hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+              >
+                {t(shelf === "trilhas" ? "shelf" : "bookShelf")}
+              </Link>
+            ))}
+          </div>
           <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
             {tc("publishedDocs")}
           </h2>

@@ -7,6 +7,7 @@ import {
   AlignCenter,
   AlignLeft,
   AlignRight,
+  Asterisk,
   Bold,
   Code,
   FileCode2,
@@ -79,10 +80,14 @@ const Divider = () => (
 export function EditorBubbleMenu({
   editor,
   onShowLinkModal,
+  variant = "document",
 }: {
   editor: Editor;
   onShowLinkModal: () => void;
+  /** A book page keeps bold, italic and link: the book sets the rest. */
+  variant?: "document" | "book";
 }) {
+  const book = variant === "book";
   const t = useTranslations("format");
   const state = useEditorState({
     editor,
@@ -121,27 +126,31 @@ export function EditorBubbleMenu({
       >
         <Italic />
       </MenuButton>
-      <MenuButton
-        label={t("strike")}
-        active={state.strike}
-        onClick={() => run().toggleStrike().run()}
-      >
-        <Strikethrough />
-      </MenuButton>
-      <MenuButton
-        label={t("highlight")}
-        active={state.highlight}
-        onClick={() => run().toggleHighlight().run()}
-      >
-        <Highlighter />
-      </MenuButton>
-      <MenuButton
-        label={t("code")}
-        active={state.code}
-        onClick={() => run().toggleCode().run()}
-      >
-        <Code />
-      </MenuButton>
+      {!book && (
+        <>
+          <MenuButton
+            label={t("strike")}
+            active={state.strike}
+            onClick={() => run().toggleStrike().run()}
+          >
+            <Strikethrough />
+          </MenuButton>
+          <MenuButton
+            label={t("highlight")}
+            active={state.highlight}
+            onClick={() => run().toggleHighlight().run()}
+          >
+            <Highlighter />
+          </MenuButton>
+          <MenuButton
+            label={t("code")}
+            active={state.code}
+            onClick={() => run().toggleCode().run()}
+          >
+            <Code />
+          </MenuButton>
+        </>
+      )}
       <MenuButton
         label={t("link")}
         active={state.link}
@@ -149,28 +158,32 @@ export function EditorBubbleMenu({
       >
         <LinkIcon />
       </MenuButton>
-      <Divider />
-      <MenuButton
-        label={t("alignLeft")}
-        active={state.left}
-        onClick={() => run().setTextAlign("left").run()}
-      >
-        <AlignLeft />
-      </MenuButton>
-      <MenuButton
-        label={t("alignCenter")}
-        active={state.center}
-        onClick={() => run().setTextAlign("center").run()}
-      >
-        <AlignCenter />
-      </MenuButton>
-      <MenuButton
-        label={t("alignRight")}
-        active={state.right}
-        onClick={() => run().setTextAlign("right").run()}
-      >
-        <AlignRight />
-      </MenuButton>
+      {!book && (
+        <>
+          <Divider />
+          <MenuButton
+            label={t("alignLeft")}
+            active={state.left}
+            onClick={() => run().setTextAlign("left").run()}
+          >
+            <AlignLeft />
+          </MenuButton>
+          <MenuButton
+            label={t("alignCenter")}
+            active={state.center}
+            onClick={() => run().setTextAlign("center").run()}
+          >
+            <AlignCenter />
+          </MenuButton>
+          <MenuButton
+            label={t("alignRight")}
+            active={state.right}
+            onClick={() => run().setTextAlign("right").run()}
+          >
+            <AlignRight />
+          </MenuButton>
+        </>
+      )}
     </BubbleMenu>
   );
 }
@@ -252,6 +265,13 @@ export const MEDIA_BLOCKS: Block[] = [
   },
 ];
 
+/** A book's scene break: the same rule, set as * * * on the page. */
+const DIVIDER: Block = {
+  id: "divider",
+  icon: <Asterisk />,
+  run: (e) => e.chain().focus().setHorizontalRule().run(),
+};
+
 export interface BlockGroup {
   /** Text in `blocks.groups.<id>`. */
   id: keyof Messages["blocks"]["groups"];
@@ -259,7 +279,9 @@ export interface BlockGroup {
 }
 
 const byId = (id: BlockId) =>
-  [...TEXT_BLOCKS, ...MEDIA_BLOCKS].find((block) => block.id === id) as Block;
+  [...TEXT_BLOCKS, ...MEDIA_BLOCKS, DIVIDER].find(
+    (block) => block.id === id,
+  ) as Block;
 
 /** Everything that can be inserted, grouped: shared by "/" and the "+". */
 export const INSERT_GROUPS: BlockGroup[] = [
@@ -276,6 +298,21 @@ export const INSERT_GROUPS: BlockGroup[] = [
   },
   { id: "media", blocks: (["image"] as const).map(byId) },
 ];
+
+/** A book page's blocks: no lists, code or top-level heading (the section title is it). */
+export const BOOK_INSERT_GROUPS: BlockGroup[] = [
+  {
+    id: "text",
+    blocks: (["paragraph", "heading2", "heading3"] as const).map(byId),
+  },
+  { id: "blocks", blocks: (["blockquote", "divider"] as const).map(byId) },
+  { id: "media", blocks: (["image"] as const).map(byId) },
+];
+
+/** What a book block can turn into from its handle. */
+export const BOOK_TEXT_BLOCKS: Block[] = (
+  ["paragraph", "heading2", "heading3", "blockquote"] as const
+).map(byId);
 
 /** Grouped block list (the "+" panel and the "/" menu). */
 export function InsertMenuList({

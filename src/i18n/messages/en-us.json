@@ -59,7 +59,8 @@
     "private": "Private profile",
     "privateText": "This profile is private. Bio and documents are only visible to followers they approve.",
     "noDocs": "No published documents.",
-    "shelf": "Shelf of trails →"
+    "shelf": "Shelf of trails →",
+    "bookShelf": "Shelf of books →"
   },
   "commandBar": {
     "label": "Search or go to",
@@ -228,7 +229,8 @@
     "title": "What are you going to write?",
     "lead": "Each type opens the same editor, set up for it. Articles, tutorials and projects go to the feed.",
     "outsideFeed": "Outside the feed",
-    "trails": "Trails"
+    "trails": "Trails",
+    "books": "Books"
   },
   "home": {
     "mockTitle": "On writing slowly",
@@ -412,7 +414,12 @@
     "close": "Close",
     "addLink": "Add link",
     "linkPlaceholder": "https://example.com",
-    "add": "Add"
+    "add": "Add",
+    "paperFooter": {
+      "words": "{count, plural, one {# word} other {# words}}",
+      "chars": "{count, plural, one {# character} other {# characters}}",
+      "reading": "~{minutes} min read"
+    }
   },
   "admin": {
     "crumbOverview": "admin / overview",
@@ -658,7 +665,8 @@
       "blockquote": "Quote",
       "codeBlock": "Code block",
       "image": "Image",
-      "rule": "Divider"
+      "rule": "Divider",
+      "divider": "Divider"
     },
     "groups": {
       "text": "Text",
@@ -1020,7 +1028,9 @@
     "invoicesTitle": "Invoices · Blklight",
     "invoiceClientsTitle": "Clients · Invoices · Blklight",
     "invoiceBrandTitle": "Brand · Invoices · Blklight",
-    "publicInvoiceTitle": "Document · Blklight"
+    "publicInvoiceTitle": "Document · Blklight",
+    "bookNotFound": "Book not found",
+    "bookDescription": "A book by {author} on Blklight."
   },
   "invoices": {
     "doc": {
@@ -1538,5 +1548,271 @@
     "read": "{read}/{total} read",
     "continue": "Pick up where you left off →",
     "backToShelf": "← Shelf"
+  },
+  "bookEditor": {
+    "lead": "Write a book section by section: dedication, chapters, acknowledgements. You can bring in pieces you've already published.",
+    "new": "New book",
+    "untitled": "Untitled book",
+    "createError": "Couldn't create the book. Try again.",
+    "chapterCount": "{count, plural, =0 {no chapters} one {# chapter} other {# chapters}}",
+    "back": "Back",
+    "loading": "Opening the book…",
+    "notFound": "Book not found.",
+    "draft": "Draft",
+    "published": "Published",
+    "save": {
+      "saved": "Saved",
+      "pending": "Unsaved changes…",
+      "saving": "Saving…",
+      "error": "Save failed"
+    },
+    "view": "View book",
+    "publish": "Publish",
+    "delete": "Delete",
+    "blocker": {
+      "category": "Pick a category to publish.",
+      "chapters": "Add at least one chapter to publish.",
+      "empty": "Sections without text: {list}."
+    },
+    "confirmTitle": "Publish this book?",
+    "confirmBody": "It opens at your public address and on your shelf. You can keep editing chapters afterwards.",
+    "deleteTitle": "Delete this book?",
+    "deleteBody": "The book leaves your shelf and your public address. The chapter documents stay published.",
+    "cancel": "Back",
+    "publishedNow": "Book published.",
+    "saveError": "Couldn't save. Try again.",
+    "introPlaceholder": "Text before the chapter (optional)",
+    "outroPlaceholder": "Text after the chapter (optional)",
+    "documentsHint": "Only pieces you've published. Each one becomes the next chapter.",
+    "search": "Search documents",
+    "loadingDocuments": "Loading documents…",
+    "noMatch": "No document with that name.",
+    "noDocuments": "All your published documents are already in the book.",
+    "add": "Add",
+    "addDocument": "Add {title}",
+    "addPublished": "Chapter from a published piece…",
+    "preview": "Preview",
+    "tocNote": "The contents fill themselves in with the book's sections and each one's page. Move it to where it should appear.",
+    "removeTitle": "Take “{title}” out of the book?",
+    "removeBody": "This section's text will be deleted. This can't be undone.",
+    "removeLinkedBody": "The chapter leaves the book. The published piece stays on your profile.",
+    "removeConfirm": "Take out",
+    "sectionTitle": "Section title",
+    "chapterTitle": "Chapter title",
+    "linkedLabel": "Chapter from a published piece",
+    "linkedNote": "This chapter reads a piece you've already published. Edit it in the document editor; the book shows the published version.",
+    "editArticle": "Edit the piece →",
+    "placeholder": {
+      "dedication": "Who is this book for?",
+      "epigraph": "A quotation that opens the book — and who said it.",
+      "preface": "Introduce the book to the reader…",
+      "toc": "",
+      "chapter": "Start writing, or type / to insert blocks…",
+      "afterword": "A few words after the last page…",
+      "acknowledgements": "Who do you thank?",
+      "about": "Who wrote this book?"
+    },
+    "unpublish": "Unpublish",
+    "unpublishTitle": "Unpublish the book?",
+    "unpublishBody": "It leaves your shelf and its public address and goes back to draft. The first publication date is kept.",
+    "unpublishedNow": "Book is a draft again."
+  },
+  "bookShelf": {
+    "title": "{name}'s books",
+    "lead": "Click a spine to see the cover; on the cover, open the book. Arrow keys walk the shelf.",
+    "empty": "No published books yet.",
+    "loading": "Opening the shelf…",
+    "notFound": "Shelf not found.",
+    "back": "Back",
+    "open": "Open book →",
+    "spineLabel": "Book",
+    "spine": "{title} · {count, plural, one {# chapter} other {# chapters}}",
+    "chapters": "{count, plural, one {# chapter} other {# chapters}}",
+    "close": "Back",
+    "read": "{read}/{total} chapters read",
+    "continue": "Continue where you left off →"
+  },
+  "book": {
+    "shelf": "← Shelf",
+    "contents": "Contents",
+    "chapter": "Chapter {n}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "end": "The end",
+    "read": "Read",
+    "loading": "Opening the book…",
+    "chapterError": "Couldn't open this chapter.",
+    "notFound": "Book not found.",
+    "open": "Open book →",
+    "preparing": "Preparing the pages…",
+    "cover": "Cover",
+    "bookNav": "Book navigation",
+    "onePage": "One page",
+    "twoPages": "Two pages",
+    "smallerText": "Smaller text",
+    "largerText": "Larger text",
+    "continue": "Continue where you left off · p. {page} →",
+    "kinds": {
+      "dedication": "Dedication",
+      "epigraph": "Epigraph",
+      "preface": "Preface",
+      "toc": "Contents",
+      "chapter": "Chapter",
+      "afterword": "Afterword",
+      "acknowledgements": "Acknowledgements",
+      "about": "About the author"
+    },
+    "backToDesk": "← Book desk",
+    "preview": "Preview",
+    "publishedOn": "Published {date}",
+    "updatedOn": "updated {date}"
+  },
+  "bookDesk": {
+    "jacket": {
+      "label": "Open jacket",
+      "hint": "Open jacket · click the front or the back to edit it right there",
+      "parts": {
+        "back": "Back · blurb",
+        "spine": "Spine",
+        "front": "Front · title"
+      },
+      "edit": {
+        "back": "Back · blurb: edit",
+        "front": "Front · title: edit"
+      },
+      "titleLabel": "Book title",
+      "blurbLabel": "Back cover blurb",
+      "blurbPlaceholder": "A sentence or two for whoever picks up the book…"
+    },
+    "cover": {
+      "modes": {
+        "model": "Models",
+        "plain": "Plain",
+        "image": "use an image…"
+      },
+      "models": {
+        "typographic": "Typographic",
+        "frame": "Frame",
+        "band": "Band",
+        "pattern": "Pattern"
+      },
+      "uppercase": "Capitals",
+      "ornament": "Ornament",
+      "ornaments": {
+        "fleuron": "❦",
+        "diamond": "◇",
+        "star": "✦",
+        "none": "None"
+      },
+      "direction": "Band direction",
+      "directions": {
+        "horizontal": "Horizontal",
+        "diagonal": "Diagonal"
+      },
+      "position": "Band height",
+      "pattern": "Print",
+      "patterns": {
+        "circles": "Circles",
+        "grid": "Grid",
+        "stripes": "Stripes"
+      },
+      "reroll": "Shuffle again",
+      "background": "Background colour",
+      "accent": "Accent colour",
+      "swatch": "Use {colour}",
+      "face": "Cover typeface",
+      "faces": {
+        "serif": "Serif",
+        "sans": "Sans",
+        "mono": "Mono"
+      },
+      "image": {
+        "label": "Image",
+        "change": "Change image",
+        "remove": "Remove image",
+        "wrap": "Run across the open jacket",
+        "focus": "Focal point",
+        "focusAt": {
+          "top-left": "Focus top left",
+          "top": "Focus top",
+          "top-right": "Focus top right",
+          "left": "Focus left",
+          "center": "Focus centre",
+          "right": "Focus right",
+          "bottom-left": "Focus bottom left",
+          "bottom": "Focus bottom",
+          "bottom-right": "Focus bottom right"
+        },
+        "layout": "Title",
+        "layouts": {
+          "top": "Top",
+          "center": "Middle",
+          "bottom": "Bottom"
+        },
+        "shade": "Shade under the title",
+        "shades": {
+          "none": "None",
+          "soft": "Soft",
+          "strong": "Strong"
+        },
+        "filter": "Filter",
+        "filters": {
+          "none": "None",
+          "grayscale": "B&W",
+          "sepia": "Sepia"
+        }
+      },
+      "logo": "Logo on the front",
+      "logos": {
+        "none": "No logo",
+        "center": "Centre",
+        "corner": "Corner"
+      },
+      "textures": "Textures",
+      "textureNames": {
+        "grain": "Grain",
+        "veil": "Veil"
+      }
+    },
+    "flatplan": {
+      "label": "Book flatplan",
+      "hint": "drag the pages, or Alt+← →, to reorder",
+      "count": "{count, plural, =0 {no sections} one {# section} other {# sections}}",
+      "auto": "automatic",
+      "empty": "empty",
+      "chapterNo": "Chapter {n}",
+      "add": "New page",
+      "newChapter": "New chapter",
+      "addPublished": "Chapter from a published piece…",
+      "frontMatter": "Before the chapters",
+      "backMatter": "After the chapters",
+      "remove": "Take {title} out of the book"
+    },
+    "catalog": {
+      "label": "Catalogue card",
+      "category": "Category",
+      "categoryPlaceholder": "pick a category",
+      "tags": "Tags",
+      "addTag": "+ tag",
+      "removeTag": "Remove the tag {tag}",
+      "face": "Book typeface",
+      "faces": {
+        "serif": "Serif",
+        "sans": "Sans",
+        "mono": "Mono"
+      },
+      "slugLabel": "Book address",
+      "editSlug": "Edit address",
+      "slugInvalid": "Use only lowercase letters, numbers and hyphens.",
+      "missing": "Still needed to publish",
+      "delete": "Delete book",
+      "slugTaken": "That address couldn't be used. Another of your books may already have it."
+    },
+    "writer": {
+      "bar": "Section writing",
+      "desk": "Desk",
+      "prev": "Previous",
+      "next": "Next"
+    }
   }
 }

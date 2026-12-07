@@ -179,21 +179,52 @@ Falta:
   - não há limite de notas por usuário.
 - Sessão: sessão vencida manda para `/` no app inteiro, inclusive em páginas públicas (estante, trilha). Afeta leitores reais.
 
-**Livros (`books`), próxima frente.** Desde 2026-12-04 trilha e livro são separados: as trilhas têm tabelas e rotas próprias (`/api/v1/trails`), e `books` ficou só para livro.
-- API (`blklight-api/src/features/books/`), pronta mas sem uso:
-  - tabelas `books`, `book_chapters`, `book_category`, `book_tags`, `book_progress` e `book_chapter_progress`;
-  - rotas `GET /` (feed), `GET /:id`, `GET /:username/:slug` (leitura com sessão opcional), `GET /me`, CRUD, `PATCH /:id/publish`, capítulos (criar, editar, remover, `reorder`), `PATCH /:id/progress/:chapterId` e `PATCH /:id/toc`;
-  - correções já feitas: slug com sufixo `-1` corrigido, edição após publicar, posições renumeradas.
-- Front: nada. Só tipos gerados (`api.generated.ts`, `api.types.ts`) e textos soltos.
-- Base pronta para reaproveitar:
-  - `<Spine>` com `spineWidth("book", n)` (52–110px, mais grossa que a trilha);
-  - a estante (`Shelf` recebe `ShelfItem[]`; um livro é só outro `spine` e outra `cover`);
-  - o editor no formato do Sumário (`features/dossier/editor/`), como modelo.
-- A decidir na próxima sessão:
-  - o formato de leitura do livro: contínua, capítulos em sequência, sem abas, quadro nem progresso por folha (ver "Livro × dossiê" no plano);
-  - a capa do livro;
-  - se notas valem em livro (`annotations` hoje tem `trailId` e `documentId`);
-  - se livros e trilhas dividem a mesma estante ou se cada tipo tem a sua.
+**Livros (`books`), v1 feita em 2026-12-05 (branches `feat/books` no front e na API).**
+- Decisões do dono:
+  - leitura em páginas que se refluem no espaço da tela (o charme do livro);
+  - capa com imagem e título; sem imagem, capa tipográfica;
+  - sem notas na v1;
+  - estante própria, separada da de trilhas.
+- API: `GET /api/v1/books?author=` (estante, sessão opcional, progresso do leitor).
+- Front:
+  - `src/features/books/api.ts` (só ele fala com `/books`);
+  - mesa do livro em `/editar/livro/[id]` (2026-12-06, `feat/book-desk`): o livro é uma lista de seções com tipo, cada uma salva sozinha:
+    - tipos: dedicatória, epígrafe, apresentação, sumário, capítulo, posfácio, agradecimentos, sobre o autor;
+    - o texto mora no livro (`book_chapters.kind/title/content`), não vira documento;
+    - um capítulo pode ler um texto publicado em vez de ter texto próprio;
+    - redesenhada como "mesa de produção" (2026-12-06, `src/features/books/desk/`): capa aberta (contracapa, lombada, capa) editável ali mesmo, com o título na capa e a sinopse na contracapa (`jacket-editor.tsx`); controles embaixo (`cover-controls.tsx`); ficha catalográfica com categoria, tags, face do livro, endereço, o que falta e apagar (`catalog-card.tsx`); espelho de páginas embaixo, com arrastar, Alt+←/→ e "+" que abre para baixo (`flatplan.tsx`);
+    - capas (`src/components/binding/cover/`, `books.cover_style` v2 com `mode`): modelos tipográfica, moldura, faixa e padrão (gerado do título, com sorteio); modo simples com qualquer cor e texto em contraste ≥ 4,5:1; imagem fica escondida em "usar uma imagem…"; só o logo do Blklight, sem texto; lombada de largura fixa; a lombada da estante segue a capa; a contracapa é a última página do leitor;
+    - face do livro (`books.face`): serif (Crimson Pro, padrão), sans (Inter) ou mono;
+    - escrever: `?secao=<id>` abre a seção em tela cheia numa folha como a página do livro, que cresce para baixo (`section-writer.tsx`), com anterior/próxima que salvam antes de trocar; a folha usa as barras de tinta do editor de artigo (abas com a seção e o estado, tipografia = face do livro, blocos do livro, pílula de salvo; rodapé com palavras e tempo de leitura), sem o "+"; editor enxuto (`useDocumentTiptap({ variant: "book" })`): parágrafo, subtítulos, citação, divisória `* * *` e imagem;
+    - prévia em `/editar/livro/[id]/previa` com o leitor de verdade, sem gravar lugar nem progresso;
+  - "Livros" em `/escrever`;
+  - estante em `/[username]/livros`, com `BookCover` no `Shelf`; link no perfil;
+  - leitor em `/[username]/livros/[slug]` (`features/books/reader/`), como um livro: abre fechado na capa, o verso da capa é o sumário (com a página de cada capítulo) e depois vêm as páginas dos capítulos;
+  - as páginas viram como folhas 3D (`page-turner.tsx`, porta do `magazine.tsx` de `experiments/openzine-next`): clique numa metade, arraste além de 30%, setas, PageUp/PageDown, espaço, Home/End;
+  - página dupla em tela larga e deitada, uma página no resto; o botão troca e a escolha fica salva (`book-mode`);
+  - a paginação usa colunas CSS do tamanho da área de texto, então nenhuma página passa da tela; redimensionar ou trocar o modo mantém o trecho;
+  - cabeço corrido, fólio, grão do papel e grade no fundo; o lugar fica em localStorage e chegar à última página de um capítulo o marca lido.
+- Em aberto:
+  - a virada não tem a dobra curva do OpenZine (o motor WebGL de lá vem do Paper Mono e não é MIT);
+  - todos os capítulos carregam ao abrir o livro, o que pesa em livros longos;
+  - capítulo de uma página só é marcado lido assim que aparece;
+  - a página do leitor tem a proporção da capa da estante (630×808); tipografia do Oz: Crimson Pro (carregada só no leitor), ~18px, entrelinha 1,78, recuo 1,78em, abertura de capítulo centrada; uma página por vez desliza para o lado como no Oz (a folha 3D fica para a dupla); a dupla salva não vale em tela estreita; A−/A+ muda o tamanho da letra (0,9× a 1,75×, salvo em `book-text`) e repagina no mesmo trecho;
+  - capítulo sempre começa em página nova, mas na dupla pode cair à esquerda (livro impresso abre à direita);
+  - divisões de parte (Parte I…) ficaram para depois;
+  - o título digitado só aparece no espelho depois do autosave da seção;
+  - no celular a capa aberta rola de lado dentro da própria faixa;
+  - código em livro fica para depois (trilhas servem melhor a programação);
+  - ao trocar de seção com texto pendente, o save sai sem aviso se falhar;
+  - todo o texto das seções vem junto com o livro (`content` inline); mover para uma rota por seção se livros longos pesarem;
+  - imagens maiores que a página encolhem; tabelas e blocos de código longos não foram testados;
+  - o seletor de documentos do editor lista só 50;
+  - descoberta: livro não aparece no feed geral nem na busca; o feed público de livros (`GET /books` sem `author`) ainda exige login; a estante não tem fileiras por categoria;
+  - social: livro não tem curtida, salvar (bookmarks são só de documentos) nem comentários; quem segue o autor não é avisado quando ele publica;
+  - a imagem de prévia do link (`opengraph-image`) usa a fonte padrão do `next/og`, não a da capa, e redesenha a capa de forma simples (cor, filete, título), sem modelo, ornamento nem textura;
+  - ao fechar a aba, o save pendente da mesa sai sem `keepalive` (o aviso do navegador costuma dar tempo);
+  - o leitor e a prévia mantêm o papel creme no tema livro;
+  - capa com imagem escondida na mesa (só livro que já tem imagem vê a opção): falta o upload guiar o formato (recorte na proporção da capa, 630×808, tamanho mínimo, ponto de foco visível) antes de reabrir;
+  - a rota estática `livros` esconde um documento com esse slug, como `trilhas`.
 
 Histórico do plano: `docs/DOSSIE-PLANO.md` (fases 0–5 e itens 1–4 feitos). Levantamento original: `docs/DOSSIE-PLATAFORMA.md`.
 

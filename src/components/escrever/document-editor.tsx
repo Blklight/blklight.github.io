@@ -1,14 +1,7 @@
 "use client";
 
 import type { Content } from "@tiptap/core";
-import Highlight from "@tiptap/extension-highlight";
-import ImageExtension from "@tiptap/extension-image";
-import LinkExtension from "@tiptap/extension-link";
-import Placeholder from "@tiptap/extension-placeholder";
-import TextAlign from "@tiptap/extension-text-align";
-import Typography from "@tiptap/extension-typography";
-import { EditorContent, useEditor } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
+import { EditorContent } from "@tiptap/react";
 import { FileJson, Save, Send } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
@@ -56,12 +49,7 @@ import {
   EditorBlockMenu,
   EditorBubbleMenu,
 } from "@/components/escrever/editor-toolbar";
-import {
-  ImageInsertDialog,
-  imageFiles,
-  pastedImageFiles,
-  uploadAndInsert,
-} from "@/components/escrever/image-insert";
+import { ImageInsertDialog } from "@/components/escrever/image-insert";
 import { JsonPreviewModal, LinkModal } from "@/components/escrever/modals";
 import { PublishPanel } from "@/components/escrever/publish-panel";
 import {
@@ -71,11 +59,12 @@ import {
   SidePanelFrame,
   SideTabs,
 } from "@/components/escrever/side-panel";
-import { SlashCommand, SlashMenu } from "@/components/escrever/slash-command";
+import { SlashMenu } from "@/components/escrever/slash-command";
 import { TemplatePicker } from "@/components/escrever/template-picker";
 import { useAutosave } from "@/components/escrever/use-autosave";
 import { useCurrentAuthorContext } from "@/components/escrever/use-current-author-context";
 import { useDocumentForm } from "@/components/escrever/use-document-form";
+import { useDocumentTiptap } from "@/components/escrever/use-document-tiptap";
 import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
 import {
@@ -96,7 +85,6 @@ import {
   useSaveDocument,
 } from "@/features/documents/queries";
 import { useMyOrganizations } from "@/features/organizations/queries";
-import { useUploadToast } from "@/features/uploads/api";
 import { useValidationMessage } from "@/i18n/use-validation-message";
 import { documentDesignKey } from "@/lib/user-storage";
 import { cn } from "@/lib/utils";
@@ -193,13 +181,6 @@ export function DocumentEditor({
   const typeLabel = tk(`${kind.type}.label`);
   const titlePlaceholder = tk(`${kind.type}.titlePlaceholder`);
   const abstractPlaceholder = tk(`${kind.type}.abstractPlaceholder`);
-  // Read by the Tiptap placeholder on each render, so a language switch shows up without rebuilding the editor.
-  const contentPlaceholder = useRef("");
-  contentPlaceholder.current = tk(`${kind.type}.contentPlaceholder`);
-  // Paste/drop handlers are set up once with the editor; the ref keeps their toast copy current.
-  const uploadMessages = useUploadToast("image");
-  const uploadToast = useRef(uploadMessages);
-  uploadToast.current = uploadMessages;
   const [mounted, setMounted] = useState(false);
 
   // --- Form (RHF — content only) ---
@@ -338,56 +319,10 @@ export function DocumentEditor({
   // --- TipTap Editor ---
   // Seed the initial content only once (mounted instance is keyed by the id
   // at the page level, so a fresh editor is created per document).
-  const editor = useEditor({
-    immediatelyRender: false,
-    content:
-      (initialValues?.content as Content | null | undefined) ?? undefined,
-    extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: false }),
-      Placeholder.configure({ placeholder: () => contentPlaceholder.current }),
-      ImageExtension.configure({
-        HTMLAttributes: { class: "max-w-full h-auto my-6" },
-      }),
-      LinkExtension.configure({
-        openOnClick: false,
-        HTMLAttributes: {
-          class:
-            "underline underline-offset-4 hover:opacity-80 transition-colors",
-        },
-      }),
-      Highlight.configure({
-        HTMLAttributes: { class: "bg-accent/20 px-1" },
-      }),
-      Typography,
-      TextAlign.configure({ types: ["heading", "paragraph"] }),
-      SlashCommand,
-    ],
-    editorProps: {
-      attributes: {
-        class: "focus:outline-none min-h-[50vh] text-foreground",
-      },
-      // Pasted or dropped image files are uploaded instead of embedded as data URLs.
-      handlePaste: (view, event) => {
-        const files = pastedImageFiles(event.clipboardData);
-        if (files.length === 0) return false;
-        for (const file of files)
-          void uploadAndInsert(view, file, uploadToast.current);
-        return true;
-      },
-      handleDrop: (view, event, _slice, moved) => {
-        const files = moved ? [] : imageFiles(event.dataTransfer?.files);
-        if (files.length === 0) return false;
-        event.preventDefault();
-        const pos = view.posAtCoords({
-          left: event.clientX,
-          top: event.clientY,
-        })?.pos;
-        for (const file of files)
-          void uploadAndInsert(view, file, uploadToast.current, pos);
-        return true;
-      },
-    },
-    onUpdate: ({ editor: e }) => {
+  const editor = useDocumentTiptap({
+    content: initialValues?.content as Content | null | undefined,
+    placeholder: tk(`${kind.type}.contentPlaceholder`),
+    onUpdate: (e) => {
       const text = e.getText();
       setValue("content", e.getJSON(), { shouldDirty: true });
       setWordCount(text.split(/\s+/).filter(Boolean).length);

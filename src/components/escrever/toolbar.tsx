@@ -103,9 +103,12 @@ export function MarqueeText({
 export function TypographySelector({
   value,
   onChange,
+  options = FONT_OPTIONS,
 }: {
   value: string;
   onChange: (value: string) => void;
+  /** The faces on offer; the article's by default. */
+  options?: { id: string; name: string; family: string }[];
 }) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -117,8 +120,7 @@ export function TypographySelector({
   }, []);
   const containerRef = React.useRef<HTMLDivElement>(null);
 
-  const currentFont =
-    FONT_OPTIONS.find((f) => f.id === value) || FONT_OPTIONS[0];
+  const currentFont = options.find((f) => f.id === value) || options[0];
 
   return (
     <div ref={containerRef} className="relative">
@@ -153,7 +155,7 @@ export function TypographySelector({
               transition={{ duration: 0.15 }}
               className="absolute top-full left-0 mt-1 bg-card border border-border z-[101] min-w-[180px] shadow-lg rounded"
             >
-              {FONT_OPTIONS.map((font) => (
+              {options.map((font) => (
                 <button
                   key={font.id}
                   type="button"

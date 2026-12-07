@@ -674,51 +674,6 @@ export type OrganizationRole = "owner" | "admin" | "member";
 // =============================================================================
 
 /**
- * Book card for feed
- */
-export interface BookCard {
-  id: string;
-  title: string;
-  description: string | null;
-  coverImageUrl: string | null;
-  slug: string;
-  status: BookStatus;
-  publishedAt: string | null;
-  updatedAt: string;
-  createdAt: string;
-  authorship: Authorship | null;
-  author: DocumentAuthor;
-  chaptersCount: number;
-  likesCount: number;
-  category?: CategorySummary;
-  tags: TagSummary[];
-  likedByMe: boolean | null;
-}
-
-/**
- * Book chapter
- */
-export interface BookChapter {
-  id: string;
-  bookId: string;
-  documentId: string;
-  position: number;
-  introText: string | null;
-  outroText: string | null;
-  document: ChapterDocument;
-}
-
-/**
- * Chapter document (minimal - title, abstract, slug only)
- */
-export interface ChapterDocument {
-  id: string;
-  title: string;
-  abstract: string | null;
-  slug: string;
-}
-
-/**
  * Table of contents item
  */
 export interface TocItem {
@@ -736,31 +691,56 @@ export interface Heading {
   anchor: string;
 }
 
-/**
- * Book full response
- */
-export interface BookFull extends BookCard {
-  description: string | null;
-  toc: TocItem[] | null;
-  chapters: BookChapter[];
-  myProgress?: BookProgress;
+/** How a book's cover is drawn; every field optional (the cover falls back to its defaults). */
+/** The book's typeface, in the reader and the editor. */
+export type BookFace = "serif" | "sans" | "mono";
+
+/** How a book's cover is drawn: a model, a plain colour, or an image. Colours are #rrggbb. */
+export interface CoverStyle {
+  mode: "model" | "plain" | "image";
+  model?: "typographic" | "frame" | "band" | "pattern";
+  face?: BookFace;
+  background?: string;
+  accent?: string;
+  uppercase?: boolean;
+  ornament?: "fleuron" | "diamond" | "star" | "none";
+  bandDirection?: "horizontal" | "diagonal";
+  /** Band position, 10..90 (% of the height). */
+  bandAt?: number;
+  pattern?: "circles" | "grid" | "stripes";
+  seed?: number;
+  /** Image runs across the open jacket, not only the front. */
+  wrap?: boolean;
+  layout?: "top" | "center" | "bottom";
+  align?: "left" | "center";
+  shade?: "none" | "soft" | "strong";
+  filter?: "none" | "grayscale" | "sepia";
+  focus?:
+    | "top-left"
+    | "top"
+    | "top-right"
+    | "left"
+    | "center"
+    | "right"
+    | "bottom-left"
+    | "bottom"
+    | "bottom-right";
+  /** The Blklight mark on the front: none, centred at the foot, or in the bottom-right corner. */
+  logo?: "none" | "center" | "corner";
+  /** Textures laid over the whole jacket: fine grain, and a veil of grain and shade. */
+  textures?: ("grain" | "veil")[];
 }
 
-/**
- * Reading progress
- */
-export interface BookProgress {
-  lastChapterId: string | null;
-  chapterProgress: Record<string, ChapterProgress>;
-}
-
-/**
- * Chapter progress
- */
-export interface ChapterProgress {
-  isRead: boolean;
-  readAt: string | null;
-}
+/** A section of a book: front matter, the contents page, a chapter, back matter. */
+export type SectionKind =
+  | "dedication"
+  | "epigraph"
+  | "preface"
+  | "toc"
+  | "chapter"
+  | "afterword"
+  | "acknowledgements"
+  | "about";
 
 /**
  * POST /api/v1/books
@@ -769,6 +749,8 @@ export interface CreateBookRequest {
   title: string;
   description?: string | null;
   coverImageUrl?: string | null;
+  coverStyle?: CoverStyle | null;
+  face?: BookFace;
   slug?: string;
   categoryId?: string | null;
   tags?: string[];
@@ -781,6 +763,8 @@ export interface UpdateBookRequest {
   title?: string;
   description?: string | null;
   coverImageUrl?: string | null;
+  coverStyle?: CoverStyle | null;
+  face?: BookFace;
   slug?: string;
   categoryId?: string | null;
   tags?: string[];
@@ -790,7 +774,10 @@ export interface UpdateBookRequest {
  * POST /api/v1/books/:id/chapters
  */
 export interface AddChapterRequest {
-  documentId: string;
+  kind?: SectionKind;
+  title?: string | null;
+  /** Chapters only: read a published document in place of own text. */
+  documentId?: string;
   position?: number;
   introText?: string | null;
   outroText?: string | null;
@@ -800,6 +787,9 @@ export interface AddChapterRequest {
  * PATCH /api/v1/books/:id/chapters/:chapterId
  */
 export interface UpdateChapterRequest {
+  title?: string | null;
+  /** The section's text, as TipTap JSON. */
+  content?: Record<string, unknown> | null;
   introText?: string | null;
   outroText?: string | null;
   position?: number;

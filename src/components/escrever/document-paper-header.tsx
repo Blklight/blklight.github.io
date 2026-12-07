@@ -9,7 +9,7 @@ import { Fragment, type ReactNode, useEffect, useState } from "react";
 import { typeTheme } from "@/components/feed/cards/card-theme";
 import { cn } from "@/lib/utils";
 import type { DocumentStatus } from "@/types/api.types";
-import { TEXT_BLOCKS } from "./editor-toolbar";
+import { type Block, TEXT_BLOCKS } from "./editor-toolbar";
 import { TypographySelector } from "./toolbar";
 
 export interface DocumentPaperHeaderProps {
@@ -27,7 +27,13 @@ export interface DocumentPaperHeaderProps {
   actions?: ReactNode;
   /** Save state, shown as a pill in the gap between the tabs. */
   save?: { lastSaved: Date | null; isSaving: boolean };
+  /** The bar's blocks, in groups split by a rule; the article's by default. */
+  blocks?: Block[][];
+  /** The faces the typography selector offers; the article's by default. */
+  typographyOptions?: { id: string; name: string; family: string }[];
 }
+
+const ARTICLE_BLOCKS = [TEXT_BLOCKS.slice(0, 4), TEXT_BLOCKS.slice(4)];
 
 const TIME = { hour: "2-digit", minute: "2-digit" } as const;
 
@@ -151,6 +157,8 @@ export function DocumentPaperHeader({
   locked = false,
   save,
   actions,
+  blocks = ARTICLE_BLOCKS,
+  typographyOptions,
 }: DocumentPaperHeaderProps) {
   const t = useTranslations("editor");
   const tb = useTranslations("blocks");
@@ -160,7 +168,7 @@ export function DocumentPaperHeader({
     selector: ({ editor: e }) => ({
       undo: e.can().undo(),
       redo: e.can().redo(),
-      active: TEXT_BLOCKS.map((block) => block.isActive?.(e) ?? false),
+      active: blocks.flat().map((block) => block.isActive?.(e) ?? false),
     }),
   });
   const chip =
@@ -220,30 +228,37 @@ export function DocumentPaperHeader({
           )}
         >
           <TypographySelector
+            options={typographyOptions}
             value={typography}
             onChange={(value) =>
               onTypographyChange(value as "sans" | "serif" | "mono")
             }
           />
           <Divider />
-          {TEXT_BLOCKS.map((block, i) => (
-            <Fragment key={block.id}>
-              {i === 4 && <Divider />}
-              <button
-                type="button"
-                title={tb(`items.${block.id}`)}
-                aria-label={tb(`items.${block.id}`)}
-                aria-pressed={state.active[i]}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => block.run(editor)}
-                className={cn(
-                  ACTION,
-                  "px-1.5",
-                  state.active[i] && "bg-current/20 hover:bg-current/20",
-                )}
-              >
-                {block.icon}
-              </button>
+          {blocks.map((group, g) => (
+            <Fragment key={group[0]?.id ?? g}>
+              {g > 0 && <Divider />}
+              {group.map((block) => {
+                const i = blocks.flat().indexOf(block);
+                return (
+                  <button
+                    key={block.id}
+                    type="button"
+                    title={tb(`items.${block.id}`)}
+                    aria-label={tb(`items.${block.id}`)}
+                    aria-pressed={block.isActive ? state.active[i] : undefined}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => block.run(editor)}
+                    className={cn(
+                      ACTION,
+                      "px-1.5",
+                      state.active[i] && "bg-current/20 hover:bg-current/20",
+                    )}
+                  >
+                    {block.icon}
+                  </button>
+                );
+              })}
             </Fragment>
           ))}
           <div className="ml-auto flex items-center gap-0.5">
