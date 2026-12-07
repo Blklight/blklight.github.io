@@ -1855,5 +1855,12 @@
     "anatomy": "Anatomia",
     "covers": "Capas",
     "cards": "Cards"
+  },
+  "reader": {
+    "readingTime": "{minutes} min de leitura",
+    "published": "Publicado em",
+    "updated": "atualizado em",
+    "topics": "Categoria e tags",
+    "contents": "Sumário"
   }
 }

@@ -14,11 +14,17 @@ import { ReadingNotes } from "./reading-notes";
 export function ArticleReader({
   documentId,
   color,
+  header,
+  aside,
   children,
 }: {
   documentId: string;
   /** Marker and note color (the document type's accent). */
   color?: string;
+  /** Platform context above the paper, kept out of the highlightable text. */
+  header?: ReactNode;
+  /** Left column on wide screens (the table of contents). */
+  aside?: ReactNode;
   /** The rendered document (a server component). */
   children: ReactNode;
 }) {
@@ -28,13 +34,14 @@ export function ArticleReader({
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_48rem_minmax(0,1fr)] lg:gap-8">
-      <div className="hidden lg:block" />
+      <div className="hidden lg:block">{aside}</div>
       <div className="min-w-0 px-4 md:px-6 lg:px-0">
         {notes.ready && (
           <div className="sticky top-14 z-20 flex justify-end pb-3">
             <MarkerToggle color={color} />
           </div>
         )}
+        {header}
         <div ref={setRoot}>{children}</div>
       </div>
       <div className="relative min-w-0">

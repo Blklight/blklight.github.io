@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { renderDocumentContent } from "@/features/documents/document-read";
+import {
+  contentWordCount,
+  documentHeadings,
+  renderDocumentContent,
+} from "@/features/documents/document-read";
 
 const doc = (...content: unknown[]) => ({ type: "doc", content });
 const text = (value: string, marks?: unknown[]) => ({
@@ -57,5 +61,59 @@ describe("renderDocumentContent", () => {
     expect(
       renderDocumentContent(doc({ type: "iframe", attrs: { src: "x" } })),
     ).not.toContain("<iframe");
+  });
+});
+
+describe("documentHeadings", () => {
+  const h = (level: number, ...content: unknown[]) => ({
+    type: "heading",
+    attrs: { level },
+    content,
+  });
+
+  it("slugs accents, joins marked text and dedupes ids", () => {
+    const content = doc(
+      h(2, text("Introdução")),
+      h(3, text("Por "), text("quê", [{ type: "bold" }])),
+      h(2, text("Introdução")),
+      h(2),
+    );
+
+    expect(documentHeadings(content)).toEqual([
+      { id: "introducao", level: 2, text: "Introdução" },
+      { id: "por-que", level: 3, text: "Por quê" },
+      { id: "introducao-2", level: 2, text: "Introdução" },
+      { id: "secao-4", level: 2, text: "" },
+    ]);
+  });
+
+  it("puts the ids on the rendered headings in order", () => {
+    const html = renderDocumentContent(
+      doc(
+        h(1, text("Um")),
+        { type: "paragraph", content: [text("corpo")] },
+        {
+          type: "heading",
+          attrs: { level: 2, textAlign: "center" },
+          content: [text("Dois")],
+        },
+      ),
+    );
+
+    expect(html).toMatch(/<h1 id="um"[\s>]/);
+    expect(html).toMatch(/<h2 id="dois" style="text-align: center/);
+  });
+});
+
+describe("contentWordCount", () => {
+  it("counts words across blocks", () => {
+    expect(
+      contentWordCount(
+        doc(
+          { type: "paragraph", content: [text("um dois")] },
+          { type: "paragraph", content: [text("três")] },
+        ),
+      ),
+    ).toBe(3);
   });
 });

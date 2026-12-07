@@ -1394,6 +1394,7 @@ export interface paths {
                                 coverImageUrl?: string | null;
                                 slug?: string;
                                 publishedAt?: string;
+                                updatedAt?: string;
                                 typeName?: string;
                                 author?: {
                                     username?: string;

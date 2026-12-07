@@ -2,6 +2,7 @@
 
 import { Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { readingMinutes } from "@/lib/reading-time";
 
 export interface DocumentPaperFooterProps {
   wordCount: number;
@@ -14,7 +15,7 @@ export function DocumentPaperFooter({
   charCount,
 }: DocumentPaperFooterProps) {
   const t = useTranslations("editor.paperFooter");
-  const readingTime = Math.max(1, Math.ceil(wordCount / 200));
+  const readingTime = readingMinutes(wordCount);
 
   return (
     <div className="relative flex items-center justify-between gap-4 rounded-b-xl bg-foreground px-5 py-3 font-mono text-[0.7rem] uppercase tracking-wider text-background letterhead-grain-noise letterhead-grain-overlay shadow-[0_-12px_24px_-10px_rgb(0_0_0/0.6)]">

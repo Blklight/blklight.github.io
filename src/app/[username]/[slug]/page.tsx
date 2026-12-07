@@ -14,6 +14,7 @@ import type { PaperStyle } from "@/components/document/types";
 import { typeHex, typeKey } from "@/components/feed/cards/card-theme";
 import { Navbar } from "@/components/navbar";
 import { ArticleReader } from "@/components/notes/article-reader";
+import { ReadingContext } from "@/components/reader/reading-context";
 import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import type { SignatureContext } from "@/features/documents/design/signature";
@@ -105,6 +106,7 @@ export default async function PublicDocumentPage({
         <ArticleReader
           documentId={document.id}
           color={typeHex(document.typeName)}
+          header={<ReadingContext document={document} />}
         >
           {/* Paper — mirrors the editor's document container */}
           <PaperSurface

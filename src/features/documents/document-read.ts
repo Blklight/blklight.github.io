@@ -74,7 +74,13 @@ function readExtensions() {
 export function renderDocumentContent(content: unknown): string {
   if (!content || typeof content !== "object") return "";
   try {
-    return generateHTML(content as JSONContent, readExtensions());
+    const html = generateHTML(content as JSONContent, readExtensions());
+    // generateHTML emits the headings in node order, so ids pair up by position.
+    const ids = documentHeadings(content).map((h) => h.id);
+    let next = 0;
+    return html.replace(/<h([1-3])(?=[\s>])/g, (tag) =>
+      next < ids.length ? `${tag} id="${ids[next++]}"` : tag,
+    );
   } catch {
     // Malformed content should degrade to empty, not crash the page.
     return "";
@@ -261,4 +267,61 @@ export function coverFilterCss(cover: ReadCoverSettings): string {
   if (cover.filter === "grayscale") return "grayscale(100%)";
   if (cover.filter === "sepia") return "sepia(100%)";
   return "none";
+}
+
+// Inline text joins as is (marks split words into several text nodes); blocks are spaced.
+function nodeText(node: JSONContent): string {
+  if (node.text) return node.text;
+  return (node.content ?? [])
+    .map((child) => child.text ?? ` ${nodeText(child)} `)
+    .join("");
+}
+
+export function contentWordCount(content: unknown): number {
+  if (!content || typeof content !== "object") return 0;
+  return nodeText(content as JSONContent)
+    .split(/\s+/)
+    .filter(Boolean).length;
+}
+
+export interface DocumentHeading {
+  id: string;
+  level: 1 | 2 | 3;
+  text: string;
+}
+
+function slugify(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Headings 1-3 in document order, each with a stable, unique anchor id. */
+export function documentHeadings(content: unknown): DocumentHeading[] {
+  if (!content || typeof content !== "object") return [];
+  const headings: DocumentHeading[] = [];
+  const used = new Map<string, number>();
+  const walk = (node: JSONContent) => {
+    if (node.type === "heading") {
+      const level = Number(node.attrs?.level);
+      if (level === 1 || level === 2 || level === 3) {
+        const text = nodeText(node).replace(/\s+/g, " ").trim();
+        const base = slugify(text) || `secao-${headings.length + 1}`;
+        const seen = used.get(base) ?? 0;
+        used.set(base, seen + 1);
+        headings.push({
+          id: seen ? `${base}-${seen + 1}` : base,
+          level,
+          text,
+        });
+      }
+      return;
+    }
+    for (const child of node.content ?? []) walk(child);
+  };
+  walk(content as JSONContent);
+  return headings;
 }

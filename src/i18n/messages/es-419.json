@@ -1855,5 +1855,12 @@
     "anatomy": "Anatomía",
     "covers": "Portadas",
     "cards": "Tarjetas"
+  },
+  "reader": {
+    "readingTime": "{minutes} min de lectura",
+    "published": "Publicado el",
+    "updated": "actualizado el",
+    "topics": "Categoría y etiquetas",
+    "contents": "Índice"
   }
 }
