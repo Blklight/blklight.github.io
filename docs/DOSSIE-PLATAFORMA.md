@@ -4,13 +4,13 @@ Registrado em 2026-11-25, na branch `feat/lab-dossie` (PR #29). **Plano escrito 
 
 ## Onde está hoje
 
-- Rota de teste: `/lab/dossie` (e as ideias de capa em `/lab/dossie/capas`).
+- Rota de teste: `/lab/dossier` (e as ideias de capa em `/lab/dossier/covers`).
 - Dossiê: `src/components/dossier/`. Não conhece "trilha": recebe folhas, seções e abas por props. `src/features/dossier/trail-adapter.ts` converte uma trilha.
 - Anotações, feitas para reaproveitar fora do dossiê:
   - dados: `src/features/notes/` (tipos, âncora por citação, store);
   - interface: `src/components/notes/` (papel, notas da leitura, bolso, quadro).
 - O dossiê expõe `renderAside` (coluna à direita do documento) e `renderActions` (botões ao lado de "Voltar à pasta"); o lab usa os dois para as anotações.
-- Dados de exemplo: `src/features/dossier/mock.ts` e `src/app/lab/dossie/demo-notes.ts`.
+- Dados de exemplo: `src/features/dossier/mock.ts` e `src/app/lab/dossier/demo-notes.ts`.
 
 ## O que o plano precisa cobrir
 
@@ -24,7 +24,7 @@ Registrado em 2026-11-25, na branch `feat/lab-dossie` (PR #29). **Plano escrito 
 ### Rotas e dados reais
 
 - Trilhas e artigos vindos da API em vez de `mock.ts`.
-- Rotas definitivas, por exemplo `/trilhas/...` e `/artigos/:slug`. O `?doc=slug` já reflete o documento aberto.
+- Rotas definitivas, por exemplo `/trails/...`. O `?doc=slug` já reflete o documento aberto.
 - Carregar o corpo do documento sob demanda (hoje `src/features/dossier/load-body.ts` simula a espera).
 
 ### Anotações fora do dossiê

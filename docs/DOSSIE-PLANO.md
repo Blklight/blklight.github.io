@@ -35,7 +35,7 @@ A trilha usa `books` da API por enquanto, mas "livro" e "dossiê" são formatos 
 
 ### Fase 0: anatomia do dossiê no lab (só front)
 
-Rota nova `/lab/dossie/anatomia`: cada peça do dossiê isolada, identificada e separada por estrutura, para ajustar design e visual uma a uma antes de ligar dados reais.
+Rota nova `/lab/dossier/anatomy`: cada peça do dossiê isolada, identificada e separada por estrutura, para ajustar design e visual uma a uma antes de ligar dados reais.
 
 - **Estrutura no topo:** árvore de composição (Dossier → Capa, Abas, Pilha → Folha → Card; Foco → Papel → Corpo; Anotações → Nota, Bolso, Quadro), com âncoras para cada peça.
 - **Uma prancha por peça:** nome, arquivo, props usadas, e a peça renderizada sozinha com dados de `mock.ts`. Variações lado a lado quando existem (estados de carimbo, orelha ativa/inativa, folha com e sem intro, nota com e sem citação, skeleton do corpo).
@@ -47,7 +47,7 @@ Rota nova `/lab/dossie/anatomia`: cada peça do dossiê isolada, identificada e 
   - Anotações: `NotePaper`, `MarkerToggle`, `ReadingNotes`, `NotesPocket` (pilha), `NotesBoard` (cartão do quadro).
 - **Controles da página:** tema (claro, escuro, livro) e largura (390, 768, 1440) para cada prancha.
 - **Pré-requisito:** separar `reading-notes.tsx` e `notes-board.tsx` (passam de 300 linhas) e exportar peças hoje internas (`BoardCard`, `Pile`, `BodySkeleton`) para que apareçam sozinhas. Sem mudar o visual.
-- **Estado (2026-12-01, branch `feat/dossie-anatomia`):** página no ar com as 5 camadas, árvore e seletor de tema. Peças extraídas: `MarkerToggle` (`marker-toggle.tsx`) e `BoardCard` (`board-card.tsx`); exportados `Pile` e `BodySkeleton`. Ficou de fora: o controle de largura (os breakpoints seguem a janela, não a prancha; usar o DevTools) e a divisão interna do `notes-board.tsx` (ainda 526 linhas). `DossierStack`, `DossierFocus` e `ReadingNotes` só aparecem na composição completa (`/lab/dossie`).
+- **Estado (2026-12-01, branch `feat/dossie-anatomia`):** página no ar com as 5 camadas, árvore e seletor de tema. Peças extraídas: `MarkerToggle` (`marker-toggle.tsx`) e `BoardCard` (`board-card.tsx`); exportados `Pile` e `BodySkeleton`. Ficou de fora: o controle de largura (os breakpoints seguem a janela, não a prancha; usar o DevTools) e a divisão interna do `notes-board.tsx` (ainda 526 linhas). `DossierStack`, `DossierFocus` e `ReadingNotes` só aparecem na composição completa (`/lab/dossier`).
 - Depois da anatomia: os ajustes de design entram aqui, incluindo as pendências de interface (capa definitiva, redesenho do bolso, editar uma marcação).
 
 ### Fase 1: API, trilha sobre `books`
@@ -107,9 +107,9 @@ Rota nova `/lab/dossie/anatomia`: cada peça do dossiê isolada, identificada e 
 
 ### Fase 4: rotas definitivas
 
-- **Feito na Fase 3:** dossiê em `/[username]/trilhas/[slug]`, mantendo `?doc=slug` para o documento aberto. Conferir conflito com `/[username]/[slug]` (o segmento `trilhas` é estático, então não colide).
+- **Feito na Fase 3:** dossiê em `/[username]/trails/[slug]`, mantendo `?doc=slug` para o documento aberto. Conferir conflito com `/[username]/[slug]` (o segmento `trails` é estático, então não colide).
 - Anotações na leitura avulsa (`/[username]/[slug]`), com o mesmo `ReadingNotes` e `renderAside`.
-- `/lab/dossie` continua com dados de exemplo para estudo de design.
+- `/lab/dossier` continua com dados de exemplo para estudo de design.
 
 **Estado (2026-12-02, branch `feat/public-reading` nos dois repositórios):** feito.
 
@@ -128,7 +128,7 @@ Rota nova `/lab/dossie/anatomia`: cada peça do dossiê isolada, identificada e 
 
 - Decisões: trilha editável depois de publicar; só documentos do próprio autor (curadoria de outros autores fica para o futuro); ordem por botões, seletor de aba e arrastar (drag and drop nativo, sem dependência; no celular, botões).
 - API: capítulos entram e saem de trilha publicada; posições reescritas em duas passadas (inserir numa posição, trocar e reordenar falhavam); remover o capítulo onde um leitor parou limpa só esse marcador; `GET /books/:id` para o autor; rascunho sem `authorship` não quebra mais a leitura.
-- Front: seção "Trilhas" em `/escrever` (rascunho criado no clique, código sugerido); `/editar/trilha/[id]` com dados salvos sozinhos, abas, documentos, nota de introdução, prévia (`/editar/trilha/[id]/previa`) e publicar com confirmação. A ordem de leitura sempre segue as abas.
+- Front: seção "Trilhas" em `/write` (rascunho criado no clique, código sugerido); `/edit/trail/[id]` com dados salvos sozinhos, abas, documentos, nota de introdução, prévia (`/edit/trail/[id]/preview`) e publicar com confirmação. A ordem de leitura sempre segue as abas.
 - Conferido no Chromium com a `feed_ana`: criar, nomear, categoria, abas, adicionar, mover por seletor, arrastar e setas, introdução, prévia, publicar e abrir a trilha pública.
 - Em aberto: componentes de tela das faturas (`PageHeader`, `Panel`, `PRIMARY`…) reaproveitados a partir de `features/invoices`; mover para uma pasta comum. O seletor lista até 50 documentos (limite da API). Apagar trilha ainda não tem botão no front.
 
@@ -157,7 +157,7 @@ Ordem combinada: 1) editor no formato do Sumário; 2) separar livro × dossiê (
 
 - `src/components/binding/spine.tsx`: `<Spine>` (etiqueta, título vertical, meta mono, Blklight e logo no pé, faixas com as cores das abas) e `spineWidth(kind, count)` (trilha 36–60 px, livro 52–110 px).
 - Uma lombada nunca é vista de frente: a impressa só aparece de lado, na estante. Na pasta, `Dossier` aceita `spineWidth`: o espaço da lombada fica entre a capa e o fundo (capa, folhas viradas e orelhas giram no meio dela, em `dossier.tsx`, `dossier-stack.tsx`, `dossier-tabs.tsx`) e mostra só o vinco do papelão, com a pasta aberta. Fechada, nada aparece; no modo de uma página, fica fora da área visível.
-- `StudyDossier` passa a espessura da trilha. A `<Spine>` impressa é usada pela estante e pela prancha "Spine" da anatomia (`/lab/dossie/anatomia#spine`).
+- `StudyDossier` passa a espessura da trilha. A `<Spine>` impressa é usada pela estante e pela prancha "Spine" da anatomia (`/lab/dossier/anatomy#spine`).
 
 - **Dados:** a v1 sai do que já existe: código, título, autor, cores das abas (faixas) e número de documentos (espessura). Cor/textura personalizadas da lombada ficam para depois, no estilo do papel dos documentos.
 - **Espessura:** `spineWidth(kind, count)` com faixa por tipo: dossiê fino, crescendo pouco com os documentos; livro mais grosso, crescendo com os capítulos. Sempre entre um mínimo e um máximo.
@@ -171,7 +171,7 @@ Ordem combinada: 1) editor no formato do Sumário; 2) separar livro × dossiê (
 **Estado (2026-12-04, branches `feat/shelf`):** estrutura feita, estética em aberto.
 
 - API: `GET /api/v1/trails?author=` com as trilhas publicadas do autor (código, quantidade de documentos, cores das abas), sessão opcional, autor privado escondido.
-- Front: `/[username]/trilhas` mostra a estante (`src/components/binding/shelf.tsx`). Cada volume é uma caixa 3D (lombada na frente, capa na lateral): escolher um o tira da prateleira (sobe e vem para a frente, com sombra) e gira 90° para mostrar a capa (`DossierCover` em escala). O botão da capa, ou Enter, abre a trilha; "Voltar à lombada", Esc, clique fora ou outra lombada o devolvem; as setas percorrem a estante. Sem transição com movimento reduzido.
+- Front: `/[username]/trails` mostra a estante (`src/components/binding/shelf.tsx`). Cada volume é uma caixa 3D (lombada na frente, capa na lateral): escolher um o tira da prateleira (sobe e vem para a frente, com sombra) e gira 90° para mostrar a capa (`DossierCover` em escala). O botão da capa, ou Enter, abre a trilha; "Voltar à lombada", Esc, clique fora ou outra lombada o devolvem; as setas percorrem a estante. Sem transição com movimento reduzido.
 - Nicho: fundo com textura e sombra interna no alto; uma tábua por fileira (tampo claro + borda frontal); sombra de contato sob cada lombada. As fileiras quebram em vez de rolar.
 - Ao abrir: painel ao lado da capa com código, contagem de documentos e abas, descrição, abas coloridas e, para quem está logado, "N/M lidos" e "Continuar de onde parou" (a API traz `description`, `sections` e `progress` na listagem).
 - Teclado: uma parada só de Tab na estante (roving tabindex), setas dentro dela.

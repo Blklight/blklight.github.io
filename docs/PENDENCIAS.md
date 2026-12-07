@@ -140,7 +140,7 @@ Falta:
 
 ### Outros
 
-- **Decisão da plataforma:** títulos em Inter no resto da plataforma (/dashboard, /conta) contra display mono no DESIGN.md. Faturas já segue o DESIGN.md.
+- **Decisão da plataforma:** títulos em Inter no resto da plataforma (/dashboard, /account) contra display mono no DESIGN.md. Faturas já segue o DESIGN.md.
 - **`src/components/ui/select.tsx`:** editado à mão (lista com a largura do conteúdo, alinhada ao início). Um `shadcn add select --overwrite` desfaz.
 - **API:** listagens paginadas no SQL para donos com milhares de documentos.
 - **Cotação:** conversão dos totais do painel pela API (Frankfurter via proxy, cache diário); o CSP do front bloqueia a chamada direta.
@@ -151,9 +151,9 @@ Falta:
 
 **PRs abertos.** A ordem de merge é: front #41 (`feat/spine`) → front #42 (`feat/shelf`, empilhado; trocar a base para `main` antes do merge) → API #13 (`feat/shelf`).
 
-**Dossiê, estética (com o dono).** A anatomia está em `/lab/dossie/anatomia`. Já registrado em `docs/DOSSIE-PLANO.md`: orelhas, abas, capa, lombada impressa, vinco da pasta e timing do vinco (250 ms ao abrir, 150 ms ao fechar).
+**Dossiê, estética (com o dono).** A anatomia está em `/lab/dossier/anatomy`. Já registrado em `docs/DOSSIE-PLANO.md`: orelhas, abas, capa, lombada impressa, vinco da pasta e timing do vinco (250 ms ao abrir, 150 ms ao fechar).
 
-**Estante (`src/components/binding/shelf.tsx`, `/[username]/trilhas`).**
+**Estante (`src/components/binding/shelf.tsx`, `/[username]/trails`).**
 - Feito:
   - o volume puxado cresce a partir do meio da lombada (até 1,5×, limitado pela navbar e pelo fim da janela);
   - a página não rola ao abrir;
@@ -188,18 +188,18 @@ Falta:
 - API: `GET /api/v1/books?author=` (estante, sessão opcional, progresso do leitor).
 - Front:
   - `src/features/books/api.ts` (só ele fala com `/books`);
-  - mesa do livro em `/editar/livro/[id]` (2026-12-06, `feat/book-desk`): o livro é uma lista de seções com tipo, cada uma salva sozinha:
+  - mesa do livro em `/edit/book/[id]` (2026-12-06, `feat/book-desk`): o livro é uma lista de seções com tipo, cada uma salva sozinha:
     - tipos: dedicatória, epígrafe, apresentação, sumário, capítulo, posfácio, agradecimentos, sobre o autor;
     - o texto mora no livro (`book_chapters.kind/title/content`), não vira documento;
     - um capítulo pode ler um texto publicado em vez de ter texto próprio;
     - redesenhada como "mesa de produção" (2026-12-06, `src/features/books/desk/`): capa aberta (contracapa, lombada, capa) editável ali mesmo, com o título na capa e a sinopse na contracapa (`jacket-editor.tsx`); controles embaixo (`cover-controls.tsx`); ficha catalográfica com categoria, tags, face do livro, endereço, o que falta e apagar (`catalog-card.tsx`); espelho de páginas embaixo, com arrastar, Alt+←/→ e "+" que abre para baixo (`flatplan.tsx`);
     - capas (`src/components/binding/cover/`, `books.cover_style` v2 com `mode`): modelos tipográfica, moldura, faixa e padrão (gerado do título, com sorteio); modo simples com qualquer cor e texto em contraste ≥ 4,5:1; imagem fica escondida em "usar uma imagem…"; só o logo do Blklight, sem texto; lombada de largura fixa; a lombada da estante segue a capa; a contracapa é a última página do leitor;
     - face do livro (`books.face`): serif (Crimson Pro, padrão), sans (Inter) ou mono;
-    - escrever: `?secao=<id>` abre a seção em tela cheia numa folha como a página do livro, que cresce para baixo (`section-writer.tsx`), com anterior/próxima que salvam antes de trocar; a folha usa as barras de tinta do editor de artigo (abas com a seção e o estado, tipografia = face do livro, blocos do livro, pílula de salvo; rodapé com palavras e tempo de leitura), sem o "+"; editor enxuto (`useDocumentTiptap({ variant: "book" })`): parágrafo, subtítulos, citação, divisória `* * *` e imagem;
-    - prévia em `/editar/livro/[id]/previa` com o leitor de verdade, sem gravar lugar nem progresso;
-  - "Livros" em `/escrever`;
-  - estante em `/[username]/livros`, com `BookCover` no `Shelf`; link no perfil;
-  - leitor em `/[username]/livros/[slug]` (`features/books/reader/`), como um livro: abre fechado na capa, o verso da capa é o sumário (com a página de cada capítulo) e depois vêm as páginas dos capítulos;
+    - escrever: `?section=<id>` abre a seção em tela cheia numa folha como a página do livro, que cresce para baixo (`section-writer.tsx`), com anterior/próxima que salvam antes de trocar; a folha usa as barras de tinta do editor de artigo (abas com a seção e o estado, tipografia = face do livro, blocos do livro, pílula de salvo; rodapé com palavras e tempo de leitura), sem o "+"; editor enxuto (`useDocumentTiptap({ variant: "book" })`): parágrafo, subtítulos, citação, divisória `* * *` e imagem;
+    - prévia em `/edit/book/[id]/preview` com o leitor de verdade, sem gravar lugar nem progresso;
+  - "Livros" em `/write`;
+  - estante em `/[username]/books`, com `BookCover` no `Shelf`; link no perfil;
+  - leitor em `/[username]/books/[slug]` (`features/books/reader/`), como um livro: abre fechado na capa, o verso da capa é o sumário (com a página de cada capítulo) e depois vêm as páginas dos capítulos;
   - as páginas viram como folhas 3D (`page-turner.tsx`, porta do `magazine.tsx` de `experiments/openzine-next`): clique numa metade, arraste além de 30%, setas, PageUp/PageDown, espaço, Home/End;
   - página dupla em tela larga e deitada, uma página no resto; o botão troca e a escolha fica salva (`book-mode`);
   - a paginação usa colunas CSS do tamanho da área de texto, então nenhuma página passa da tela; redimensionar ou trocar o modo mantém o trecho;
@@ -247,7 +247,7 @@ Referência de aparência para estudo: https://un.ms/research.
 - A alça de bloco some no celular (abaixo de 768px) e em linhas vazias, onde fica o "+".
 - Desfazer volta até antes do rascunho restaurado (o `setContent` do rascunho entra no histórico): Ctrl+Z repetido apaga o texto todo.
 - A hifenização em português não apareceu no Chromium do Playwright; conferir no Chrome do dia a dia.
-- Atualizar a URL para `/editar/<id>` após o primeiro salvamento (conferir se já foi feito).
+- Atualizar a URL para `/edit/<id>` após o primeiro salvamento (conferir se já foi feito).
 - Slug editável e agendamento de publicação (previstos no TCC).
 - Botão "Visualizar payload JSON" visível ao autor; esconder em produção exige uma flag `NEXT_PUBLIC_*`.
 - Assinatura de organização (bloco próprio, a planejar).
@@ -258,7 +258,7 @@ Referência de aparência para estudo: https://un.ms/research.
 
 - **Foto:** o classic mostra as iniciais com "foto em breve"; os demais usam `avatarUrl` quando existe. A API já tem upload de imagens; falta ligar ao avatar.
 - **Número de membro:** hoje são os 6 primeiros caracteres do id do usuário (`src/app/onboarding/page.tsx`). Não há número sequencial na API.
-- **Redes sociais:** `BadgeData.socials` existe, mas a API não tem esse campo; só aparecem no `/lab/cracha`. O holo-card não mostra redes.
+- **Redes sociais:** `BadgeData.socials` existe, mas a API não tem esse campo; só aparecem no `/lab/badge`. O holo-card não mostra redes.
 - **Escolha do modelo:** os modelos (`classic`, `holo`, `holo-card`) só são escolhidos no código. Falta onde a pessoa escolhe e onde o crachá aparece fora do onboarding (perfil, busca de usuários). Para o uso social, os apps no verso vão mudar.
 - **Holo-card:** o GIF de brilho (`public/badges/sparkles.gif`) e a imagem de teste (`public/badges/holo-bg.jpg`) vieram de terceiros (CodePen e imgur). Conferir a licença antes de ir para produção. A frente ainda usa `react-parallax-tilt`. Confirmar se o vazamento do desfoque no canto sumiu.
 - **Industrial:** sem versão escura. Setor e Nível estão fixos no código, porque a API não tem esses dados.
@@ -273,7 +273,7 @@ Referência de aparência para estudo: https://un.ms/research.
 
 ### Showcase
 
-- O `/componentes` não tem demo do holo-card, dos crachás poster/factory/ops/spec nem do menu de conta.
+- O `/components` não tem demo do holo-card, dos crachás poster/factory/ops/spec nem do menu de conta.
 
 ## UX geral (`../docs/UX_NOTES.md`)
 
