@@ -235,13 +235,14 @@ Referência de aparência para estudo: https://un.ms/research.
   - sumário (`table-of-contents.tsx`): ids nos títulos 1–3 gerados do texto; no desktop, o Rail TOC da Rare UI na coluna esquerda; `<details>` fechado acima do papel no celular.
   - layout escolhido pelo dono (misto das três posições de `/lab/reader-actions`, que fica guardado): as colunas laterais começam na borda de cima do papel e encostam nele; sumário à esquerda; curtir, salvar e compartilhar na barra fixa do topo, junto do marcador (como o exemplo A, sem seguir); depois do texto, "Ver mais sobre [autor]" abre o crachá classic com bio, membro desde, seguir e ver perfil (`author-more.tsx`).
   - API: `GET /documents/:id/bookmark` (estado "salvo por mim").
-  - Rare UI (`rail-toc` e `hook-sidebar` em `src/components/ui/`; o proximity saiu): licença MIT + Commons Clause + atribuição; o crédito fica só no README (a licença aceita; se o repositório ficar privado, precisa ir para uma página visível). Os dois lado a lado em `/lab/reader-toc`.
+  - Rare UI (`rail-toc` e `hook-sidebar` em `src/components/ui/`; o proximity saiu): licença MIT + Commons Clause + atribuição; o crédito fica na página `/about` (Sobre a plataforma, link no rodapé) e no README. Os dois lado a lado em `/lab/reader-toc`.
 - Leitura, em aberto (exemplos para escolher em `/lab/author-card`):
   - modelo do crachá: hoje sempre o classic; o perfil não guarda o modelo escolhido;
   - número de membro: hoje "Nº —"; opções no lab: sequencial (precisa de número na API) ou derivado do id, como no onboarding (o perfil público não expõe o id);
   - fundo do card: hoje o padrão; opção de usar o papel do documento (o texto apagado fica com pouco contraste em papéis claros, como no próprio documento);
   - o card do autor já é um accordion com crachá em `zoom: 0.8`, publicações, redes e até três outros textos do autor ("Mais de [autor]").
 - Sumário: painel no estilo do índice do dossiê (`contents-panel.tsx`: papel com grão, título grande, linha mono, placa gravada embaixo), a partir de `xl`; abaixo, a lista recolhida acima do papel. Rail TOC com o losango do logo no lugar do avião (não gira); hook com o gancho mais fechado (raio 3) na tinta do tema. As duas edições estão comentadas nos arquivos da Rare UI.
+- Rodada de acabamento (07/12): painel todo gravado (título e itens) e com raio menor; página de leitura com fundo de mesa com grão (`.reader-desk`, fixo para a barra sticky casar) e sombra no papel; curtir/salvar/compartilhar no mesmo botão do marcador (`toolbarButton` em `marker-toggle.tsx`); bloco do autor numa caixa só (avatar, "Ver mais sobre" + nome, botão quadrado que gira e vira losango com ×), o card abre dentro dela; `/about` com os créditos (`about` reservado na API).
 - Exercícios de tutorial (a API devolve; nem a leitura nem o editor tratam ainda).
 - Efeito de filtro da capa no hover (configurado no editor, ignorado na leitura).
 - Layout do entorno da folha (largura total vs. coluna de leitura).
