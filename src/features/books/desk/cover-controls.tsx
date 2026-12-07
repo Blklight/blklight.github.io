@@ -109,14 +109,19 @@ export function CoverControls({
               {t(`modes.${m}`)}
             </button>
           ))}
-          <button
-            type="button"
-            aria-pressed={mode === "image"}
-            onClick={() => (hasImage ? set({ mode: "image" }) : onPickImage())}
-            className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground aria-pressed:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
-          >
-            {t("modes.image")}
-          </button>
+          {/* shortcut: image covers are hidden for new books until the upload guides the image's shape (crop to the cover's 630×808, minimum size); a book that already has one keeps it. */}
+          {hasImage && (
+            <button
+              type="button"
+              aria-pressed={mode === "image"}
+              onClick={() =>
+                hasImage ? set({ mode: "image" }) : onPickImage()
+              }
+              className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground aria-pressed:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+            >
+              {t("modes.image")}
+            </button>
+          )}
           {hasImage && mode !== "image" && onRemoveImage && (
             <button
               type="button"

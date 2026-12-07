@@ -221,6 +221,7 @@ Falta:
   - o feed público de livros (`GET /books` sem `author`) ainda exige login;
   - ao fechar a aba, o save pendente da mesa sai sem `keepalive` (o aviso do navegador costuma dar tempo);
   - o leitor e a prévia mantêm o papel creme no tema livro;
+  - capa com imagem escondida na mesa (só livro que já tem imagem vê a opção): falta o upload guiar o formato (recorte na proporção da capa, 630×808, tamanho mínimo, ponto de foco visível) antes de reabrir;
   - a rota estática `livros` esconde um documento com esse slug, como `trilhas`.
 
 Histórico do plano: `docs/DOSSIE-PLANO.md` (fases 0–5 e itens 1–4 feitos). Levantamento original: `docs/DOSSIE-PLATAFORMA.md`.
