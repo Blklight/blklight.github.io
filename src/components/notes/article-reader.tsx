@@ -11,8 +11,9 @@ import { ReadingNotes } from "./reading-notes";
  * it and the margin papers to its right, as in the dossier's reading view.
  * Anonymous readers get the document alone.
  *
- * Wide screens: the header sits over the paper; the side columns start at the
- * paper's top edge and hug its sides (contents on the left, actions on the right).
+ * Wide screens: the header sits over the paper, the actions bar sticks on top of
+ * it; the side columns start at the paper's top edge and hug its sides
+ * (contents on the left, margin notes on the right).
  */
 export function ArticleReader({
   documentId,
@@ -30,7 +31,7 @@ export function ArticleReader({
   header?: ReactNode;
   /** Left column on wide screens (the table of contents). */
   aside?: ReactNode;
-  /** Reader actions: right column on wide screens, a row under the paper otherwise. */
+  /** Reader actions: the sticky bar over the paper, beside the marker. */
   actions?: ReactNode;
   /** Below the paper (the author block). */
   after?: ReactNode;
@@ -47,26 +48,21 @@ export function ArticleReader({
         {header}
       </div>
 
-      <div className="hidden lg:col-start-1 lg:row-start-2 lg:block">
+      {/* pt-12 = the action bar's height, so the side columns start at the paper's top edge. */}
+      <div className="hidden lg:col-start-1 lg:row-start-2 lg:block lg:pt-12">
         <div className="sticky top-20 flex justify-end">{aside}</div>
       </div>
 
       <div className="min-w-0 px-4 md:px-6 lg:col-start-2 lg:row-start-2 lg:px-0">
-        {notes.ready && (
-          <div className="sticky top-14 z-20 flex justify-end pb-3 lg:hidden">
-            <MarkerToggle color={color} />
-          </div>
-        )}
-        <div ref={setRoot}>{children}</div>
-        <div className="mt-4 lg:hidden">{actions}</div>
-        {after}
-      </div>
-
-      <div className="relative min-w-0 lg:col-start-3 lg:row-start-2">
-        <div className="sticky top-20 z-30 hidden w-max flex-col items-stretch gap-1.5 lg:flex [&>div]:flex-col">
+        <div className="sticky top-14 z-20 flex flex-wrap items-start justify-between gap-1.5 bg-background/90 pb-3 backdrop-blur-sm">
           {actions}
           {notes.ready && <MarkerToggle color={color} />}
         </div>
+        <div ref={setRoot}>{children}</div>
+        {after}
+      </div>
+
+      <div className="relative min-w-0 lg:col-start-3 lg:row-start-2 lg:pt-12">
         {notes.ready && (
           <ReadingNotes
             root={root}

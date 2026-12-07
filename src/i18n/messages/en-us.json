@@ -42,8 +42,7 @@
     "madeIn": "Made in Brazil",
     "feed": "Feed",
     "signIn": "Sign in",
-    "signUp": "Create account",
-    "credits": "Components by"
+    "signUp": "Create account"
   },
   "profile": {
     "menuOf": "Account menu for {name}",

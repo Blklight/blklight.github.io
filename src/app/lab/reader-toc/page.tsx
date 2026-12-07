@@ -3,15 +3,13 @@
 import { useState } from "react";
 import { Navbar } from "@/components/navbar";
 import { HookSidebar } from "@/components/ui/hook-sidebar";
-import ProximitySidebar from "@/components/ui/proximity-sidebar";
 import { RailToc } from "@/components/ui/rail-toc";
 import { cn } from "@/lib/utils";
 
-// Lab only: the three Rare UI outlines side by side on the same text. The reader uses the rail.
+// Lab only: the two Rare UI outlines on the same text. The reader uses the rail.
 
 const VARIANTS = [
   { id: "rail", label: "Rail TOC (no leitor)" },
-  { id: "proximity", label: "Proximity" },
   { id: "hook", label: "Hook" },
 ] as const;
 
@@ -87,15 +85,6 @@ export default function ReaderTocLab() {
                     id: s.id,
                     label: s.title,
                     depth: s.depth,
-                  }))}
-                />
-              )}
-              {variant === "proximity" && (
-                <ProximitySidebar
-                  sections={SECTIONS.map((s) => ({
-                    id: s.id,
-                    label: s.title,
-                    level: s.depth ? 3 : 2,
                   }))}
                 />
               )}
