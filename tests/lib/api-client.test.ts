@@ -79,7 +79,7 @@ describe("apiClient refresh", () => {
       response: { status: 401 },
     });
     expect(endSessionLocal).toHaveBeenCalled();
-    expect(assign).toHaveBeenCalledWith("/");
+    expect(assign).not.toHaveBeenCalled();
   });
 
   it("does not refresh on a 401 from login", async () => {

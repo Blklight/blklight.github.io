@@ -29,11 +29,20 @@ export function RequireAuth({ children }: RequireAuthProps) {
         router.replace("/auth");
       }
     };
+    const offSessionEnd = useAuthStore.subscribe((state, prev) => {
+      if (prev.isAuthenticated && !state.isAuthenticated) {
+        router.replace("/auth");
+      }
+    });
     if (useAuthStore.persist.hasHydrated()) {
       check();
-      return;
+      return offSessionEnd;
     }
-    return useAuthStore.persist.onFinishHydration(check);
+    const offHydration = useAuthStore.persist.onFinishHydration(check);
+    return () => {
+      offSessionEnd();
+      offHydration();
+    };
   }, [router]);
 
   if (!isAuthenticated || !user) {

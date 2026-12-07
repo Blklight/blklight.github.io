@@ -27,11 +27,20 @@ export default function AdminLayout({
         router.replace("/dashboard");
       }
     };
+    const offSessionEnd = useAuthStore.subscribe((state, prev) => {
+      if (prev.isAuthenticated && !state.isAuthenticated) {
+        router.replace("/auth");
+      }
+    });
     if (useAuthStore.persist.hasHydrated()) {
       check();
-      return;
+      return offSessionEnd;
     }
-    return useAuthStore.persist.onFinishHydration(check);
+    const offHydration = useAuthStore.persist.onFinishHydration(check);
+    return () => {
+      offSessionEnd();
+      offHydration();
+    };
   }, [router]);
 
   // enquanto não resolve (hydration pendente ou role ainda checando),

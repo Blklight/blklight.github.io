@@ -34,8 +34,6 @@ export function unwrap<T>(response: { data: ApiResponse<T> }): T {
 
 let refreshPromise: Promise<string> | null = null;
 
-let isRedirecting = false;
-
 export function refreshAccessToken(): Promise<string> {
   if (refreshPromise) return refreshPromise;
 
@@ -57,12 +55,10 @@ export function refreshAccessToken(): Promise<string> {
     .catch((refreshError) => {
       const status = refreshError.response?.status;
 
+      // Only drop the local session: protected pages redirect on their own,
+      // public pages (shelf, trail, reader) keep the visitor where they are.
       if (status === 401) {
         endSessionLocal();
-        if (typeof window !== "undefined" && !isRedirecting) {
-          isRedirecting = true;
-          window.location.assign("/");
-        }
       }
 
       throw refreshError;
@@ -114,19 +110,6 @@ apiClient.interceptors.response.use(
         return apiClient.request(originalRequest);
       } catch {
         return Promise.reject(error);
-      }
-    }
-
-    // Legacy behavior: 401 without Authorization header
-    if (
-      error.response?.status === 401 &&
-      originalRequest &&
-      !originalRequest.headers?.Authorization
-    ) {
-      endSessionLocal();
-      if (typeof window !== "undefined" && !isRedirecting) {
-        isRedirecting = true;
-        window.location.assign("/");
       }
     }
 
