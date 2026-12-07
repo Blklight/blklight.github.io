@@ -1361,7 +1361,7 @@
     line-height: 1.2;
     letter-spacing: -0.02em;
     text-wrap: balance;
-    margin: 1.8em 0 0.5em;
+    margin: 1.2em 0 0.4em;
   }
   .doc-prose :is(h1, h2, h3, h4):first-child {
     margin-top: 0;

@@ -9,8 +9,8 @@ import type { DocumentFull } from "@/types/api.types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const chip =
-  "border border-current/30 px-2 py-0.5 no-underline transition-colors hover:border-current focus-visible:outline-solid";
+const badge =
+  "inline-block px-2 py-0.5 no-underline transition-opacity hover:opacity-80 focus-visible:outline-solid";
 
 const mono = "font-mono text-xs uppercase tracking-wider";
 
@@ -32,7 +32,6 @@ export async function ReadingMeta({
   const tk = await getTranslations("kinds");
   const format = await getFormatter();
   const theme = typeTheme(document.typeName);
-  const Icon = theme.icon;
   const published = new Date(document.publishedAt);
   const updated = new Date(document.updatedAt);
   const showUpdated = updated.getTime() - published.getTime() > DAY_MS;
@@ -43,7 +42,7 @@ export async function ReadingMeta({
   return (
     <div
       className={cn(
-        "mb-5 flex flex-wrap items-center gap-x-3 gap-y-1",
+        "mb-3 flex flex-wrap items-center gap-x-3 gap-y-1",
         mono,
         ink.className,
       )}
@@ -52,11 +51,10 @@ export async function ReadingMeta({
       <Link
         href={`/feed?type=${typeKey(document.typeName)}`}
         className={cn(
-          "inline-flex items-center gap-1.5 px-2 py-0.5 no-underline focus-visible:outline-solid",
+          "px-2 py-0.5 no-underline focus-visible:outline-solid",
           theme.solid,
         )}
       >
-        <Icon aria-hidden className="size-3.5" />
         {tk(`${typeKey(document.typeName)}.label`)}
       </Link>
       <span>
@@ -102,13 +100,15 @@ export async function ReadingTopics({
       <ul
         aria-label={t("topics")}
         className={cn("flex flex-wrap items-center gap-1.5", mono)}
-        style={paper ? { color: paper.text } : undefined}
       >
         {document.category && (
           <li>
             <Link
               href={`/feed?category=${encodeURIComponent(document.category.slug)}`}
-              className={chip}
+              className={cn(badge, !paper && "bg-foreground text-background")}
+              style={
+                paper ? { background: paper.text, color: paper.bg } : undefined
+              }
             >
               {document.category.name}
             </Link>
@@ -118,7 +118,19 @@ export async function ReadingTopics({
           <li key={tag.id}>
             <Link
               href={`/feed?tag=${encodeURIComponent(tag.slug)}`}
-              className={cn(chip, "normal-case")}
+              className={cn(
+                badge,
+                "normal-case",
+                !paper && "bg-foreground/10 text-foreground",
+              )}
+              style={
+                paper
+                  ? {
+                      background: `color-mix(in oklab, ${paper.text} 12%, transparent)`,
+                      color: paper.text,
+                    }
+                  : undefined
+              }
             >
               #{tag.name}
             </Link>
