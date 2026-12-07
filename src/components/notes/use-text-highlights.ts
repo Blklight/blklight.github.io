@@ -21,7 +21,7 @@ export function useContentVersion(root: HTMLElement | null) {
 }
 
 /** A note without a tab color is marked like a highlighter pen; `currentColor` would hide the text. */
-const MARKER = "oklch(0.9 0.16 95)";
+export const MARKER = "oklch(0.9 0.16 95)";
 
 /**
  * Paints each anchored note over the text with the CSS Custom Highlight API,

@@ -54,7 +54,7 @@ export function ArticleReader({
       </div>
 
       <div className="min-w-0 px-4 md:px-6 lg:col-start-2 lg:row-start-2 lg:px-0">
-        <div className="sticky top-14 z-20 flex flex-wrap items-start justify-between gap-1.5 reader-desk pb-3">
+        <div className="sticky top-14 z-20 flex flex-wrap items-start justify-between gap-1.5 pb-3">
           {actions}
           {notes.ready && <MarkerToggle color={color} />}
         </div>

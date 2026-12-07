@@ -3,6 +3,7 @@
 import { Bookmark, Heart, Highlighter, Share2, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { Navbar } from "@/components/navbar";
+import { toolbarButton } from "@/components/notes/marker-toggle";
 import { cn } from "@/lib/utils";
 
 // Lab only: static mock to compare where the reader actions sit. No API calls.
@@ -11,6 +12,7 @@ const VARIANTS = [
   { id: "top", label: "A · barra no topo" },
   { id: "aside", label: "B · coluna esquerda" },
   { id: "end", label: "C · fim do texto" },
+  { id: "right", label: "D · coluna direita (sem notas)" },
 ] as const;
 
 type Variant = (typeof VARIANTS)[number]["id"];
@@ -30,16 +32,26 @@ const ACTIONS = [
 const button =
   "inline-flex h-9 items-center gap-2 border border-border px-3 font-mono text-xs uppercase tracking-wider transition-colors hover:border-foreground focus-visible:outline-solid cursor-pointer";
 
-function Actions({ vertical = false }: { vertical?: boolean }) {
+function Actions({
+  vertical = false,
+  reader = false,
+}: {
+  vertical?: boolean;
+  /** The live reader's button look (same as the marker). */
+  reader?: boolean;
+}) {
   return (
     <div className={cn("flex gap-1.5", vertical ? "flex-col" : "flex-wrap")}>
       {ACTIONS.map(({ icon: Icon, label, count }) => (
         <button
           key={label}
           type="button"
-          className={cn(button, vertical && "justify-start")}
+          className={cn(
+            reader ? toolbarButton : button,
+            vertical && "justify-start",
+          )}
         >
-          <Icon aria-hidden className="size-4" />
+          <Icon aria-hidden className={reader ? "size-3.5" : "size-4"} />
           {label}
           {count !== undefined && <span className="opacity-70">{count}</span>}
         </button>
@@ -188,6 +200,16 @@ export default function ReaderActionsLab() {
                 </div>
                 <Marker />
               </div>
+            ) : variant === "right" ? (
+              <div className="sticky top-14 z-20 flex flex-wrap items-start justify-between gap-1.5 pb-3 lg:justify-end">
+                <div className="lg:hidden">
+                  <Actions reader />
+                </div>
+                <button type="button" className={toolbarButton}>
+                  <Highlighter aria-hidden className="size-3.5" />
+                  Marcador
+                </button>
+              </div>
             ) : (
               <div className="sticky top-14 z-20 flex justify-end pb-3">
                 <Marker />
@@ -213,7 +235,14 @@ export default function ReaderActionsLab() {
             )}
           </div>
 
-          <div />
+          {/* pt-12 = the top bar, so the column starts at the paper's top edge, as in the reader. */}
+          <div className="hidden lg:block lg:pt-12">
+            {variant === "right" && (
+              <div className="sticky top-24 flex w-fit flex-col gap-1.5">
+                <Actions vertical reader />
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </>

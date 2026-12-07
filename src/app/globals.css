@@ -483,8 +483,8 @@
   }
 
   ::selection {
-    background: hsl(var(--ink));
-    color: hsl(var(--background));
+    background: var(--ink);
+    color: var(--background);
   }
 }
 
@@ -523,6 +523,12 @@
 .background-texture {
   background-image: url("../assets/images/noisy.png");
   background-attachment: local;
+}
+
+/* While the highlighter is on, the selection shows in the marker's color (set by ReadingNotes). */
+[data-marking] ::selection {
+  background: color-mix(in oklab, var(--mark) 50%, transparent);
+  color: currentColor;
 }
 
 /* The reading page's desk: a shade off the paper, grained; fixed so the sticky bar lines up with it. */
