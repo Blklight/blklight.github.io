@@ -11,13 +11,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type Side = "left" | "right";
 type SectionKind = "title" | "subtitle" | "section" | "body";

@@ -423,7 +423,11 @@ const RailToc = ({
             style={{ x, y, rotate: reduceMotion ? heading : turn }}
             aria-hidden="true"
           >
-            <svg viewBox="0 0 24 24" className="h-4 w-4 overflow-visible">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-4 w-4 overflow-visible"
+            >
               <path
                 d={PLANE}
                 fill="currentColor"
