@@ -1028,7 +1028,9 @@
     "invoicesTitle": "Invoices · Blklight",
     "invoiceClientsTitle": "Clients · Invoices · Blklight",
     "invoiceBrandTitle": "Brand · Invoices · Blklight",
-    "publicInvoiceTitle": "Document · Blklight"
+    "publicInvoiceTitle": "Document · Blklight",
+    "bookNotFound": "Book not found",
+    "bookDescription": "A book by {author} on Blklight."
   },
   "invoices": {
     "doc": {

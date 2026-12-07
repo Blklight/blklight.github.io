@@ -218,7 +218,9 @@ Falta:
   - todo o texto das seções vem junto com o livro (`content` inline); mover para uma rota por seção se livros longos pesarem;
   - imagens maiores que a página encolhem; tabelas e blocos de código longos não foram testados;
   - o seletor de documentos do editor lista só 50;
-  - o feed público de livros (`GET /books` sem `author`) ainda exige login;
+  - descoberta: livro não aparece no feed geral nem na busca; o feed público de livros (`GET /books` sem `author`) ainda exige login; a estante não tem fileiras por categoria;
+  - social: livro não tem curtida, salvar (bookmarks são só de documentos) nem comentários; quem segue o autor não é avisado quando ele publica;
+  - a imagem de prévia do link (`opengraph-image`) usa a fonte padrão do `next/og`, não a da capa, e redesenha a capa de forma simples (cor, filete, título), sem modelo, ornamento nem textura;
   - ao fechar a aba, o save pendente da mesa sai sem `keepalive` (o aviso do navegador costuma dar tempo);
   - o leitor e a prévia mantêm o papel creme no tema livro;
   - capa com imagem escondida na mesa (só livro que já tem imagem vê a opção): falta o upload guiar o formato (recorte na proporção da capa, 630×808, tamanho mínimo, ponto de foco visível) antes de reabrir;

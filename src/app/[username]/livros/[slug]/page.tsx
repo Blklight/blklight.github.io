@@ -1,55 +1,38 @@
-"use client";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { getPublicBook } from "@/features/books/public-api.server";
+import { BookRoute } from "./book-page";
 
-import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { Suspense } from "react";
-import { Navbar } from "@/components/navbar";
-import { getBook } from "@/features/books/api";
-import { BookReader } from "@/features/books/reader/book-reader";
-import { useSignedIn } from "@/hooks/use-signed-in";
-
-/** A published book, read page by page. */
-export default function BookRoute() {
-  return (
-    <Suspense>
-      <Navbar />
-      <BookPage />
-    </Suspense>
-  );
+interface BookPageProps {
+  params: Promise<{ username: string; slug: string }>;
 }
 
-function BookPage() {
-  const t = useTranslations("book");
-  const { username, slug } = useParams<{ username: string; slug: string }>();
-  const signedIn = useSignedIn();
-  const book = useQuery({
-    queryKey: ["book", username, slug, signedIn],
-    queryFn: () => getBook(username, slug),
-    enabled: signedIn !== null,
-    retry: false,
-  });
+export async function generateMetadata({
+  params,
+}: BookPageProps): Promise<Metadata> {
+  const { username, slug } = await params;
+  const book = await getPublicBook(username, slug);
+  const t = await getTranslations("meta");
+  if (!book) return { title: t("bookNotFound") };
 
-  if (book.isError || (book.data && book.data.chapters.length === 0)) {
-    return (
-      <div className="px-4 py-10 md:px-8">
-        <p>{t("notFound")}</p>
-        <Link
-          href={`/${username}/livros`}
-          className="underline underline-offset-4"
-        >
-          {t("shelf")}
-        </Link>
-      </div>
-    );
-  }
-  if (!book.data) {
-    return (
-      <output className="block px-4 py-10 font-mono text-sm text-muted-foreground md:px-8">
-        {t("loading")}
-      </output>
-    );
-  }
-  return <BookReader book={book.data} signedIn={!!signedIn} />;
+  const author = book.author.displayName || book.author.username;
+  const description = book.description ?? t("bookDescription", { author });
+  return {
+    title: `${book.title} · ${author}`,
+    description,
+    openGraph: {
+      title: book.title,
+      description,
+      type: "book",
+      authors: [author],
+      ...(book.publishedAt ? { releaseDate: book.publishedAt } : {}),
+      tags: book.tags.map((tag) => tag.name),
+    },
+    twitter: { card: "summary_large_image", title: book.title, description },
+  };
+}
+
+/** A published book, read page by page. */
+export default function Page() {
+  return <BookRoute />;
 }
