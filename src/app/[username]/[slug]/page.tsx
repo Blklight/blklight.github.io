@@ -145,7 +145,7 @@ export default async function PublicDocumentPage({
             textureStyle={design.textureStyle}
             grains={paperStyle?.grains}
             grainSettings={paperStyle?.grainSettings}
-            className="shadow-xl"
+            className="bg-background shadow-xl"
             contentClassName="md:p-10 p-8"
           >
             {design.header.enabled && (

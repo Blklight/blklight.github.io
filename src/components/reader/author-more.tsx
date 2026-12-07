@@ -305,7 +305,7 @@ export function AuthorAccordion({
     <Accordion className="mt-8">
       <AccordionItem
         value="author"
-        className="border border-foreground bg-background shadow-xl"
+        className="background-texture border border-foreground bg-background shadow-xl"
       >
         <AccordionTrigger className="items-center gap-4 rounded-none border-0 px-4 py-3 transition-colors hover:bg-foreground/[0.04] hover:no-underline focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground **:data-[slot=accordion-trigger-icon]:hidden md:px-5">
           <Avatar className="size-11 rounded-xs after:rounded-xs">
