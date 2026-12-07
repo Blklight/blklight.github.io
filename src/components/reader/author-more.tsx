@@ -5,8 +5,9 @@ import { ChevronDown, UserCheck, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { useState } from "react";
-import { Badge } from "@/components/badge";
+import { type ReactNode, useState } from "react";
+import { Badge, type BadgeModel } from "@/components/badge";
+import type { PaperColors } from "@/components/document/types";
 import { followProfile, unfollowProfile } from "@/features/profile/api";
 import { profileKeys, useProfile } from "@/features/profile/queries";
 import { useSignedIn } from "@/hooks/use-signed-in";
@@ -60,53 +61,111 @@ function FollowButton({ username }: { username: string }) {
   );
 }
 
-function AuthorCard({ author }: { author: DocumentAuthor }) {
-  const t = useTranslations("reader");
+export interface AuthorCardData {
+  name: string;
+  username: string;
+  avatarUrl: string | null;
+  bio: string | null;
+  memberSince: string | null;
+  memberId: string;
+}
+
+/** The author card's look, without data fetching (the lab renders it with fixed data). */
+export function AuthorCardView({
+  author,
+  model = "classic",
+  paper,
+  actions,
+}: {
+  author: AuthorCardData;
+  model?: BadgeModel;
+  /** The document's paper colors; omit for the default card surface. */
+  paper?: PaperColors | null;
+  actions?: ReactNode;
+}) {
   const tp = useTranslations("profile");
   const format = useFormatter();
-  const { data: profile } = useProfile(author.username);
-  const name = author.displayName || author.username;
-  const memberSince = profile?.createdAt;
 
   return (
-    <div className="mt-3 grid gap-6 border border-border bg-card p-6 md:grid-cols-[auto_1fr] md:items-start">
-      <div className="mx-auto w-64 max-w-full md:mx-0">
-        {memberSince && (
+    <div
+      className={cn(
+        "mt-3 grid gap-6 border p-6 md:grid-cols-[auto_1fr] md:items-start",
+        !paper && "border-border bg-card",
+      )}
+      style={
+        paper
+          ? {
+              background: paper.bg,
+              color: paper.text,
+              borderColor: paper.border,
+            }
+          : undefined
+      }
+    >
+      <div className="mx-auto w-fit max-w-full md:mx-0">
+        {author.memberSince && (
           <Badge
+            model={model}
             data={{
-              name,
+              name: author.name,
               handle: author.username,
               avatarUrl: author.avatarUrl,
-              memberSince,
-              // shortcut: the public profile has no member number yet; show it once the API returns one.
-              memberId: "—",
+              memberSince: author.memberSince,
+              memberId: author.memberId,
             }}
           />
         )}
       </div>
       <div className="flex flex-col gap-3">
         <div>
-          <p className="text-2xl font-medium tracking-tight">{name}</p>
-          <p className="font-mono text-sm text-muted-foreground">
+          <p className="text-2xl font-medium tracking-tight">{author.name}</p>
+          <p
+            className={cn(
+              "font-mono text-sm",
+              !paper && "text-muted-foreground",
+            )}
+            style={paper ? { color: paper.muted } : undefined}
+          >
             @{author.username}
           </p>
         </div>
-        {profile?.bio && (
-          <p className="max-w-prose text-sm text-foreground/90">
-            {profile.bio}
-          </p>
-        )}
-        {memberSince && (
-          <p className="text-xs text-muted-foreground">
+        {author.bio && <p className="max-w-prose text-sm">{author.bio}</p>}
+        {author.memberSince && (
+          <p
+            className={cn("text-xs", !paper && "text-muted-foreground")}
+            style={paper ? { color: paper.muted } : undefined}
+          >
             {tp("memberSince", {
-              date: format.dateTime(new Date(memberSince), {
+              date: format.dateTime(new Date(author.memberSince), {
                 dateStyle: "medium",
                 timeZone: "UTC",
               }),
             })}
           </p>
         )}
-        <div className="flex flex-wrap gap-2">
+        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      </div>
+    </div>
+  );
+}
+
+function AuthorCard({ author }: { author: DocumentAuthor }) {
+  const t = useTranslations("reader");
+  const { data: profile } = useProfile(author.username);
+
+  return (
+    <AuthorCardView
+      author={{
+        name: author.displayName || author.username,
+        username: author.username,
+        avatarUrl: author.avatarUrl,
+        bio: profile?.bio ?? null,
+        memberSince: profile?.createdAt ?? null,
+        // shortcut: the public profile has no member number yet; show it once the API returns one.
+        memberId: "—",
+      }}
+      actions={
+        <>
           <FollowButton username={author.username} />
           <Link
             href={`/${author.username}`}
@@ -114,9 +173,9 @@ function AuthorCard({ author }: { author: DocumentAuthor }) {
           >
             {t("viewProfile")}
           </Link>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
 
