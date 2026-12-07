@@ -133,6 +133,15 @@ export function SiteFooter() {
 
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 bg-muted px-6 md:px-10 py-3 font-mono text-xs uppercase tracking-wider">
         <span>{t("motto")}</span>
+        <span>
+          {t("credits")}{" "}
+          <a
+            href="https://rareui.com"
+            className={`underline underline-offset-4 ${FOCUS}`}
+          >
+            Rare UI
+          </a>
+        </span>
         <span>{t("madeIn")}</span>
       </div>
     </footer>

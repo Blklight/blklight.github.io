@@ -42,7 +42,8 @@
     "madeIn": "Feito no Brasil",
     "feed": "Feed",
     "signIn": "Entrar",
-    "signUp": "Criar conta"
+    "signUp": "Criar conta",
+    "credits": "Componentes de"
   },
   "profile": {
     "menuOf": "Menu da conta de {name}",
