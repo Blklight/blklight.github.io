@@ -233,16 +233,14 @@ Referência de aparência para estudo: https://un.ms/research.
   - faixa de contexto fora do papel (`src/components/reader/reading-context.tsx`): tipo (leva a `/feed?type=`), tempo de leitura, publicado em e "atualizado em" quando passa de um dia (a leitura pública agora devolve `updatedAt`), categoria e tags levando ao feed filtrado;
   - o feed segue `?category=` e `?tag=` da URL; a tag aparece como chip removível (mostra o slug, não o nome);
   - sumário (`table-of-contents.tsx`): ids nos títulos 1–3 gerados do texto; no desktop, o Rail TOC da Rare UI na coluna esquerda; `<details>` fechado acima do papel no celular.
-  - layout escolhido pelo dono (misto das três posições de `/lab/reader-actions`, que fica guardado): as colunas laterais começam na borda de cima do papel e encostam nele; sumário à esquerda; curtir, salvar, compartilhar e o marcador à direita (fileira sob o papel no celular); depois do texto, "Ver mais sobre [autor]" abre o crachá classic com bio, membro desde, seguir e ver perfil (`author-more.tsx`).
+  - layout escolhido pelo dono (misto das três posições de `/lab/reader-actions`, que fica guardado): as colunas laterais começam na borda de cima do papel e encostam nele; sumário à esquerda; curtir, salvar e compartilhar na barra fixa do topo, junto do marcador (como o exemplo A, sem seguir); depois do texto, "Ver mais sobre [autor]" abre o crachá classic com bio, membro desde, seguir e ver perfil (`author-more.tsx`).
   - API: `GET /documents/:id/bookmark` (estado "salvo por mim").
-  - Rare UI (`rail-toc`, `proximity-sidebar`, `hook-sidebar` em `src/components/ui/`): licença MIT + Commons Clause + atribuição; crédito no rodapé do site e no README. Os três lado a lado em `/lab/reader-toc`.
-- Leitura, em aberto:
-  - o crachá mostra "Nº —": o perfil público não tem número de membro;
-  - o crachá é sempre o classic (o perfil não guarda o modelo escolhido);
-  - o card do autor usa o estilo padrão, não o papel do documento;
-  - as ações ficam por cima das notas de margem perto do topo da coluna direita;
-  - "mais deste autor" (`GET /profiles/:username/documents` já existe);
-  - o proximity-sidebar, se escolhido, não encosta no papel (largura própria).
+  - Rare UI (`rail-toc` e `hook-sidebar` em `src/components/ui/`; o proximity saiu): licença MIT + Commons Clause + atribuição; o crédito fica só no README (a licença aceita; se o repositório ficar privado, precisa ir para uma página visível). Os dois lado a lado em `/lab/reader-toc`.
+- Leitura, em aberto (exemplos para escolher em `/lab/author-card`):
+  - modelo do crachá: hoje sempre o classic; o perfil não guarda o modelo escolhido;
+  - número de membro: hoje "Nº —"; opções no lab: sequencial (precisa de número na API) ou derivado do id, como no onboarding (o perfil público não expõe o id);
+  - fundo do card: hoje o padrão; opção de usar o papel do documento (o texto apagado fica com pouco contraste em papéis claros, como no próprio documento);
+  - "mais deste autor" (`GET /profiles/:username/documents` já existe).
 - Exercícios de tutorial (a API devolve; nem a leitura nem o editor tratam ainda).
 - Efeito de filtro da capa no hover (configurado no editor, ignorado na leitura).
 - Layout do entorno da folha (largura total vs. coluna de leitura).
