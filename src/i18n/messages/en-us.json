@@ -1609,7 +1609,11 @@
       "afterword": "A few words after the last page…",
       "acknowledgements": "Who do you thank?",
       "about": "Who wrote this book?"
-    }
+    },
+    "unpublish": "Unpublish",
+    "unpublishTitle": "Unpublish the book?",
+    "unpublishBody": "It leaves your shelf and its public address and goes back to draft. The first publication date is kept.",
+    "unpublishedNow": "Book is a draft again."
   },
   "bookShelf": {
     "title": "{name}'s books",

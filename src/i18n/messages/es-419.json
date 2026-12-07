@@ -1609,7 +1609,11 @@
       "afterword": "Unas palabras después de la última página…",
       "acknowledgements": "¿A quién agradeces?",
       "about": "¿Quién escribió este libro?"
-    }
+    },
+    "unpublish": "Despublicar",
+    "unpublishTitle": "¿Despublicar el libro?",
+    "unpublishBody": "Sale de tu estante y de su dirección pública y vuelve a ser borrador. La fecha de la primera publicación se conserva.",
+    "unpublishedNow": "El libro volvió a ser borrador."
   },
   "bookShelf": {
     "title": "Libros de {name}",

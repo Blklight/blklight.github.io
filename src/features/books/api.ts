@@ -141,6 +141,11 @@ export const updateBook = (id: string, fields: UpdateBookRequest) =>
 export const publishBook = (id: string) =>
   apiClient.patch<ApiResponse<unknown>>(`${books}/${id}/publish`).then(unwrap);
 
+export const unpublishBook = (id: string) =>
+  apiClient
+    .patch<ApiResponse<unknown>>(`${books}/${id}/unpublish`)
+    .then(unwrap);
+
 export const deleteBook = (id: string) =>
   apiClient
     .delete<ApiResponse<unknown>>(`${books}/${id}`)

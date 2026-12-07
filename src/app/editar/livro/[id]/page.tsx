@@ -34,6 +34,7 @@ import {
   publishBook,
   removeChapter,
   sectionTitle,
+  unpublishBook,
 } from "@/features/books/api";
 import { CatalogCard } from "@/features/books/desk/catalog-card";
 import { Flatplan, hasText } from "@/features/books/desk/flatplan";
@@ -117,7 +118,9 @@ function BookEditor({ book }: { book: BookFull }) {
   const run = useBookActions(book.id, announce);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const { save, discard } = useBookSave(book, setSaveState);
-  const [dialog, setDialog] = useState<"publish" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<
+    "publish" | "unpublish" | "delete" | null
+  >(null);
   const [removing, setRemoving] = useState<BookSection | null>(null);
   const [picking, setPicking] = useState(false);
   usePrimaryEnter();
@@ -187,6 +190,15 @@ function BookEditor({ book }: { book: BookFull }) {
           </span>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-3">
+          {published && (
+            <button
+              type="button"
+              onClick={() => setDialog("unpublish")}
+              className="font-mono text-xs uppercase tracking-widest text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+            >
+              {t("unpublish")}
+            </button>
+          )}
           <Link
             href={`${desk}/previa`}
             className={cn(buttonVariants({ variant: "outline" }), CTA, "h-10")}
@@ -301,10 +313,22 @@ function BookEditor({ book }: { book: BookFull }) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {t(dialog === "delete" ? "deleteTitle" : "confirmTitle")}
+              {t(
+                dialog === "delete"
+                  ? "deleteTitle"
+                  : dialog === "unpublish"
+                    ? "unpublishTitle"
+                    : "confirmTitle",
+              )}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {t(dialog === "delete" ? "deleteBody" : "confirmBody")}
+              {t(
+                dialog === "delete"
+                  ? "deleteBody"
+                  : dialog === "unpublish"
+                    ? "unpublishBody"
+                    : "confirmBody",
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -314,13 +338,17 @@ function BookEditor({ book }: { book: BookFull }) {
                 const action = dialog;
                 setDialog(null);
                 if (action === "delete") remove();
+                else if (action === "unpublish")
+                  run(() => unpublishBook(book.id)).then(() =>
+                    announce(t("unpublishedNow")),
+                  );
                 else
                   run(() => publishBook(book.id)).then(() =>
                     announce(t("publishedNow")),
                   );
               }}
             >
-              {t(dialog === "delete" ? "delete" : "publish")}
+              {t(dialog ?? "publish")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
