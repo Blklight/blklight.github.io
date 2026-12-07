@@ -8,7 +8,10 @@ import {
 } from "@/components/document/color-utils";
 import type { PaperColors } from "@/components/document/types";
 import { Navbar } from "@/components/navbar";
-import { AuthorCardView } from "@/components/reader/author-more";
+import {
+  AuthorAccordion,
+  AuthorCardView,
+} from "@/components/reader/author-more";
 import { PAPER_THEMES } from "@/features/documents/design/paper";
 import { cn } from "@/lib/utils";
 
@@ -108,21 +111,40 @@ export default function AuthorCardLab() {
           onChange={setSurface}
         />
 
-        <div className="border-y-2 border-foreground py-3 font-mono text-xs uppercase tracking-wider">
-          Ver mais sobre Ultimate Mercer
-        </div>
-        <AuthorCardView
-          model={model}
-          paper={paper}
-          author={{
-            name: "Ultimate Mercer",
-            username: "ultimate",
-            avatarUrl: null,
-            bio: "Escreve sobre edição, revisão e ferramentas para quem publica.",
-            memberSince: "2026-10-23T00:00:00.000Z",
-            memberId: number,
-          }}
-        />
+        <AuthorAccordion name="Ultimate Mercer">
+          <AuthorCardView
+            model={model}
+            paper={paper}
+            author={{
+              name: "Ultimate Mercer",
+              username: "ultimate",
+              avatarUrl: null,
+              bio: "Escreve sobre edição, revisão e ferramentas para quem publica.",
+              memberSince: "2026-10-23T00:00:00.000Z",
+              memberId: number,
+              documentsCount: 12,
+              socials: [
+                { label: "GitHub", href: "https://github.com" },
+                { label: "Site", href: "https://blklight.dev" },
+              ],
+              recent: [
+                { title: "Escrever é voltar ao começo", href: "#texto-1" },
+                { title: "Do rascunho à leitura pública", href: "#texto-2" },
+                { title: "Notas sobre revisar sem medo", href: "#texto-3" },
+              ],
+            }}
+            actions={
+              <>
+                <span className="inline-flex h-9 items-center border border-foreground bg-foreground px-3 font-mono text-xs uppercase tracking-wider text-background">
+                  Seguir
+                </span>
+                <span className="inline-flex h-9 items-center border border-border px-3 font-mono text-xs uppercase tracking-wider">
+                  Ver perfil
+                </span>
+              </>
+            }
+          />
+        </AuthorAccordion>
       </main>
     </>
   );

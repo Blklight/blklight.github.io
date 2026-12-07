@@ -133,7 +133,9 @@ export default async function PublicDocumentPage({
               likes={document.likes}
             />
           }
-          after={<AuthorMore author={document.author} />}
+          after={
+            <AuthorMore author={document.author} currentSlug={document.slug} />
+          }
         >
           {/* Paper — mirrors the editor's document container */}
           <PaperSurface

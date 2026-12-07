@@ -1,15 +1,25 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, UserCheck, UserPlus } from "lucide-react";
+import { UserCheck, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { Badge, type BadgeModel } from "@/components/badge";
 import type { PaperColors } from "@/components/document/types";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { followProfile, unfollowProfile } from "@/features/profile/api";
-import { profileKeys, useProfile } from "@/features/profile/queries";
+import {
+  profileKeys,
+  useAuthorDocuments,
+  useProfile,
+} from "@/features/profile/queries";
 import { useSignedIn } from "@/hooks/use-signed-in";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -68,6 +78,30 @@ export interface AuthorCardData {
   bio: string | null;
   memberSince: string | null;
   memberId: string;
+  /** Published documents, when known. */
+  documentsCount?: number;
+  /** A few of the author's other texts. */
+  recent?: { title: string; href: string }[];
+  socials?: { label: string; href: string }[];
+}
+
+function Muted({
+  paper,
+  className,
+  children,
+}: {
+  paper?: PaperColors | null;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <p
+      className={cn(className, !paper && "text-muted-foreground")}
+      style={paper ? { color: paper.muted } : undefined}
+    >
+      {children}
+    </p>
+  );
 }
 
 /** The author card's look, without data fetching (the lab renders it with fixed data). */
@@ -83,13 +117,25 @@ export function AuthorCardView({
   paper?: PaperColors | null;
   actions?: ReactNode;
 }) {
+  const t = useTranslations("reader");
   const tp = useTranslations("profile");
   const format = useFormatter();
+  const meta = [
+    author.memberSince &&
+      tp("memberSince", {
+        date: format.dateTime(new Date(author.memberSince), {
+          dateStyle: "medium",
+          timeZone: "UTC",
+        }),
+      }),
+    author.documentsCount !== undefined &&
+      t("publications", { count: author.documentsCount }),
+  ].filter(Boolean);
 
   return (
     <div
       className={cn(
-        "mt-3 grid gap-6 border p-6 md:grid-cols-[auto_1fr] md:items-start",
+        "grid gap-6 border p-6 md:grid-cols-[auto_1fr] md:items-start",
         !paper && "border-border bg-card",
       )}
       style={
@@ -102,7 +148,8 @@ export function AuthorCardView({
           : undefined
       }
     >
-      <div className="mx-auto w-fit max-w-full md:mx-0">
+      {/* zoom (not scale) so the smaller badge also takes less room in the grid. */}
+      <div className="mx-auto w-fit max-w-full [zoom:0.8] md:mx-0">
         {author.memberSince && (
           <Badge
             model={model}
@@ -116,32 +163,59 @@ export function AuthorCardView({
           />
         )}
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-4">
         <div>
           <p className="text-2xl font-medium tracking-tight">{author.name}</p>
-          <p
-            className={cn(
-              "font-mono text-sm",
-              !paper && "text-muted-foreground",
-            )}
-            style={paper ? { color: paper.muted } : undefined}
-          >
+          <Muted paper={paper} className="font-mono text-sm">
             @{author.username}
-          </p>
+          </Muted>
         </div>
         {author.bio && <p className="max-w-prose text-sm">{author.bio}</p>}
-        {author.memberSince && (
-          <p
-            className={cn("text-xs", !paper && "text-muted-foreground")}
-            style={paper ? { color: paper.muted } : undefined}
+        {meta.length > 0 && (
+          <Muted
+            paper={paper}
+            className="font-mono text-[0.68rem] uppercase tracking-wider"
           >
-            {tp("memberSince", {
-              date: format.dateTime(new Date(author.memberSince), {
-                dateStyle: "medium",
-                timeZone: "UTC",
-              }),
-            })}
-          </p>
+            {meta.join(" · ")}
+          </Muted>
+        )}
+        {author.socials && author.socials.length > 0 && (
+          <ul className="flex flex-wrap gap-1.5">
+            {author.socials.map((social) => (
+              <li key={social.href}>
+                <a
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex border border-current/30 px-2 py-0.5 font-mono text-[0.68rem] uppercase tracking-wider no-underline hover:border-current focus-visible:outline-solid"
+                >
+                  {social.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        {author.recent && author.recent.length > 0 && (
+          <div>
+            <Muted
+              paper={paper}
+              className="mb-2 font-mono text-[0.68rem] uppercase tracking-wider"
+            >
+              {t("moreFrom", { name: author.name })}
+            </Muted>
+            <ul className="flex flex-col border-t border-current/20">
+              {author.recent.map((doc) => (
+                <li key={doc.href} className="border-b border-current/20">
+                  <Link
+                    href={doc.href}
+                    className="block py-2 text-sm no-underline hover:underline focus-visible:outline-solid"
+                  >
+                    {doc.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
@@ -149,9 +223,26 @@ export function AuthorCardView({
   );
 }
 
-function AuthorCard({ author }: { author: DocumentAuthor }) {
+const SOCIAL_LABELS: Record<string, string> = {
+  twitter: "X",
+  github: "GitHub",
+  linkedin: "LinkedIn",
+  website: "Site",
+};
+
+function AuthorCard({
+  author,
+  currentSlug,
+}: {
+  author: DocumentAuthor;
+  currentSlug: string;
+}) {
   const t = useTranslations("reader");
   const { data: profile } = useProfile(author.username);
+  const { data: documents } = useAuthorDocuments(author.username, {
+    limit: 4,
+  });
+  const firstPage = documents?.pages[0];
 
   return (
     <AuthorCardView
@@ -163,13 +254,32 @@ function AuthorCard({ author }: { author: DocumentAuthor }) {
         memberSince: profile?.createdAt ?? null,
         // shortcut: the public profile has no member number yet; show it once the API returns one.
         memberId: "—",
+        documentsCount: firstPage?.total,
+        recent: firstPage?.items
+          .filter((doc) => doc.slug !== currentSlug)
+          .slice(0, 3)
+          .map((doc) => ({
+            title: doc.title,
+            href: `/${author.username}/${doc.slug}`,
+          })),
+        socials: Object.entries(profile?.socialLinks ?? {})
+          .filter(
+            ([, url]) => typeof url === "string" && url.startsWith("http"),
+          )
+          .map(([network, url]) => ({
+            label: SOCIAL_LABELS[network] ?? network,
+            href: url as string,
+          })),
       }}
       actions={
         <>
           <FollowButton username={author.username} />
           <Link
             href={`/${author.username}`}
-            className={cn(button, "border-border hover:border-foreground")}
+            className={cn(
+              button,
+              "border-border no-underline hover:border-foreground",
+            )}
           >
             {t("viewProfile")}
           </Link>
@@ -179,33 +289,43 @@ function AuthorCard({ author }: { author: DocumentAuthor }) {
   );
 }
 
-/** "Ver mais sobre [autor]" after the text: opens the author's badge and details. */
-export function AuthorMore({ author }: { author: DocumentAuthor }) {
+/** The collapsible shell, shared by the reader and the lab. */
+export function AuthorAccordion({
+  name,
+  children,
+}: {
+  name: string;
+  children: ReactNode;
+}) {
   const t = useTranslations("reader");
-  const [open, setOpen] = useState(false);
-  const name = author.displayName || author.username;
-
   return (
-    <section className="mt-6">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls="author-more"
-        onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between border-y-2 border-foreground py-3 text-left font-mono text-xs uppercase tracking-wider cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+    <Accordion className="mt-6">
+      <AccordionItem
+        value="author"
+        className="border-y-2 border-foreground not-last:border-b-2"
       >
-        {t("moreAbout", { name })}
-        <ChevronDown
-          aria-hidden
-          className={cn(
-            "size-4 transition-transform motion-reduce:transition-none",
-            open && "rotate-180",
-          )}
-        />
-      </button>
-      <div id="author-more" hidden={!open}>
-        {open && <AuthorCard author={author} />}
-      </div>
-    </section>
+        <AccordionTrigger className="rounded-none py-3 font-mono text-xs font-normal uppercase tracking-wider hover:no-underline focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground">
+          {t("moreAbout", { name })}
+        </AccordionTrigger>
+        <AccordionContent className="pb-6 [&_a]:no-underline">
+          {children}
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+
+/** "Ver mais sobre [autor]" after the text: opens the author's badge and details. */
+export function AuthorMore({
+  author,
+  currentSlug,
+}: {
+  author: DocumentAuthor;
+  currentSlug: string;
+}) {
+  return (
+    <AuthorAccordion name={author.displayName || author.username}>
+      <AuthorCard author={author} currentSlug={currentSlug} />
+    </AuthorAccordion>
   );
 }

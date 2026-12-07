@@ -1872,6 +1872,8 @@
     "follow": "Follow",
     "moreAbout": "More about {name}",
     "viewProfile": "View profile",
-    "sections": "{count, plural, one {# section} other {# sections}}"
+    "sections": "{count, plural, one {# section} other {# sections}}",
+    "publications": "{count, plural, one {# publication} other {# publications}}",
+    "moreFrom": "More from {name}"
   }
 }
