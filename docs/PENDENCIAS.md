@@ -147,9 +147,9 @@ Falta:
 
 ## Leitura e Dossiê
 
-### Retomar aqui (2026-12-05)
+### Retomar aqui (2026-12-07)
 
-**PRs abertos.** A ordem de merge é: front #41 (`feat/spine`) → front #42 (`feat/shelf`, empilhado; trocar a base para `main` antes do merge) → API #13 (`feat/shelf`).
+**Tudo em `main`** até as rotas em inglês (front #44, API #15). Em revisão: `fix/reader-bugs` nos dois repos (sessão vencida em página pública, estilo perdido no `POST`, Ctrl+Z do rascunho, slugs `books`/`trails`).
 
 **Dossiê, estética (com o dono).** A anatomia está em `/lab/dossier/anatomy`. Já registrado em `docs/DOSSIE-PLANO.md`: orelhas, abas, capa, lombada impressa, vinco da pasta e timing do vinco (250 ms ao abrir, 150 ms ao fechar).
 
@@ -165,8 +165,7 @@ Falta:
   - variação dos volumes;
   - meio do giro não conferido quadro a quadro;
   - temas escuro e livro não conferidos;
-  - a página carrega 26px mais alta que uma janela de 900px por causa do espaço reservado (`pb-40`);
-  - a rota estática `trilhas` esconde um documento com esse slug.
+  - a página carrega 26px mais alta que uma janela de 900px por causa do espaço reservado (`pb-40`).
 
 **Trilhas, em aberto.**
 - Editor e leitura:
@@ -177,7 +176,6 @@ Falta:
 - Notas:
   - a janela de 500 ms do debounce pode perder a última edição se a aba fechar;
   - não há limite de notas por usuário.
-- Sessão: sessão vencida manda para `/` no app inteiro, inclusive em páginas públicas (estante, trilha). Afeta leitores reais.
 
 **Livros (`books`), v1 feita em 2026-12-05 (branches `feat/books` no front e na API).**
 - Decisões do dono:
@@ -223,8 +221,7 @@ Falta:
   - a imagem de prévia do link (`opengraph-image`) usa a fonte padrão do `next/og`, não a da capa, e redesenha a capa de forma simples (cor, filete, título), sem modelo, ornamento nem textura;
   - ao fechar a aba, o save pendente da mesa sai sem `keepalive` (o aviso do navegador costuma dar tempo);
   - o leitor e a prévia mantêm o papel creme no tema livro;
-  - capa com imagem escondida na mesa (só livro que já tem imagem vê a opção): falta o upload guiar o formato (recorte na proporção da capa, 630×808, tamanho mínimo, ponto de foco visível) antes de reabrir;
-  - a rota estática `livros` esconde um documento com esse slug, como `trilhas`.
+  - capa com imagem escondida na mesa (só livro que já tem imagem vê a opção): falta o upload guiar o formato (recorte na proporção da capa, 630×808, tamanho mínimo, ponto de foco visível) antes de reabrir.
 
 Histórico do plano: `docs/DOSSIE-PLANO.md` (fases 0–5 e itens 1–4 feitos). Levantamento original: `docs/DOSSIE-PLATAFORMA.md`.
 
@@ -241,11 +238,9 @@ Referência de aparência para estudo: https://un.ms/research.
 
 ## Editor
 
-- **Design perdido ao publicar direto:** um documento novo que nunca foi salvo e é publicado direto sai com o estilo padrão (`typography: "serif"`, `paperStyle: {}`). O `POST /api/v1/documents` parece ignorar os campos de estilo; o `PATCH` salva. Caminho: criar e em seguida aplicar o estilo, ou corrigir no backend.
 - Inserir imagem (pelo "+", "/" ou a alça) ainda usa `window.prompt`; trocar por um diálogo como o da capa.
 - O menu de inserção pode ganhar lista de tarefas, embed e tabela (extensões open-source).
 - A alça de bloco some no celular (abaixo de 768px) e em linhas vazias, onde fica o "+".
-- Desfazer volta até antes do rascunho restaurado (o `setContent` do rascunho entra no histórico): Ctrl+Z repetido apaga o texto todo.
 - A hifenização em português não apareceu no Chromium do Playwright; conferir no Chrome do dia a dia.
 - Atualizar a URL para `/edit/<id>` após o primeiro salvamento (conferir se já foi feito).
 - Slug editável e agendamento de publicação (previstos no TCC).
