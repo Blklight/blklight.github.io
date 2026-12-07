@@ -149,7 +149,7 @@ Falta:
 
 ### Retomar aqui (2026-12-07)
 
-**Tudo em `main`** até as rotas em inglês (front #44, API #15). Em revisão: `fix/reader-bugs` nos dois repos (sessão vencida em página pública, estilo perdido no `POST`, Ctrl+Z do rascunho, slugs `books`/`trails`).
+**Tudo em `main`** até os bugs de leitor (front #45, API #16). Em revisão: `feat/reading-context` nos dois repos (faixa de contexto e sumário no leitor de documentos, feed lendo `?category=`/`?tag=`, lab das ações do leitor).
 
 **Dossiê, estética (com o dono).** A anatomia está em `/lab/dossier/anatomy`. Já registrado em `docs/DOSSIE-PLANO.md`: orelhas, abas, capa, lombada impressa, vinco da pasta e timing do vinco (250 ms ao abrir, 150 ms ao fechar).
 
@@ -229,9 +229,12 @@ Histórico do plano: `docs/DOSSIE-PLANO.md` (fases 0–5 e itens 1–4 feitos). 
 
 Referência de aparência para estudo: https://un.ms/research.
 
-- Ações do leitor: curtir, salvar (bookmarks já existem na API), compartilhar, seguir o autor.
-- Contexto: tipo, tempo de leitura, data de atualização; categoria e tags levando ao feed filtrado.
-- Sumário, âncoras nos títulos, bloco do autor no fim, "mais deste autor".
+- Feito em 2026-12-07 (`feat/reading-context`):
+  - faixa de contexto fora do papel (`src/components/reader/reading-context.tsx`): tipo (leva a `/feed?type=`), tempo de leitura, publicado em e "atualizado em" quando passa de um dia (a leitura pública agora devolve `updatedAt`), categoria e tags levando ao feed filtrado;
+  - o feed segue `?category=` e `?tag=` da URL; a tag aparece como chip removível (mostra o slug, não o nome);
+  - sumário (`table-of-contents.tsx`): ids nos títulos 1–3 gerados do texto, fixo na coluna esquerda no desktop e marcando a seção atual; `<details>` fechado acima do papel no celular.
+- Ações do leitor (curtir, salvar, compartilhar, seguir o autor): três posições para o dono escolher em `/lab/reader-actions` (A barra no topo, B coluna esquerda, C fim do texto com bloco do autor). A API já tem like, bookmark e follow; falta um `GET` do estado "salvo por mim". Não há botão de seguir em nenhum lugar do front.
+- Bloco do autor no fim e "mais deste autor" (`GET /profiles/:username/documents` já existe).
 - Exercícios de tutorial (a API devolve; nem a leitura nem o editor tratam ainda).
 - Efeito de filtro da capa no hover (configurado no editor, ignorado na leitura).
 - Layout do entorno da folha (largura total vs. coluna de leitura).
