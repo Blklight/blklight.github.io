@@ -1,0 +1,67 @@
+/*
+ * Lab only (/lab/article-format): a proposed spacing scale for .doc-prose,
+ * scoped to .prose-next so the live editor and reader don't change. Unlayered,
+ * so it beats the @layer components rules and the image extension's my-6.
+ * Margins are picked so they land on body-size multiples: a heading's em is
+ * its own size, hence the different numbers per level.
+ */
+.prose-next :is(h1, h2, h3) {
+  line-height: 1.2;
+}
+/* h1 1.75 body: 2 body above, 0.5 below. */
+.prose-next h1 {
+  font-size: 1.75em;
+  margin: 1.15em 0 0.3em;
+}
+/* h2 1.4 body: 1.6 above, 0.4 below. */
+.prose-next h2 {
+  font-size: 1.4em;
+  margin: 1.15em 0 0.3em;
+}
+/* h3 1.15 body: 1.25 above, 0.3 below. */
+.prose-next h3 {
+  font-size: 1.15em;
+  line-height: 1.25;
+  margin: 1.1em 0 0.25em;
+}
+.prose-next :is(h1, h2, h3):first-child {
+  margin-top: 0;
+}
+/* A heading right under another reads as one block. */
+.prose-next :is(h1, h2, h3) + :is(h1, h2, h3) {
+  margin-top: 0.35em;
+}
+.prose-next :is(ul, ol) {
+  margin: 0.6em 0;
+  padding-left: 1.4em;
+}
+.prose-next li {
+  margin: 0.15em 0;
+}
+.prose-next blockquote {
+  margin: 1.1em 0;
+  padding-left: 1em;
+  border-left-width: 3px;
+}
+.prose-next pre {
+  margin: 1.1em 0;
+  padding: 0.9em 1em;
+}
+.prose-next hr {
+  margin: 1.6em auto;
+}
+.prose-next img {
+  margin: 1.1em 0;
+}
+/* The highlight's px-1 pushes the words apart; a hairline of padding is enough. */
+.prose-next mark {
+  padding: 0 0.1em;
+}
+
+/* Empty paragraphs (an extra Enter): full line today; half or none to compare. */
+.empty-half p:empty {
+  height: 0.6em;
+}
+.empty-none p:empty {
+  display: none;
+}
