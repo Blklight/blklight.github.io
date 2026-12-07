@@ -11,9 +11,10 @@ import { ReadingNotes } from "./reading-notes";
  * it and the margin papers to its right, as in the dossier's reading view.
  * Anonymous readers get the document alone.
  *
- * Wide screens: the header sits over the paper, the actions bar sticks on top of
- * it; the side columns start at the paper's top edge and hug its sides
- * (contents on the left, margin notes on the right).
+ * Wide screens: the header sits over the paper, the actions row above it
+ * scrolls away while the marker stays pinned; the side columns start at the
+ * paper's top edge and hug its sides (contents on the left, margin notes on
+ * the right).
  */
 export function ArticleReader({
   documentId,
@@ -31,7 +32,7 @@ export function ArticleReader({
   header?: ReactNode;
   /** Left column on wide screens (the table of contents). */
   aside?: ReactNode;
-  /** Reader actions: the sticky bar over the paper, beside the marker. */
+  /** Reader actions: a row over the paper that scrolls away (the marker stays pinned). */
   actions?: ReactNode;
   /** Below the paper (the author block). */
   after?: ReactNode;
@@ -54,10 +55,11 @@ export function ArticleReader({
       </div>
 
       <div className="min-w-0 px-4 md:px-6 lg:col-start-2 lg:row-start-2 lg:px-0">
-        <div className="sticky top-14 z-20 flex flex-wrap items-start justify-between gap-1.5 pb-3">
-          {actions}
+        {/* h-0: only the marker follows the scroll; the actions row stays above the paper. */}
+        <div className="sticky top-14 z-20 flex h-0 items-start justify-end">
           {notes.ready && <MarkerToggle color={color} />}
         </div>
+        <div className="pb-3 pr-16 sm:pr-36">{actions}</div>
         <div ref={setRoot}>{children}</div>
         {after}
       </div>

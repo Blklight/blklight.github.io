@@ -1876,7 +1876,8 @@
     "viewProfile": "Ver perfil",
     "sections": "{count, plural, one {# sección} other {# secciones}}",
     "publications": "{count, plural, one {# publicación} other {# publicaciones}}",
-    "moreFrom": "Más de {name}"
+    "moreFrom": "Más de {name}",
+    "likedIt": "¿Te gustó el texto?"
   },
   "about": {
     "title": "Sobre la plataforma",
