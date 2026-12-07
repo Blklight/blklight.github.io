@@ -193,7 +193,7 @@ export function CommandBar({ className }: { className?: string }) {
             icon: <PenLine />,
             tile: "bg-blklight-400 text-dark",
             keywords: ["novo", "editor", "criar"],
-            run: go("/escrever"),
+            run: go("/write"),
           },
           ...(["article", "tutorial", "project"] as const).map((type) => {
             const kind = kindByType(type);
@@ -204,7 +204,7 @@ export function CommandBar({ className }: { className?: string }) {
               icon: <PenLine />,
               tile: typeTheme(type).solid,
               keywords: ["novo", "criar", "escrever"],
-              run: go(`/escrever/${kind.slug}`),
+              run: go(`/write/${kind.slug}`),
             };
           }),
           {
@@ -234,7 +234,7 @@ export function CommandBar({ className }: { className?: string }) {
             icon: <Settings />,
             tile: TILE_INK,
             keywords: ["configurações", "sair"],
-            run: go("/conta"),
+            run: go("/account"),
           },
         ]
       : [

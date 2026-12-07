@@ -137,7 +137,7 @@ export function DesignLayout({
               size="sm"
               onClick={() => {
                 onSave();
-                router.push("/escrever");
+                router.push("/write");
               }}
             >
               {t("saveAndEdit")}

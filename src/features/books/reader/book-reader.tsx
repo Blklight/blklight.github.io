@@ -410,9 +410,7 @@ export function BookReader({
       <header className="flex items-center gap-4 border-b border-foreground/15 px-4 py-2 md:px-8">
         <Link
           href={
-            preview
-              ? `/editar/livro/${book.id}`
-              : `/${book.author.username}/livros`
+            preview ? `/edit/book/${book.id}` : `/${book.author.username}/books`
           }
           className={control}
         >

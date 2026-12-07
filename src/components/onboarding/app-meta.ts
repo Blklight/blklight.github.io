@@ -61,7 +61,7 @@ const META: Record<string, Meta> = {
   publisher: {
     icon: PenTool,
     available: true,
-    href: "/escrever",
+    href: "/write",
     accent: ACCENTS.blklight,
   },
   reader: {
@@ -77,7 +77,7 @@ const META: Record<string, Meta> = {
   invoices: {
     icon: ReceiptText,
     available: true,
-    href: "/faturas",
+    href: "/invoices",
     accent: ACCENTS.teal,
   },
   canvas: {

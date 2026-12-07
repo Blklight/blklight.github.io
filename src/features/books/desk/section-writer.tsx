@@ -103,14 +103,14 @@ export function SectionWriter({
   const at = order.findIndex((s) => s.id === section.id);
   const chapters = order.filter((s) => s.kind === "chapter");
   const chapterNo = chapters.findIndex((s) => s.id === section.id) + 1;
-  const desk = `/editar/livro/${book.id}`;
+  const desk = `/edit/book/${book.id}`;
   const where =
     chapterNo > 0 ? tf("chapterNo", { n: chapterNo }) : tk(section.kind);
 
   const go = async (target?: BookSection) => {
     if (!target) return;
     await flush.current();
-    router.push(`${desk}?secao=${target.id}`);
+    router.push(`${desk}?section=${target.id}`);
   };
   const neighbour = (target: BookSection | undefined, dir: "prev" | "next") =>
     target && (
@@ -405,7 +405,7 @@ function LinkedChapter({
       )}
       <p className="mt-8 font-sans text-sm opacity-75">{t("linkedNote")}</p>
       <Link
-        href={`/editar/${doc.id}`}
+        href={`/edit/${doc.id}`}
         className="mt-2 inline-block font-mono text-xs uppercase tracking-widest underline underline-offset-4 hover:no-underline"
       >
         {t("editArticle")}

@@ -49,7 +49,7 @@ export const Navbar = () => {
       show: true,
     },
     {
-      href: "/escrever",
+      href: "/write",
       label: t("write"),
       hint: t("writeHint"),
       icon: PenLine,

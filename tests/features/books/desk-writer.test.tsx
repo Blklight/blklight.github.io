@@ -86,7 +86,7 @@ describe("SectionWriter", () => {
     ).toHaveValue("Segundo");
     expect(screen.getByRole("link", { name: /Mesa/ })).toHaveAttribute(
       "href",
-      "/editar/livro/b1",
+      "/edit/book/b1",
     );
     expect(screen.getByText("Capítulo 2")).toBeInTheDocument();
   });
@@ -98,7 +98,7 @@ describe("SectionWriter", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /Próxima/ }));
     await waitFor(() =>
-      expect(push).toHaveBeenCalledWith("/editar/livro/b1?secao=s3"),
+      expect(push).toHaveBeenCalledWith("/edit/book/b1?section=s3"),
     );
     expect(updateChapter).toHaveBeenCalledWith(
       "b1",

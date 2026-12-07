@@ -320,7 +320,7 @@ export function InvoiceForm({
             />
             <FieldDescription>
               <Link
-                href="/faturas/clientes"
+                href="/invoices/clients"
                 className="underline underline-offset-4"
               >
                 {clients.length === 0
@@ -689,7 +689,7 @@ export function InvoiceForm({
           />
           <FieldDescription>
             <Link
-              href="/escrever/contrato"
+              href="/write/contract"
               className="underline underline-offset-4"
             >
               {t("newContract")}
