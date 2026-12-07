@@ -44,3 +44,6 @@ claude-session.txt
 
 .playwright-mcp/
 .impeccable/hook.cache.json
+/visual-references
+plano-dossie.md
+.dev-accounts.md
