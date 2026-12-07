@@ -43,9 +43,16 @@ export type RouteKey = (typeof ROUTE_KEYS)[number] | "home";
 export type Crumb = { key: RouteKey } | { text: string };
 
 const KEYS = new Set<string>(ROUTE_KEYS);
-// shortcut: ids are spotted by shape (UUID or long hex token); a route with another id format would show it as text.
-const ID =
-  /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{16,})$/i;
+// The dynamic segment after these is an id (cuid, UUID or token), never shown.
+const ID_PARENTS = new Set([
+  "edit",
+  "book",
+  "trail",
+  "invoices",
+  "users",
+  "apps",
+  "f",
+]);
 
 /** The current path as readable steps: fixed segments by i18n key, `@user`, slugs as words, ids left out. */
 export function routeCrumbs(pathname: string): Crumb[] {
@@ -54,7 +61,7 @@ export function routeCrumbs(pathname: string): Crumb[] {
   return parts.flatMap((part, i): Crumb[] => {
     if (KEYS.has(part)) return [{ key: part as RouteKey }];
     if (i === 0) return [{ text: `@${part}` }];
-    if (ID.test(part)) return [];
+    if (ID_PARENTS.has(parts[i - 1])) return [];
     return [{ text: part.replaceAll("-", " ") }];
   });
 }
