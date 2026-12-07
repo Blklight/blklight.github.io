@@ -223,7 +223,8 @@
     "clearFilters": "Limpiar filtros",
     "loadMore": "Cargar más",
     "end": "Llegaste al final del feed.",
-    "loadingDocs": "Cargando documentos"
+    "loadingDocs": "Cargando documentos",
+    "removeTag": "Quitar la etiqueta {tag}"
   },
   "write": {
     "title": "¿Qué vas a escribir?",
