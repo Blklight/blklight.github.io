@@ -129,7 +129,7 @@ export const ManagementTools: ManagementTool[] = [
     id: "create-freelance-hour-budgeting",
     title: "Orçamentos e faturas",
     description:
-      "Crie orçamentos e faturas com a sua marca, gerencie clientes e acompanhe pagamentos pendentes em /faturas.",
+      "Crie orçamentos e faturas com a sua marca, gerencie clientes e acompanhe pagamentos pendentes em /invoices.",
     backContent: "<FreelanceNewProject />",
     styles: {
       card: "ring-teal-500/50 hover:ring-teal-500/50 !border-teal-500",

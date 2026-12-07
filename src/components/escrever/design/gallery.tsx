@@ -51,7 +51,7 @@ export function DesignGallery({
         <div className="max-w-7xl mx-auto flex items-center justify-between px-4 py-3">
           <button
             type="button"
-            onClick={() => router.push("/escrever")}
+            onClick={() => router.push("/write")}
             className="flex items-center gap-2 text-sm text-foreground/60 hover:text-foreground transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />

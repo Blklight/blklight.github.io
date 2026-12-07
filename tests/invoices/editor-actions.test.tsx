@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import InvoiceEditorPage from "@/app/faturas/[id]/page";
+import InvoiceEditorPage from "@/app/invoices/[id]/page";
 import type { BrandProfile, Invoice } from "@/features/invoices/types";
 import { renderWithIntl } from "../utils/render";
 

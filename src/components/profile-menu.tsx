@@ -218,7 +218,7 @@ export const ProfileMenu = ({
                     {t("myProfile")}
                   </Item>
                 )}
-                <Item icon={<Settings />} onSelect={go("/conta")}>
+                <Item icon={<Settings />} onSelect={go("/account")}>
                   {t("account")}
                 </Item>
                 {isAdmin && (

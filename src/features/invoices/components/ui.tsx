@@ -36,7 +36,7 @@ function AppGate({ children }: { children: React.ReactNode }) {
       </h1>
       <p className="text-muted-foreground">{t("lead")}</p>
       <p className="text-sm text-muted-foreground">{t("invite")}</p>
-      <Link href="/conta/apps" className={PRIMARY}>
+      <Link href="/account/apps" className={PRIMARY}>
         {t("cta")}
         <PrimaryArrow />
       </Link>
@@ -75,7 +75,7 @@ export function usePrimaryEnter() {
   }, []);
 }
 
-/** Same shell as /dashboard and /conta: textured grid paper under the navbar. */
+/** Same shell as /dashboard and /account: textured grid paper under the navbar. */
 export function InvoicesShell({ children }: { children: React.ReactNode }) {
   usePrimaryEnter();
   return (

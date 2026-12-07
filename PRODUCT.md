@@ -34,9 +34,9 @@ Referências do benchmark do TCC: Medium (escrita; fraqueza: paywall), Behance (
 
 ## Operating Context
 
-- **Escrever:** `/escrever` escolhe o tipo; `/escrever/<tipo>` abre o editor (artigo, tutorial, projeto, nota, contrato); `/editar/[id]` edita. Editor TipTap na própria folha, com menu flutuante na seleção, "+" em linha vazia, autosave e painel "Editar design" (temas, papel, cores, capa, textura, grão, papel timbrado, assinatura).
+- **Escrever:** `/write` escolhe o tipo; `/write/<type>` abre o editor (artigo, tutorial, projeto, nota, contrato); `/edit/[id]` edita. Editor TipTap na própria folha, com menu flutuante na seleção, "+" em linha vazia, autosave e painel "Editar design" (temas, papel, cores, capa, textura, grão, papel timbrado, assinatura).
 - **Ler:** `/feed` mostra só artigos, tutoriais e projetos (regra da API), com destaque, bento grid determinístico, filtros por tipo e categoria e busca. Nota, contrato e página não aparecem no feed. Documento publicado em `/[username]/[slug]`.
-- **Conta:** `/auth` (entrar/criar conta), onboarding em 3 etapas com escolha de apps, `/dashboard`, `/conta`, `/admin`.
+- **Conta:** `/auth` (entrar/criar conta), onboarding em 3 etapas com escolha de apps, `/dashboard`, `/account`, `/admin`.
 - **Navegação:** command menu (⌘K / Ctrl+K) com textos, navegação, novos documentos por tipo e tema.
 - **Temas:** claro, escuro e livro.
 

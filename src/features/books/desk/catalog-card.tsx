@@ -200,7 +200,7 @@ export function CatalogCard({
             <span className="flex flex-col gap-1">
               <span className="flex items-baseline">
                 <span className="text-muted-foreground">
-                  blklight.dev/{book.author.username}/livros/
+                  blklight.dev/{book.author.username}/books/
                 </span>
                 <input
                   aria-label={t("slugLabel")}
@@ -228,7 +228,7 @@ export function CatalogCard({
           ) : (
             <span>
               <span className="text-muted-foreground">
-                blklight.dev/{book.author.username}/livros/
+                blklight.dev/{book.author.username}/books/
               </span>
               {slug}{" "}
               <button

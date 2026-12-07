@@ -193,7 +193,7 @@ describe("BookReader", () => {
     setup(true, true);
     expect(
       screen.getByRole("link", { name: "← Mesa do livro" }),
-    ).toHaveAttribute("href", "/editar/livro/b1");
+    ).toHaveAttribute("href", "/edit/book/b1");
     await open();
     expect(shown("Texto de doc-1")).toBe(true);
     await new Promise((r) => setTimeout(r, 50));

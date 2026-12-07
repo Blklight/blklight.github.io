@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { createTrail, listMyTrails } from "../api";
 
-/** /escrever: start a trail, or reopen one. A new trail is created as a draft on click. */
+/** /write: start a trail, or reopen one. A new trail is created as a draft on click. */
 export function MyTrails() {
   const t = useTranslations("trailEditor");
   const router = useRouter();
@@ -19,7 +19,7 @@ export function MyTrails() {
         title: t("untitled"),
         code: `TRL-${String((trails.data?.length ?? 0) + 1).padStart(3, "0")}`,
       }),
-    onSuccess: (trail) => router.push(`/editar/trilha/${trail.id}`),
+    onSuccess: (trail) => router.push(`/edit/trail/${trail.id}`),
   });
 
   return (
@@ -46,7 +46,7 @@ export function MyTrails() {
           {trails.data.map((trail) => (
             <li key={trail.id}>
               <Link
-                href={`/editar/trilha/${trail.id}`}
+                href={`/edit/trail/${trail.id}`}
                 className="flex items-center gap-3 rounded-xs border border-border bg-card px-4 py-3 background-texture hover:border-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground"
               >
                 <FolderOpen aria-hidden className="size-5 shrink-0" />

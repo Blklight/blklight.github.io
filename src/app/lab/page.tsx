@@ -3,13 +3,13 @@ import GrainVsPaperLab from "@/components/GrainVsPaperLab";
 
 const LABS = [
   { href: "/lab/cards", label: "Cards" },
-  { href: "/lab/cracha", label: "Crachás" },
-  { href: "/lab/artigo", label: "Artigo" },
-  { href: "/lab/assinatura", label: "Assinatura" },
-  { href: "/lab/tipografia", label: "Tipografia" },
-  { href: "/lab/dossie", label: "Dossiê" },
-  { href: "/lab/dossie/capas", label: "Dossiê · capas" },
-  { href: "/lab/dossie/anatomia", label: "Dossiê · anatomia" },
+  { href: "/lab/badge", label: "Crachás" },
+  { href: "/lab/article", label: "Artigo" },
+  { href: "/lab/signature", label: "Assinatura" },
+  { href: "/lab/typography", label: "Tipografia" },
+  { href: "/lab/dossier", label: "Dossiê" },
+  { href: "/lab/dossier/covers", label: "Dossiê · capas" },
+  { href: "/lab/dossier/anatomy", label: "Dossiê · anatomia" },
 ];
 
 export default function LabPage() {

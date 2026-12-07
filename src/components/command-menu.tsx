@@ -36,6 +36,7 @@ import { typeKey, typeTheme } from "@/components/feed/cards/card-theme";
 import { Kbd } from "@/components/ui/kbd";
 import { getPublicFeed } from "@/features/documents/api";
 import { kindByType } from "@/features/documents/document-kinds";
+import { routeCrumbs } from "@/lib/route-crumbs";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/useAuthStore";
 import {
@@ -119,9 +120,13 @@ export function CommandBar({ className }: { className?: string }) {
   const tAuth = useTranslations("auth");
   const tk = useTranslations("kinds");
   const tLang = useTranslations("language");
+  const tRoute = useTranslations("routes");
   const setLanguage = useLanguageStore((s) => s.setLanguage);
   const router = useRouter();
   const pathname = usePathname();
+  const crumbs = routeCrumbs(pathname).map((crumb) =>
+    "key" in crumb ? tRoute(crumb.key) : crumb.text,
+  );
   const { setTheme } = useTheme();
   const reduceMotion = useReducedMotion();
   const user = useAuthStore((s) => s.user);
@@ -193,7 +198,7 @@ export function CommandBar({ className }: { className?: string }) {
             icon: <PenLine />,
             tile: "bg-blklight-400 text-dark",
             keywords: ["novo", "editor", "criar"],
-            run: go("/escrever"),
+            run: go("/write"),
           },
           ...(["article", "tutorial", "project"] as const).map((type) => {
             const kind = kindByType(type);
@@ -204,7 +209,7 @@ export function CommandBar({ className }: { className?: string }) {
               icon: <PenLine />,
               tile: typeTheme(type).solid,
               keywords: ["novo", "criar", "escrever"],
-              run: go(`/escrever/${kind.slug}`),
+              run: go(`/write/${kind.slug}`),
             };
           }),
           {
@@ -234,7 +239,7 @@ export function CommandBar({ className }: { className?: string }) {
             icon: <Settings />,
             tile: TILE_INK,
             keywords: ["configurações", "sair"],
-            run: go("/conta"),
+            run: go("/account"),
           },
         ]
       : [
@@ -374,7 +379,10 @@ export function CommandBar({ className }: { className?: string }) {
               aria-hidden
               className="pointer-events-none absolute inset-y-0 left-8 right-14 flex items-center truncate font-mono text-xs"
             >
-              <span className="truncate">{pathname}</span>
+              <span className="truncate text-muted-foreground">
+                {crumbs.slice(0, -1).map((label) => `${label} / `)}
+                <span className="text-foreground">{crumbs.at(-1)}</span>
+              </span>
             </span>
           )}
           <Kbd className="hidden sm:inline-flex border">

@@ -8,14 +8,14 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { createBook, listMyBooks } from "../api";
 
-/** /escrever: start a book, or reopen one. A new book is created as a draft on click. */
+/** /write: start a book, or reopen one. A new book is created as a draft on click. */
 export function MyBooks() {
   const t = useTranslations("bookEditor");
   const router = useRouter();
   const books = useQuery({ queryKey: ["my-books"], queryFn: listMyBooks });
   const create = useMutation({
     mutationFn: () => createBook({ title: t("untitled") }),
-    onSuccess: (book) => router.push(`/editar/livro/${book.id}`),
+    onSuccess: (book) => router.push(`/edit/book/${book.id}`),
   });
 
   return (
@@ -42,7 +42,7 @@ export function MyBooks() {
           {books.data.map((book) => (
             <li key={book.id}>
               <Link
-                href={`/editar/livro/${book.id}`}
+                href={`/edit/book/${book.id}`}
                 className="flex items-center gap-3 rounded-xs border border-border bg-card px-4 py-3 background-texture hover:border-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground"
               >
                 <BookOpen aria-hidden className="size-5 shrink-0" />

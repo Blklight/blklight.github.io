@@ -59,7 +59,7 @@ export interface DesignActions {
   setCoverSettings: (settings: CoverImageSettings) => void;
   resetDesign: () => void;
   // Bulk replace of all data fields — reserved for future theme switching
-  // (applying a saved theme from /design to a document in /escrever).
+  // (applying a saved theme from /design to a document in /write).
   loadDesignSnapshot: (snapshot: DesignInput) => void;
 }
 

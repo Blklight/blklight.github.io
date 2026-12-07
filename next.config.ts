@@ -3,7 +3,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const isDev = process.env.NODE_ENV !== "production";
 
-// `*.dev.tsx` pages (e.g. the /componentes showcase) exist only outside production builds.
+// `*.dev.tsx` pages (e.g. the /components showcase) exist only outside production builds.
 const pageExtensions = isDev ? ["tsx", "ts", "dev.tsx"] : ["tsx", "ts"];
 const apiOrigin = process.env.NEXT_PUBLIC_API_URL ?? "";
 // Uploaded images' host. Only needed when it is plain http (local MinIO); https is already allowed.

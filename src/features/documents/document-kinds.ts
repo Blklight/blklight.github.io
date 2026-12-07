@@ -6,14 +6,14 @@ import type { DocumentType } from "@/types/api.types";
  */
 export interface DocumentKind {
   type: DocumentType;
-  /** /escrever/<slug> */
+  /** /write/<slug> */
   slug: string;
 }
 
 export const DOCUMENT_KINDS: DocumentKind[] = [
   {
     type: "article",
-    slug: "artigo",
+    slug: "article",
   },
   {
     type: "tutorial",
@@ -21,15 +21,15 @@ export const DOCUMENT_KINDS: DocumentKind[] = [
   },
   {
     type: "project",
-    slug: "projeto",
+    slug: "project",
   },
   {
     type: "note",
-    slug: "nota",
+    slug: "note",
   },
   {
     type: "contract",
-    slug: "contrato",
+    slug: "contract",
   },
 ];
 

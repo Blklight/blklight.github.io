@@ -154,13 +154,13 @@ export function ProfileView({ username, initialProfile }: ProfileViewProps) {
       ) : (
         <section className="flex flex-col gap-4">
           <div className="flex flex-wrap gap-2">
-            {(["trilhas", "livros"] as const).map((shelf) => (
+            {(["trails", "books"] as const).map((shelf) => (
               <Link
                 key={shelf}
                 href={`/${profile.username}/${shelf}`}
                 className="border border-foreground px-3 py-1.5 font-mono text-xs uppercase tracking-widest hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
               >
-                {t(shelf === "trilhas" ? "shelf" : "bookShelf")}
+                {t(shelf === "trails" ? "shelf" : "bookShelf")}
               </Link>
             ))}
           </div>

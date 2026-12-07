@@ -160,10 +160,10 @@ interface DocumentEditorProps {
    * When provided, the editor starts in edit mode for this existing document
    * (GET /documents/:id already fetched): documentId starts set, the form and
    * the design store hydrate from it, and PublishPanel is pre-filled. When
-   * absent, behavior is identical to the legacy /escrever create flow.
+   * absent, behavior is identical to the legacy /write create flow.
    */
   initialValues?: MyDocumentDetail;
-  /** Type of a new document, from its /escrever/<tipo> page. */
+  /** Type of a new document, from its /write/<tipo> page. */
   kind?: DocumentKind;
 }
 
