@@ -11,6 +11,7 @@ const LABS = [
   { href: "/lab/dossier/covers", label: "Dossiê · capas" },
   { href: "/lab/dossier/anatomy", label: "Dossiê · anatomia" },
   { href: "/lab/reader-actions", label: "Ações do leitor" },
+  { href: "/lab/reader-toc", label: "Sumário" },
 ];
 
 export default function LabPage() {
