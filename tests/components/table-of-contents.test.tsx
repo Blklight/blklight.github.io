@@ -9,7 +9,7 @@ const renderToc = (
 ) =>
   render(
     <NextIntlClientProvider locale="pt-br" messages={ptBr}>
-      <TableOfContents headings={headings} variant="aside" />
+      <TableOfContents headings={headings} variant="inline" />
     </NextIntlClientProvider>,
   );
 

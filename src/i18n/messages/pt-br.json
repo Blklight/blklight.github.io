@@ -1863,6 +1863,15 @@
     "published": "Publicado em",
     "updated": "atualizado em",
     "topics": "Categoria e tags",
-    "contents": "Sumário"
+    "contents": "Sumário",
+    "like": "Curtir",
+    "liked": "Curtido",
+    "save": "Salvar",
+    "saved": "Salvo",
+    "share": "Compartilhar",
+    "linkCopied": "Link copiado",
+    "follow": "Seguir",
+    "moreAbout": "Ver mais sobre {name}",
+    "viewProfile": "Ver perfil"
   }
 }

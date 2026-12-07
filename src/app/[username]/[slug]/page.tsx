@@ -14,6 +14,8 @@ import type { PaperStyle } from "@/components/document/types";
 import { typeHex, typeKey } from "@/components/feed/cards/card-theme";
 import { Navbar } from "@/components/navbar";
 import { ArticleReader } from "@/components/notes/article-reader";
+import { AuthorMore } from "@/components/reader/author-more";
+import { ReaderActions } from "@/components/reader/reader-actions";
 import { ReadingContext } from "@/components/reader/reading-context";
 import { TableOfContents } from "@/components/reader/table-of-contents";
 import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
@@ -116,6 +118,14 @@ export default async function PublicDocumentPage({
             </>
           }
           aside={<TableOfContents headings={headings} variant="aside" />}
+          actions={
+            <ReaderActions
+              documentId={document.id}
+              title={document.title}
+              likes={document.likes}
+            />
+          }
+          after={<AuthorMore author={document.author} />}
         >
           {/* Paper — mirrors the editor's document container */}
           <PaperSurface

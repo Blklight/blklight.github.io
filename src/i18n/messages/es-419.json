@@ -1863,6 +1863,15 @@
     "published": "Publicado el",
     "updated": "actualizado el",
     "topics": "Categoría y etiquetas",
-    "contents": "Índice"
+    "contents": "Índice",
+    "like": "Me gusta",
+    "liked": "Te gusta",
+    "save": "Guardar",
+    "saved": "Guardado",
+    "share": "Compartir",
+    "linkCopied": "Enlace copiado",
+    "follow": "Seguir",
+    "moreAbout": "Ver más sobre {name}",
+    "viewProfile": "Ver perfil"
   }
 }

@@ -1863,6 +1863,15 @@
     "published": "Published",
     "updated": "updated",
     "topics": "Category and tags",
-    "contents": "Contents"
+    "contents": "Contents",
+    "like": "Like",
+    "liked": "Liked",
+    "save": "Save",
+    "saved": "Saved",
+    "share": "Share",
+    "linkCopied": "Link copied",
+    "follow": "Follow",
+    "moreAbout": "More about {name}",
+    "viewProfile": "View profile"
   }
 }
