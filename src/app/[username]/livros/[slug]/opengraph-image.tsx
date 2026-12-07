@@ -54,7 +54,12 @@ export default async function Image({
             alt=""
             width={370}
             height={474}
-            style={{ position: "absolute", top: 0, left: 0, objectFit: "cover" }}
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              objectFit: "cover",
+            }}
           />
         )}
         {!image && (
