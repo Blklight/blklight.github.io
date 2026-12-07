@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { NotePaper } from "./note-paper";
 import {
   MARKER,
+  markerInk,
   useContentVersion,
   useTextHighlights,
 } from "./use-text-highlights";
@@ -123,11 +124,14 @@ export function ReadingNotes({
     if (!root || !marking) return;
     const ink = color ?? MARKER;
     root.dataset.marking = "";
-    root.style.setProperty("--mark", ink);
+    const fill = markerInk(root, ink);
+    root.style.setProperty("--mark", fill.color);
+    if (fill.mix) root.style.setProperty("--mark-strength", fill.mix);
     root.style.cursor = markerCursor(ink);
     return () => {
       delete root.dataset.marking;
       root.style.removeProperty("--mark");
+      root.style.removeProperty("--mark-strength");
       root.style.cursor = "";
     };
   }, [root, marking, color]);
