@@ -85,7 +85,7 @@ export function ReaderActions({
   const saved = bookmarkQuery.data?.bookmarked === true;
 
   return (
-    <div className={cn("flex gap-1.5", className)}>
+    <div className={cn("flex flex-wrap gap-1.5", className)}>
       <button
         type="button"
         aria-pressed={liked}
