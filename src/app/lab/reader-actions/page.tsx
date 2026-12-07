@@ -4,6 +4,10 @@ import { Bookmark, Heart, Highlighter, Share2, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { Navbar } from "@/components/navbar";
 import { toolbarButton } from "@/components/notes/marker-toggle";
+import {
+  AuthorAccordion,
+  AuthorCardView,
+} from "@/components/reader/author-more";
 import { cn } from "@/lib/utils";
 
 // Lab only: static mock to compare where the reader actions sit. No API calls.
@@ -13,6 +17,7 @@ const VARIANTS = [
   { id: "aside", label: "B · coluna esquerda" },
   { id: "end", label: "C · fim do texto" },
   { id: "right", label: "D · coluna direita (sem notas)" },
+  { id: "split", label: "E · topo solto + fim do texto" },
 ] as const;
 
 type Variant = (typeof VARIANTS)[number]["id"];
@@ -200,6 +205,19 @@ export default function ReaderActionsLab() {
                 </div>
                 <Marker />
               </div>
+            ) : variant === "split" ? (
+              <>
+                {/* h-0: only the marker follows the scroll; the actions row stays put above the paper. */}
+                <div className="sticky top-14 z-20 flex h-0 items-start justify-end">
+                  <button type="button" className={toolbarButton}>
+                    <Highlighter aria-hidden className="size-3.5" />
+                    Marcador
+                  </button>
+                </div>
+                <div className="pb-3">
+                  <Actions reader />
+                </div>
+              </>
             ) : variant === "right" ? (
               <div className="sticky top-14 z-20 flex flex-wrap items-start justify-between gap-1.5 pb-3 lg:justify-end">
                 <div className="lg:hidden">
@@ -223,6 +241,31 @@ export default function ReaderActionsLab() {
                 <Actions />
                 <Follow />
               </div>
+            )}
+
+            {variant === "split" && (
+              <>
+                <div className="mt-8 flex flex-col items-start gap-3">
+                  <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                    Gostou do texto?
+                  </p>
+                  <Actions reader />
+                </div>
+                <AuthorAccordion name="Ultimate Mercer">
+                  <AuthorCardView
+                    author={{
+                      name: "Ultimate Mercer",
+                      username: "ultimate",
+                      avatarUrl: null,
+                      bio: "Escreve sobre edição, revisão e ferramentas para quem publica.",
+                      memberSince: "2026-10-23T00:00:00.000Z",
+                      memberId: "—",
+                      documentsCount: 12,
+                    }}
+                    actions={<Follow />}
+                  />
+                </AuthorAccordion>
+              </>
             )}
 
             {variant === "end" && (
