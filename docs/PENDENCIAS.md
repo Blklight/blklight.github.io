@@ -232,9 +232,17 @@ Referência de aparência para estudo: https://un.ms/research.
 - Feito em 2026-12-07 (`feat/reading-context`):
   - faixa de contexto fora do papel (`src/components/reader/reading-context.tsx`): tipo (leva a `/feed?type=`), tempo de leitura, publicado em e "atualizado em" quando passa de um dia (a leitura pública agora devolve `updatedAt`), categoria e tags levando ao feed filtrado;
   - o feed segue `?category=` e `?tag=` da URL; a tag aparece como chip removível (mostra o slug, não o nome);
-  - sumário (`table-of-contents.tsx`): ids nos títulos 1–3 gerados do texto, fixo na coluna esquerda no desktop e marcando a seção atual; `<details>` fechado acima do papel no celular.
-- Ações do leitor (curtir, salvar, compartilhar, seguir o autor): três posições para o dono escolher em `/lab/reader-actions` (A barra no topo, B coluna esquerda, C fim do texto com bloco do autor). A API já tem like, bookmark e follow; falta um `GET` do estado "salvo por mim". Não há botão de seguir em nenhum lugar do front.
-- Bloco do autor no fim e "mais deste autor" (`GET /profiles/:username/documents` já existe).
+  - sumário (`table-of-contents.tsx`): ids nos títulos 1–3 gerados do texto; no desktop, o Rail TOC da Rare UI na coluna esquerda; `<details>` fechado acima do papel no celular.
+  - layout escolhido pelo dono (misto das três posições de `/lab/reader-actions`, que fica guardado): as colunas laterais começam na borda de cima do papel e encostam nele; sumário à esquerda; curtir, salvar, compartilhar e o marcador à direita (fileira sob o papel no celular); depois do texto, "Ver mais sobre [autor]" abre o crachá classic com bio, membro desde, seguir e ver perfil (`author-more.tsx`).
+  - API: `GET /documents/:id/bookmark` (estado "salvo por mim").
+  - Rare UI (`rail-toc`, `proximity-sidebar`, `hook-sidebar` em `src/components/ui/`): licença MIT + Commons Clause + atribuição; crédito no rodapé do site e no README. Os três lado a lado em `/lab/reader-toc`.
+- Leitura, em aberto:
+  - o crachá mostra "Nº —": o perfil público não tem número de membro;
+  - o crachá é sempre o classic (o perfil não guarda o modelo escolhido);
+  - o card do autor usa o estilo padrão, não o papel do documento;
+  - as ações ficam por cima das notas de margem perto do topo da coluna direita;
+  - "mais deste autor" (`GET /profiles/:username/documents` já existe);
+  - o proximity-sidebar, se escolhido, não encosta no papel (largura própria).
 - Exercícios de tutorial (a API devolve; nem a leitura nem o editor tratam ainda).
 - Efeito de filtro da capa no hover (configurado no editor, ignorado na leitura).
 - Layout do entorno da folha (largura total vs. coluna de leitura).
