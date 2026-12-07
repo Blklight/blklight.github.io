@@ -50,7 +50,7 @@ export default function ReaderTocLab() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-background py-8">
+      <div className="reader-desk min-h-screen py-8">
         <div
           role="tablist"
           aria-label="Sumário"

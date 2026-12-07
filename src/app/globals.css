@@ -525,6 +525,17 @@
   background-attachment: local;
 }
 
+/* The reading page's desk: a shade off the paper, grained; fixed so the sticky bar lines up with it. */
+.reader-desk {
+  background-color: color-mix(
+    in oklab,
+    var(--background),
+    var(--foreground) 6%
+  );
+  background-image: url("../assets/images/noisy.png");
+  background-attachment: fixed;
+}
+
 /*
  * Grãos do papel (documentos). Classes só para artigos, usadas por
  * PaperSurface via getGrainClasses (registro em

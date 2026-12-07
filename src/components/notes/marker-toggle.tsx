@@ -4,6 +4,10 @@ import { Highlighter } from "lucide-react";
 import { useNotesStore } from "@/features/notes/store";
 import { cn } from "@/lib/utils";
 
+/** The reader toolbar's button look, shared with the like/save/share buttons. */
+export const toolbarButton =
+  "flex items-center gap-2 border border-foreground bg-background px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-widest shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
 /** Turns the highlighter on and off; while on, selecting text offers to mark it. */
 export function MarkerToggle({ color }: { color?: string }) {
   const marking = useNotesStore((s) => s.marking);
@@ -15,10 +19,7 @@ export function MarkerToggle({ color }: { color?: string }) {
       aria-label="Marcador"
       onClick={() => setMarking(!marking)}
       title="Com o marcador ligado, selecione um trecho para marcar ou comentar"
-      className={cn(
-        "flex items-center gap-2 border border-foreground px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-widest shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        marking ? "bg-foreground text-background" : "bg-background",
-      )}
+      className={cn(toolbarButton, marking && "bg-foreground text-background")}
     >
       <Highlighter className="size-3.5" aria-hidden />
       <span className="hidden sm:inline">Marcador</span>

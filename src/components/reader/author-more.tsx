@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { UserCheck, UserPlus } from "lucide-react";
+import { Plus, UserCheck, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
@@ -14,6 +14,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { followProfile, unfollowProfile } from "@/features/profile/api";
 import {
   profileKeys,
@@ -135,8 +136,8 @@ export function AuthorCardView({
   return (
     <div
       className={cn(
-        "grid gap-6 border p-6 md:grid-cols-[auto_1fr] md:items-start",
-        !paper && "border-border bg-card",
+        "grid gap-6 border-t p-5 md:grid-cols-[auto_1fr] md:items-start md:p-6",
+        !paper && "border-foreground",
       )}
       style={
         paper
@@ -289,25 +290,50 @@ function AuthorCard({
   );
 }
 
-/** The collapsible shell, shared by the reader and the lab. */
+/** The collapsible shell, shared by the reader and the lab: one framed box, the card opens inside it. */
 export function AuthorAccordion({
   name,
+  avatarUrl,
   children,
 }: {
   name: string;
+  avatarUrl?: string | null;
   children: ReactNode;
 }) {
   const t = useTranslations("reader");
   return (
-    <Accordion className="mt-6">
+    <Accordion className="mt-8">
       <AccordionItem
         value="author"
-        className="border-y-2 border-foreground not-last:border-b-2"
+        className="border border-foreground bg-background shadow-xl"
       >
-        <AccordionTrigger className="rounded-none py-3 font-mono text-xs font-normal uppercase tracking-wider hover:no-underline focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground">
-          {t("moreAbout", { name })}
+        <AccordionTrigger className="items-center gap-4 rounded-none border-0 px-4 py-3 transition-colors hover:bg-foreground/[0.04] hover:no-underline focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground **:data-[slot=accordion-trigger-icon]:hidden md:px-5">
+          <Avatar className="size-11 rounded-xs after:rounded-xs">
+            <AvatarImage
+              src={avatarUrl ?? undefined}
+              alt=""
+              className="rounded-xs"
+            />
+            <AvatarFallback className="rounded-xs bg-foreground font-sans text-base font-bold text-background">
+              {name.charAt(0).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="font-mono text-[0.62rem] font-normal uppercase tracking-[0.18em] text-muted-foreground">
+              {t("moreAbout")}
+            </span>
+            <span className="truncate text-lg font-medium tracking-tight">
+              {name}
+            </span>
+          </span>
+          <span
+            aria-hidden="true"
+            className="flex size-8 shrink-0 items-center justify-center border border-foreground transition-transform duration-200 group-aria-expanded/accordion-trigger:rotate-45 group-aria-expanded/accordion-trigger:bg-foreground group-aria-expanded/accordion-trigger:text-background motion-reduce:transition-none"
+          >
+            <Plus className="size-4" />
+          </span>
         </AccordionTrigger>
-        <AccordionContent className="pb-6 [&_a]:no-underline">
+        <AccordionContent className="pb-0 [&_a]:no-underline [&_p:not(:last-child)]:mb-0">
           {children}
         </AccordionContent>
       </AccordionItem>
@@ -324,7 +350,10 @@ export function AuthorMore({
   currentSlug: string;
 }) {
   return (
-    <AuthorAccordion name={author.displayName || author.username}>
+    <AuthorAccordion
+      name={author.displayName || author.username}
+      avatarUrl={author.avatarUrl}
+    >
       <AuthorCard author={author} currentSlug={currentSlug} />
     </AuthorAccordion>
   );

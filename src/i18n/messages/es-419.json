@@ -42,7 +42,8 @@
     "madeIn": "Hecho en Brasil",
     "feed": "Feed",
     "signIn": "Iniciar sesión",
-    "signUp": "Crear cuenta"
+    "signUp": "Crear cuenta",
+    "about": "Sobre la plataforma"
   },
   "profile": {
     "menuOf": "Menú de la cuenta de {name}",
@@ -1855,7 +1856,8 @@
     "dossier": "Dosier",
     "anatomy": "Anatomía",
     "covers": "Portadas",
-    "cards": "Tarjetas"
+    "cards": "Tarjetas",
+    "about": "Acerca de"
   },
   "reader": {
     "readingTime": "{minutes} min de lectura",
@@ -1870,10 +1872,16 @@
     "share": "Compartir",
     "linkCopied": "Enlace copiado",
     "follow": "Seguir",
-    "moreAbout": "Ver más sobre {name}",
+    "moreAbout": "Ver más sobre",
     "viewProfile": "Ver perfil",
     "sections": "{count, plural, one {# sección} other {# secciones}}",
     "publications": "{count, plural, one {# publicación} other {# publicaciones}}",
     "moreFrom": "Más de {name}"
+  },
+  "about": {
+    "title": "Sobre la plataforma",
+    "intro": "Blklight es un lugar para escribir, dar forma al papel y publicar: artículos, tutoriales, proyectos, rutas y libros, cada uno con el diseño de su autor.",
+    "credits": "Créditos",
+    "creditRareUi": "Componentes de índice: <link>Rare UI</link>, de Swami Malode."
   }
 }

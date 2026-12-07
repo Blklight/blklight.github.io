@@ -109,7 +109,7 @@ export default async function PublicDocumentPage({
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-background py-12">
+      <div className="reader-desk min-h-screen py-12">
         <ArticleReader
           documentId={document.id}
           color={typeHex(document.typeName)}
@@ -145,6 +145,7 @@ export default async function PublicDocumentPage({
             textureStyle={design.textureStyle}
             grains={paperStyle?.grains}
             grainSettings={paperStyle?.grainSettings}
+            className="shadow-xl"
             contentClassName="md:p-10 p-8"
           >
             {design.header.enabled && (

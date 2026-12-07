@@ -5,6 +5,7 @@ import { Bookmark, Heart, Share2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { toolbarButton } from "@/components/notes/marker-toggle";
 import {
   getBookmark,
   getLikes,
@@ -15,8 +16,10 @@ import {
 import { useSignedIn } from "@/hooks/use-signed-in";
 import { cn } from "@/lib/utils";
 
-const button =
-  "inline-flex h-9 items-center gap-2 border border-border bg-background px-3 font-mono text-xs uppercase tracking-wider transition-colors hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground cursor-pointer disabled:cursor-default disabled:opacity-60";
+const button = cn(
+  toolbarButton,
+  "cursor-pointer transition-colors disabled:cursor-default disabled:opacity-60",
+);
 
 /** Like, save and share for a published document; anonymous readers are sent to sign in. */
 export function ReaderActions({
@@ -91,11 +94,14 @@ export function ReaderActions({
         aria-pressed={liked}
         disabled={like.isPending}
         onClick={requireSession(() => like.mutate())}
-        className={cn(button, liked && "border-foreground")}
+        className={button}
       >
         <Heart
           aria-hidden
-          className={cn("size-4", liked && "fill-crimson-400 text-crimson-400")}
+          className={cn(
+            "size-3.5",
+            liked && "fill-crimson-400 text-crimson-400",
+          )}
         />
         {liked ? t("liked") : t("like")}
         <span className="opacity-70">{likeQuery.data.likesCount}</span>
@@ -105,16 +111,16 @@ export function ReaderActions({
         aria-pressed={saved}
         disabled={save.isPending}
         onClick={requireSession(() => save.mutate())}
-        className={cn(button, saved && "border-foreground")}
+        className={button}
       >
         <Bookmark
           aria-hidden
-          className={cn("size-4", saved && "fill-current")}
+          className={cn("size-3.5", saved && "fill-current")}
         />
         {saved ? t("saved") : t("save")}
       </button>
       <button type="button" onClick={() => void share()} className={button}>
-        <Share2 aria-hidden className="size-4" />
+        <Share2 aria-hidden className="size-3.5" />
         {t("share")}
       </button>
     </div>

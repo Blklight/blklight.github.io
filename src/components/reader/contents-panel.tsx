@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import { cn } from "@/lib/utils";
 
-// Letterpress: a light edge under the strokes on paper, a dark one above them in dark mode.
+// Pressed into the paper: a dark edge above the strokes, a light one below (inherited by the outline's rows).
 const ENGRAVED =
-  "[text-shadow:0_1px_0_rgb(255_255_255/0.6)] dark:[text-shadow:0_-1px_0_rgb(0_0_0/0.7)]";
+  "[text-shadow:0_-1px_0_rgb(0_0_0/0.22),0_1px_0_rgb(255_255_255/0.9)] dark:[text-shadow:0_-1px_0_rgb(0_0_0/0.85),0_1px_0_rgb(255_255_255/0.08)]";
 
 /**
  * The reader's outline set like the dossier index: grained paper, big title,
@@ -32,13 +32,14 @@ export function ContentsPanel({
       textureStyle={{}}
       grains={["background-texture"]}
       className={cn(
-        "w-full max-w-72 rounded-[1rem] border-0 bg-background text-foreground shadow-lg",
+        "w-full max-w-72 rounded-[0.4rem] border-0 bg-background text-foreground shadow-lg",
+        ENGRAVED,
         className,
       )}
       contentClassName="flex max-h-[calc(100vh-7rem)] flex-col"
     >
       <header className="px-5 pt-6 pb-3">
-        <p className={cn("text-3xl font-semibold tracking-tight", ENGRAVED)}>
+        <p className="text-3xl font-semibold tracking-tight text-foreground/80">
           {title}
         </p>
         {meta && (
@@ -51,12 +52,7 @@ export function ContentsPanel({
         {children}
       </div>
       {footer && (
-        <footer
-          className={cn(
-            "mx-3 mb-3 rounded-[0.6rem] bg-foreground/5 px-3 py-2 text-center font-mono text-[0.6rem] uppercase tracking-[0.22em] text-foreground/45 shadow-[inset_0_1px_2px_rgb(0_0_0/0.18),inset_0_-1px_0_rgb(255_255_255/0.5)] dark:shadow-[inset_0_1px_2px_rgb(0_0_0/0.6)]",
-            ENGRAVED,
-          )}
-        >
+        <footer className="mx-3 mb-3 rounded-[0.25rem] bg-foreground/5 px-3 py-2 text-center font-mono text-[0.6rem] uppercase tracking-[0.22em] text-foreground/45 shadow-[inset_0_1px_2px_rgb(0_0_0/0.18),inset_0_-1px_0_rgb(255_255_255/0.5)] dark:shadow-[inset_0_1px_2px_rgb(0_0_0/0.6)]">
           {footer}
         </footer>
       )}
