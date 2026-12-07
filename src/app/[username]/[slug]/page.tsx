@@ -15,12 +15,14 @@ import { typeHex, typeKey } from "@/components/feed/cards/card-theme";
 import { Navbar } from "@/components/navbar";
 import { ArticleReader } from "@/components/notes/article-reader";
 import { ReadingContext } from "@/components/reader/reading-context";
+import { TableOfContents } from "@/components/reader/table-of-contents";
 import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import type { SignatureContext } from "@/features/documents/design/signature";
 import {
   coverFilterCss,
   deriveReadDesign,
+  documentHeadings,
   renderDocumentContent,
 } from "@/features/documents/document-read";
 import { getPublicDocument } from "@/features/documents/public-api.server";
@@ -79,6 +81,7 @@ export default async function PublicDocumentPage({
   const design = deriveReadDesign(document);
   const { paperColors, fontClass } = design;
   const contentHtml = renderDocumentContent(document.content);
+  const headings = documentHeadings(document.content);
   const proseStyle = getPaperProseStyle(paperColors);
   // Server render has no reader locale: the printed letterhead uses the default one.
   const tk = await getTranslations("kinds");
@@ -106,7 +109,13 @@ export default async function PublicDocumentPage({
         <ArticleReader
           documentId={document.id}
           color={typeHex(document.typeName)}
-          header={<ReadingContext document={document} />}
+          header={
+            <>
+              <ReadingContext document={document} />
+              <TableOfContents headings={headings} variant="inline" />
+            </>
+          }
+          aside={<TableOfContents headings={headings} variant="aside" />}
         >
           {/* Paper — mirrors the editor's document container */}
           <PaperSurface
