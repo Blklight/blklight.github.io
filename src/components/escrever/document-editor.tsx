@@ -344,9 +344,12 @@ export function DocumentEditor({
       return;
     }
     restoredDraftRef.current = true;
-    editor.commands.setContent(draftContent as Content, {
-      emitUpdate: false,
-    });
+    // Out of the undo history, so Ctrl+Z cannot erase the restored draft.
+    editor
+      .chain()
+      .setMeta("addToHistory", false)
+      .setContent(draftContent as Content, { emitUpdate: false })
+      .run();
     const text = editor.getText();
     setWordCount(text.split(/\s+/).filter(Boolean).length);
     setCharCount(text.length);
