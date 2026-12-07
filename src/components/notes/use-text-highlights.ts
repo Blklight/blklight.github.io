@@ -49,7 +49,7 @@ export function useTextHighlights(
     style.textContent = colors
       .map(
         (color, i) =>
-          `::highlight(${names[i]}){background-color:color-mix(in oklab,${color} 55%,transparent);color:inherit}`,
+          `::highlight(${names[i]}){background-color:color-mix(in oklab,${color} var(--mark-mix),transparent);color:inherit}`,
       )
       .join("\n");
     document.head.append(style);

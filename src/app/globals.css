@@ -525,9 +525,21 @@
   background-attachment: local;
 }
 
+/* How much marker color shows under the text: less on dark paper, so light text stays readable. */
+:root {
+  --mark-mix: 55%;
+}
+.dark,
+[data-paper-tone="dark"] {
+  --mark-mix: 28%;
+}
+[data-paper-tone="light"] {
+  --mark-mix: 55%;
+}
+
 /* While the highlighter is on, the selection shows in the marker's color (set by ReadingNotes). */
 [data-marking] ::selection {
-  background: color-mix(in oklab, var(--mark) 50%, transparent);
+  background: color-mix(in oklab, var(--mark) var(--mark-mix), transparent);
   color: currentColor;
 }
 
