@@ -17,6 +17,12 @@ const EMPTY = [
   { id: "none", label: "Esconder" },
 ] as const;
 
+/** Faces on trial, not in the editor yet. */
+const LAB_FONTS = [
+  { id: "lab-lexend", label: "Lexend (teste)", className: "lab-lexend" },
+  { id: "lab-crimson", label: "Crimson Pro (teste)", className: "lab-crimson" },
+];
+
 type View = (typeof VIEWS)[number]["id"];
 type Empty = (typeof EMPTY)[number]["id"];
 
@@ -150,11 +156,14 @@ export function FormatLab({
         </div>
         <Choice
           legend="Fonte do papel"
-          options={FONT_OPTIONS.map((f) => ({
-            id: f.family,
-            label: f.name,
-            className: f.family,
-          }))}
+          options={[
+            ...FONT_OPTIONS.map((f) => ({
+              id: f.family,
+              label: f.name,
+              className: f.family,
+            })),
+            ...LAB_FONTS,
+          ]}
           value={font}
           onChange={setFont}
         />

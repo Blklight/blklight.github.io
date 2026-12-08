@@ -547,6 +547,18 @@
   color: currentColor;
 }
 
+/* The author's highlight (TipTap Highlight). A highlighter yellow at the paper's
+   strength; the UA would paint the text black, unreadable on dark paper. */
+.doc-mark {
+  background-color: color-mix(
+    in oklab,
+    oklch(0.9 0.16 95) var(--mark-mix),
+    transparent
+  );
+  color: inherit;
+  padding: 0 0.1em;
+}
+
 /* The reading page's desk: a shade off the paper, grained; fixed so the sticky bar lines up with it. */
 .reader-desk {
   background-color: color-mix(
@@ -1353,7 +1365,8 @@
   .doc-prose p:first-child,
   .doc-prose
     :is(h1, h2, h3, h4, hr, blockquote, ul, ol, pre, img, figure, div)
-    + p {
+    + p,
+  .doc-prose p:is([style*="center"], [style*="right"]) {
     text-indent: 0;
   }
   .doc-prose :is(h1, h2, h3, h4) {
@@ -1412,6 +1425,7 @@
   .doc-prose strong {
     font-weight: 700;
   }
+
   .doc-prose :not(pre) > code {
     font-family: var(--font-mono);
     font-size: 0.85em;

@@ -1,15 +1,20 @@
 import type { JSONContent } from "@tiptap/core";
+import { Lexend } from "next/font/google";
 import { Navbar } from "@/components/navbar";
 import {
   ReadingMeta,
   ReadingTopics,
 } from "@/components/reader/reading-context";
+import { crimsonPro } from "@/features/books/reader/fonts";
 import { renderDocumentContent } from "@/features/documents/document-read";
+import { cn } from "@/lib/utils";
 import type { DocumentFull } from "@/types/api.types";
 import { FormatLab } from "./format-lab";
 import "./proposal.css";
 
 // Lab only: every block the editor makes, through the reader's real pipeline.
+
+const lexend = Lexend({ subsets: ["latin"], variable: "--font-lexend" });
 
 const text = (value: string, marks?: JSONContent["marks"]): JSONContent => ({
   type: "text",
@@ -132,13 +137,13 @@ const FAKE = {
 
 export default function ArticleFormatLab() {
   return (
-    <>
+    <div className={cn(crimsonPro.variable, lexend.variable)}>
       <Navbar />
       <FormatLab
         html={renderDocumentContent(SPECIMEN)}
         meta={<ReadingMeta document={FAKE} paper={null} />}
         topics={<ReadingTopics document={FAKE} paper={null} />}
       />
-    </>
+    </div>
   );
 }

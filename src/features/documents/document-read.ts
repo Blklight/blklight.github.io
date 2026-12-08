@@ -64,7 +64,7 @@ function readExtensions() {
     ImageExtension.configure({
       HTMLAttributes: { class: "max-w-full h-auto my-6" },
     }),
-    Highlight.configure({ HTMLAttributes: { class: "bg-accent/20 px-1" } }),
+    Highlight.configure({ HTMLAttributes: { class: "doc-mark" } }),
     Typography,
     TextAlign.configure({ types: ["heading", "paragraph"] }),
   ];

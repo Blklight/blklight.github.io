@@ -13,10 +13,10 @@
   font-size: 1.75em;
   margin: 1.15em 0 0.3em;
 }
-/* h2 1.4 body: 1.6 above, 0.4 below. */
+/* h2 1.4 body: ~28px above at the 19px body (1.47 body), 0.4 below. */
 .prose-next h2 {
   font-size: 1.4em;
-  margin: 1.15em 0 0.3em;
+  margin: 1.05em 0 0.3em;
 }
 /* h3 1.15 body: 1.25 above, 0.3 below. */
 .prose-next h3 {
@@ -27,9 +27,12 @@
 .prose-next :is(h1, h2, h3):first-child {
   margin-top: 0;
 }
-/* A heading right under another reads as one block. */
-.prose-next :is(h1, h2, h3) + :is(h1, h2, h3) {
-  margin-top: 0.35em;
+/* A heading right under another reads as one block: ~11px at the 19px body (0.58 body). */
+.prose-next :is(h1, h2, h3) + h3 {
+  margin-top: 0.5em;
+}
+.prose-next :is(h1, h2) + h2 {
+  margin-top: 0.4em;
 }
 .prose-next :is(ul, ol) {
   margin: 0.6em 0;
@@ -48,14 +51,10 @@
   padding: 0.9em 1em;
 }
 .prose-next hr {
-  margin: 1.6em auto;
+  margin: 1.5em auto;
 }
 .prose-next img {
   margin: 1.1em 0;
-}
-/* The highlight's px-1 pushes the words apart; a hairline of padding is enough. */
-.prose-next mark {
-  padding: 0 0.1em;
 }
 
 /* Empty paragraphs (an extra Enter): full line today; half or none to compare. */
@@ -64,4 +63,23 @@
 }
 .empty-none p:empty {
   display: none;
+}
+
+/* Faces to try: Lexend (loaded by this lab) and Crimson Pro (the books' face). */
+.lab-lexend {
+  font-family: var(--font-lexend), ui-sans-serif, sans-serif;
+}
+.lab-crimson {
+  font-family: var(--font-crimson), "Crimson Pro", ui-serif, Georgia, serif;
+}
+/* Crimson's x-height is small like Garamond's: same bigger size, tighter leading. */
+.doc-prose.lab-crimson {
+  font-size: 1.3125rem;
+  line-height: 1.6;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+}
+@media (min-width: 48rem) {
+  .doc-prose.lab-crimson {
+    font-size: 1.375rem;
+  }
 }
