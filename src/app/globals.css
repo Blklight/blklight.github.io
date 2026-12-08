@@ -20,7 +20,8 @@
 @theme {
   /* --- Fonts --- */
   --font-sans: var(--font-inter), "Inter", sans-serif;
-  --font-serif: var(--font-garamond), "EB Garamond", ui-serif, Georgia, serif;
+  --font-serif: var(--font-crimson), "Crimson Pro", ui-serif, Georgia, serif;
+  --font-geometric: var(--font-lexend), "Lexend", ui-sans-serif, sans-serif;
   --font-mono: var(--font-mono), "JetBrains Mono", monospace;
   --font-pixel: var(--font-geist-pixel-square), "Geist Pixel Square", monospace;
   --font-pixel-circle:
@@ -309,7 +310,8 @@
   /* --- Fonts --- */
   --font-heading: var(--font-mono);
   --font-sans: var(--font-inter), "Inter", sans-serif;
-  --font-serif: var(--font-garamond), "EB Garamond", ui-serif, Georgia, serif;
+  --font-serif: var(--font-crimson), "Crimson Pro", ui-serif, Georgia, serif;
+  --font-geometric: var(--font-lexend), "Lexend", ui-sans-serif, sans-serif;
   --font-mono: var(--font-mono), "JetBrains Mono", monospace;
   --font-pixel: var(--font-geist-pixel-square), "Geist Pixel Square", monospace;
   --font-pixel-circle:
@@ -1338,7 +1340,7 @@
       font-size: 1.1875rem;
     }
   }
-  /* Per typeface: EB Garamond has a small x-height (bigger, tighter leading,
+  /* Per typeface: Crimson Pro has a small x-height (bigger, tighter leading,
      ~70ch); monospace stays smaller and ragged-right (justifying fixed-width
      glyphs opens holes between words). */
   .doc-prose:is(.font-serif, .editor-serif) {

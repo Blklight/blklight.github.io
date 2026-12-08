@@ -247,7 +247,9 @@ export function derivePaperDesign(style: {
     : null;
 
   const typography: TypographyId =
-    style.typography === "serif" || style.typography === "mono"
+    style.typography === "serif" ||
+    style.typography === "mono" ||
+    style.typography === "geometric"
       ? style.typography
       : "sans";
   const fontClass =

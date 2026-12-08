@@ -20,6 +20,10 @@ export function EditorStyles() {
         font-family: var(--font-serif);
       }
 
+      .editor-geometric .ProseMirror {
+        font-family: var(--font-geometric);
+      }
+
       .editor-wrapper .ProseMirror p.is-editor-empty:first-child::before {
         color: var(--muted-foreground);
         content: attr(data-placeholder);

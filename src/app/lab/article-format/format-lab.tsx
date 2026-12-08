@@ -11,11 +11,13 @@ const EMPTY = [
   { id: "none", label: "Esconder" },
 ] as const;
 
-/** Faces on trial, not in the editor yet. */
-const LAB_FONTS = [
-  { id: "lab-lexend", label: "Lexend (teste)", className: "lab-lexend" },
-  { id: "lab-crimson", label: "Crimson Pro (teste)", className: "lab-crimson" },
-];
+/** Display faces on trial for the serif typography's titles. */
+const HEADS = [
+  { id: "", label: "Mesma do corpo (hoje)" },
+  { id: "head-playfair", label: "Playfair Display" },
+  { id: "head-dm", label: "DM Serif Display" },
+] as const;
+type Head = (typeof HEADS)[number]["id"];
 
 type Empty = (typeof EMPTY)[number]["id"];
 
@@ -60,6 +62,7 @@ function Choice<T extends string>({
 function Paper({
   label,
   font,
+  head,
   empty,
   body,
   meta,
@@ -67,6 +70,7 @@ function Paper({
 }: {
   label: string;
   font: string;
+  head: Head;
   empty: Empty;
   body: ReactNode;
   meta: ReactNode;
@@ -78,11 +82,11 @@ function Paper({
         {label}
       </p>
       <PaperSurface
+        className={cn("bg-background shadow-xl", font === "font-serif" && head)}
         as="article"
         paperColors={null}
         paperTexture={{ type: "none", opacity: 0 }}
         textureStyle={{}}
-        className="bg-background shadow-xl"
         contentClassName="md:p-10 p-8"
       >
         {meta}
@@ -125,9 +129,10 @@ export function FormatLab({
   meta: ReactNode;
   topics: ReactNode;
 }) {
-  const [font, setFont] = useState("font-sans");
+  const [font, setFont] = useState("font-serif");
+  const [head, setHead] = useState<Head>("");
   const [empty, setEmpty] = useState<Empty>("line");
-  const paper = { font, empty, body, meta, topics };
+  const paper = { font, head, empty, body, meta, topics };
 
   return (
     <div className="reader-desk min-h-screen px-4 py-10 md:px-8">
@@ -149,10 +154,15 @@ export function FormatLab({
               label: f.name,
               className: f.family,
             })),
-            ...LAB_FONTS,
           ]}
           value={font}
           onChange={setFont}
+        />
+        <Choice
+          legend="Títulos (só na serifada)"
+          options={HEADS}
+          value={head}
+          onChange={setHead}
         />
         <Choice
           legend="Parágrafo vazio (Enter a mais)"

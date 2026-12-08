@@ -97,5 +97,6 @@ export const DEFAULT_LETTERHEAD_STYLE: LetterheadStyle = {
 export const FONT_OPTIONS = [
   { id: "sans", name: "Inter", family: "font-sans" },
   { id: "mono", name: "JetBrains Mono", family: "font-mono" },
-  { id: "serif", name: "EB Garamond", family: "font-serif" },
+  { id: "serif", name: "Crimson Pro", family: "font-serif" },
+  { id: "geometric", name: "Lexend", family: "font-geometric" },
 ];

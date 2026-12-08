@@ -8,14 +8,14 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Fragment, type ReactNode, useEffect, useState } from "react";
 import { typeTheme } from "@/components/feed/cards/card-theme";
 import { cn } from "@/lib/utils";
-import type { DocumentStatus } from "@/types/api.types";
+import type { DocumentStatus, Typography } from "@/types/api.types";
 import { type Block, TEXT_BLOCKS } from "./editor-toolbar";
 import { TypographySelector } from "./toolbar";
 
 export interface DocumentPaperHeaderProps {
   editor: Editor;
-  typography: "sans" | "serif" | "mono";
-  onTypographyChange: (typography: "sans" | "serif" | "mono") => void;
+  typography: Typography;
+  onTypographyChange: (typography: Typography) => void;
   status: DocumentStatus;
   type: string;
   typeLabel: string;
@@ -236,9 +236,7 @@ export function DocumentPaperHeader({
           <TypographySelector
             options={typographyOptions}
             value={typography}
-            onChange={(value) =>
-              onTypographyChange(value as "sans" | "serif" | "mono")
-            }
+            onChange={(value) => onTypographyChange(value as Typography)}
           />
           <Divider />
           {blocks.map((group, g) => (

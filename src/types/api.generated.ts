@@ -1262,7 +1262,7 @@ export interface paths {
                         tags?: string[];
                         organizationId?: string | null;
                         /** @enum {string} */
-                        typography?: "sans" | "serif" | "mono";
+                        typography?: "sans" | "serif" | "mono" | "geometric";
                         paperStyle?: {
                             [key: string]: unknown;
                         } | null;
@@ -1691,7 +1691,7 @@ export interface paths {
                         type?: string;
                         slug?: string;
                         /** @enum {string} */
-                        typography?: "sans" | "serif" | "mono";
+                        typography?: "sans" | "serif" | "mono" | "geometric";
                         paperStyle?: {
                             [key: string]: unknown;
                         } | null;
@@ -1947,7 +1947,7 @@ export interface paths {
                         name: string;
                         documentType?: string | null;
                         /** @enum {string} */
-                        typography: "sans" | "serif" | "mono";
+                        typography: "sans" | "serif" | "mono" | "geometric";
                         paperStyle?: {
                             [key: string]: unknown;
                         } | null;

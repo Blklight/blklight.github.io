@@ -8,21 +8,14 @@
   display: none;
 }
 
-/* Faces to try: Lexend (loaded by this lab) and Crimson Pro (the books' face). */
-.lab-lexend {
-  font-family: var(--font-lexend), ui-sans-serif, sans-serif;
+/* Display faces on trial for the serif typography's titles (the page title too). */
+.head-playfair :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-playfair), "Playfair Display", serif;
+  letter-spacing: -0.01em;
 }
-.lab-crimson {
-  font-family: var(--font-crimson), "Crimson Pro", ui-serif, Georgia, serif;
-}
-/* Crimson's x-height is small like Garamond's: same bigger size, tighter leading. */
-.doc-prose.lab-crimson {
-  font-size: 1.3125rem;
-  line-height: 1.6;
-  font-variant-numeric: oldstyle-nums proportional-nums;
-}
-@media (min-width: 48rem) {
-  .doc-prose.lab-crimson {
-    font-size: 1.375rem;
-  }
+/* DM Serif Display has one weight; a synthetic bold would smear it. */
+.head-dm :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-dm-serif), "DM Serif Display", serif;
+  font-weight: 400;
+  letter-spacing: 0;
 }

@@ -14,6 +14,7 @@ export const docHref = (doc: DocumentCard) =>
 const FONT: Record<string, string> = {
   sans: "font-sans",
   serif: "font-serif",
+  geometric: "font-geometric",
   mono: "font-mono",
 };
 

@@ -130,7 +130,7 @@ export type FollowStatus = "accepted" | "pending" | "rejected" | null;
 /**
  * Typography options
  */
-export type Typography = "sans" | "serif" | "mono";
+export type Typography = "sans" | "serif" | "mono" | "geometric";
 
 /**
  * Exercise types
