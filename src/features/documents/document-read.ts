@@ -62,7 +62,7 @@ function readExtensions() {
       },
     }),
     ImageExtension.configure({
-      HTMLAttributes: { class: "max-w-full h-auto my-6" },
+      HTMLAttributes: { class: "max-w-full h-auto" },
     }),
     Highlight.configure({ HTMLAttributes: { class: "doc-mark" } }),
     Typography,

@@ -59,7 +59,7 @@ export function useDocumentTiptap({
       CodeBlockWithLanguage,
       Placeholder.configure({ placeholder: () => placeholderRef.current }),
       ImageExtension.configure({
-        HTMLAttributes: { class: "max-w-full h-auto my-6" },
+        HTMLAttributes: { class: "max-w-full h-auto" },
       }),
       LinkExtension.configure({
         openOnClick: false,

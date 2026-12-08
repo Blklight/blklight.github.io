@@ -5,12 +5,6 @@ import { FONT_OPTIONS } from "@/components/document/constants";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import { cn } from "@/lib/utils";
 
-const VIEWS = [
-  { id: "now", label: "Atual" },
-  { id: "next", label: "Proposta" },
-  { id: "both", label: "Lado a lado" },
-] as const;
-
 const EMPTY = [
   { id: "line", label: "Linha inteira (hoje)" },
   { id: "half", label: "Meia linha" },
@@ -23,7 +17,6 @@ const LAB_FONTS = [
   { id: "lab-crimson", label: "Crimson Pro (teste)", className: "lab-crimson" },
 ];
 
-type View = (typeof VIEWS)[number]["id"];
 type Empty = (typeof EMPTY)[number]["id"];
 
 const option =
@@ -66,7 +59,6 @@ function Choice<T extends string>({
 
 function Paper({
   label,
-  next,
   font,
   empty,
   body,
@@ -74,7 +66,6 @@ function Paper({
   topics,
 }: {
   label: string;
-  next: boolean;
   font: string;
   empty: Empty;
   body: ReactNode;
@@ -112,7 +103,6 @@ function Paper({
           className={cn(
             "doc-prose",
             font,
-            next && "prose-next",
             empty === "half" && "empty-half",
             empty === "none" && "empty-none",
           )}
@@ -136,7 +126,6 @@ export function FormatLab({
   topics: ReactNode;
 }) {
   const [font, setFont] = useState("font-sans");
-  const [view, setView] = useState<View>("both");
   const [empty, setEmpty] = useState<Empty>("line");
   const paper = { font, empty, body, meta, topics };
 
@@ -148,10 +137,8 @@ export function FormatLab({
             Formatação de artigos
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            O mesmo caminho do leitor (TipTap → HTML → .doc-prose). A proposta
-            é só deste lab: títulos com espaço medido em linhas do corpo,
-            títulos empilhados juntos, listas, citação, código e imagem mais
-            próximos do texto, e o marca-texto sem empurrar as palavras.
+            O mesmo caminho do leitor (TipTap → HTML → .doc-prose), com o
+            espaçamento em uso nos artigos.
           </p>
         </div>
         <Choice
@@ -168,12 +155,6 @@ export function FormatLab({
           onChange={setFont}
         />
         <Choice
-          legend="Escala"
-          options={VIEWS}
-          value={view}
-          onChange={setView}
-        />
-        <Choice
           legend="Parágrafo vazio (Enter a mais)"
           options={EMPTY}
           value={empty}
@@ -181,14 +162,8 @@ export function FormatLab({
         />
       </header>
 
-      <div
-        className={cn(
-          "flex gap-10 overflow-x-auto pb-6",
-          view === "both" ? "2xl:justify-center" : "justify-center",
-        )}
-      >
-        {view !== "next" && <Paper label="Atual" next={false} {...paper} />}
-        {view !== "now" && <Paper label="Proposta" next {...paper} />}
+      <div className="flex justify-center pb-6">
+        <Paper label="Artigo" {...paper} />
       </div>
     </div>
   );

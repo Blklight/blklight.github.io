@@ -1386,21 +1386,35 @@
     line-height: 1.2;
     letter-spacing: -0.02em;
     text-wrap: balance;
-    margin: 1.2em 0 0.4em;
+    margin: 1.1em 0 0.25em;
   }
   /* Only at the very top: the reader wraps HTML runs around code blocks. */
   .doc-prose > :is(h1, h2, h3, h4, h5, h6):first-child,
   .doc-prose > div:first-child > :is(h1, h2, h3, h4, h5, h6):first-child {
     margin-top: 0;
   }
+  /*
+   * Margins land on body-size multiples; a heading's em is its own size,
+   * hence the different numbers. h2 gets ~28px above at the 19px body.
+   */
   .doc-prose h1 {
-    font-size: 2em;
+    font-size: 1.75em;
+    margin: 1.15em 0 0.3em;
   }
   .doc-prose h2 {
-    font-size: 1.5em;
+    font-size: 1.4em;
+    margin: 1.05em 0 0.3em;
   }
   .doc-prose h3 {
-    font-size: 1.25em;
+    font-size: 1.15em;
+    line-height: 1.25;
+  }
+  /* A heading right under another reads as one block (~11px at the 19px body). */
+  .doc-prose :is(h1, h2, h3, h4, h5, h6) + :is(h3, h4, h5, h6) {
+    margin-top: 0.5em;
+  }
+  .doc-prose :is(h1, h2) + h2 {
+    margin-top: 0.4em;
   }
   /* Below h3 the size stops shrinking; small caps and tracking set them apart. */
   .doc-prose h4 {
@@ -1415,8 +1429,8 @@
     letter-spacing: 0.06em;
   }
   .doc-prose :is(ul, ol) {
-    margin: 1em 0;
-    padding-left: 1.5em;
+    margin: 0.6em 0;
+    padding-left: 1.4em;
   }
   .doc-prose ul {
     list-style: disc;
@@ -1425,7 +1439,7 @@
     list-style: decimal;
   }
   .doc-prose li {
-    margin: 0.25em 0;
+    margin: 0.15em 0;
   }
   .doc-prose li::marker {
     color: var(--tw-prose-bullets, var(--muted-foreground));
@@ -1434,9 +1448,9 @@
     text-indent: 0;
   }
   .doc-prose blockquote {
-    margin: 1.5em 0;
-    padding-left: 1.25em;
-    border-left: 2px solid var(--tw-prose-quote-borders, currentColor);
+    margin: 1.1em 0;
+    padding-left: 1em;
+    border-left: 3px solid var(--tw-prose-quote-borders, currentColor);
     font-style: italic;
     color: var(--tw-prose-quotes, var(--muted-foreground));
   }
@@ -1459,8 +1473,8 @@
     background: var(--tw-prose-pre-bg, var(--secondary));
   }
   .doc-prose pre {
-    margin: 1.5em 0;
-    padding: 1em;
+    margin: 1.1em 0;
+    padding: 0.9em 1em;
     overflow-x: auto;
     font-family: var(--font-mono);
     /* Fixed, not relative: a serif body at 22px made code too big. */
@@ -1471,7 +1485,7 @@
   .doc-prose hr {
     width: 6rem;
     height: 1px;
-    margin: 2em auto;
+    margin: 1.5em auto;
     border: 0;
     background: var(--tw-prose-hr, currentColor);
     opacity: 0.4;
@@ -1479,7 +1493,7 @@
   .doc-prose img {
     max-width: 100%;
     height: auto;
-    margin: 1.5em 0;
+    margin: 1.1em 0;
   }
 }
 
