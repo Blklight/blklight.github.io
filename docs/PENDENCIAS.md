@@ -149,7 +149,7 @@ Falta:
 
 ### Retomar aqui (2026-12-08)
 
-**Próximo: contratos.** Combinado com o dono: depois deste merge, a próxima frente são os contratos (documento do tipo contrato e o vínculo com orçamentos/faturas). Rumo já decidido em `docs/FATURAS.md`, seção "Contratos (vínculo, não cópia)". Começar levantando o que já existe e o que falta, e trazer o plano para o dono antes de codar.
+**Contratos (2026-12-08, branches `feat/contracts` no front e na API).** Campos próprios, envio sozinho com link, assinatura por nome e CPF/CNPJ com hash, PDF para assinar no gov.br, painel `/contracts` e "gerar a partir do orçamento". Decisões, modelo e o que ficou de fora estão em `docs/CONTRATOS.md`. Falta: revisão do dono, PR e merge.
 
 **Tudo em `main`** até a leitura (front #46, API #17) e o bloco de código, formatação e fontes (front #47, API #18).
 
@@ -266,7 +266,7 @@ Referência de aparência para estudo: https://un.ms/research.
 - Feito: componente `code-block` do shadcn (`src/components/ui/code-block.tsx`), cores com Shiki no servidor (`DocumentCode`, saída em `"use cache"` porque o Shiki lê o relógio), seletor de linguagem no editor (`code-block-view.tsx`), 31 linguagens em `src/lib/highlighter.tsx`, títulos h4–h6 (menus "/" e "+", não na barra). Artigo de teste: `/feed_bruno/teste-elementos-e-codigo`.
 - Próximos possíveis: nome de arquivo no cabeçalho (atributo novo no nó), linhas destacadas e diff por linha, quebrar linha, "mostrar mais" em blocos longos, cores no próprio editor (`useHighlightedCode` já veio com o componente), abas com o mesmo código em várias linguagens.
 - O livro continua sem bloco de código.
-- Dossiê já usa o bloco (cores no navegador). `/f/[token]` (contrato da fatura) ainda usa o HTML antigo, sem o bloco novo.
+- Dossiê já usa o bloco (cores no navegador). O contrato da fatura (`/f/[token]/contrato`) e o contrato público (`/c/[token]`) já usam o bloco novo.
 
 ### Formatação e fontes (2026-12-08)
 
