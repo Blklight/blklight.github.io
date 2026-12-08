@@ -44,7 +44,7 @@ function download(code: string, name: string) {
 }
 
 const ACTION =
-  "text-current/55 hover:bg-current/10 hover:text-current aria-pressed:text-current";
+  "text-current/75 hover:bg-current/10 hover:text-current aria-pressed:text-current";
 
 /**
  * The reader's code block frame: a tinted shell holding the header (language,
@@ -65,8 +65,8 @@ export function CodeFrame({
 
   return (
     <CodeBlock className="my-[1.4em] gap-0 rounded-[10px] border-0 bg-current/[0.06] p-1 text-[0.8125rem] text-current shadow-[0_0_0_1px_color-mix(in_oklab,currentColor_10%,transparent),0_1px_2px_rgb(0_0_0/0.05)] md:text-sm dark:bg-current/[0.06]">
-      <CodeBlockHeader className="h-9 px-3 pt-0 text-current/60">
-        <CodeBlockTitle className="font-mono text-[0.68rem] font-normal uppercase tracking-widest text-current/60">
+      <CodeBlockHeader className="h-9 px-3 pt-0 text-current/75">
+        <CodeBlockTitle className="font-mono text-[0.68rem] font-normal uppercase tracking-widest text-current/75">
           {language ?? t("plain")}
         </CodeBlockTitle>
         <CodeBlockActions className="my-0 ms-auto -me-1 gap-0.5">
