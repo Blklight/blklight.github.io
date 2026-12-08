@@ -1,3 +1,5 @@
+import type { DocumentPart } from "@/features/documents/document-read";
+
 export interface Heading {
   id: string;
   text: string;
@@ -79,3 +81,6 @@ export interface DossierCoverData {
   statusLabel: string;
   subtitle?: string;
 }
+
+/** A dossier document's body: the reader's parts, or plain HTML (lab mocks). */
+export type DossierBody = string | DocumentPart[];

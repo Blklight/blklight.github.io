@@ -9,19 +9,26 @@ import {
   useRef,
   useState,
 } from "react";
+import { ClientDocumentParts } from "@/components/reader/client-code";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { DossierSheetData } from "@/features/dossier/types";
+import type { DossierBody, DossierSheetData } from "@/features/dossier/types";
 import { cn } from "@/lib/utils";
 import { DOC_TITLE } from "./article-card";
 
-function Body({ promise }: { promise: Promise<string> }) {
-  const html = use(promise);
+function Body({ promise }: { promise: Promise<DossierBody> }) {
+  const body = use(promise);
+  if (typeof body !== "string")
+    return (
+      <div lang="pt-BR" className="doc-prose font-serif">
+        <ClientDocumentParts parts={body} />
+      </div>
+    );
   return (
     <div
       lang="pt-BR"
       className="doc-prose font-serif"
       // biome-ignore lint/security/noDangerouslySetInnerHtml: lab mock HTML, authored in mock.ts
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={{ __html: body }}
     />
   );
 }
@@ -66,7 +73,7 @@ export function DossierFocus({
   actions,
 }: {
   sheet: DossierSheetData;
-  bodyPromise: Promise<string>;
+  bodyPromise: Promise<DossierBody>;
   renderDocument: (parts: { title: ReactNode; body: ReactNode }) => ReactNode;
   sidebar: ReactNode;
   onClose: () => void;

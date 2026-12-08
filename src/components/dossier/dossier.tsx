@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import type {
+  DossierBody,
   DossierCoverData,
   DossierSection,
   DossierSheetData,
@@ -79,7 +80,7 @@ export interface DossierProps<T> {
    */
   spineWidth?: number;
   /** Must return the same promise for the same sheet (cached loader). */
-  getBody: (sheet: DossierSheetData<T>) => Promise<string>;
+  getBody: (sheet: DossierSheetData<T>) => Promise<DossierBody>;
   onFocusChange?: (sheet: DossierSheetData<T> | undefined) => void;
 }
 
