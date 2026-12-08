@@ -147,9 +147,11 @@ Falta:
 
 ## Leitura e Dossiê
 
-### Retomar aqui (2026-12-07)
+### Retomar aqui (2026-12-08)
 
-**Tudo em `main`** até os bugs de leitor (front #45, API #16). Em revisão: `feat/reading-context` nos dois repos (faixa de contexto e sumário no leitor de documentos, feed lendo `?category=`/`?tag=`, lab das ações do leitor).
+**Próximo: contratos.** Combinado com o dono: depois deste merge, a próxima frente são os contratos (documento do tipo contrato e o vínculo com orçamentos/faturas). Rumo já decidido em `docs/FATURAS.md`, seção "Contratos (vínculo, não cópia)". Começar levantando o que já existe e o que falta, e trazer o plano para o dono antes de codar.
+
+**Tudo em `main`** até a leitura (front #46, API #17) e o bloco de código, formatação e fontes (front #47, API #18).
 
 **Dossiê, estética (com o dono).** A anatomia está em `/lab/dossier/anatomy`. Já registrado em `docs/DOSSIE-PLANO.md`: orelhas, abas, capa, lombada impressa, vinco da pasta e timing do vinco (250 ms ao abrir, 150 ms ao fechar).
 
