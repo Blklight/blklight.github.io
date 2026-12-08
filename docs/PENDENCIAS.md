@@ -259,6 +259,18 @@ Referência de aparência para estudo: https://un.ms/research.
 - Botão "Visualizar payload JSON" visível ao autor; esconder em produção exige uma flag `NEXT_PUBLIC_*`.
 - Assinatura de organização (bloco próprio, a planejar).
 
+### Bloco de código (2026-12-08, branch `feat/code-block`)
+
+- Feito: componente `code-block` do shadcn (`src/components/ui/code-block.tsx`), cores com Shiki no servidor (`DocumentCode`, saída em `"use cache"` porque o Shiki lê o relógio), seletor de linguagem no editor (`code-block-view.tsx`), 31 linguagens em `src/lib/highlighter.tsx`, títulos h4–h6 (menus "/" e "+", não na barra). Artigo de teste: `/feed_bruno/teste-elementos-e-codigo`.
+- Próximos possíveis: nome de arquivo no cabeçalho (atributo novo no nó), linhas destacadas e diff por linha, quebrar linha, "mostrar mais" em blocos longos, cores no próprio editor (`useHighlightedCode` já veio com o componente), abas com o mesmo código em várias linguagens.
+- O livro continua sem bloco de código.
+
+### Sandbox executável (ideia futura)
+
+- Referência: https://www.kibo-ui.com/components/sandbox (Sandpack, do CodeSandbox): editor, prévia ao vivo, console e arquivos.
+- Uso pensado: bloco "Exemplo executável" só em tutoriais e projetos, um nó novo no editor, carregado quando o leitor clica em executar.
+- Antes de testar: peso no navegador, dependência do serviço do CodeSandbox (ou hospedar o bundler), licença, e como guardar os arquivos no JSON do documento.
+
 ## Crachás, onboarding e fichas de apps
 
 ### Crachás

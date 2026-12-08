@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import {
   CodeBlock,
@@ -9,6 +10,13 @@ import {
   CodeBlockTitle,
 } from "@/components/ui/code-block";
 import { highlightCode } from "@/lib/highlighter";
+
+/** Shiki reads the clock while tokenizing; the output is pure, so it is cached. */
+async function highlighted(code: string, language: string) {
+  "use cache";
+  cacheLife("max");
+  return highlightCode(code, language);
+}
 
 /**
  * A code block from the document, highlighted on the server (Shiki), so only
@@ -22,7 +30,7 @@ export async function DocumentCode({
   language: string | null;
 }) {
   const t = await getTranslations("code");
-  const lines = (language && (await highlightCode(code, language))) || null;
+  const lines = (language && (await highlighted(code, language))) || null;
   const plain = code.replace(/\n$/, "").split("\n");
 
   return (

@@ -69,7 +69,7 @@ function Paper({
   next,
   font,
   empty,
-  html,
+  body,
   meta,
   topics,
 }: {
@@ -77,7 +77,7 @@ function Paper({
   next: boolean;
   font: string;
   empty: Empty;
-  html: string;
+  body: ReactNode;
   meta: ReactNode;
   topics: ReactNode;
 }) {
@@ -116,9 +116,9 @@ function Paper({
             empty === "half" && "empty-half",
             empty === "none" && "empty-none",
           )}
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: fixed lab specimen rendered by the reader's own generateHTML pipeline.
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+        >
+          {body}
+        </div>
         {topics}
       </PaperSurface>
     </section>
@@ -127,18 +127,18 @@ function Paper({
 
 /** Lab: the article's formatting today vs a proposed spacing scale. */
 export function FormatLab({
-  html,
+  body,
   meta,
   topics,
 }: {
-  html: string;
+  body: ReactNode;
   meta: ReactNode;
   topics: ReactNode;
 }) {
   const [font, setFont] = useState("font-sans");
   const [view, setView] = useState<View>("both");
   const [empty, setEmpty] = useState<Empty>("line");
-  const paper = { font, empty, html, meta, topics };
+  const paper = { font, empty, body, meta, topics };
 
   return (
     <div className="reader-desk min-h-screen px-4 py-10 md:px-8">
