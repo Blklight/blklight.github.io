@@ -82,7 +82,9 @@ export const attachSignedPdf = (documentId: string, file: File) => {
   const form = new FormData();
   form.append("file", file);
   return call(
-    apiClient.post<ApiResponse<Contract>>(one(documentId, "/external"), form),
+    apiClient.post<ApiResponse<Contract>>(one(documentId, "/external"), form, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
   );
 };
 

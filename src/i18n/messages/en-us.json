@@ -119,7 +119,8 @@
     "noApps": "No active apps.",
     "fromFeed": "From the feed",
     "openFeed": "Open the feed",
-    "manageApps": "Manage apps"
+    "manageApps": "Manage apps",
+    "contracts": "Your contracts"
   },
   "common": {
     "untitled": "Untitled",
@@ -1038,7 +1039,8 @@
     "invoiceBrandTitle": "Brand · Invoices · Blklight",
     "publicInvoiceTitle": "Document · Blklight",
     "bookNotFound": "Book not found",
-    "bookDescription": "A book by {author} on Blklight."
+    "bookDescription": "A book by {author} on Blklight.",
+    "contractsTitle": "Contracts · Blklight"
   },
   "invoices": {
     "doc": {
@@ -1867,7 +1869,9 @@
     "anatomy": "Anatomy",
     "covers": "Covers",
     "cards": "Cards",
-    "about": "About"
+    "about": "About",
+    "contracts": "Contracts",
+    "c": "Contract"
   },
   "reader": {
     "readingTime": "{minutes} min read",
@@ -1983,6 +1987,54 @@
       "pdf": "Download PDF",
       "pdfHelp": "Prefer a certificate signature? Download the PDF, sign it with the <link>gov.br signer</link>, then send the signed file to whoever sent you the contract.",
       "signBy": "Sign by {date}."
+    },
+    "panel": {
+      "eyebrow": "Documents",
+      "title": "Contracts",
+      "new": "New contract",
+      "loading": "Loading…",
+      "loadError": "Could not load the contracts.",
+      "empty": "No contracts yet. Write a contract document, fill in the parties in the editor's Contract tab and send the link for the client to sign.",
+      "noClient": "No client",
+      "version": "version {version}",
+      "editedAfterSending": "The document changed after sending. The client still sees the sent version; resend to update it.",
+      "editedAfterSigning": "The document changed after signing. The signature covers the signed version.",
+      "state": {
+        "draft": "Draft",
+        "sent": "Sent",
+        "viewed": "Viewed",
+        "signed": "Signed",
+        "declined": "Declined",
+        "expired": "Expired"
+      },
+      "send": "Send",
+      "resend": "Resend",
+      "sentOk": "Version {version} sent.",
+      "resendWarning": "Resending creates a new version; the current signature stays valid only for the previous one.",
+      "resendConfirm": "Create new version",
+      "cancel": "Cancel",
+      "copyLink": "Copy link",
+      "copied": "Link copied.",
+      "openLink": "Open link",
+      "revoke": "Revoke link",
+      "revoked": "Link revoked. The old address stops working.",
+      "regenerate": "New link",
+      "regenerated": "New link created.",
+      "attachPdf": "Attach signed PDF",
+      "attached": "Signed PDF attached.",
+      "history": "Signatures and history",
+      "signatureLine": "Signed by {name} on version {version} at {date} (IP {ip}).",
+      "externalLine": "PDF signed outside, version {version}, at {date}:",
+      "noDigitalSignature": "(no digital signature detected)",
+      "events": {
+        "sent": "Sent",
+        "viewed": "Viewed by the client",
+        "signed": "Signed",
+        "declined": "Declined",
+        "external_signed": "Signed PDF attached",
+        "link_revoked": "Link revoked",
+        "link_regenerated": "New link"
+      }
     }
   }
 }

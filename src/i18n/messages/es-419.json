@@ -119,7 +119,8 @@
     "noApps": "Ninguna app activa.",
     "fromFeed": "Del feed",
     "openFeed": "Abrir el feed",
-    "manageApps": "Gestionar apps"
+    "manageApps": "Gestionar apps",
+    "contracts": "Tus contratos"
   },
   "common": {
     "untitled": "Sin título",
@@ -1038,7 +1039,8 @@
     "invoiceBrandTitle": "Marca · Facturas · Blklight",
     "publicInvoiceTitle": "Documento · Blklight",
     "bookNotFound": "Libro no encontrado",
-    "bookDescription": "Libro de {author} en Blklight."
+    "bookDescription": "Libro de {author} en Blklight.",
+    "contractsTitle": "Contratos · Blklight"
   },
   "invoices": {
     "doc": {
@@ -1867,7 +1869,9 @@
     "anatomy": "Anatomía",
     "covers": "Portadas",
     "cards": "Tarjetas",
-    "about": "Acerca de"
+    "about": "Acerca de",
+    "contracts": "Contratos",
+    "c": "Contrato"
   },
   "reader": {
     "readingTime": "{minutes} min de lectura",
@@ -1983,6 +1987,54 @@
       "pdf": "Descargar PDF",
       "pdfHelp": "¿Prefieres firmar con certificado? Descarga el PDF, fírmalo en el <link>firmador de gov.br</link> y envía el archivo firmado a quien te mandó el contrato.",
       "signBy": "Firma hasta el {date}."
+    },
+    "panel": {
+      "eyebrow": "Documentos",
+      "title": "Contratos",
+      "new": "Nuevo contrato",
+      "loading": "Cargando…",
+      "loadError": "No se pudieron cargar los contratos.",
+      "empty": "Aún no hay contratos. Escribe un documento de tipo contrato, completa las partes en la pestaña Contrato del editor y envía el enlace para que el cliente firme.",
+      "noClient": "Sin contratante",
+      "version": "versión {version}",
+      "editedAfterSending": "El documento cambió después del envío. El cliente aún ve la versión enviada; reenvía para actualizarla.",
+      "editedAfterSigning": "El documento cambió después de la firma. La firma vale para la versión firmada.",
+      "state": {
+        "draft": "Borrador",
+        "sent": "Enviado",
+        "viewed": "Visto",
+        "signed": "Firmado",
+        "declined": "Rechazado",
+        "expired": "Plazo vencido"
+      },
+      "send": "Enviar",
+      "resend": "Reenviar",
+      "sentOk": "Versión {version} enviada.",
+      "resendWarning": "Reenviar crea una nueva versión; la firma actual sigue valiendo solo para la versión anterior.",
+      "resendConfirm": "Crear nueva versión",
+      "cancel": "Cancelar",
+      "copyLink": "Copiar enlace",
+      "copied": "Enlace copiado.",
+      "openLink": "Abrir enlace",
+      "revoke": "Revocar enlace",
+      "revoked": "Enlace revocado. La dirección anterior deja de funcionar.",
+      "regenerate": "Nuevo enlace",
+      "regenerated": "Nuevo enlace creado.",
+      "attachPdf": "Adjuntar PDF firmado",
+      "attached": "PDF firmado adjuntado.",
+      "history": "Firmas e historial",
+      "signatureLine": "Firmado por {name} en la versión {version} el {date} (IP {ip}).",
+      "externalLine": "PDF firmado fuera, versión {version}, el {date}:",
+      "noDigitalSignature": "(sin firma digital detectada)",
+      "events": {
+        "sent": "Enviado",
+        "viewed": "Visto por el cliente",
+        "signed": "Firmado",
+        "declined": "Rechazado",
+        "external_signed": "PDF firmado adjuntado",
+        "link_revoked": "Enlace revocado",
+        "link_regenerated": "Nuevo enlace"
+      }
     }
   }
 }

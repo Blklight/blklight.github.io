@@ -9,6 +9,8 @@ export const ROUTE_KEYS = [
   "account",
   "apps",
   "invoices",
+  "contracts",
+  "c",
   "clients",
   "brand",
   "books",
@@ -53,6 +55,7 @@ const ID_PARENTS = new Set([
   "users",
   "apps",
   "f",
+  "c",
 ]);
 
 /** The current path as readable steps: fixed segments by i18n key, `@user`, slugs as words, ids left out. */

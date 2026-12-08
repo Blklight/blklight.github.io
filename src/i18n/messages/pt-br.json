@@ -119,7 +119,8 @@
     "noApps": "Nenhum app ativo.",
     "fromFeed": "Do feed",
     "openFeed": "Abrir o feed",
-    "manageApps": "Gerenciar apps"
+    "manageApps": "Gerenciar apps",
+    "contracts": "Seus contratos"
   },
   "common": {
     "untitled": "Sem título",
@@ -1038,7 +1039,8 @@
     "invoiceBrandTitle": "Marca · Faturas · Blklight",
     "publicInvoiceTitle": "Documento · Blklight",
     "bookNotFound": "Livro não encontrado",
-    "bookDescription": "Livro de {author} no Blklight."
+    "bookDescription": "Livro de {author} no Blklight.",
+    "contractsTitle": "Contratos · Blklight"
   },
   "invoices": {
     "doc": {
@@ -1867,7 +1869,9 @@
     "anatomy": "Anatomia",
     "covers": "Capas",
     "cards": "Cards",
-    "about": "Sobre"
+    "about": "Sobre",
+    "contracts": "Contratos",
+    "c": "Contrato"
   },
   "reader": {
     "readingTime": "{minutes} min de leitura",
@@ -1983,6 +1987,54 @@
       "pdf": "Baixar PDF",
       "pdfHelp": "Prefere assinar com certificado? Baixe o PDF e assine no <link>assinador do gov.br</link>, depois envie o arquivo assinado para quem mandou o contrato.",
       "signBy": "Assine até {date}."
+    },
+    "panel": {
+      "eyebrow": "Documentos",
+      "title": "Contratos",
+      "new": "Novo contrato",
+      "loading": "Carregando…",
+      "loadError": "Não foi possível carregar os contratos.",
+      "empty": "Nenhum contrato ainda. Escreva um documento do tipo contrato, preencha as partes na aba Contrato do editor e envie o link para o cliente assinar.",
+      "noClient": "Sem contratante",
+      "version": "versão {version}",
+      "editedAfterSending": "O documento mudou depois do envio. O cliente ainda vê a versão enviada; reenvie para atualizar.",
+      "editedAfterSigning": "O documento mudou depois da assinatura. A assinatura vale para a versão assinada.",
+      "state": {
+        "draft": "Rascunho",
+        "sent": "Enviado",
+        "viewed": "Visto",
+        "signed": "Assinado",
+        "declined": "Recusado",
+        "expired": "Prazo vencido"
+      },
+      "send": "Enviar",
+      "resend": "Reenviar",
+      "sentOk": "Versão {version} enviada.",
+      "resendWarning": "Reenviar cria uma nova versão; a assinatura atual continua valendo só para a versão anterior.",
+      "resendConfirm": "Criar nova versão",
+      "cancel": "Cancelar",
+      "copyLink": "Copiar link",
+      "copied": "Link copiado.",
+      "openLink": "Abrir link",
+      "revoke": "Revogar link",
+      "revoked": "Link revogado. O endereço antigo deixa de funcionar.",
+      "regenerate": "Gerar novo link",
+      "regenerated": "Novo link gerado.",
+      "attachPdf": "Anexar PDF assinado",
+      "attached": "PDF assinado anexado.",
+      "history": "Assinaturas e histórico",
+      "signatureLine": "Assinado por {name} na versão {version} em {date} (IP {ip}).",
+      "externalLine": "PDF assinado fora, versão {version}, em {date}:",
+      "noDigitalSignature": "(sem assinatura digital detectada)",
+      "events": {
+        "sent": "Enviado",
+        "viewed": "Visto pelo cliente",
+        "signed": "Assinado",
+        "declined": "Recusado",
+        "external_signed": "PDF assinado anexado",
+        "link_revoked": "Link revogado",
+        "link_regenerated": "Novo link"
+      }
     }
   }
 }
