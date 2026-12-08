@@ -116,3 +116,7 @@ export const declineContract = (
   call(
     apiClient.post<ApiResponse<PublicContract>>(pub(token, "/decline"), input),
   );
+
+/** Fire and forget: the API ignores the author's own visits (bearer sent when logged in). */
+export const markContractSeen = (token: string) =>
+  apiClient.post(pub(token, "/seen")).catch(() => undefined);

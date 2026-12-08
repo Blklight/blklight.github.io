@@ -1348,7 +1348,11 @@
       "confirmReject": "Confirmar rechazo",
       "cancel": "Cancelar",
       "notFoundTitle": "Este enlace no está disponible",
-      "notFoundHint": "Pide un enlace nuevo a quien te envió el documento."
+      "notFoundHint": "Pide un enlace nuevo a quien te envió el documento.",
+      "readContract": "Leer el contrato",
+      "backToDocument": "Volver al documento",
+      "contractSignedBy": "Firmado por {name} el {date}.",
+      "contractSignedExternally": "Firmado fuera de la plataforma el {date}."
     },
     "currency": {
       "other": "Otra…",
@@ -1950,6 +1954,35 @@
       "FILE_TOO_LARGE": "El PDF debe tener como máximo 10 MB.",
       "VALIDATION_ERROR": "Revisa los campos: algún valor no es válido.",
       "generic": "No se pudo completar. Inténtalo de nuevo."
+    },
+    "public": {
+      "metaTitle": "Contrato",
+      "parties": "Partes",
+      "terms": "Valor y plazos",
+      "amount": "Valor",
+      "startsAt": "Inicio",
+      "endsAt": "Fin",
+      "paymentTerms": "Forma de pago",
+      "verify": "Versión {version}, enviada el {date}. Código de esta copia:",
+      "signature": "Firma",
+      "signedBy": "Firmado por {name} ({taxId}) el {date}.",
+      "signedExternally": "Firmado fuera de la plataforma el {date}.",
+      "declined": "El contrato fue rechazado.",
+      "expired": "El plazo para firmar este contrato ya pasó.",
+      "name": "Nombre completo",
+      "taxId": "CPF o CNPJ",
+      "taxIdHelp": "Queda registrado con la fecha, la IP y el código de esta copia.",
+      "taxIdInvalid": "CPF o CNPJ inválido.",
+      "accept": "Leí y acepto este contrato (versión {version}).",
+      "sign": "Firmar",
+      "signing": "Firmando…",
+      "declineOpen": "Rechazar",
+      "reason": "Motivo (opcional)",
+      "decline": "Rechazar contrato",
+      "back": "Volver",
+      "pdf": "Descargar PDF",
+      "pdfHelp": "¿Prefieres firmar con certificado? Descarga el PDF, fírmalo en el <link>firmador de gov.br</link> y envía el archivo firmado a quien te mandó el contrato.",
+      "signBy": "Firma hasta el {date}."
     }
   }
 }

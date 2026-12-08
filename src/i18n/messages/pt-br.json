@@ -1348,7 +1348,11 @@
       "confirmReject": "Confirmar recusa",
       "cancel": "Cancelar",
       "notFoundTitle": "Este link não está disponível",
-      "notFoundHint": "Peça um link novo a quem enviou o documento."
+      "notFoundHint": "Peça um link novo a quem enviou o documento.",
+      "readContract": "Ler o contrato",
+      "backToDocument": "Voltar ao documento",
+      "contractSignedBy": "Assinado por {name} em {date}.",
+      "contractSignedExternally": "Assinado fora da plataforma em {date}."
     },
     "currency": {
       "other": "Outra…",
@@ -1950,6 +1954,35 @@
       "FILE_TOO_LARGE": "O PDF deve ter no máximo 10 MB.",
       "VALIDATION_ERROR": "Confira os campos: algum valor é inválido.",
       "generic": "Não foi possível concluir. Tente de novo."
+    },
+    "public": {
+      "metaTitle": "Contrato",
+      "parties": "Partes",
+      "terms": "Valor e prazos",
+      "amount": "Valor",
+      "startsAt": "Início",
+      "endsAt": "Fim",
+      "paymentTerms": "Forma de pagamento",
+      "verify": "Versão {version}, enviada em {date}. Código desta cópia:",
+      "signature": "Assinatura",
+      "signedBy": "Assinado por {name} ({taxId}) em {date}.",
+      "signedExternally": "Assinado fora da plataforma em {date}.",
+      "declined": "O contrato foi recusado.",
+      "expired": "O prazo para assinar este contrato já passou.",
+      "name": "Nome completo",
+      "taxId": "CPF ou CNPJ",
+      "taxIdHelp": "Fica registrado junto com a data, o IP e o código desta cópia.",
+      "taxIdInvalid": "CPF ou CNPJ inválido.",
+      "accept": "Li e concordo com este contrato (versão {version}).",
+      "sign": "Assinar",
+      "signing": "Assinando…",
+      "declineOpen": "Recusar",
+      "reason": "Motivo (opcional)",
+      "decline": "Recusar contrato",
+      "back": "Voltar",
+      "pdf": "Baixar PDF",
+      "pdfHelp": "Prefere assinar com certificado? Baixe o PDF e assine no <link>assinador do gov.br</link>, depois envie o arquivo assinado para quem mandou o contrato.",
+      "signBy": "Assine até {date}."
     }
   }
 }

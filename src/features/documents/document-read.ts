@@ -301,7 +301,7 @@ export function derivePaperDesign(style: {
  * signature, cover) from a DocumentFull's style.
  */
 /** Header and footer of a saved document, sharing one look (see linkLetterhead). */
-function linkedLetterhead(style: DocumentFull["style"]) {
+export function linkedLetterhead(style: DocumentFull["style"]) {
   return linkLetterhead(
     toHeader(style.documentHeader),
     toFooter(style.documentFooter),
