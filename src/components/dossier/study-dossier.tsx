@@ -24,7 +24,11 @@ import type {
   TrailDossier,
   TrailSheet,
 } from "@/features/dossier/trail-adapter";
-import type { DossierSheetData, Stamp } from "@/features/dossier/types";
+import type {
+  DossierBody,
+  DossierSheetData,
+  Stamp,
+} from "@/features/dossier/types";
 import { useNotesStore } from "@/features/notes/store";
 import type { Annotation } from "@/features/notes/types";
 
@@ -77,7 +81,7 @@ export function StudyDossier({
   coverAttachment?: ReactNode;
   stampOf?: (sheet: Sheet) => Stamp | undefined;
   /** Must return the same promise for the same sheet (cached loader). */
-  getBody: (sheet: Sheet) => Promise<string>;
+  getBody: (sheet: Sheet) => Promise<DossierBody>;
   prefetchBody: (sheet: Sheet) => void;
   onRead: (sheet: Sheet) => void;
   /** Shown at the back of the folder instead of the notes (e.g. "sign in to take notes"); turns the highlighter off. */

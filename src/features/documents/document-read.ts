@@ -24,6 +24,11 @@ import type {
   DocumentFull,
   Typography as TypographyId,
 } from "@/types/api.types";
+import {
+  CodeBlockNode,
+  type CodeBlockOptions,
+  codeBlockOptions,
+} from "./code-block-node";
 
 /**
  * Server-safe (no "use client") helpers for the public read view.
@@ -52,7 +57,8 @@ import type {
 function readExtensions() {
   return [
     StarterKit.configure({
-      heading: { levels: [1, 2, 3] },
+      heading: { levels: [1, 2, 3, 4, 5, 6] },
+      codeBlock: false,
       link: {
         openOnClick: false,
         HTMLAttributes: {
@@ -62,8 +68,9 @@ function readExtensions() {
       },
     }),
     ImageExtension.configure({
-      HTMLAttributes: { class: "max-w-full h-auto my-6" },
+      HTMLAttributes: { class: "max-w-full h-auto" },
     }),
+    CodeBlockNode,
     Highlight.configure({ HTMLAttributes: { class: "doc-mark" } }),
     Typography,
     TextAlign.configure({ types: ["heading", "paragraph"] }),
@@ -85,6 +92,61 @@ export function renderDocumentContent(content: unknown): string {
     // Malformed content should degrade to empty, not crash the page.
     return "";
   }
+}
+
+export type DocumentPart =
+  | { kind: "html"; html: string }
+  | {
+      kind: "code";
+      code: string;
+      language: string | null;
+      options: CodeBlockOptions;
+    };
+
+/**
+ * The document split for the reader: runs of HTML, and each top-level code
+ * block on its own so it can be highlighted on the server. Heading ids carry
+ * on across the HTML runs, as in renderDocumentContent.
+ */
+export function documentParts(content: unknown): DocumentPart[] {
+  if (!content || typeof content !== "object") return [];
+  const ids = documentHeadings(content).map((h) => h.id);
+  let next = 0;
+  const parts: DocumentPart[] = [];
+  let run: JSONContent[] = [];
+  const flush = () => {
+    if (run.length === 0) return;
+    try {
+      const html = generateHTML(
+        { type: "doc", content: run },
+        readExtensions(),
+      );
+      parts.push({
+        kind: "html",
+        html: html.replace(/<h([1-3])(?=[\s>])/g, (tag) =>
+          next < ids.length ? `${tag} id="${ids[next++]}"` : tag,
+        ),
+      });
+    } catch {
+      // A malformed run is dropped, not the whole document.
+    }
+    run = [];
+  };
+  for (const node of (content as JSONContent).content ?? []) {
+    if (node.type === "codeBlock") {
+      flush();
+      parts.push({
+        kind: "code",
+        code: nodeText(node),
+        language: (node.attrs?.language as string | null | undefined) ?? null,
+        options: codeBlockOptions(node.attrs),
+      });
+    } else {
+      run.push(node);
+    }
+  }
+  flush();
+  return parts;
 }
 
 export interface ReadCoverSettings {
@@ -198,7 +260,9 @@ export function derivePaperDesign(style: {
     : null;
 
   const typography: TypographyId =
-    style.typography === "serif" || style.typography === "mono"
+    style.typography === "serif" ||
+    style.typography === "mono" ||
+    style.typography === "geometric"
       ? style.typography
       : "sans";
   const fontClass =

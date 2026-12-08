@@ -6,7 +6,14 @@ const ids = (query: string) =>
 
 describe("slash command filter", () => {
   it("matches labels ignoring case and accents", () => {
-    expect(ids("TITULO")).toEqual(["heading1", "heading2", "heading3"]);
+    expect(ids("TITULO")).toEqual([
+      "heading1",
+      "heading2",
+      "heading3",
+      "heading4",
+      "heading5",
+      "heading6",
+    ]);
   });
 
   it("matches a whole group by its name", () => {
@@ -14,6 +21,13 @@ describe("slash command filter", () => {
   });
 
   it("matches the English names too", () => {
-    expect(ids("heading")).toEqual(["heading1", "heading2", "heading3"]);
+    expect(ids("heading")).toEqual([
+      "heading1",
+      "heading2",
+      "heading3",
+      "heading4",
+      "heading5",
+      "heading6",
+    ]);
   });
 });

@@ -1,6 +1,11 @@
 import { GeistPixelCircle, GeistPixelSquare } from "geist/font/pixel";
 import type { Metadata } from "next";
-import { EB_Garamond, Inter, JetBrains_Mono } from "next/font/google";
+import {
+  DM_Serif_Display,
+  Inter,
+  JetBrains_Mono,
+  Lexend,
+} from "next/font/google";
 import { getTranslations } from "next-intl/server";
 import { Html } from "@/components/html";
 import { I18nProvider } from "@/components/i18n-provider";
@@ -10,6 +15,7 @@ import { SessionBootstrap } from "@/components/session-bootstrap";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { crimsonPro } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
@@ -18,9 +24,17 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-const ebGaramond = EB_Garamond({
+/** The "geometric" typography: wide, open letters for easy reading. */
+const lexend = Lexend({
   subsets: ["latin"],
-  variable: "--font-garamond",
+  variable: "--font-lexend",
+});
+
+/** Titles of the serif typography: Crimson Pro is a text face. One weight. */
+const dmSerif = DM_Serif_Display({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-dm-serif",
 });
 
 const jetBrainsMono = JetBrains_Mono({
@@ -43,7 +57,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         inter.variable,
         "font-mono",
         jetBrainsMono.variable,
-        ebGaramond.variable,
+        crimsonPro.variable,
+        lexend.variable,
+        dmSerif.variable,
         GeistPixelSquare.variable,
         GeistPixelCircle.variable,
       )}

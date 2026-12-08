@@ -28,6 +28,7 @@ import { useDocumentTiptap } from "@/components/escrever/use-document-tiptap";
 import { Textarea } from "@/components/ui/textarea";
 import type { SaveState } from "@/features/dossier/editor/trail-fields";
 import { cn } from "@/lib/utils";
+import type { BookFace } from "@/types/api.types";
 import {
   type BookFull,
   type BookSection,
@@ -296,8 +297,10 @@ function OwnText({
         typography={face}
         typographyOptions={BOOK_FACES}
         onTypographyChange={(next) => {
-          setFace(next);
-          chrome.save?.({ face: next });
+          // BOOK_FACES only offers serif, sans and mono.
+          const face = next as BookFace;
+          setFace(face);
+          chrome.save?.({ face });
         }}
         blocks={BAR_BLOCKS}
         actions={chrome.back}

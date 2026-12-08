@@ -1,20 +1,16 @@
 import type { JSONContent } from "@tiptap/core";
-import { Lexend } from "next/font/google";
 import { Navbar } from "@/components/navbar";
 import {
   ReadingMeta,
   ReadingTopics,
 } from "@/components/reader/reading-context";
-import { crimsonPro } from "@/features/books/reader/fonts";
-import { renderDocumentContent } from "@/features/documents/document-read";
-import { cn } from "@/lib/utils";
+import { DocumentParts } from "@/components/reader/document-body";
+import { documentParts } from "@/features/documents/document-read";
 import type { DocumentFull } from "@/types/api.types";
 import { FormatLab } from "./format-lab";
-import "./proposal.css";
 
 // Lab only: every block the editor makes, through the reader's real pipeline.
 
-const lexend = Lexend({ subsets: ["latin"], variable: "--font-lexend" });
 
 const text = (value: string, marks?: JSONContent["marks"]): JSONContent => ({
   type: "text",
@@ -25,7 +21,7 @@ const p = (...content: JSONContent[]): JSONContent => ({
   type: "paragraph",
   content,
 });
-const h = (level: 1 | 2 | 3, value: string): JSONContent => ({
+const h = (level: 1 | 2 | 3 | 4 | 5 | 6, value: string): JSONContent => ({
   type: "heading",
   attrs: { level },
   content: [text(value)],
@@ -73,6 +69,12 @@ const SPECIMEN: JSONContent = {
     h(3, "O subtítulo logo abaixo"),
     p(text(BODY)),
     h(3, "Um subtítulo sozinho"),
+    p(text(BODY)),
+    h(4, "Título 4"),
+    p(text(BODY)),
+    h(5, "Título 5"),
+    p(text(BODY)),
+    h(6, "Título 6"),
     p(text(BODY)),
     { type: "paragraph" },
     h(2, "Com um Enter a mais antes deste título"),
@@ -142,6 +144,11 @@ const SPECIMEN: JSONContent = {
       attrs: { textAlign: "right" },
       content: [text("E um alinhado à direita.")],
     },
+    {
+      type: "paragraph",
+      attrs: { textAlign: "justify" },
+      content: [text(BODY)],
+    },
     { type: "horizontalRule" },
     p(text("Depois do divisor, o último parágrafo. Fim da amostra.")),
   ],
@@ -162,10 +169,10 @@ const FAKE = {
 
 export default function ArticleFormatLab() {
   return (
-    <div className={cn(crimsonPro.variable, lexend.variable)}>
+    <div>
       <Navbar />
       <FormatLab
-        html={renderDocumentContent(SPECIMEN)}
+        body={<DocumentParts parts={documentParts(SPECIMEN)} />}
         meta={<ReadingMeta document={FAKE} paper={null} />}
         topics={<ReadingTopics document={FAKE} paper={null} />}
       />

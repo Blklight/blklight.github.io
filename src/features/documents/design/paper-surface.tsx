@@ -78,7 +78,8 @@ export function PaperSurface({
     borderColor: paperColors?.text || undefined,
   };
 
-  let paperTone: PaperTone | null = null;
+  if (paperColors?.bg) style["--paper-bg"] = paperColors.bg;
+  const paperTone: PaperTone | null = getPaperTone(paperColors);
   const toneGrains = (Array.isArray(grains) ? grains : []).flatMap((id) => {
     const grain = typeof id === "string" ? getGrain(id) : undefined;
     return grain?.variants
@@ -86,7 +87,6 @@ export function PaperSurface({
       : [];
   });
   if (toneGrains.length > 0) {
-    paperTone = getPaperTone(paperColors);
     const settings = normalizeGrainSettings(grainSettings);
     for (const { id, prefix } of toneGrains) {
       const overrides = settings?.[id];

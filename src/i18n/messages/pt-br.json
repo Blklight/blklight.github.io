@@ -662,6 +662,9 @@
       "heading1": "Título 1",
       "heading2": "Título 2",
       "heading3": "Título 3",
+      "heading4": "Título 4",
+      "heading5": "Título 5",
+      "heading6": "Título 6",
       "bulletList": "Lista",
       "orderedList": "Lista numerada",
       "blockquote": "Citação",
@@ -1884,5 +1887,23 @@
     "intro": "A Blklight é um lugar para escrever, dar forma ao papel e publicar: artigos, tutoriais, projetos, trilhas e livros, cada um com o design do autor.",
     "credits": "Créditos",
     "creditRareUi": "Componentes de sumário: <link>Rare UI</link>, de Swami Malode."
+  },
+  "code": {
+    "plain": "Texto",
+    "copy": "Copiar código",
+    "language": "Linguagem do código",
+    "wrap": "Quebrar linhas",
+    "download": "Baixar arquivo",
+    "copied": "Código copiado",
+    "error": "Erro",
+    "settings": "Opções do bloco",
+    "filename": "Nome do arquivo",
+    "filenamePlaceholder": "ex.: app/page.tsx",
+    "highlight": "Destacar linhas",
+    "highlightPlaceholder": "ex.: 2, 4-6",
+    "start": "Começar na linha",
+    "lineNumbers": "Números de linha",
+    "caption": "Legenda",
+    "errorLook": "Visual de erro"
   }
 }

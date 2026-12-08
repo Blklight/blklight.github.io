@@ -18,6 +18,7 @@ import { normalizeLetterheadStyle } from "@/components/document/types";
 import { linkLetterhead } from "@/features/documents/design/blklight-letterhead";
 import { defaultDesignState } from "@/features/documents/design/defaults";
 import { normalizeGrainSettings } from "@/features/documents/design/grains";
+import type { Typography } from "@/types/api.types";
 
 export interface DesignState {
   paperStyle: PaperStyle;
@@ -25,7 +26,7 @@ export interface DesignState {
   documentHeader: DocumentHeader;
   documentFooter: DocumentFooter;
   documentSignature: DocumentSignature;
-  typography: "sans" | "serif" | "mono";
+  typography: Typography;
   coverImage: string | null;
   coverSettings: CoverImageSettings;
 }
@@ -54,7 +55,7 @@ export interface DesignActions {
   setDocumentHeader: (header: DocumentHeader) => void;
   setDocumentFooter: (footer: DocumentFooter) => void;
   setDocumentSignature: (signature: DocumentSignature) => void;
-  setTypography: (font: "sans" | "serif" | "mono") => void;
+  setTypography: (font: Typography) => void;
   setCoverImage: (url: string | null) => void;
   setCoverSettings: (settings: CoverImageSettings) => void;
   resetDesign: () => void;

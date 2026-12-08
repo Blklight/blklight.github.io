@@ -147,9 +147,11 @@ Falta:
 
 ## Leitura e Dossiê
 
-### Retomar aqui (2026-12-07)
+### Retomar aqui (2026-12-08)
 
-**Tudo em `main`** até os bugs de leitor (front #45, API #16). Em revisão: `feat/reading-context` nos dois repos (faixa de contexto e sumário no leitor de documentos, feed lendo `?category=`/`?tag=`, lab das ações do leitor).
+**Próximo: contratos.** Combinado com o dono: depois deste merge, a próxima frente são os contratos (documento do tipo contrato e o vínculo com orçamentos/faturas). Rumo já decidido em `docs/FATURAS.md`, seção "Contratos (vínculo, não cópia)". Começar levantando o que já existe e o que falta, e trazer o plano para o dono antes de codar.
+
+**Tudo em `main`** até a leitura (front #46, API #17) e o bloco de código, formatação e fontes (front #47, API #18).
 
 **Dossiê, estética (com o dono).** A anatomia está em `/lab/dossier/anatomy`. Já registrado em `docs/DOSSIE-PLANO.md`: orelhas, abas, capa, lombada impressa, vinco da pasta e timing do vinco (250 ms ao abrir, 150 ms ao fechar).
 
@@ -258,6 +260,26 @@ Referência de aparência para estudo: https://un.ms/research.
 - Slug editável e agendamento de publicação (previstos no TCC).
 - Botão "Visualizar payload JSON" visível ao autor; esconder em produção exige uma flag `NEXT_PUBLIC_*`.
 - Assinatura de organização (bloco próprio, a planejar).
+
+### Bloco de código (2026-12-08, branch `feat/code-block`)
+
+- Feito: componente `code-block` do shadcn (`src/components/ui/code-block.tsx`), cores com Shiki no servidor (`DocumentCode`, saída em `"use cache"` porque o Shiki lê o relógio), seletor de linguagem no editor (`code-block-view.tsx`), 31 linguagens em `src/lib/highlighter.tsx`, títulos h4–h6 (menus "/" e "+", não na barra). Artigo de teste: `/feed_bruno/teste-elementos-e-codigo`.
+- Próximos possíveis: nome de arquivo no cabeçalho (atributo novo no nó), linhas destacadas e diff por linha, quebrar linha, "mostrar mais" em blocos longos, cores no próprio editor (`useHighlightedCode` já veio com o componente), abas com o mesmo código em várias linguagens.
+- O livro continua sem bloco de código.
+- Dossiê já usa o bloco (cores no navegador). `/f/[token]` (contrato da fatura) ainda usa o HTML antigo, sem o bloco novo.
+
+### Formatação e fontes (2026-12-08)
+
+- Espaçamento do lab aplicado nos artigos (globals.css).
+- Serifada = Crimson Pro (saiu a EB Garamond); nova tipografia `geometric` = Lexend (API aceita).
+- Títulos da serifada (e o título do documento) em DM Serif Display. Parágrafo vazio continua como linha inteira.
+- Bloco de código com opções no editor: nome do arquivo, destacar linhas, começar na linha, números on/off, legenda, visual de erro. O editor ainda não pinta as linhas destacadas (só o leitor).
+
+### Sandbox executável (ideia futura)
+
+- Referência: https://www.kibo-ui.com/components/sandbox (Sandpack, do CodeSandbox): editor, prévia ao vivo, console e arquivos.
+- Uso pensado: bloco "Exemplo executável" só em tutoriais e projetos, um nó novo no editor, carregado quando o leitor clica em executar.
+- Antes de testar: peso no navegador, dependência do serviço do CodeSandbox (ou hospedar o bundler), licença, e como guardar os arquivos no JSON do documento.
 
 ## Crachás, onboarding e fichas de apps
 

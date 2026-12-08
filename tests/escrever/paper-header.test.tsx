@@ -39,10 +39,14 @@ describe("paper header", () => {
     setup();
     expect(screen.getByText("Artigo")).toBeInTheDocument();
     expect(screen.getByText("Rascunho")).toBeInTheDocument();
+    const minor = ["heading4", "heading5", "heading6"];
     for (const block of TEXT_BLOCKS) {
-      expect(
-        screen.getByRole("button", { name: ptBr.blocks.items[block.id] }),
-      ).toBeInTheDocument();
+      const button = screen.queryByRole("button", {
+        name: ptBr.blocks.items[block.id],
+      });
+      // h4-h6 live in the "/" and "+" menus, not in the bar.
+      if (minor.includes(block.id)) expect(button).toBeNull();
+      else expect(button).toBeInTheDocument();
     }
   });
 

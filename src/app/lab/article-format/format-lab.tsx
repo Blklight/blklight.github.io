@@ -5,26 +5,8 @@ import { FONT_OPTIONS } from "@/components/document/constants";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import { cn } from "@/lib/utils";
 
-const VIEWS = [
-  { id: "now", label: "Atual" },
-  { id: "next", label: "Proposta" },
-  { id: "both", label: "Lado a lado" },
-] as const;
 
-const EMPTY = [
-  { id: "line", label: "Linha inteira (hoje)" },
-  { id: "half", label: "Meia linha" },
-  { id: "none", label: "Esconder" },
-] as const;
 
-/** Faces on trial, not in the editor yet. */
-const LAB_FONTS = [
-  { id: "lab-lexend", label: "Lexend (teste)", className: "lab-lexend" },
-  { id: "lab-crimson", label: "Crimson Pro (teste)", className: "lab-crimson" },
-];
-
-type View = (typeof VIEWS)[number]["id"];
-type Empty = (typeof EMPTY)[number]["id"];
 
 const option =
   "inline-flex h-9 items-center border border-border bg-background px-3 font-mono text-xs uppercase tracking-wider hover:border-foreground focus-visible:outline-solid cursor-pointer";
@@ -66,18 +48,14 @@ function Choice<T extends string>({
 
 function Paper({
   label,
-  next,
   font,
-  empty,
-  html,
+  body,
   meta,
   topics,
 }: {
   label: string;
-  next: boolean;
   font: string;
-  empty: Empty;
-  html: string;
+  body: ReactNode;
   meta: ReactNode;
   topics: ReactNode;
 }) {
@@ -87,15 +65,16 @@ function Paper({
         {label}
       </p>
       <PaperSurface
+        className="bg-background shadow-xl"
         as="article"
         paperColors={null}
         paperTexture={{ type: "none", opacity: 0 }}
         textureStyle={{}}
-        className="bg-background shadow-xl"
         contentClassName="md:p-10 p-8"
       >
         {meta}
         <h1
+          data-doc-title
           className={cn(
             "mb-3 w-full text-3xl font-bold tracking-tight md:text-4xl",
             font,
@@ -112,13 +91,10 @@ function Paper({
           className={cn(
             "doc-prose",
             font,
-            next && "prose-next",
-            empty === "half" && "empty-half",
-            empty === "none" && "empty-none",
           )}
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: fixed lab specimen rendered by the reader's own generateHTML pipeline.
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+        >
+          {body}
+        </div>
         {topics}
       </PaperSurface>
     </section>
@@ -127,18 +103,16 @@ function Paper({
 
 /** Lab: the article's formatting today vs a proposed spacing scale. */
 export function FormatLab({
-  html,
+  body,
   meta,
   topics,
 }: {
-  html: string;
+  body: ReactNode;
   meta: ReactNode;
   topics: ReactNode;
 }) {
-  const [font, setFont] = useState("font-sans");
-  const [view, setView] = useState<View>("both");
-  const [empty, setEmpty] = useState<Empty>("line");
-  const paper = { font, empty, html, meta, topics };
+  const [font, setFont] = useState("font-serif");
+  const paper = { font, body, meta, topics };
 
   return (
     <div className="reader-desk min-h-screen px-4 py-10 md:px-8">
@@ -148,10 +122,8 @@ export function FormatLab({
             Formatação de artigos
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            O mesmo caminho do leitor (TipTap → HTML → .doc-prose). A proposta
-            é só deste lab: títulos com espaço medido em linhas do corpo,
-            títulos empilhados juntos, listas, citação, código e imagem mais
-            próximos do texto, e o marca-texto sem empurrar as palavras.
+            O mesmo caminho do leitor (TipTap → HTML → .doc-prose), com o
+            espaçamento em uso nos artigos.
           </p>
         </div>
         <Choice
@@ -162,33 +134,14 @@ export function FormatLab({
               label: f.name,
               className: f.family,
             })),
-            ...LAB_FONTS,
           ]}
           value={font}
           onChange={setFont}
         />
-        <Choice
-          legend="Escala"
-          options={VIEWS}
-          value={view}
-          onChange={setView}
-        />
-        <Choice
-          legend="Parágrafo vazio (Enter a mais)"
-          options={EMPTY}
-          value={empty}
-          onChange={setEmpty}
-        />
       </header>
 
-      <div
-        className={cn(
-          "flex gap-10 overflow-x-auto pb-6",
-          view === "both" ? "2xl:justify-center" : "justify-center",
-        )}
-      >
-        {view !== "next" && <Paper label="Atual" next={false} {...paper} />}
-        {view !== "now" && <Paper label="Proposta" next {...paper} />}
+      <div className="flex justify-center pb-6">
+        <Paper label="Artigo" {...paper} />
       </div>
     </div>
   );

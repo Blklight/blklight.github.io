@@ -20,7 +20,8 @@
 @theme {
   /* --- Fonts --- */
   --font-sans: var(--font-inter), "Inter", sans-serif;
-  --font-serif: var(--font-garamond), "EB Garamond", ui-serif, Georgia, serif;
+  --font-serif: var(--font-crimson), "Crimson Pro", ui-serif, Georgia, serif;
+  --font-geometric: var(--font-lexend), "Lexend", ui-sans-serif, sans-serif;
   --font-mono: var(--font-mono), "JetBrains Mono", monospace;
   --font-pixel: var(--font-geist-pixel-square), "Geist Pixel Square", monospace;
   --font-pixel-circle:
@@ -309,7 +310,8 @@
   /* --- Fonts --- */
   --font-heading: var(--font-mono);
   --font-sans: var(--font-inter), "Inter", sans-serif;
-  --font-serif: var(--font-garamond), "EB Garamond", ui-serif, Georgia, serif;
+  --font-serif: var(--font-crimson), "Crimson Pro", ui-serif, Georgia, serif;
+  --font-geometric: var(--font-lexend), "Lexend", ui-sans-serif, sans-serif;
   --font-mono: var(--font-mono), "JetBrains Mono", monospace;
   --font-pixel: var(--font-geist-pixel-square), "Geist Pixel Square", monospace;
   --font-pixel-circle:
@@ -545,6 +547,25 @@
     transparent
   );
   color: currentColor;
+}
+
+/* The serif document title, as its headings (see .doc-prose); unlayered to beat the font-serif and font-bold utilities. */
+[data-doc-title].font-serif {
+  font-family: var(--font-dm-serif), "DM Serif Display", ui-serif, serif;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Shiki tokens follow the theme; a fixed paper color wins over it. */
+.shiki-token {
+  color: var(--shiki-light);
+}
+.dark .shiki-token,
+[data-paper-tone="dark"] .shiki-token {
+  color: var(--shiki-dark);
+}
+[data-paper-tone="light"] .shiki-token {
+  color: var(--shiki-light);
 }
 
 /* The author's highlight (TipTap Highlight). A highlighter yellow at the paper's
@@ -1326,12 +1347,19 @@
       font-size: 1.1875rem;
     }
   }
-  /* Per typeface: EB Garamond has a small x-height (bigger, tighter leading,
+  /* Per typeface: Crimson Pro has a small x-height (bigger, tighter leading,
      ~70ch); monospace stays smaller and ragged-right (justifying fixed-width
      glyphs opens holes between words). */
   .doc-prose:is(.font-serif, .editor-serif) {
     font-size: 1.3125rem;
     line-height: 1.6;
+  }
+  /* Serif titles: Crimson Pro is a text face, so headings and the document
+     title use DM Serif Display. It has one weight; a synthetic bold smears it. */
+  .doc-prose:is(.font-serif, .editor-serif) :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-dm-serif), "DM Serif Display", ui-serif, serif;
+    font-weight: 400;
+    letter-spacing: 0;
   }
   .doc-prose:is(.font-mono, .editor-mono) {
     font-size: 1rem;
@@ -1364,33 +1392,61 @@
   }
   .doc-prose p:first-child,
   .doc-prose
-    :is(h1, h2, h3, h4, hr, blockquote, ul, ol, pre, img, figure, div)
+    :is(h1, h2, h3, h4, h5, h6, hr, blockquote, ul, ol, pre, img, figure, div)
     + p,
   .doc-prose p:is([style*="center"], [style*="right"]) {
     text-indent: 0;
   }
-  .doc-prose :is(h1, h2, h3, h4) {
+  .doc-prose :is(h1, h2, h3, h4, h5, h6) {
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.02em;
     text-wrap: balance;
-    margin: 1.2em 0 0.4em;
+    margin: 1.1em 0 0.25em;
   }
-  .doc-prose :is(h1, h2, h3, h4):first-child {
+  /* Only at the very top: the reader wraps HTML runs around code blocks. */
+  .doc-prose > :is(h1, h2, h3, h4, h5, h6):first-child,
+  .doc-prose > div:first-child > :is(h1, h2, h3, h4, h5, h6):first-child {
     margin-top: 0;
   }
+  /*
+   * Margins land on body-size multiples; a heading's em is its own size,
+   * hence the different numbers. h2 gets ~28px above at the 19px body.
+   */
   .doc-prose h1 {
-    font-size: 2em;
+    font-size: 1.75em;
+    margin: 1.15em 0 0.3em;
   }
   .doc-prose h2 {
-    font-size: 1.5em;
+    font-size: 1.4em;
+    margin: 1.05em 0 0.3em;
   }
   .doc-prose h3 {
-    font-size: 1.25em;
+    font-size: 1.15em;
+    line-height: 1.25;
+  }
+  /* A heading right under another reads as one block (~11px at the 19px body). */
+  .doc-prose :is(h1, h2, h3, h4, h5, h6) + :is(h3, h4, h5, h6) {
+    margin-top: 0.5em;
+  }
+  .doc-prose :is(h1, h2) + h2 {
+    margin-top: 0.4em;
+  }
+  /* Below h3 the size stops shrinking; small caps and tracking set them apart. */
+  .doc-prose h4 {
+    font-size: 1.1em;
+  }
+  .doc-prose h5 {
+    font-size: 1em;
+  }
+  .doc-prose h6 {
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
   }
   .doc-prose :is(ul, ol) {
-    margin: 1em 0;
-    padding-left: 1.5em;
+    margin: 0.6em 0;
+    padding-left: 1.4em;
   }
   .doc-prose ul {
     list-style: disc;
@@ -1399,7 +1455,7 @@
     list-style: decimal;
   }
   .doc-prose li {
-    margin: 0.25em 0;
+    margin: 0.15em 0;
   }
   .doc-prose li::marker {
     color: var(--tw-prose-bullets, var(--muted-foreground));
@@ -1408,9 +1464,9 @@
     text-indent: 0;
   }
   .doc-prose blockquote {
-    margin: 1.5em 0;
-    padding-left: 1.25em;
-    border-left: 2px solid var(--tw-prose-quote-borders, currentColor);
+    margin: 1.1em 0;
+    padding-left: 1em;
+    border-left: 3px solid var(--tw-prose-quote-borders, currentColor);
     font-style: italic;
     color: var(--tw-prose-quotes, var(--muted-foreground));
   }
@@ -1433,18 +1489,19 @@
     background: var(--tw-prose-pre-bg, var(--secondary));
   }
   .doc-prose pre {
-    margin: 1.5em 0;
-    padding: 1em;
+    margin: 1.1em 0;
+    padding: 0.9em 1em;
     overflow-x: auto;
     font-family: var(--font-mono);
-    font-size: 0.85em;
+    /* Fixed, not relative: a serif body at 22px made code too big. */
+    font-size: 0.875rem;
     line-height: 1.6;
     background: var(--tw-prose-pre-bg, var(--secondary));
   }
   .doc-prose hr {
     width: 6rem;
     height: 1px;
-    margin: 2em auto;
+    margin: 1.5em auto;
     border: 0;
     background: var(--tw-prose-hr, currentColor);
     opacity: 0.4;
@@ -1452,7 +1509,7 @@
   .doc-prose img {
     max-width: 100%;
     height: auto;
-    margin: 1.5em 0;
+    margin: 1.1em 0;
   }
 }
 

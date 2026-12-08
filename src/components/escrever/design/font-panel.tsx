@@ -4,6 +4,7 @@ import { Type } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { FONT_OPTIONS } from "@/components/document/constants";
 import { cn } from "@/lib/utils";
+import type { Typography } from "@/types/api.types";
 import type { DesignContext } from "./layout";
 
 export function FontPanel({ design }: DesignContext) {
@@ -28,7 +29,7 @@ export function FontPanel({ design }: DesignContext) {
           <button
             key={font.id}
             type="button"
-            onClick={() => setTypography(font.id as "sans" | "serif" | "mono")}
+            onClick={() => setTypography(font.id as Typography)}
             className={cn(
               "flex items-center justify-between px-4 py-3 border rounded-xs transition-colors text-left",
               typography === font.id

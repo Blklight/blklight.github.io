@@ -15,6 +15,7 @@ import { typeHex, typeKey } from "@/components/feed/cards/card-theme";
 import { Navbar } from "@/components/navbar";
 import { ArticleReader } from "@/components/notes/article-reader";
 import { AuthorMore } from "@/components/reader/author-more";
+import { DocumentBody } from "@/components/reader/document-body";
 import { ReaderActions } from "@/components/reader/reader-actions";
 import {
   ReadingMeta,
@@ -29,7 +30,7 @@ import {
   coverFilterCss,
   deriveReadDesign,
   documentHeadings,
-  renderDocumentContent,
+  documentParts,
 } from "@/features/documents/document-read";
 import { getPublicDocument } from "@/features/documents/public-api.server";
 import { readingMinutes } from "@/lib/reading-time";
@@ -87,7 +88,6 @@ export default async function PublicDocumentPage({
 
   const design = deriveReadDesign(document);
   const { paperColors, fontClass } = design;
-  const contentHtml = renderDocumentContent(document.content);
   const headings = documentHeadings(document.content);
   const proseStyle = getPaperProseStyle(paperColors);
   // Server render has no reader locale: the printed letterhead uses the default one.
@@ -173,6 +173,7 @@ export default async function PublicDocumentPage({
             <ReadingMeta document={document} paper={paperColors} />
 
             <h1
+              data-doc-title
               className={cn(
                 "w-full text-3xl md:text-4xl font-bold tracking-tight mb-3",
                 fontClass,
@@ -223,12 +224,10 @@ export default async function PublicDocumentPage({
               }}
             />
 
-            <div
-              lang="pt-BR"
-              className={cn("doc-prose", fontClass)}
+            <DocumentBody
+              parts={documentParts(document.content)}
+              className={fontClass}
               style={proseStyle}
-              // biome-ignore lint/security/noDangerouslySetInnerHtml: contentHtml is produced server-side by generateHTML from the document's own TipTap JSON via TipTap's schema-based serializer (not raw user HTML); standard rich-text render path.
-              dangerouslySetInnerHTML={{ __html: contentHtml }}
             />
 
             <ReadingTopics document={document} paper={paperColors} />

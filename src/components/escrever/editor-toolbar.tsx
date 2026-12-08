@@ -14,6 +14,9 @@ import {
   Heading1,
   Heading2,
   Heading3,
+  Heading4,
+  Heading5,
+  Heading6,
   Highlighter,
   ImageIcon,
   Italic,
@@ -225,6 +228,16 @@ export const TEXT_BLOCKS: Block[] = [
     run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run(),
     isActive: (e) => e.isActive("heading", { level: 3 }),
   },
+  ...([4, 5, 6] as const).map(
+    (level): Block => ({
+      id: `heading${level}`,
+      icon: [<Heading4 key={4} />, <Heading5 key={5} />, <Heading6 key={6} />][
+        level - 4
+      ],
+      run: (e) => e.chain().focus().toggleHeading({ level }).run(),
+      isActive: (e) => e.isActive("heading", { level }),
+    }),
+  ),
   {
     id: "bulletList",
     icon: <List />,
@@ -287,9 +300,17 @@ const byId = (id: BlockId) =>
 export const INSERT_GROUPS: BlockGroup[] = [
   {
     id: "text",
-    blocks: (["paragraph", "heading1", "heading2", "heading3"] as const).map(
-      byId,
-    ),
+    blocks: (
+      [
+        "paragraph",
+        "heading1",
+        "heading2",
+        "heading3",
+        "heading4",
+        "heading5",
+        "heading6",
+      ] as const
+    ).map(byId),
   },
   { id: "lists", blocks: (["bulletList", "orderedList"] as const).map(byId) },
   {

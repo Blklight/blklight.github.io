@@ -8,6 +8,7 @@ import Typography from "@tiptap/extension-typography";
 import { useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useRef } from "react";
+import { CodeBlockWithLanguage } from "@/components/escrever/code-block-view";
 import { BOOK_INSERT_GROUPS } from "@/components/escrever/editor-toolbar";
 import {
   imageFiles,
@@ -50,10 +51,15 @@ export function useDocumentTiptap({
     immediatelyRender: false,
     content: content ?? undefined,
     extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: false }),
+      StarterKit.configure({
+        heading: { levels: [1, 2, 3, 4, 5, 6] },
+        link: false,
+        codeBlock: false,
+      }),
+      CodeBlockWithLanguage,
       Placeholder.configure({ placeholder: () => placeholderRef.current }),
       ImageExtension.configure({
-        HTMLAttributes: { class: "max-w-full h-auto my-6" },
+        HTMLAttributes: { class: "max-w-full h-auto" },
       }),
       LinkExtension.configure({
         openOnClick: false,
