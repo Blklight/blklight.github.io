@@ -421,7 +421,9 @@
       "words": "{count, plural, one {# palabra} other {# palabras}}",
       "chars": "{count, plural, one {# carácter} other {# caracteres}}",
       "reading": "~{minutes} min de lectura"
-    }
+    },
+    "contractPanel": "Contrato",
+    "contractSaveFirst": "Guarda el documento antes de completar las partes y los valores."
   },
   "admin": {
     "crumbOverview": "admin / resumen",
@@ -741,7 +743,8 @@
     "sections": "Secciones del diseño",
     "sideTabs": {
       "themes": "Temas",
-      "design": "Diseño"
+      "design": "Diseño",
+      "contract": "Contrato"
     },
     "sidePanel": "Panel lateral",
     "closePanel": "Cerrar panel",
@@ -1905,5 +1908,48 @@
     "lineNumbers": "Números de línea",
     "caption": "Leyenda",
     "errorLook": "Aspecto de error"
+  },
+  "contracts": {
+    "fields": {
+      "loading": "Cargando…",
+      "parties": "Partes",
+      "addParty": "Parte",
+      "importClient": "Importar cliente de facturas",
+      "noParties": "Aún no hay partes. Para enviar, incluye al menos al contratante (cliente).",
+      "role": "Rol",
+      "roles": {
+        "contractor": "Contratada",
+        "client": "Contratante",
+        "witness": "Testigo"
+      },
+      "removeParty": "Quitar parte",
+      "name": "Nombre",
+      "taxId": "CPF o CNPJ",
+      "taxIdHint": "No parece un CPF o CNPJ válido. ¿Documento extranjero? Puedes mantenerlo.",
+      "email": "Correo",
+      "address": "Dirección",
+      "terms": "Valor y plazos",
+      "amount": "Valor",
+      "currency": "Moneda",
+      "paymentTerms": "Forma de pago",
+      "startsAt": "Inicio",
+      "endsAt": "Fin",
+      "signBy": "Firmar hasta",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "saved": "Guardado."
+    },
+    "errors": {
+      "NOT_FOUND": "Contrato no encontrado.",
+      "INVALID_TRANSITION": "Esta acción no aplica al estado actual del contrato.",
+      "MISSING_CLIENT_PARTY": "Incluye al contratante (cliente) en las partes antes de enviar.",
+      "EXPIRED": "El plazo para firmar ya pasó.",
+      "STALE_COPY": "El contrato cambió mientras leías. Recarga la página.",
+      "TAX_ID_MISMATCH": "El CPF o CNPJ no es el del contratante.",
+      "NOT_A_PDF": "El archivo no es un PDF.",
+      "FILE_TOO_LARGE": "El PDF debe tener como máximo 10 MB.",
+      "VALIDATION_ERROR": "Revisa los campos: algún valor no es válido.",
+      "generic": "No se pudo completar. Inténtalo de nuevo."
+    }
   }
 }

@@ -73,6 +73,7 @@ import {
   ExpandableScreenTrigger,
 } from "@/components/ui/expandable-screen";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { ContractFieldsPanel } from "@/features/contracts/components/contract-fields-panel";
 import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import type { SignatureContext } from "@/features/documents/design/signature";
@@ -178,6 +179,7 @@ export function DocumentEditor({
     ? kindByType(initialValues.typeName)
     : (newKind ?? kindByType("article"));
   const docType = kind.type;
+  const isContract = docType === "contract";
   const typeLabel = tk(`${kind.type}.label`);
   const titlePlaceholder = tk(`${kind.type}.titlePlaceholder`);
   const abstractPlaceholder = tk(`${kind.type}.abstractPlaceholder`);
@@ -355,11 +357,14 @@ export function DocumentEditor({
     setCharCount(text.length);
   }, [draftContent, editor, initialValues]);
 
-  // Step the global navbar out of the way while the themes sheet, the design
+  // Step the global navbar out of the way while the themes or contract sheet, the design
   // bottom sheet (narrow screens) or the publish overlay is open (they render at z-50; the navbar is z-99).
   useEffect(() => {
     const open =
-      sidePanel === "themes" || (isDesignMode && !isWide) || isPublishOpen;
+      sidePanel === "themes" ||
+      sidePanel === "contract" ||
+      (isDesignMode && !isWide) ||
+      isPublishOpen;
     useEditorOverlaysStore.getState().setOverlaysOpen(open);
     return () => {
       useEditorOverlaysStore.getState().setOverlaysOpen(false);
@@ -703,6 +708,7 @@ export function DocumentEditor({
                     <SideTabs
                       open={sidePanel}
                       onToggle={toggleSidePanel}
+                      contract={isContract}
                       className="h-8 items-center lg:hidden"
                     />
                   }
@@ -720,6 +726,7 @@ export function DocumentEditor({
                     vertical
                     open={sidePanel}
                     onToggle={toggleSidePanel}
+                    contract={isContract}
                     className="sticky top-32"
                   />
                 </div>
@@ -931,6 +938,29 @@ export function DocumentEditor({
                 designStore={designStore}
                 onClose={() => setSidePanel(null)}
               />
+            </SheetContent>
+          </Sheet>
+
+          <Sheet
+            open={sidePanel === "contract"}
+            onOpenChange={(open) => !open && setSidePanel(null)}
+          >
+            <SheetContent side="right" className="p-0">
+              <SidePanelFrame
+                title={t("contractPanel")}
+                onClose={() => setSidePanel(null)}
+              >
+                {documentId ? (
+                  <ContractFieldsPanel
+                    documentId={documentId}
+                    organizationId={organizationId}
+                  />
+                ) : (
+                  <p className="p-4 text-sm text-muted-foreground">
+                    {t("contractSaveFirst")}
+                  </p>
+                )}
+              </SidePanelFrame>
             </SheetContent>
           </Sheet>
 

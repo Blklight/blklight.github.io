@@ -421,7 +421,9 @@
       "words": "{count, plural, one {# word} other {# words}}",
       "chars": "{count, plural, one {# character} other {# characters}}",
       "reading": "~{minutes} min read"
-    }
+    },
+    "contractPanel": "Contract",
+    "contractSaveFirst": "Save the document before filling in the parties and values."
   },
   "admin": {
     "crumbOverview": "admin / overview",
@@ -741,7 +743,8 @@
     "sections": "Design sections",
     "sideTabs": {
       "themes": "Themes",
-      "design": "Design"
+      "design": "Design",
+      "contract": "Contract"
     },
     "sidePanel": "Side panel",
     "closePanel": "Close panel",
@@ -1905,5 +1908,48 @@
     "lineNumbers": "Line numbers",
     "caption": "Caption",
     "errorLook": "Error look"
+  },
+  "contracts": {
+    "fields": {
+      "loading": "Loading…",
+      "parties": "Parties",
+      "addParty": "Party",
+      "importClient": "Import a client from invoices",
+      "noParties": "No parties yet. To send, add at least the client.",
+      "role": "Role",
+      "roles": {
+        "contractor": "Contractor",
+        "client": "Client",
+        "witness": "Witness"
+      },
+      "removeParty": "Remove party",
+      "name": "Name",
+      "taxId": "CPF or CNPJ",
+      "taxIdHint": "This does not look like a valid CPF or CNPJ. A foreign ID? You can keep it.",
+      "email": "Email",
+      "address": "Address",
+      "terms": "Value and dates",
+      "amount": "Amount",
+      "currency": "Currency",
+      "paymentTerms": "Payment terms",
+      "startsAt": "Start",
+      "endsAt": "End",
+      "signBy": "Sign by",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved."
+    },
+    "errors": {
+      "NOT_FOUND": "Contract not found.",
+      "INVALID_TRANSITION": "This action does not apply to the contract's current state.",
+      "MISSING_CLIENT_PARTY": "Add the client to the parties before sending.",
+      "EXPIRED": "The signing deadline has passed.",
+      "STALE_COPY": "The contract changed while you were reading. Reload the page.",
+      "TAX_ID_MISMATCH": "This CPF or CNPJ is not the client's.",
+      "NOT_A_PDF": "The file is not a PDF.",
+      "FILE_TOO_LARGE": "The PDF must be at most 10 MB.",
+      "VALIDATION_ERROR": "Check the fields: a value is invalid.",
+      "generic": "That did not work. Try again."
+    }
   }
 }

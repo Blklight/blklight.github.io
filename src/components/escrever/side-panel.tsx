@@ -1,6 +1,6 @@
 "use client";
 
-import { Palette, SwatchBook, X } from "lucide-react";
+import { FileSignature, Palette, SwatchBook, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { StoreApi, UseBoundStore } from "zustand";
@@ -22,11 +22,12 @@ import type { SignatureContext } from "@/features/documents/design/signature";
 import { cn } from "@/lib/utils";
 import type { DocumentDesignStore } from "@/store/create-document-design-store";
 
-export type SidePanel = "themes" | "design";
+export type SidePanel = "themes" | "design" | "contract";
 
 const SIDE_TABS: { id: SidePanel; icon: ReactNode }[] = [
   { id: "themes", icon: <SwatchBook /> },
   { id: "design", icon: <Palette /> },
+  { id: "contract", icon: <FileSignature /> },
 ];
 
 /**
@@ -37,11 +38,14 @@ export function SideTabs({
   open,
   onToggle,
   vertical = false,
+  contract = false,
   className,
 }: {
   open: SidePanel | null;
   onToggle: (panel: SidePanel) => void;
   vertical?: boolean;
+  /** Contract documents also get the parties/value/dates tab. */
+  contract?: boolean;
   className?: string;
 }) {
   const t = useTranslations("design");
@@ -50,33 +54,35 @@ export function SideTabs({
       aria-label={t("sidePanel")}
       className={cn("flex gap-1", vertical && "flex-col", className)}
     >
-      {SIDE_TABS.map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          aria-pressed={open === tab.id}
-          onClick={() => onToggle(tab.id)}
-          className={cn(
-            "flex items-center gap-1.5 border border-foreground font-mono text-xs uppercase tracking-wider transition-colors outline-none focus-visible:ring-2 focus-visible:ring-foreground [&_svg]:size-3.5",
-            vertical
-              ? "-ml-px rounded-r-xs px-1.5 py-3 [writing-mode:vertical-rl]"
-              : "h-6 rounded-full border-current/25 px-2.5",
-            // Same inverted, grained surface as the paper bars; the open panel's tab flips back.
-            vertical &&
-              "relative letterhead-grain-noise letterhead-grain-overlay",
-            open === tab.id
-              ? "bg-background text-foreground"
-              : vertical
-                ? "bg-foreground text-background hover:bg-foreground/90"
-                : "hover:bg-current/10",
-          )}
-        >
-          {tab.icon}
-          <span className={vertical ? undefined : "sr-only sm:not-sr-only"}>
-            {t(`sideTabs.${tab.id}`)}
-          </span>
-        </button>
-      ))}
+      {SIDE_TABS.filter((tab) => contract || tab.id !== "contract").map(
+        (tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            aria-pressed={open === tab.id}
+            onClick={() => onToggle(tab.id)}
+            className={cn(
+              "flex items-center gap-1.5 border border-foreground font-mono text-xs uppercase tracking-wider transition-colors outline-none focus-visible:ring-2 focus-visible:ring-foreground [&_svg]:size-3.5",
+              vertical
+                ? "-ml-px rounded-r-xs px-1.5 py-3 [writing-mode:vertical-rl]"
+                : "h-6 rounded-full border-current/25 px-2.5",
+              // Same inverted, grained surface as the paper bars; the open panel's tab flips back.
+              vertical &&
+                "relative letterhead-grain-noise letterhead-grain-overlay",
+              open === tab.id
+                ? "bg-background text-foreground"
+                : vertical
+                  ? "bg-foreground text-background hover:bg-foreground/90"
+                  : "hover:bg-current/10",
+            )}
+          >
+            {tab.icon}
+            <span className={vertical ? undefined : "sr-only sm:not-sr-only"}>
+              {t(`sideTabs.${tab.id}`)}
+            </span>
+          </button>
+        ),
+      )}
     </fieldset>
   );
 }
