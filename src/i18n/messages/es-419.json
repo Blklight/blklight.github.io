@@ -662,6 +662,9 @@
       "heading1": "Título 1",
       "heading2": "Título 2",
       "heading3": "Título 3",
+      "heading4": "Título 4",
+      "heading5": "Título 5",
+      "heading6": "Título 6",
       "bulletList": "Lista",
       "orderedList": "Lista numerada",
       "blockquote": "Cita",
@@ -1884,5 +1887,10 @@
     "intro": "Blklight es un lugar para escribir, dar forma al papel y publicar: artículos, tutoriales, proyectos, rutas y libros, cada uno con el diseño de su autor.",
     "credits": "Créditos",
     "creditRareUi": "Componentes de índice: <link>Rare UI</link>, de Swami Malode."
+  },
+  "code": {
+    "plain": "Texto",
+    "copy": "Copiar código",
+    "language": "Lenguaje del código"
   }
 }

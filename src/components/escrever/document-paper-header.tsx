@@ -33,7 +33,13 @@ export interface DocumentPaperHeaderProps {
   typographyOptions?: { id: string; name: string; family: string }[];
 }
 
-const ARTICLE_BLOCKS = [TEXT_BLOCKS.slice(0, 4), TEXT_BLOCKS.slice(4)];
+// h4-h6 stay in the "/" and "+" menus and the block handle; the bar keeps h1-h3.
+const ARTICLE_BLOCKS = [
+  TEXT_BLOCKS.slice(0, 4),
+  TEXT_BLOCKS.filter(
+    (b) => !b.id.startsWith("heading") && b.id !== "paragraph",
+  ),
+];
 
 const TIME = { hour: "2-digit", minute: "2-digit" } as const;
 

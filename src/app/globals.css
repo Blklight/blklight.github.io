@@ -1364,19 +1364,21 @@
   }
   .doc-prose p:first-child,
   .doc-prose
-    :is(h1, h2, h3, h4, hr, blockquote, ul, ol, pre, img, figure, div)
+    :is(h1, h2, h3, h4, h5, h6, hr, blockquote, ul, ol, pre, img, figure, div)
     + p,
   .doc-prose p:is([style*="center"], [style*="right"]) {
     text-indent: 0;
   }
-  .doc-prose :is(h1, h2, h3, h4) {
+  .doc-prose :is(h1, h2, h3, h4, h5, h6) {
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.02em;
     text-wrap: balance;
     margin: 1.2em 0 0.4em;
   }
-  .doc-prose :is(h1, h2, h3, h4):first-child {
+  /* Only at the very top: the reader wraps HTML runs around code blocks. */
+  .doc-prose > :is(h1, h2, h3, h4, h5, h6):first-child,
+  .doc-prose > div:first-child > :is(h1, h2, h3, h4, h5, h6):first-child {
     margin-top: 0;
   }
   .doc-prose h1 {
@@ -1387,6 +1389,18 @@
   }
   .doc-prose h3 {
     font-size: 1.25em;
+  }
+  /* Below h3 the size stops shrinking; small caps and tracking set them apart. */
+  .doc-prose h4 {
+    font-size: 1.1em;
+  }
+  .doc-prose h5 {
+    font-size: 1em;
+  }
+  .doc-prose h6 {
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
   }
   .doc-prose :is(ul, ol) {
     margin: 1em 0;

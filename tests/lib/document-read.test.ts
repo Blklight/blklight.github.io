@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   contentWordCount,
   documentHeadings,
+  documentParts,
   renderDocumentContent,
 } from "@/features/documents/document-read";
 
@@ -115,5 +116,45 @@ describe("contentWordCount", () => {
         ),
       ),
     ).toBe(3);
+  });
+});
+
+describe("documentParts", () => {
+  it("splits code blocks out and keeps heading ids in order across runs", () => {
+    const parts = documentParts(
+      doc(
+        { type: "heading", attrs: { level: 2 }, content: [text("Antes")] },
+        {
+          type: "codeBlock",
+          attrs: { language: "ts" },
+          content: [text("const a = 1;\nconst b = 2;")],
+        },
+        { type: "heading", attrs: { level: 2 }, content: [text("Depois")] },
+        { type: "codeBlock", content: [text("sem linguagem")] },
+      ),
+    );
+
+    expect(parts.map((p) => p.kind)).toEqual(["html", "code", "html", "code"]);
+    expect(parts[0]).toMatchObject({
+      html: expect.stringContaining('id="antes"'),
+    });
+    expect(parts[1]).toEqual({
+      kind: "code",
+      code: "const a = 1;\nconst b = 2;",
+      language: "ts",
+    });
+    expect(parts[2]).toMatchObject({
+      html: expect.stringContaining('id="depois"'),
+    });
+    expect(parts[3]).toMatchObject({ language: null });
+  });
+
+  it("renders h4 to h6", () => {
+    const [part] = documentParts(
+      doc({ type: "heading", attrs: { level: 5 }, content: [text("Fundo")] }),
+    );
+    expect(part).toMatchObject({
+      html: expect.stringContaining("<h5>Fundo</h5>"),
+    });
   });
 });

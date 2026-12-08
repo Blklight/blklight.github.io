@@ -662,6 +662,9 @@
       "heading1": "Heading 1",
       "heading2": "Heading 2",
       "heading3": "Heading 3",
+      "heading4": "Heading 4",
+      "heading5": "Heading 5",
+      "heading6": "Heading 6",
       "bulletList": "List",
       "orderedList": "Numbered list",
       "blockquote": "Quote",
@@ -1884,5 +1887,10 @@
     "intro": "Blklight is a place to write, shape the paper and publish: articles, tutorials, projects, trails and books, each in its author's design.",
     "credits": "Credits",
     "creditRareUi": "Contents components: <link>Rare UI</link>, by Swami Malode."
+  },
+  "code": {
+    "plain": "Text",
+    "copy": "Copy code",
+    "language": "Code language"
   }
 }
