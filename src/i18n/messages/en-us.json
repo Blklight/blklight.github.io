@@ -674,13 +674,17 @@
       "codeBlock": "Code block",
       "image": "Image",
       "rule": "Divider",
-      "divider": "Divider"
+      "divider": "Divider",
+      "romanList": "Roman numeral list (I, II, III)",
+      "dateBlank": "Blank date (__/__/____)",
+      "dateLong": "Today's date in full"
     },
     "groups": {
       "text": "Text",
       "lists": "Lists",
       "blocks": "Blocks",
-      "media": "Media"
+      "media": "Media",
+      "dates": "Dates"
     },
     "none": "No blocks found",
     "insert": "Insert block",

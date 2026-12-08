@@ -674,13 +674,17 @@
       "codeBlock": "Bloque de código",
       "image": "Imagen",
       "rule": "Línea",
-      "divider": "Divisoria"
+      "divider": "Divisoria",
+      "romanList": "Lista en romanos (I, II, III)",
+      "dateBlank": "Fecha en blanco (__/__/____)",
+      "dateLong": "Fecha de hoy completa"
     },
     "groups": {
       "text": "Texto",
       "lists": "Listas",
       "blocks": "Bloques",
-      "media": "Multimedia"
+      "media": "Multimedia",
+      "dates": "Fechas"
     },
     "none": "No se encontró ningún bloque",
     "insert": "Insertar bloque",

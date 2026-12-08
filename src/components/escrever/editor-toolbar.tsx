@@ -9,6 +9,8 @@ import {
   AlignRight,
   Asterisk,
   Bold,
+  CalendarDays,
+  CalendarRange,
   Code,
   FileCode2,
   Heading1,
@@ -247,8 +249,41 @@ export const TEXT_BLOCKS: Block[] = [
   {
     id: "orderedList",
     icon: <ListOrdered />,
-    run: (e) => e.chain().focus().toggleOrderedList().run(),
-    isActive: (e) => e.isActive("orderedList"),
+    run: (e) =>
+      e.isActive("orderedList", { type: "I" })
+        ? e
+            .chain()
+            .focus()
+            .updateAttributes("orderedList", { type: null })
+            .run()
+        : e.chain().focus().toggleOrderedList().run(),
+    isActive: (e) =>
+      e.isActive("orderedList") && !e.isActive("orderedList", { type: "I" }),
+  },
+  {
+    id: "romanList",
+    icon: (
+      <span aria-hidden className="font-serif text-sm font-bold leading-none">
+        I.
+      </span>
+    ),
+    // Already a numbered list: only switch the numbering (clauses I, II, III).
+    run: (e) =>
+      e.isActive("orderedList")
+        ? e
+            .chain()
+            .focus()
+            .updateAttributes("orderedList", {
+              type: e.isActive("orderedList", { type: "I" }) ? null : "I",
+            })
+            .run()
+        : e
+            .chain()
+            .focus()
+            .toggleOrderedList()
+            .updateAttributes("orderedList", { type: "I" })
+            .run(),
+    isActive: (e) => e.isActive("orderedList", { type: "I" }),
   },
   {
     id: "blockquote",
@@ -278,6 +313,25 @@ export const MEDIA_BLOCKS: Block[] = [
   },
 ];
 
+const longDate = () =>
+  new Intl.DateTimeFormat(document.documentElement.lang || undefined, {
+    dateStyle: "long",
+  }).format(new Date());
+
+/** Dates for documents to fill in or sign (contracts): a blank to write by hand, or today in full. */
+export const DATE_BLOCKS: Block[] = [
+  {
+    id: "dateBlank",
+    icon: <CalendarRange />,
+    run: (e) => e.chain().focus().insertContent("__/__/____").run(),
+  },
+  {
+    id: "dateLong",
+    icon: <CalendarDays />,
+    run: (e) => e.chain().focus().insertContent(longDate()).run(),
+  },
+];
+
 /** A book's scene break: the same rule, set as * * * on the page. */
 const DIVIDER: Block = {
   id: "divider",
@@ -292,7 +346,7 @@ export interface BlockGroup {
 }
 
 const byId = (id: BlockId) =>
-  [...TEXT_BLOCKS, ...MEDIA_BLOCKS, DIVIDER].find(
+  [...TEXT_BLOCKS, ...MEDIA_BLOCKS, ...DATE_BLOCKS, DIVIDER].find(
     (block) => block.id === id,
   ) as Block;
 
@@ -312,12 +366,16 @@ export const INSERT_GROUPS: BlockGroup[] = [
       ] as const
     ).map(byId),
   },
-  { id: "lists", blocks: (["bulletList", "orderedList"] as const).map(byId) },
+  {
+    id: "lists",
+    blocks: (["bulletList", "orderedList", "romanList"] as const).map(byId),
+  },
   {
     id: "blocks",
     blocks: (["blockquote", "codeBlock", "rule"] as const).map(byId),
   },
   { id: "media", blocks: (["image"] as const).map(byId) },
+  { id: "dates", blocks: DATE_BLOCKS },
 ];
 
 /** A book page's blocks: no lists, code or top-level heading (the section title is it). */

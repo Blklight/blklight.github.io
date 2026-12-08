@@ -213,3 +213,26 @@ describe("code block options", () => {
     expect(html).toContain("const a = 1;");
   });
 });
+
+describe("roman numeral lists", () => {
+  it("keeps the ordered list type so clauses read I, II, III", () => {
+    const html = renderDocumentContent({
+      type: "doc",
+      content: [
+        {
+          type: "orderedList",
+          attrs: { start: 1, type: "I" },
+          content: [
+            {
+              type: "listItem",
+              content: [
+                { type: "paragraph", content: [{ type: "text", text: "A" }] },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    expect(html).toContain('type="I"');
+  });
+});

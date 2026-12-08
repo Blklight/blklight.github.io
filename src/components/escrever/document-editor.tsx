@@ -777,20 +777,19 @@ export function DocumentEditor({
                       name="title"
                       control={form.control}
                       render={({ field }) => (
-                        <input
+                        <GrowingTextarea
                           {...field}
-                          type="text"
                           readOnly={isDesignMode}
                           placeholder={titlePlaceholder}
                           data-testid="editor-title-input"
                           data-doc-title
-                          className={`w-full text-4xl md:text-5xl font-bold tracking-tight bg-transparent border-none outline-none mb-4 transition-colors duration-300 ${fontClass}`}
+                          className={`w-full text-3xl md:text-4xl font-bold tracking-tight bg-transparent border-none outline-none mb-3 transition-colors duration-300 ${fontClass}`}
                           style={{ color: paperColors?.text || undefined }}
                         />
                       )}
                     />
                     <style>{`
-            input[placeholder="${titlePlaceholder}"]::placeholder {
+            textarea[placeholder="${titlePlaceholder}"]::placeholder {
               color: ${paperColors?.muted || "hsl(var(--muted-foreground) / 0.5)"};
             }
           `}</style>
@@ -805,10 +804,9 @@ export function DocumentEditor({
                       name="subtitle"
                       control={form.control}
                       render={({ field }) => (
-                        <input
+                        <GrowingTextarea
                           {...field}
                           value={field.value || ""}
-                          type="text"
                           readOnly={isDesignMode}
                           placeholder={abstractPlaceholder}
                           data-testid="editor-subtitle-input"
@@ -818,28 +816,30 @@ export function DocumentEditor({
                       )}
                     />
                     <style>{`
-            input[placeholder="${abstractPlaceholder}"]::placeholder {
+            textarea[placeholder="${abstractPlaceholder}"]::placeholder {
               color: ${paperColors?.muted || "hsl(var(--muted-foreground) / 0.5)"};
             }
           `}</style>
                   </DesignRegion>
 
-                  {/* Cover Image */}
-                  <DesignRegion {...region("cover")} className="mb-10">
-                    <div>
-                      <CoverImageEditor
-                        coverImage={coverImage ?? null}
-                        onCoverChange={handleCoverUpload}
-                        onCoverRemove={() => {
-                          setCoverImage(null);
-                          setCoverSettings({ ...DEFAULT_COVER_SETTINGS });
-                        }}
-                        settings={coverSettings}
-                        onSettingsChange={setCoverSettings}
-                        paperColors={paperColors}
-                      />
-                    </div>
-                  </DesignRegion>
+                  {/* Cover Image (contracts carry none: a logo belongs in the letterhead) */}
+                  {!isContract && (
+                    <DesignRegion {...region("cover")} className="mb-10">
+                      <div>
+                        <CoverImageEditor
+                          coverImage={coverImage ?? null}
+                          onCoverChange={handleCoverUpload}
+                          onCoverRemove={() => {
+                            setCoverImage(null);
+                            setCoverSettings({ ...DEFAULT_COVER_SETTINGS });
+                          }}
+                          settings={coverSettings}
+                          onSettingsChange={setCoverSettings}
+                          paperColors={paperColors}
+                        />
+                      </div>
+                    </DesignRegion>
+                  )}
 
                   {/* Editor (read-only and faded in design mode) */}
                   <div
@@ -1060,5 +1060,32 @@ function DesignSample() {
       <h2>{t("sampleHeading")}</h2>
       <p>{t("sample3")}</p>
     </div>
+  );
+}
+
+/** Title and subtitle wrap like the reader's heading: one line, grown to fit, Enter does not break it. */
+function GrowingTextarea({
+  onKeyDown,
+  ...props
+}: React.ComponentProps<"textarea">) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when the text changes
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [props.value]);
+  return (
+    <textarea
+      {...props}
+      ref={ref}
+      rows={1}
+      className={cn("block resize-none overflow-hidden", props.className)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.preventDefault();
+        onKeyDown?.(e);
+      }}
+    />
   );
 }
