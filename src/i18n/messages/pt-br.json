@@ -1163,7 +1163,9 @@
       "contract": "Contrato",
       "contractHelp": "Vincula um documento do tipo contrato. Ao enviar, uma cópia dele é congelada e o cliente precisa aceitá-la para aprovar.",
       "noContract": "Sem contrato",
-      "newContract": "Escrever um contrato"
+      "newContract": "Escrever um contrato",
+      "generateContract": "Gerar contrato a partir deste documento",
+      "generatingContract": "Gerando contrato…"
     },
     "editor": {
       "notFound": "Documento não encontrado.",
@@ -2035,6 +2037,22 @@
         "link_revoked": "Link revogado",
         "link_regenerated": "Novo link"
       }
+    },
+    "fromInvoice": {
+      "title": "Contrato — {project}",
+      "contractorFallback": "CONTRATADA",
+      "clientFallback": "CONTRATANTE",
+      "partiesHeading": "1. Partes",
+      "parties": "{contractor}, doravante CONTRATADA, e {client}, doravante CONTRATANTE, firmam este contrato nos termos abaixo.",
+      "objectHeading": "2. Objeto",
+      "object": "Prestação de serviços para o projeto {project}, compreendendo:",
+      "paymentHeading": "3. Valor e pagamento",
+      "payment": "Pelo serviço, a CONTRATANTE pagará à CONTRATADA o valor total de {total}.",
+      "termHeading": "4. Prazo",
+      "termUntil": "Os serviços serão entregues até {date}.",
+      "termOpen": "O prazo de entrega será combinado entre as partes.",
+      "generalHeading": "5. Disposições gerais",
+      "general": "Alterações de escopo serão acordadas por escrito entre as partes."
     }
   }
 }

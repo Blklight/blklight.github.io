@@ -259,6 +259,8 @@ export function InvoiceForm({
   clients,
   defaultRateCents,
   contracts,
+  onGenerateContract,
+  generatingContract = false,
 }: {
   form: UseFormReturn<InvoiceDraftValues>;
   kind: InvoiceKind;
@@ -266,6 +268,9 @@ export function InvoiceForm({
   defaultRateCents: number;
   /** Contract-type documents of the same owner, to link. */
   contracts: { id: string; title: string }[];
+  /** Creates a contract draft from this document, links it and opens the editor. */
+  onGenerateContract?: () => void;
+  generatingContract?: boolean;
 }) {
   const t = useTranslations("invoices.form");
   const locale = useLocale();
@@ -687,13 +692,25 @@ export function InvoiceForm({
               </Select>
             )}
           />
-          <FieldDescription>
+          <FieldDescription className="flex flex-wrap gap-x-4 gap-y-1">
             <Link
               href="/write/contract"
               className="underline underline-offset-4"
             >
               {t("newContract")}
             </Link>
+            {onGenerateContract && (
+              <button
+                type="button"
+                onClick={onGenerateContract}
+                disabled={generatingContract}
+                className="underline underline-offset-4 disabled:opacity-50"
+              >
+                {generatingContract
+                  ? t("generatingContract")
+                  : t("generateContract")}
+              </button>
+            )}
           </FieldDescription>
         </Field>
         <Field>

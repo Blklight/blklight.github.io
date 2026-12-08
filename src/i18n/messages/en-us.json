@@ -1163,7 +1163,9 @@
       "contract": "Contract",
       "contractHelp": "Links a contract document. On send, a copy is frozen and the client must accept it to approve.",
       "noContract": "No contract",
-      "newContract": "Write a contract"
+      "newContract": "Write a contract",
+      "generateContract": "Create a contract from this document",
+      "generatingContract": "Creating contract…"
     },
     "editor": {
       "notFound": "Document not found.",
@@ -2035,6 +2037,22 @@
         "link_revoked": "Link revoked",
         "link_regenerated": "New link"
       }
+    },
+    "fromInvoice": {
+      "title": "Contract — {project}",
+      "contractorFallback": "CONTRACTOR",
+      "clientFallback": "CLIENT",
+      "partiesHeading": "1. Parties",
+      "parties": "{contractor}, the CONTRACTOR, and {client}, the CLIENT, enter into this contract on the terms below.",
+      "objectHeading": "2. Scope",
+      "object": "Services for the project {project}, including:",
+      "paymentHeading": "3. Price and payment",
+      "payment": "For the services, the CLIENT will pay the CONTRACTOR a total of {total}.",
+      "termHeading": "4. Term",
+      "termUntil": "The services will be delivered by {date}.",
+      "termOpen": "The delivery date will be agreed between the parties.",
+      "generalHeading": "5. General terms",
+      "general": "Changes to the scope will be agreed in writing between the parties."
     }
   }
 }
