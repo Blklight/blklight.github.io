@@ -4,8 +4,12 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { DocumentBody } from "@/components/reader/document-body";
-import { documentParts } from "@/features/documents/document-read";
+import {
+  derivePaperDesign,
+  documentParts,
+} from "@/features/documents/document-read";
 import type { PublicInvoice } from "@/features/invoices/types";
+import { cn } from "@/lib/utils";
 import type { ApiResponse } from "@/types/api.types";
 
 interface Props {
@@ -46,6 +50,12 @@ async function InvoiceContract({ params }: Props) {
   const contract = await getInvoiceContract(token);
   if (!contract?.content) notFound();
   const t = await getTranslations("invoices.public");
+  // The invoice keeps only the contract's text, not its paper: the platform's default face.
+  const { fontClass } = derivePaperDesign({
+    typography: "sans",
+    paperStyle: null,
+    paperTexture: null,
+  });
   return (
     <>
       <Link
@@ -58,10 +68,18 @@ async function InvoiceContract({ params }: Props) {
         <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
           {t("contract")}
         </p>
-        <h1 className="mb-6 text-3xl font-bold tracking-tight md:text-4xl">
+        <h1
+          className={cn(
+            "mb-6 text-3xl font-bold tracking-tight md:text-4xl",
+            fontClass,
+          )}
+        >
           {contract.title}
         </h1>
-        <DocumentBody parts={documentParts(contract.content)} />
+        <DocumentBody
+          parts={documentParts(contract.content)}
+          className={fontClass}
+        />
       </article>
     </>
   );
