@@ -264,6 +264,13 @@ Referência de aparência para estudo: https://un.ms/research.
 - Feito: componente `code-block` do shadcn (`src/components/ui/code-block.tsx`), cores com Shiki no servidor (`DocumentCode`, saída em `"use cache"` porque o Shiki lê o relógio), seletor de linguagem no editor (`code-block-view.tsx`), 31 linguagens em `src/lib/highlighter.tsx`, títulos h4–h6 (menus "/" e "+", não na barra). Artigo de teste: `/feed_bruno/teste-elementos-e-codigo`.
 - Próximos possíveis: nome de arquivo no cabeçalho (atributo novo no nó), linhas destacadas e diff por linha, quebrar linha, "mostrar mais" em blocos longos, cores no próprio editor (`useHighlightedCode` já veio com o componente), abas com o mesmo código em várias linguagens.
 - O livro continua sem bloco de código.
+- Dossiê já usa o bloco (cores no navegador). `/f/[token]` (contrato da fatura) ainda usa o HTML antigo, sem o bloco novo.
+
+### Formatação e fontes (2026-12-08)
+
+- Espaçamento do lab aplicado nos artigos (globals.css).
+- Serifada = Crimson Pro (saiu a EB Garamond); nova tipografia `geometric` = Lexend (API aceita).
+- Aguardando: fonte de título da serifada (Playfair Display ou DM Serif Display, comparar no `/lab/article-format`) e o que fazer com o parágrafo vazio (linha inteira, meia linha ou esconder).
 
 ### Sandbox executável (ideia futura)
 
