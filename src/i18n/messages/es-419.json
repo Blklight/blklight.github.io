@@ -1893,6 +1893,7 @@
     "copy": "Copiar código",
     "language": "Lenguaje del código",
     "wrap": "Ajustar líneas",
-    "download": "Descargar archivo"
+    "download": "Descargar archivo",
+    "copied": "Código copiado"
   }
 }

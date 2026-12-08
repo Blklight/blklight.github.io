@@ -10,33 +10,51 @@ import {
   NodeViewWrapper,
   ReactNodeViewRenderer,
 } from "@tiptap/react";
+import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { FRAME } from "@/components/reader/code-frame";
 import { CODE_LANGUAGES, loadHighlighter } from "@/lib/highlighter";
+import { cn } from "@/lib/utils";
 
-/** The code block in the editor: the code as typed, with its language picker on top. */
+/** The code block in the editor: the reader's frame, with the language as a picker. */
 function CodeBlockView({ node, updateAttributes, editor }: NodeViewProps) {
   const t = useTranslations("code");
   return (
-    <NodeViewWrapper className="relative">
-      <div contentEditable={false} className="absolute top-2 right-2 z-10">
-        <select
-          aria-label={t("language")}
-          value={(node.attrs.language as string | null) ?? ""}
-          disabled={!editor.isEditable}
-          onChange={(e) =>
-            updateAttributes({ language: e.target.value || null })
-          }
-          className="h-7 cursor-pointer border border-current/20 bg-background px-1.5 font-mono text-[0.7rem] uppercase tracking-wider text-foreground focus-visible:outline-2 focus-visible:outline-current disabled:cursor-default"
-        >
-          <option value="">{t("plain")}</option>
-          {CODE_LANGUAGES.map((language) => (
-            <option key={language} value={language}>
-              {language}
+    <NodeViewWrapper className={FRAME.shell}>
+      <div contentEditable={false} className={FRAME.header}>
+        <label className="relative flex items-center">
+          <span className="sr-only">{t("language")}</span>
+          <select
+            value={(node.attrs.language as string | null) ?? ""}
+            disabled={!editor.isEditable}
+            onChange={(e) =>
+              updateAttributes({ language: e.target.value || null })
+            }
+            className={cn(
+              FRAME.label,
+              "h-7 cursor-pointer appearance-none rounded-md bg-transparent pr-6 pl-1.5 -ml-1.5 hover:bg-current/10 focus-visible:outline-2 focus-visible:outline-current disabled:cursor-default",
+            )}
+          >
+            <option value="" className="bg-background text-foreground">
+              {t("plain")}
             </option>
-          ))}
-        </select>
+            {CODE_LANGUAGES.map((language) => (
+              <option
+                key={language}
+                value={language}
+                className="bg-background text-foreground"
+              >
+                {language}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            aria-hidden
+            className="pointer-events-none absolute right-1.5 size-3.5 opacity-70"
+          />
+        </label>
       </div>
-      <pre>
+      <pre className={FRAME.panel}>
         <NodeViewContent<"code"> as="code" />
       </pre>
     </NodeViewWrapper>
