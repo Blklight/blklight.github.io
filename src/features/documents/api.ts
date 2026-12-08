@@ -71,3 +71,37 @@ export const getPopularTags = (limit = 20): Promise<Tag[]> =>
       params: { limit },
     })
     .then(unwrap);
+
+export interface LikeState {
+  likesCount: number;
+  likedByMe: boolean | null;
+}
+
+/** GET /api/v1/documents/:id/likes — `likedByMe` is null without a session. */
+export const getLikes = (id: string): Promise<LikeState> =>
+  apiClient
+    .get<ApiResponse<LikeState>>(`/api/v1/documents/${id}/likes`)
+    .then(unwrap);
+
+export const toggleLike = (
+  id: string,
+): Promise<{ liked: boolean; likesCount: number }> =>
+  apiClient
+    .post<ApiResponse<{ liked: boolean; likesCount: number }>>(
+      `/api/v1/documents/${id}/like`,
+    )
+    .then(unwrap);
+
+export const getBookmark = (id: string): Promise<{ bookmarked: boolean }> =>
+  apiClient
+    .get<ApiResponse<{ bookmarked: boolean }>>(
+      `/api/v1/documents/${id}/bookmark`,
+    )
+    .then(unwrap);
+
+export const toggleBookmark = (id: string): Promise<{ bookmarked: boolean }> =>
+  apiClient
+    .post<ApiResponse<{ bookmarked: boolean }>>(
+      `/api/v1/documents/${id}/bookmark`,
+    )
+    .then(unwrap);

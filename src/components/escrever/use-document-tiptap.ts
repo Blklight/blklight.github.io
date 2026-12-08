@@ -63,7 +63,7 @@ export function useDocumentTiptap({
         },
       }),
       Highlight.configure({
-        HTMLAttributes: { class: "bg-accent/20 px-1" },
+        HTMLAttributes: { class: "doc-mark" },
       }),
       Typography,
       TextAlign.configure({ types: ["heading", "paragraph"] }),

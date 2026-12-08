@@ -42,7 +42,8 @@
     "madeIn": "Hecho en Brasil",
     "feed": "Feed",
     "signIn": "Iniciar sesión",
-    "signUp": "Crear cuenta"
+    "signUp": "Crear cuenta",
+    "about": "Sobre la plataforma"
   },
   "profile": {
     "menuOf": "Menú de la cuenta de {name}",
@@ -223,7 +224,8 @@
     "clearFilters": "Limpiar filtros",
     "loadMore": "Cargar más",
     "end": "Llegaste al final del feed.",
-    "loadingDocs": "Cargando documentos"
+    "loadingDocs": "Cargando documentos",
+    "removeTag": "Quitar la etiqueta {tag}"
   },
   "write": {
     "title": "¿Qué vas a escribir?",
@@ -1854,6 +1856,33 @@
     "dossier": "Dosier",
     "anatomy": "Anatomía",
     "covers": "Portadas",
-    "cards": "Tarjetas"
+    "cards": "Tarjetas",
+    "about": "Acerca de"
+  },
+  "reader": {
+    "readingTime": "{minutes} min de lectura",
+    "published": "Publicado el",
+    "updated": "actualizado el",
+    "topics": "Categoría y etiquetas",
+    "contents": "Índice",
+    "like": "Me gusta",
+    "liked": "Te gusta",
+    "save": "Guardar",
+    "saved": "Guardado",
+    "share": "Compartir",
+    "linkCopied": "Enlace copiado",
+    "follow": "Seguir",
+    "moreAbout": "Ver más sobre",
+    "viewProfile": "Ver perfil",
+    "sections": "{count, plural, one {# sección} other {# secciones}}",
+    "publications": "{count, plural, one {# publicación} other {# publicaciones}}",
+    "moreFrom": "Más de {name}",
+    "likedIt": "¿Te gustó el texto?"
+  },
+  "about": {
+    "title": "Sobre la plataforma",
+    "intro": "Blklight es un lugar para escribir, dar forma al papel y publicar: artículos, tutoriales, proyectos, rutas y libros, cada uno con el diseño de su autor.",
+    "credits": "Créditos",
+    "creditRareUi": "Componentes de índice: <link>Rare UI</link>, de Swami Malode."
   }
 }

@@ -21,7 +21,50 @@ export function useContentVersion(root: HTMLElement | null) {
 }
 
 /** A note without a tab color is marked like a highlighter pen; `currentColor` would hide the text. */
-const MARKER = "oklch(0.9 0.16 95)";
+export const MARKER = "oklch(0.9 0.16 95)";
+
+let probe: CanvasRenderingContext2D | null | undefined;
+
+/** Any CSS color (oklch, lab…) as sRGB bytes, through a 1px canvas; null if transparent or unsupported. */
+function toRgb(css: string): [number, number, number] | null {
+  probe ??= document
+    .createElement("canvas")
+    .getContext("2d", { willReadFrequently: true });
+  if (!probe) return null;
+  probe.clearRect(0, 0, 1, 1);
+  probe.fillStyle = "#0000";
+  probe.fillStyle = css;
+  probe.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = probe.getImageData(0, 0, 1, 1).data;
+  return a === 0 ? null : [r, g, b];
+}
+
+/** The color behind the text (first opaque ancestor) and the text's own color. */
+function paperOf(root: HTMLElement) {
+  const text = root.querySelector("p, li, h1, h2, h3") ?? root;
+  const ink = getComputedStyle(text).color;
+  for (let el: Element | null = text; el; el = el.parentElement) {
+    const bg = getComputedStyle(el).backgroundColor;
+    if (toRgb(bg)) return { bg, ink };
+  }
+  return { bg: null, ink };
+}
+
+/**
+ * The color a marker paints under the text, and its strength when it is not
+ * the paper-tone default (`--mark-mix`). On a paper of (nearly) the marker's
+ * own color the tint would vanish, so it falls back to a light wash of the ink.
+ */
+export function markerInk(root: HTMLElement, color: string) {
+  const { bg, ink } = paperOf(root);
+  const mark = toRgb(color);
+  const paper = bg ? toRgb(bg) : null;
+  const close =
+    mark &&
+    paper &&
+    Math.hypot(mark[0] - paper[0], mark[1] - paper[1], mark[2] - paper[2]) < 90;
+  return close ? { color: ink, mix: "16%" } : { color, mix: undefined };
+}
 
 /**
  * Paints each anchored note over the text with the CSS Custom Highlight API,
@@ -47,10 +90,10 @@ export function useTextHighlights(
     });
     const style = document.createElement("style");
     style.textContent = colors
-      .map(
-        (color, i) =>
-          `::highlight(${names[i]}){background-color:color-mix(in oklab,${color} 55%,transparent);color:inherit}`,
-      )
+      .map((color, i) => {
+        const fill = markerInk(root, color);
+        return `::highlight(${names[i]}){background-color:color-mix(in oklab,${fill.color} ${fill.mix ?? "var(--mark-mix)"},transparent);color:inherit}`;
+      })
       .join("\n");
     document.head.append(style);
     return () => {

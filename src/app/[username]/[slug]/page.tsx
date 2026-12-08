@@ -14,15 +14,25 @@ import type { PaperStyle } from "@/components/document/types";
 import { typeHex, typeKey } from "@/components/feed/cards/card-theme";
 import { Navbar } from "@/components/navbar";
 import { ArticleReader } from "@/components/notes/article-reader";
+import { AuthorMore } from "@/components/reader/author-more";
+import { ReaderActions } from "@/components/reader/reader-actions";
+import {
+  ReadingMeta,
+  ReadingTopics,
+} from "@/components/reader/reading-context";
+import { TableOfContents } from "@/components/reader/table-of-contents";
 import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import type { SignatureContext } from "@/features/documents/design/signature";
 import {
+  contentWordCount,
   coverFilterCss,
   deriveReadDesign,
+  documentHeadings,
   renderDocumentContent,
 } from "@/features/documents/document-read";
 import { getPublicDocument } from "@/features/documents/public-api.server";
+import { readingMinutes } from "@/lib/reading-time";
 import { cn } from "@/lib/utils";
 import type { DocumentFull } from "@/types/api.types";
 
@@ -78,9 +88,11 @@ export default async function PublicDocumentPage({
   const design = deriveReadDesign(document);
   const { paperColors, fontClass } = design;
   const contentHtml = renderDocumentContent(document.content);
+  const headings = documentHeadings(document.content);
   const proseStyle = getPaperProseStyle(paperColors);
   // Server render has no reader locale: the printed letterhead uses the default one.
   const tk = await getTranslations("kinds");
+  const tReader = await getTranslations("reader");
   // Letterhead markers ({{publicador}} etc.): private orgs already come null.
   const letterheadContext: LetterheadTextContext = {
     author: document.author,
@@ -101,10 +113,43 @@ export default async function PublicDocumentPage({
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-background py-12">
+      <div className="reader-desk min-h-screen py-12">
         <ArticleReader
           documentId={document.id}
           color={typeHex(document.typeName)}
+          header={<TableOfContents headings={headings} variant="inline" />}
+          aside={
+            <TableOfContents
+              headings={headings}
+              variant="aside"
+              minutes={readingMinutes(contentWordCount(document.content))}
+            />
+          }
+          actions={
+            <ReaderActions
+              documentId={document.id}
+              title={document.title}
+              likes={document.likes}
+            />
+          }
+          after={
+            <>
+              <div className="mt-8 flex flex-col items-start gap-3">
+                <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                  {tReader("likedIt")}
+                </p>
+                <ReaderActions
+                  documentId={document.id}
+                  title={document.title}
+                  likes={document.likes}
+                />
+              </div>
+              <AuthorMore
+                author={document.author}
+                currentSlug={document.slug}
+              />
+            </>
+          }
         >
           {/* Paper — mirrors the editor's document container */}
           <PaperSurface
@@ -114,6 +159,7 @@ export default async function PublicDocumentPage({
             textureStyle={design.textureStyle}
             grains={paperStyle?.grains}
             grainSettings={paperStyle?.grainSettings}
+            className="bg-background shadow-xl"
             contentClassName="md:p-10 p-8"
           >
             {design.header.enabled && (
@@ -123,6 +169,8 @@ export default async function PublicDocumentPage({
                 textContext={letterheadContext}
               />
             )}
+
+            <ReadingMeta document={document} paper={paperColors} />
 
             <h1
               className={cn(
@@ -182,6 +230,8 @@ export default async function PublicDocumentPage({
               // biome-ignore lint/security/noDangerouslySetInnerHtml: contentHtml is produced server-side by generateHTML from the document's own TipTap JSON via TipTap's schema-based serializer (not raw user HTML); standard rich-text render path.
               dangerouslySetInnerHTML={{ __html: contentHtml }}
             />
+
+            <ReadingTopics document={document} paper={paperColors} />
 
             {showSignature && (
               <div className="mt-12">

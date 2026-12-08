@@ -70,12 +70,11 @@ export function TypeTab({
   const tk = useTranslations("kinds");
   const lit = useContext(TypeInkContext);
   const theme = typeTheme(type);
-  const Icon = theme.icon;
   const right = corners.includes("tl");
   return (
     <span
       className={cn(
-        "absolute z-20 inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-xs uppercase tracking-wider",
+        "absolute z-20 inline-flex items-center px-2.5 py-1 font-mono text-xs uppercase tracking-wider",
         inset
           ? cn("top-6 rounded-xs", right ? "right-6" : "left-6")
           : cn("top-0 rounded-xs", right ? "right-0" : "left-0"),
@@ -85,7 +84,6 @@ export function TypeTab({
         className,
       )}
     >
-      <Icon aria-hidden className="size-3.5" />
       {tk(`${typeKey(type)}.label`)}
     </span>
   );

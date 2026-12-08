@@ -149,7 +149,7 @@ Falta:
 
 ### Retomar aqui (2026-12-07)
 
-**Tudo em `main`** até as rotas em inglês (front #44, API #15). Em revisão: `fix/reader-bugs` nos dois repos (sessão vencida em página pública, estilo perdido no `POST`, Ctrl+Z do rascunho, slugs `books`/`trails`).
+**Tudo em `main`** até os bugs de leitor (front #45, API #16). Em revisão: `feat/reading-context` nos dois repos (faixa de contexto e sumário no leitor de documentos, feed lendo `?category=`/`?tag=`, lab das ações do leitor).
 
 **Dossiê, estética (com o dono).** A anatomia está em `/lab/dossier/anatomy`. Já registrado em `docs/DOSSIE-PLANO.md`: orelhas, abas, capa, lombada impressa, vinco da pasta e timing do vinco (250 ms ao abrir, 150 ms ao fechar).
 
@@ -229,9 +229,21 @@ Histórico do plano: `docs/DOSSIE-PLANO.md` (fases 0–5 e itens 1–4 feitos). 
 
 Referência de aparência para estudo: https://un.ms/research.
 
-- Ações do leitor: curtir, salvar (bookmarks já existem na API), compartilhar, seguir o autor.
-- Contexto: tipo, tempo de leitura, data de atualização; categoria e tags levando ao feed filtrado.
-- Sumário, âncoras nos títulos, bloco do autor no fim, "mais deste autor".
+- Feito em 2026-12-07 (`feat/reading-context`):
+  - faixa de contexto fora do papel (`src/components/reader/reading-context.tsx`): tipo (leva a `/feed?type=`), tempo de leitura, publicado em e "atualizado em" quando passa de um dia (a leitura pública agora devolve `updatedAt`), categoria e tags levando ao feed filtrado;
+  - o feed segue `?category=` e `?tag=` da URL; a tag aparece como chip removível (mostra o slug, não o nome);
+  - sumário (`table-of-contents.tsx`): ids nos títulos 1–3 gerados do texto; no desktop, o Rail TOC da Rare UI na coluna esquerda; `<details>` fechado acima do papel no celular.
+  - layout escolhido pelo dono (misto das três posições de `/lab/reader-actions`, que fica guardado): as colunas laterais começam na borda de cima do papel e encostam nele; sumário à esquerda; curtir, salvar e compartilhar na barra fixa do topo, junto do marcador (como o exemplo A, sem seguir); depois do texto, "Ver mais sobre [autor]" abre o crachá classic com bio, membro desde, seguir e ver perfil (`author-more.tsx`).
+  - API: `GET /documents/:id/bookmark` (estado "salvo por mim").
+  - Rare UI (`rail-toc` e `hook-sidebar` em `src/components/ui/`; o proximity saiu): licença MIT + Commons Clause + atribuição; o crédito fica na página `/about` (Sobre a plataforma, link no rodapé) e no README. Os dois lado a lado em `/lab/reader-toc`.
+- Leitura, em aberto (exemplos para escolher em `/lab/author-card`):
+  - modelo do crachá: hoje sempre o classic; o perfil não guarda o modelo escolhido;
+  - número de membro: hoje "Nº —"; opções no lab: sequencial (precisa de número na API) ou derivado do id, como no onboarding (o perfil público não expõe o id);
+  - fundo do card: hoje o padrão; opção de usar o papel do documento (o texto apagado fica com pouco contraste em papéis claros, como no próprio documento);
+  - o card do autor já é um accordion com crachá em `zoom: 0.8`, publicações, redes e até três outros textos do autor ("Mais de [autor]").
+- Sumário: painel no estilo do índice do dossiê (`contents-panel.tsx`: papel com grão, título grande, linha mono, placa gravada embaixo), a partir de `xl`; abaixo, a lista recolhida acima do papel. Rail TOC com o losango do logo no lugar do avião (não gira); hook com o gancho mais fechado (raio 3) na tinta do tema. As duas edições estão comentadas nos arquivos da Rare UI.
+- Rodada de acabamento (07/12): painel todo gravado (título e itens) e com raio menor; página de leitura com fundo de mesa com grão (`.reader-desk`, fixo para a barra sticky casar) e sombra no papel; curtir/salvar/compartilhar no mesmo botão do marcador (`toolbarButton` em `marker-toggle.tsx`); bloco do autor numa caixa só (avatar, "Ver mais sobre" + nome, botão quadrado que gira e vira losango com ×), o card abre dentro dela; `/about` com os créditos (`about` reservado na API).
+- Ações na variante E (escolhida no `/lab/reader-actions`): curtir/salvar/compartilhar numa linha acima do papel que rola junto, repetidas no fim ("Gostou do texto?") antes do bloco do autor; só o marcador fica fixo. Tipo, tempo de leitura e datas viraram um kicker dentro do papel, acima do título; categoria e tags ficam no fim do texto, antes da assinatura (`ReadingMeta`/`ReadingTopics` em `reading-context.tsx`, nas cores do papel).
 - Exercícios de tutorial (a API devolve; nem a leitura nem o editor tratam ainda).
 - Efeito de filtro da capa no hover (configurado no editor, ignorado na leitura).
 - Layout do entorno da folha (largura total vs. coluna de leitura).

@@ -63,3 +63,9 @@ export const updateMyProfile = (
   apiClient
     .patch<ApiResponse<ProfileMe>>("/api/v1/profiles/me", body)
     .then(unwrap);
+
+export const followProfile = (username: string): Promise<unknown> =>
+  apiClient.post(`/api/v1/profiles/${encodeURIComponent(username)}/follow`);
+
+export const unfollowProfile = (username: string): Promise<unknown> =>
+  apiClient.delete(`/api/v1/profiles/${encodeURIComponent(username)}/follow`);

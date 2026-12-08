@@ -1,6 +1,6 @@
 "use client";
 
-import { FileSearch, Search } from "lucide-react";
+import { FileSearch, Search, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
@@ -69,9 +69,13 @@ export default function FeedPage() {
   const tc = useTranslations("common");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState(ANY_CATEGORY);
-  const typeParam = useSearchParams().get("type");
+  const searchParams = useSearchParams();
+  const typeParam = searchParams.get("type");
+  const categoryParam = searchParams.get("category");
+  const tagParam = searchParams.get("tag");
   const [type, setType] = useState<DocumentType | null>(null);
-  // The command menu links to /feed?type=…; follow it whenever it changes.
+  const [tag, setTag] = useState<string | null>(null);
+  // The command menu and the reader link to /feed?type=|category=|tag=…; follow them whenever they change.
   useEffect(() => {
     setType(
       (FEED_TYPES as readonly string[]).includes(typeParam ?? "")
@@ -79,6 +83,12 @@ export default function FeedPage() {
         : null,
     );
   }, [typeParam]);
+  useEffect(() => {
+    setCategory(categoryParam ?? ANY_CATEGORY);
+  }, [categoryParam]);
+  useEffect(() => {
+    setTag(tagParam);
+  }, [tagParam]);
 
   // Keeps typing responsive: the input stays controlled by `search` while the
   // feed query follows the deferred value, matching the admin list pattern.
@@ -89,9 +99,10 @@ export default function FeedPage() {
       q: deferredSearch.trim() || undefined,
       category: category === ANY_CATEGORY ? undefined : category,
       type: type ?? undefined,
+      tag: tag ?? undefined,
       limit: PAGE_SIZE,
     }),
-    [deferredSearch, category, type],
+    [deferredSearch, category, type, tag],
   );
 
   const {
@@ -134,7 +145,8 @@ export default function FeedPage() {
   const hasActiveFilter =
     deferredSearch.trim().length > 0 ||
     category !== ANY_CATEGORY ||
-    type !== null;
+    type !== null ||
+    tag !== null;
 
   // The banner wants an image: first document with a cover, else the newest.
   const featured = hasActiveFilter
@@ -149,6 +161,7 @@ export default function FeedPage() {
     setSearch("");
     setCategory(ANY_CATEGORY);
     setType(null);
+    setTag(null);
   }
 
   return (
@@ -230,6 +243,18 @@ export default function FeedPage() {
               );
             })}
           </fieldset>
+
+          {tag && (
+            <button
+              type="button"
+              onClick={() => setTag(null)}
+              aria-label={t("removeTag", { tag })}
+              className="h-9 px-3 inline-flex items-center gap-2 rounded-xs border border-foreground font-mono text-xs tracking-wider cursor-pointer focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
+            >
+              #{tag}
+              <X aria-hidden className="size-3.5" />
+            </button>
+          )}
 
           <Select
             items={categoryItems}

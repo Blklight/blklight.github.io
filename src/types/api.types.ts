@@ -440,6 +440,7 @@ export interface DocumentFull {
   slug: string;
   typeName: DocumentType;
   publishedAt: string;
+  updatedAt: string;
   author: DocumentAuthor;
   style: DocumentStyle;
   authorship: Authorship | null;

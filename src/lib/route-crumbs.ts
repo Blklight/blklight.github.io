@@ -37,6 +37,7 @@ export const ROUTE_KEYS = [
   "anatomy",
   "covers",
   "cards",
+  "about",
 ] as const;
 
 export type RouteKey = (typeof ROUTE_KEYS)[number] | "home";

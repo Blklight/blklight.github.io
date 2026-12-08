@@ -94,6 +94,11 @@ tests/
 `src/components/ui/` traz 71 componentes no style `base-vega` (shadcn) sobre Base UI — formulários, overlays, menus, dados e um conjunto de componentes custom (HoloCard, TerminalAnimation, PollWidget, DitherShader, ...).
 
 - Para adicionar um novo: `bunx shadcn@latest add <nome> --overwrite --yes`.
+- `rail-toc` e `hook-sidebar` vêm da [Rare UI](https://rareui.com) (MIT + Commons Clause + atribuição). A licença pede o aviso no topo dos arquivos e um crédito com link visível; o crédito visível fica na página `/about` (Sobre a plataforma, linkada no rodapé) e também abaixo, em Créditos. Copiados à mão do registro `swamimalode07/rare-ui`, porque o `shadcn add` pede para sobrescrever `src/lib/utils.ts`.
+
+## Créditos
+
+- Componentes de sumário: [Rare UI](https://rareui.com), de Swami Malode.
 
 ## Convenções
 

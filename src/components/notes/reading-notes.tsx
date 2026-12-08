@@ -8,9 +8,23 @@ import { useNotesStore } from "@/features/notes/store";
 import type { Annotation } from "@/features/notes/types";
 import { cn } from "@/lib/utils";
 import { NotePaper } from "./note-paper";
-import { useContentVersion, useTextHighlights } from "./use-text-highlights";
+import {
+  MARKER,
+  markerInk,
+  useContentVersion,
+  useTextHighlights,
+} from "./use-text-highlights";
 
 const GAP = 8;
+
+const MARKER_STROKES =
+  "<path d='m9 11-6 6v3h9l3-3'/><path d='m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4'/>";
+
+/** A highlighter cursor (lucide's icon, white halo, tip in the marker color); hotspot at the tip. */
+function markerCursor(color: string) {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'><g stroke='white' stroke-width='4'>${MARKER_STROKES}</g><path d='m9 11-6 6v3h9l3-3z' fill='${color}'/><g stroke='black' stroke-width='1.75'>${MARKER_STROKES}</g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 3 20, text`;
+}
 
 /** Text position under a point (`caretRangeFromPoint` for Safari). */
 function caretAt(x: number, y: number) {
@@ -105,6 +119,22 @@ export function ReadingNotes({
     scrollToQuote(root, note);
     setFlash(note.id);
   }, [root, revealId, notes, version]);
+
+  useEffect(() => {
+    if (!root || !marking) return;
+    const ink = color ?? MARKER;
+    root.dataset.marking = "";
+    const fill = markerInk(root, ink);
+    root.style.setProperty("--mark", fill.color);
+    if (fill.mix) root.style.setProperty("--mark-strength", fill.mix);
+    root.style.cursor = markerCursor(ink);
+    return () => {
+      delete root.dataset.marking;
+      root.style.removeProperty("--mark");
+      root.style.removeProperty("--mark-strength");
+      root.style.cursor = "";
+    };
+  }, [root, marking, color]);
 
   useEffect(() => {
     if (!root || !marking) {

@@ -7,9 +7,13 @@ const LABS = [
   { href: "/lab/article", label: "Artigo" },
   { href: "/lab/signature", label: "Assinatura" },
   { href: "/lab/typography", label: "Tipografia" },
+  { href: "/lab/article-format", label: "Formatação de artigos" },
   { href: "/lab/dossier", label: "Dossiê" },
   { href: "/lab/dossier/covers", label: "Dossiê · capas" },
   { href: "/lab/dossier/anatomy", label: "Dossiê · anatomia" },
+  { href: "/lab/reader-actions", label: "Ações do leitor" },
+  { href: "/lab/reader-toc", label: "Sumário" },
+  { href: "/lab/author-card", label: "Bloco do autor" },
 ];
 
 export default function LabPage() {

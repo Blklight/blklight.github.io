@@ -32,6 +32,7 @@ const COLUMNS: {
       { label: "articles", href: "/feed?type=article" },
       { label: "tutorials", href: "/feed?type=tutorial" },
       { label: "projects", href: "/feed?type=project" },
+      { label: "about", href: "/about" },
     ],
   },
   {
