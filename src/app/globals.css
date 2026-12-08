@@ -549,6 +549,13 @@
   color: currentColor;
 }
 
+/* The serif document title, as its headings (see .doc-prose); unlayered to beat the font-serif and font-bold utilities. */
+[data-doc-title].font-serif {
+  font-family: var(--font-dm-serif), "DM Serif Display", ui-serif, serif;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
 /* Shiki tokens follow the theme; a fixed paper color wins over it. */
 .shiki-token {
   color: var(--shiki-light);
@@ -1346,6 +1353,13 @@
   .doc-prose:is(.font-serif, .editor-serif) {
     font-size: 1.3125rem;
     line-height: 1.6;
+  }
+  /* Serif titles: Crimson Pro is a text face, so headings and the document
+     title use DM Serif Display. It has one weight; a synthetic bold smears it. */
+  .doc-prose:is(.font-serif, .editor-serif) :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-dm-serif), "DM Serif Display", ui-serif, serif;
+    font-weight: 400;
+    letter-spacing: 0;
   }
   .doc-prose:is(.font-mono, .editor-mono) {
     font-size: 1rem;

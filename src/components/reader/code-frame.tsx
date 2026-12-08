@@ -8,9 +8,11 @@ import {
   CodeBlock,
   CodeBlockActions,
   CodeBlockContent,
+  CodeBlockFooter,
   CodeBlockHeader,
   CodeBlockTitle,
 } from "@/components/ui/code-block";
+import type { CodeBlockOptions } from "@/features/documents/code-block-node";
 import { cn } from "@/lib/utils";
 
 const EXTENSIONS: Record<string, string> = {
@@ -58,19 +60,23 @@ const ACTION =
   "size-7 text-current/75 [&_svg:not([class*=size-])]:size-4 hover:bg-current/10 hover:text-current aria-pressed:text-current";
 
 /**
- * The reader's code block frame: a tinted shell holding the header (language,
- * wrap, download, copy) and an inset panel in the paper's color with the code.
+ * The reader's code block frame: a tinted shell holding the header (file name
+ * or language, wrap, download, copy), an inset panel in the paper's color
+ * with the code, and the caption below. `error` tints it red.
  */
 export function CodeFrame({
   code,
   language,
+  options,
   children,
 }: {
   code: string;
   language: string | null;
-  /** The lines, already highlighted on the server. */
+  options: CodeBlockOptions;
+  /** The lines, already highlighted. */
   children: ReactNode;
 }) {
+  const { filename, caption, error, lineNumbers, start } = options;
   const t = useTranslations("code");
   const [wrap, setWrap] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -89,12 +95,29 @@ export function CodeFrame({
 
   return (
     <CodeBlock
-      className={cn(FRAME.shell, "gap-0 border-0 dark:bg-current/[0.06]")}
+      className={cn(
+        FRAME.shell,
+        "gap-0 border-0 dark:bg-current/[0.06]",
+        error &&
+          "bg-red-500/[0.08] shadow-[0_0_0_1px_rgb(239_68_68/0.4)] dark:bg-red-500/[0.1]",
+      )}
     >
       <CodeBlockHeader className={cn(FRAME.header, "pt-0")}>
-        <CodeBlockTitle className={FRAME.label}>
-          {language ?? t("plain")}
-        </CodeBlockTitle>
+        {filename && (
+          <CodeBlockTitle className="font-mono text-xs font-medium text-current/85">
+            {filename}
+          </CodeBlockTitle>
+        )}
+        <span
+          className={cn(
+            FRAME.label,
+            "shrink-0",
+            filename && "opacity-70",
+            error && "text-red-600 dark:text-red-400",
+          )}
+        >
+          {error ? t("error") : (language ?? t("plain"))}
+        </span>
         <CodeBlockActions className="my-0 ms-auto -me-1 gap-0.5">
           <Button
             variant="ghost"
@@ -111,7 +134,7 @@ export function CodeFrame({
             size="icon-xs"
             aria-label={t("download")}
             className={ACTION}
-            onClick={() => download(code, fileName(language))}
+            onClick={() => download(code, filename ?? fileName(language))}
           >
             <DownloadIcon />
           </Button>
@@ -130,15 +153,22 @@ export function CodeFrame({
         </CodeBlockActions>
       </CodeBlockHeader>
       <CodeBlockContent
-        lineNumbers
+        lineNumbers={lineNumbers}
+        startLine={start ?? 1}
         wrap={wrap}
         className={cn(
           FRAME.panel,
-          "text-[1em] group-has-data-[slot=code-block-header]/code-block:pt-3 [&_[data-slot=code-block-line]]:before:text-current/35",
+          "text-[1em] group-has-data-[slot=code-block-header]/code-block:pt-3 group-has-data-[slot=code-block-footer]/code-block:pb-3 [&_[data-slot=code-block-line]]:before:text-current/35",
+          error && "border-red-500/30",
         )}
       >
         {children}
       </CodeBlockContent>
+      {caption && (
+        <CodeBlockFooter className="px-3 pt-2 pb-1.5 text-xs text-current/75">
+          {caption}
+        </CodeBlockFooter>
+      )}
     </CodeBlock>
   );
 }

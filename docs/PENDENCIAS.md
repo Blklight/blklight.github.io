@@ -270,7 +270,8 @@ Referência de aparência para estudo: https://un.ms/research.
 
 - Espaçamento do lab aplicado nos artigos (globals.css).
 - Serifada = Crimson Pro (saiu a EB Garamond); nova tipografia `geometric` = Lexend (API aceita).
-- Aguardando: fonte de título da serifada (Playfair Display ou DM Serif Display, comparar no `/lab/article-format`) e o que fazer com o parágrafo vazio (linha inteira, meia linha ou esconder).
+- Títulos da serifada (e o título do documento) em DM Serif Display. Parágrafo vazio continua como linha inteira.
+- Bloco de código com opções no editor: nome do arquivo, destacar linhas, começar na linha, números on/off, legenda, visual de erro. O editor ainda não pinta as linhas destacadas (só o leitor).
 
 ### Sandbox executável (ideia futura)
 

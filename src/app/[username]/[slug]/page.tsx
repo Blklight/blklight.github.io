@@ -173,6 +173,7 @@ export default async function PublicDocumentPage({
             <ReadingMeta document={document} paper={paperColors} />
 
             <h1
+              data-doc-title
               className={cn(
                 "w-full text-3xl md:text-4xl font-bold tracking-tight mb-3",
                 fontClass,

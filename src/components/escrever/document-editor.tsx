@@ -776,6 +776,7 @@ export function DocumentEditor({
                           readOnly={isDesignMode}
                           placeholder={titlePlaceholder}
                           data-testid="editor-title-input"
+                          data-doc-title
                           className={`w-full text-4xl md:text-5xl font-bold tracking-tight bg-transparent border-none outline-none mb-4 transition-colors duration-300 ${fontClass}`}
                           style={{ color: paperColors?.text || undefined }}
                         />

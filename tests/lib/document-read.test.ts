@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  codeBlockOptions,
+  parseLineRanges,
+} from "@/features/documents/code-block-node";
+import {
   contentWordCount,
   documentHeadings,
   documentParts,
@@ -142,6 +146,14 @@ describe("documentParts", () => {
       kind: "code",
       code: "const a = 1;\nconst b = 2;",
       language: "ts",
+      options: {
+        filename: null,
+        highlight: null,
+        start: null,
+        lineNumbers: true,
+        caption: null,
+        error: false,
+      },
     });
     expect(parts[2]).toMatchObject({
       html: expect.stringContaining('id="depois"'),
@@ -156,5 +168,48 @@ describe("documentParts", () => {
     expect(part).toMatchObject({
       html: expect.stringContaining("<h5>Fundo</h5>"),
     });
+  });
+});
+
+describe("code block options", () => {
+  it("parses highlighted line ranges and skips junk", () => {
+    expect([...parseLineRanges("2, 4-6, x, 9-8")]).toEqual([2, 4, 5, 6]);
+    expect(parseLineRanges(null).size).toBe(0);
+  });
+
+  it("reads the node's attributes with safe defaults", () => {
+    expect(
+      codeBlockOptions({
+        filename: " app.ts ",
+        start: "40",
+        lineNumbers: false,
+        error: true,
+        caption: "",
+      }),
+    ).toEqual({
+      filename: "app.ts",
+      highlight: null,
+      start: 40,
+      lineNumbers: false,
+      caption: null,
+      error: true,
+    });
+  });
+
+  it("keeps a nested code block with options in the HTML", () => {
+    const html = renderDocumentContent(
+      doc({
+        type: "blockquote",
+        content: [
+          {
+            type: "codeBlock",
+            attrs: { language: "ts", filename: "a.ts", highlight: "1" },
+            content: [text("const a = 1;")],
+          },
+        ],
+      }),
+    );
+    expect(html).toContain('data-filename="a.ts"');
+    expect(html).toContain("const a = 1;");
   });
 });

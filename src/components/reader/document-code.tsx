@@ -1,4 +1,5 @@
 import { cacheLife } from "next/cache";
+import type { CodeBlockOptions } from "@/features/documents/code-block-node";
 import { highlightCode } from "@/lib/highlighter";
 import { CodeFrame } from "./code-frame";
 import { CodeLines } from "./code-lines";
@@ -17,15 +18,23 @@ async function highlighted(code: string, language: string) {
 export async function DocumentCode({
   code,
   language,
+  options,
 }: {
   code: string;
   language: string | null;
+  options: CodeBlockOptions;
 }) {
   const lines =
     language && language !== "diff" ? await highlighted(code, language) : null;
   return (
-    <CodeFrame code={code} language={language}>
-      <CodeLines code={code} language={language} highlighted={lines} />
+    <CodeFrame code={code} language={language} options={options}>
+      <CodeLines
+        code={code}
+        language={language}
+        highlighted={lines}
+        highlight={options.highlight}
+        start={options.start ?? 1}
+      />
     </CodeFrame>
   );
 }

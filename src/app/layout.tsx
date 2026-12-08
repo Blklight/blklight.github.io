@@ -1,6 +1,11 @@
 import { GeistPixelCircle, GeistPixelSquare } from "geist/font/pixel";
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Lexend } from "next/font/google";
+import {
+  DM_Serif_Display,
+  Inter,
+  JetBrains_Mono,
+  Lexend,
+} from "next/font/google";
 import { getTranslations } from "next-intl/server";
 import { Html } from "@/components/html";
 import { I18nProvider } from "@/components/i18n-provider";
@@ -25,6 +30,13 @@ const lexend = Lexend({
   variable: "--font-lexend",
 });
 
+/** Titles of the serif typography: Crimson Pro is a text face. One weight. */
+const dmSerif = DM_Serif_Display({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-dm-serif",
+});
+
 const jetBrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
@@ -47,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         jetBrainsMono.variable,
         crimsonPro.variable,
         lexend.variable,
+        dmSerif.variable,
         GeistPixelSquare.variable,
         GeistPixelCircle.variable,
       )}

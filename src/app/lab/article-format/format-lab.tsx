@@ -5,21 +5,8 @@ import { FONT_OPTIONS } from "@/components/document/constants";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import { cn } from "@/lib/utils";
 
-const EMPTY = [
-  { id: "line", label: "Linha inteira (hoje)" },
-  { id: "half", label: "Meia linha" },
-  { id: "none", label: "Esconder" },
-] as const;
 
-/** Display faces on trial for the serif typography's titles. */
-const HEADS = [
-  { id: "", label: "Mesma do corpo (hoje)" },
-  { id: "head-playfair", label: "Playfair Display" },
-  { id: "head-dm", label: "DM Serif Display" },
-] as const;
-type Head = (typeof HEADS)[number]["id"];
 
-type Empty = (typeof EMPTY)[number]["id"];
 
 const option =
   "inline-flex h-9 items-center border border-border bg-background px-3 font-mono text-xs uppercase tracking-wider hover:border-foreground focus-visible:outline-solid cursor-pointer";
@@ -62,16 +49,12 @@ function Choice<T extends string>({
 function Paper({
   label,
   font,
-  head,
-  empty,
   body,
   meta,
   topics,
 }: {
   label: string;
   font: string;
-  head: Head;
-  empty: Empty;
   body: ReactNode;
   meta: ReactNode;
   topics: ReactNode;
@@ -82,7 +65,7 @@ function Paper({
         {label}
       </p>
       <PaperSurface
-        className={cn("bg-background shadow-xl", font === "font-serif" && head)}
+        className="bg-background shadow-xl"
         as="article"
         paperColors={null}
         paperTexture={{ type: "none", opacity: 0 }}
@@ -91,6 +74,7 @@ function Paper({
       >
         {meta}
         <h1
+          data-doc-title
           className={cn(
             "mb-3 w-full text-3xl font-bold tracking-tight md:text-4xl",
             font,
@@ -107,8 +91,6 @@ function Paper({
           className={cn(
             "doc-prose",
             font,
-            empty === "half" && "empty-half",
-            empty === "none" && "empty-none",
           )}
         >
           {body}
@@ -130,9 +112,7 @@ export function FormatLab({
   topics: ReactNode;
 }) {
   const [font, setFont] = useState("font-serif");
-  const [head, setHead] = useState<Head>("");
-  const [empty, setEmpty] = useState<Empty>("line");
-  const paper = { font, head, empty, body, meta, topics };
+  const paper = { font, body, meta, topics };
 
   return (
     <div className="reader-desk min-h-screen px-4 py-10 md:px-8">
@@ -157,18 +137,6 @@ export function FormatLab({
           ]}
           value={font}
           onChange={setFont}
-        />
-        <Choice
-          legend="Títulos (só na serifada)"
-          options={HEADS}
-          value={head}
-          onChange={setHead}
-        />
-        <Choice
-          legend="Parágrafo vazio (Enter a mais)"
-          options={EMPTY}
-          value={empty}
-          onChange={setEmpty}
         />
       </header>
 

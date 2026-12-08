@@ -1894,6 +1894,16 @@
     "language": "Code language",
     "wrap": "Wrap lines",
     "download": "Download file",
-    "copied": "Code copied"
+    "copied": "Code copied",
+    "error": "Error",
+    "settings": "Block options",
+    "filename": "File name",
+    "filenamePlaceholder": "e.g. app/page.tsx",
+    "highlight": "Highlight lines",
+    "highlightPlaceholder": "e.g. 2, 4-6",
+    "start": "Start at line",
+    "lineNumbers": "Line numbers",
+    "caption": "Caption",
+    "errorLook": "Error look"
   }
 }

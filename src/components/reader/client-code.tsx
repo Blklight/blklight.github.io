@@ -1,5 +1,6 @@
 "use client";
 
+import type { CodeBlockOptions } from "@/features/documents/code-block-node";
 import type { DocumentPart } from "@/features/documents/document-read";
 import { useHighlightedCode } from "@/hooks/use-highlighted-code";
 import { CodeFrame } from "./code-frame";
@@ -9,14 +10,22 @@ import { CodeLines } from "./code-lines";
 function ClientCode({
   code,
   language,
+  options,
 }: {
   code: string;
   language: string | null;
+  options: CodeBlockOptions;
 }) {
   const lines = useHighlightedCode(code, language ?? "");
   return (
-    <CodeFrame code={code} language={language}>
-      <CodeLines code={code} language={language} highlighted={lines} />
+    <CodeFrame code={code} language={language} options={options}>
+      <CodeLines
+        code={code}
+        language={language}
+        highlighted={lines}
+        highlight={options.highlight}
+        start={options.start ?? 1}
+      />
     </CodeFrame>
   );
 }

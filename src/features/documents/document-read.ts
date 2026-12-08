@@ -24,6 +24,11 @@ import type {
   DocumentFull,
   Typography as TypographyId,
 } from "@/types/api.types";
+import {
+  CodeBlockNode,
+  type CodeBlockOptions,
+  codeBlockOptions,
+} from "./code-block-node";
 
 /**
  * Server-safe (no "use client") helpers for the public read view.
@@ -53,6 +58,7 @@ function readExtensions() {
   return [
     StarterKit.configure({
       heading: { levels: [1, 2, 3, 4, 5, 6] },
+      codeBlock: false,
       link: {
         openOnClick: false,
         HTMLAttributes: {
@@ -64,6 +70,7 @@ function readExtensions() {
     ImageExtension.configure({
       HTMLAttributes: { class: "max-w-full h-auto" },
     }),
+    CodeBlockNode,
     Highlight.configure({ HTMLAttributes: { class: "doc-mark" } }),
     Typography,
     TextAlign.configure({ types: ["heading", "paragraph"] }),
@@ -89,7 +96,12 @@ export function renderDocumentContent(content: unknown): string {
 
 export type DocumentPart =
   | { kind: "html"; html: string }
-  | { kind: "code"; code: string; language: string | null };
+  | {
+      kind: "code";
+      code: string;
+      language: string | null;
+      options: CodeBlockOptions;
+    };
 
 /**
  * The document split for the reader: runs of HTML, and each top-level code
@@ -127,6 +139,7 @@ export function documentParts(content: unknown): DocumentPart[] {
         kind: "code",
         code: nodeText(node),
         language: (node.attrs?.language as string | null | undefined) ?? null,
+        options: codeBlockOptions(node.attrs),
       });
     } else {
       run.push(node);

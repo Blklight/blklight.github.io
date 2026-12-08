@@ -1,5 +1,4 @@
 import type { JSONContent } from "@tiptap/core";
-import { DM_Serif_Display, Playfair_Display } from "next/font/google";
 import { Navbar } from "@/components/navbar";
 import {
   ReadingMeta,
@@ -7,22 +6,11 @@ import {
 } from "@/components/reader/reading-context";
 import { DocumentParts } from "@/components/reader/document-body";
 import { documentParts } from "@/features/documents/document-read";
-import { cn } from "@/lib/utils";
 import type { DocumentFull } from "@/types/api.types";
 import { FormatLab } from "./format-lab";
-import "./proposal.css";
 
 // Lab only: every block the editor makes, through the reader's real pipeline.
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-});
-const dmSerif = DM_Serif_Display({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-dm-serif",
-});
 
 const text = (value: string, marks?: JSONContent["marks"]): JSONContent => ({
   type: "text",
@@ -181,7 +169,7 @@ const FAKE = {
 
 export default function ArticleFormatLab() {
   return (
-    <div className={cn(playfair.variable, dmSerif.variable)}>
+    <div>
       <Navbar />
       <FormatLab
         body={<DocumentParts parts={documentParts(SPECIMEN)} />}

@@ -1894,6 +1894,16 @@
     "language": "Lenguaje del código",
     "wrap": "Ajustar líneas",
     "download": "Descargar archivo",
-    "copied": "Código copiado"
+    "copied": "Código copiado",
+    "error": "Error",
+    "settings": "Opciones del bloque",
+    "filename": "Nombre del archivo",
+    "filenamePlaceholder": "ej.: app/page.tsx",
+    "highlight": "Resaltar líneas",
+    "highlightPlaceholder": "ej.: 2, 4-6",
+    "start": "Empezar en la línea",
+    "lineNumbers": "Números de línea",
+    "caption": "Leyenda",
+    "errorLook": "Aspecto de error"
   }
 }
