@@ -44,7 +44,7 @@ function download(code: string, name: string) {
 }
 
 const ACTION =
-  "text-current/75 hover:bg-current/10 hover:text-current aria-pressed:text-current";
+  "size-7 text-current/75 [&_svg:not([class*=size-])]:size-4 hover:bg-current/10 hover:text-current aria-pressed:text-current";
 
 /**
  * The reader's code block frame: a tinted shell holding the header (language,
