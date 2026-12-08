@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
 import { MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -232,33 +231,29 @@ function InvoiceEditor({
   );
   const remove = useInvoiceMutation(() => api.deleteInvoice(invoice.id));
   const tFrom = useTranslations("contracts.fromInvoice");
-  const generateContract = useMutation({
-    mutationFn: async () => {
-      const current = { ...invoice, ...form.getValues() };
-      const picked = clients.find((c) => c.id === current.clientId) ?? null;
-      const draft = contractFromInvoice(
-        current,
-        brand,
-        picked,
-        (k, v) => tFrom(k as never, v as never),
-        locale,
-      );
-      const doc = await createDocument({
-        title: draft.title,
-        type: "contract",
-        content: draft.content as Record<string, unknown>,
-        organizationId: invoice.owner === "me" ? null : invoice.owner.slice(4),
-      });
-      await saveContractFields(doc.id, draft.fields);
-      form.setValue("contractDocumentId", doc.id, { shouldDirty: true });
-      form.setValue("contractTitle", doc.title, { shouldDirty: true });
-      // Link before leaving: the debounced autosave would not run after navigation.
-      const parsed = invoiceDraftSchema.safeParse(form.getValues());
-      if (parsed.success) await api.updateInvoice(invoice.id, parsed.data);
-      return doc.id;
-    },
-    onSuccess: (id) => router.push(`/edit/${id}`),
-    onError: onApiError,
+  const generateContract = useInvoiceMutation(async () => {
+    const current = { ...invoice, ...form.getValues() };
+    const picked = clients.find((c) => c.id === current.clientId) ?? null;
+    const draft = contractFromInvoice(
+      current,
+      brand,
+      picked,
+      (k, v) => tFrom(k as never, v as never),
+      locale,
+    );
+    const doc = await createDocument({
+      title: draft.title,
+      type: "contract",
+      content: draft.content as Record<string, unknown>,
+      organizationId: invoice.owner === "me" ? null : invoice.owner.slice(4),
+    });
+    await saveContractFields(doc.id, draft.fields);
+    form.setValue("contractDocumentId", doc.id, { shouldDirty: true });
+    form.setValue("contractTitle", doc.title, { shouldDirty: true });
+    // Link before leaving: the debounced autosave would not run after navigation.
+    const parsed = invoiceDraftSchema.safeParse(form.getValues());
+    if (parsed.success) await api.updateInvoice(invoice.id, parsed.data);
+    return doc.id;
   });
   const [confirm, setConfirm] = useState<ConfirmKind | null>(null);
 
@@ -512,7 +507,12 @@ function InvoiceEditor({
                 clients={clients}
                 defaultRateCents={brand.defaultHourlyRateCents}
                 contracts={contracts}
-                onGenerateContract={() => generateContract.mutate()}
+                onGenerateContract={() =>
+                  generateContract.mutate(undefined, {
+                    onSuccess: (id) => router.push(`/edit/${id}`),
+                    onError: onApiError,
+                  })
+                }
                 generatingContract={generateContract.isPending}
               />
             </div>
