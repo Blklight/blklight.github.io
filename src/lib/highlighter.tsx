@@ -133,7 +133,7 @@ export async function loadHighlighter(language: string) {
               // biome-ignore lint/suspicious/noArrayIndexKey: a line's tokens are positional and never reorder.
               key={index}
               style={token.htmlStyle as React.CSSProperties}
-              className="text-(--shiki-light) dark:text-(--shiki-dark)"
+              className="shiki-token"
             >
               {token.content}
             </span>
@@ -141,6 +141,14 @@ export async function loadHighlighter(language: string) {
         ),
         state: shiki.getLastGrammarState(tokens),
       };
+    },
+    /** Raw tokens per line, for the editor's decorations. */
+    tokens(code: string) {
+      return shiki.codeToTokens(code, {
+        lang,
+        themes: { light: "github-light", dark: "github-dark" },
+        defaultColor: false,
+      }).tokens;
     },
   };
 }

@@ -8,6 +8,7 @@ const LABS = [
   { href: "/lab/signature", label: "Assinatura" },
   { href: "/lab/typography", label: "Tipografia" },
   { href: "/lab/article-format", label: "Formatação de artigos" },
+  { href: "/lab/code-block", label: "Bloco de código" },
   { href: "/lab/dossier", label: "Dossiê" },
   { href: "/lab/dossier/covers", label: "Dossiê · capas" },
   { href: "/lab/dossier/anatomy", label: "Dossiê · anatomia" },

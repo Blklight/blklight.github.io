@@ -547,6 +547,18 @@
   color: currentColor;
 }
 
+/* Shiki tokens follow the theme; a fixed paper color wins over it. */
+.shiki-token {
+  color: var(--shiki-light);
+}
+.dark .shiki-token,
+[data-paper-tone="dark"] .shiki-token {
+  color: var(--shiki-dark);
+}
+[data-paper-tone="light"] .shiki-token {
+  color: var(--shiki-light);
+}
+
 /* The author's highlight (TipTap Highlight). A highlighter yellow at the paper's
    strength; the UA would paint the text black, unreadable on dark paper. */
 .doc-mark {
@@ -1451,7 +1463,8 @@
     padding: 1em;
     overflow-x: auto;
     font-family: var(--font-mono);
-    font-size: 0.85em;
+    /* Fixed, not relative: a serif body at 22px made code too big. */
+    font-size: 0.875rem;
     line-height: 1.6;
     background: var(--tw-prose-pre-bg, var(--secondary));
   }

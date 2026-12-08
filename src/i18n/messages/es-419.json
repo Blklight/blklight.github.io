@@ -1891,6 +1891,8 @@
   "code": {
     "plain": "Texto",
     "copy": "Copiar código",
-    "language": "Lenguaje del código"
+    "language": "Lenguaje del código",
+    "wrap": "Ajustar líneas",
+    "download": "Descargar archivo"
   }
 }
