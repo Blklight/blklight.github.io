@@ -42,8 +42,8 @@ export async function DocumentCode({
         {plain.map((line, index) => {
           const { variant, text } = diffLine(line);
           return (
-            // biome-ignore lint/suspicious/noArrayIndexKey: lines are positional and never reorder
             <CodeBlockLine
+              // biome-ignore lint/suspicious/noArrayIndexKey: lines are positional and never reorder
               key={index}
               variant={variant}
               className={
