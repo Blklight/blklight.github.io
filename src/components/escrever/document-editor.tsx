@@ -945,7 +945,8 @@ export function DocumentEditor({
             open={sidePanel === "contract"}
             onOpenChange={(open) => !open && setSidePanel(null)}
           >
-            <SheetContent side="right" className="p-0">
+            <SheetContent side="right" className="p-0" showCloseButton={false}>
+              <SheetTitle className="sr-only">{t("contractPanel")}</SheetTitle>
               <SidePanelFrame
                 title={t("contractPanel")}
                 onClose={() => setSidePanel(null)}
