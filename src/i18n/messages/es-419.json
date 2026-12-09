@@ -2014,7 +2014,8 @@
       "pending": "{count, plural, one {Falta # firma.} other {Faltan # firmas.}}",
       "viewOnly": "Este enlace es solo de lectura. Cada parte firma por su propio enlace.",
       "loginToSign": "Esta parte la firma la cuenta {account}. <link>Inicia sesión</link> para firmar.",
-      "otherAccount": "Esta parte la firma la cuenta {account}, no la tuya. <link>Inicia sesión con ella</link> para firmar."
+      "otherAccount": "Esta parte la firma la cuenta {account}, no la tuya. <link>Inicia sesión con ella</link> para firmar.",
+      "sealed": "Sello Blklight {code}. Verifícalo en <link>blklight.dev/verificar</link>."
     },
     "panel": {
       "eyebrow": "Documentos",
@@ -2061,7 +2062,8 @@
         "declined": "Rechazado",
         "external_signed": "PDF firmado adjuntado",
         "link_revoked": "Enlace revocado",
-        "link_regenerated": "Nuevo enlace"
+        "link_regenerated": "Nuevo enlace",
+        "sealed": "Sellado"
       },
       "progress": "{signed} de {total} firmaron",
       "signers": "Quién firma",
@@ -2106,6 +2108,31 @@
         "external": "[Firma externa]",
         "handwritten": "[Firma]"
       }
+    },
+    "verify": {
+      "metaTitle": "Verificar contrato",
+      "eyebrow": "Contratos",
+      "title": "Verificar sello",
+      "intro": "Escribe el código impreso en el contrato (BLK-…) para ver quién firmó y si el registro es el que la plataforma selló.",
+      "code": "Código del sello",
+      "submit": "Verificar",
+      "notFound": "No hay ningún sello con este código.",
+      "valid": "Sello válido: Blklight selló este registro y no cambió desde entonces.",
+      "invalid": "Sello inválido: el registro no coincide con la firma de la plataforma. No confíes en él.",
+      "kindPlatform": "Firmado en la plataforma",
+      "kindExternal": "PDF firmado fuera de la plataforma",
+      "contract": "Contrato",
+      "version": "Versión {version}, enviada el {date}",
+      "author": "Enviado por",
+      "hash": "Código de la copia (SHA-256)",
+      "signers": "Quién firmó",
+      "signer": "{name} ({document}), {role}, el {date}",
+      "file": "Archivo",
+      "fileHash": "SHA-256 del archivo",
+      "digital": "Con firma digital",
+      "noDigital": "Sin firma digital detectada",
+      "sealedAt": "Sellado el {date}",
+      "key": "Clave {key}"
     }
   }
 }

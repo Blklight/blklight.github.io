@@ -80,6 +80,7 @@ export const CONTRACT_EVENT_TYPES = [
   "external_signed",
   "link_revoked",
   "link_regenerated",
+  "sealed",
 ] as const;
 export type ContractEventType = (typeof CONTRACT_EVENT_TYPES)[number];
 
@@ -97,6 +98,45 @@ export interface ContractData {
   declineReason: string | null;
   viewedAt: string | null;
   events: ContractEvent[];
+  seals?: ContractSeal[];
+}
+
+export interface ContractSeal {
+  code: string;
+  version: number;
+  kind: SealRecord["kind"];
+  at: string;
+}
+
+/** What the platform signs when a version is fully signed; documents come masked. */
+export interface SealRecord {
+  v: 1;
+  code: string;
+  kind: "platform" | "external";
+  contract: { title: string; version: number; hash: string; sentAt: string };
+  author: string;
+  organization: string | null;
+  signers: {
+    role: PartyRole;
+    party: string;
+    name: string;
+    document: string;
+    idType: IdType;
+    at: string;
+  }[];
+  external: {
+    fileName: string;
+    sha256: string;
+    digitallySigned: boolean;
+  } | null;
+  sealedAt: string;
+}
+
+export interface PublicSeal {
+  record: SealRecord;
+  keyId: string;
+  signature: string;
+  valid: boolean;
 }
 
 export const CONTRACT_STATUSES = [
@@ -151,6 +191,7 @@ export interface PublicContract {
   /** The party this link signs for; null on the contract's view-only link. */
   me: { partyId: string; username: string | null } | null;
   external: Pick<ExternalSignature, "at" | "hash" | "version"> | null;
+  seal: ContractSeal | null;
 }
 
 /** A contract waiting for the caller's signature (the "Para assinar" tab). */

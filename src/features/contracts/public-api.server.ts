@@ -1,5 +1,5 @@
 import type { ApiResponse } from "@/types/api.types";
-import type { PublicContract } from "./types";
+import type { PublicContract, PublicSeal } from "./types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -20,4 +20,16 @@ export async function getPublicContract(
   if (!response.ok)
     throw new Error(`Failed to load contract: ${response.status}`);
   return ((await response.json()) as ApiResponse<PublicContract>).data;
+}
+
+/** GET /api/v1/public/seals/:code; null for an unknown code. */
+export async function getSeal(code: string): Promise<PublicSeal | null> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/v1/public/seals/${encodeURIComponent(code)}`,
+    { cache: "no-store" },
+  );
+  if (response.status === 404) return null;
+  if (!response.ok)
+    throw new Error(`Failed to verify seal: ${response.status}`);
+  return ((await response.json()) as ApiResponse<PublicSeal>).data;
 }

@@ -152,7 +152,7 @@ Falta:
 **Contratos v1 em `main` (front #48, API #19).** Campos próprios, envio sozinho com link, assinatura por nome e CPF/CNPJ com hash, PDF para assinar no gov.br, painel `/contracts`, "gerar a partir do orçamento" e áreas de assinatura (só visual). Decisões em `docs/CONTRATOS.md`. Próximo, cada fase numa branch nova:
 - A. Documento genérico: PR front #49, API #20.
 - C. Signatários: feito na branch `feat/contract-signers` (empilhada sobre a A). Em aberto: testemunhas sem área própria não assinam; o editor só vê partes já salvas no painel.
-- D. Selo da plataforma: chave Ed25519 em cofre de segredos, registro selado quando todos assinam, página pública `/verificar`, PDF final com página de auditoria e QR.
+- D. Selo: feito na branch `feat/contract-seal`. Em aberto: QR no PDF (sem biblioteca hoje), página de auditoria separada no PDF, carimbo de tempo externo (fase E).
 - E. Opcional: código por e-mail antes de assinar; carimbo de tempo gratuito (FreeTSA ou OpenTimestamps).
 - PDF gerado mais fiel ao que se vê na tela (hoje é a impressão da página).
 - Decidir se o documento aparece mascarado nas áreas de assinatura.

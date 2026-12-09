@@ -2014,7 +2014,8 @@
       "pending": "{count, plural, one {# signature left.} other {# signatures left.}}",
       "viewOnly": "This link is view-only. Each party signs through its own link.",
       "loginToSign": "This party is signed by the account {account}. <link>Sign in</link> to sign.",
-      "otherAccount": "This party is signed by the account {account}, not yours. <link>Sign in with it</link> to sign."
+      "otherAccount": "This party is signed by the account {account}, not yours. <link>Sign in with it</link> to sign.",
+      "sealed": "Blklight seal {code}. Check it at <link>blklight.dev/verificar</link>."
     },
     "panel": {
       "eyebrow": "Documents",
@@ -2061,7 +2062,8 @@
         "declined": "Declined",
         "external_signed": "Signed PDF attached",
         "link_revoked": "Link revoked",
-        "link_regenerated": "New link"
+        "link_regenerated": "New link",
+        "sealed": "Sealed"
       },
       "progress": "{signed} of {total} signed",
       "signers": "Signers",
@@ -2106,6 +2108,31 @@
         "external": "[External signature]",
         "handwritten": "[Signature]"
       }
+    },
+    "verify": {
+      "metaTitle": "Verify contract",
+      "eyebrow": "Contracts",
+      "title": "Verify seal",
+      "intro": "Type the code printed on the contract (BLK-…) to check who signed and whether the record is the one the platform sealed.",
+      "code": "Seal code",
+      "submit": "Verify",
+      "notFound": "No seal with this code.",
+      "valid": "Valid seal: Blklight sealed this record and it has not changed since.",
+      "invalid": "Invalid seal: the record does not match the platform's signature. Do not trust it.",
+      "kindPlatform": "Signed on the platform",
+      "kindExternal": "PDF signed outside the platform",
+      "contract": "Contract",
+      "version": "Version {version}, sent on {date}",
+      "author": "Sent by",
+      "hash": "Copy code (SHA-256)",
+      "signers": "Signed by",
+      "signer": "{name} ({document}), {role}, on {date}",
+      "file": "File",
+      "fileHash": "File SHA-256",
+      "digital": "Digitally signed",
+      "noDigital": "No digital signature detected",
+      "sealedAt": "Sealed on {date}",
+      "key": "Key {key}"
     }
   }
 }

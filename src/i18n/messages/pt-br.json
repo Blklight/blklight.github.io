@@ -2014,7 +2014,8 @@
       "pending": "{count, plural, one {Falta # assinatura.} other {Faltam # assinaturas.}}",
       "viewOnly": "Este link é só para leitura. Cada parte assina pelo próprio link.",
       "loginToSign": "Esta parte é assinada pela conta {account}. <link>Entre</link> para assinar.",
-      "otherAccount": "Esta parte é assinada pela conta {account}, não pela sua. <link>Entre com ela</link> para assinar."
+      "otherAccount": "Esta parte é assinada pela conta {account}, não pela sua. <link>Entre com ela</link> para assinar.",
+      "sealed": "Selo Blklight {code}. Confira em <link>blklight.dev/verificar</link>."
     },
     "panel": {
       "eyebrow": "Documentos",
@@ -2061,7 +2062,8 @@
         "declined": "Recusado",
         "external_signed": "PDF assinado anexado",
         "link_revoked": "Link revogado",
-        "link_regenerated": "Novo link"
+        "link_regenerated": "Novo link",
+        "sealed": "Selado"
       },
       "progress": "{signed} de {total} assinaram",
       "signers": "Quem assina",
@@ -2106,6 +2108,31 @@
         "external": "[Assinatura externa]",
         "handwritten": "[Assinatura]"
       }
+    },
+    "verify": {
+      "metaTitle": "Verificar contrato",
+      "eyebrow": "Contratos",
+      "title": "Verificar selo",
+      "intro": "Digite o código impresso no contrato (BLK-…) para conferir quem assinou e se o registro é o que a plataforma selou.",
+      "code": "Código do selo",
+      "submit": "Verificar",
+      "notFound": "Nenhum selo com este código.",
+      "valid": "Selo válido: este registro foi selado pela Blklight e não mudou desde então.",
+      "invalid": "Selo inválido: o registro não confere com a assinatura da plataforma. Não confie nele.",
+      "kindPlatform": "Assinado na plataforma",
+      "kindExternal": "PDF assinado fora da plataforma",
+      "contract": "Contrato",
+      "version": "Versão {version}, enviada em {date}",
+      "author": "Enviado por",
+      "hash": "Código da cópia (SHA-256)",
+      "signers": "Quem assinou",
+      "signer": "{name} ({document}), {role}, em {date}",
+      "file": "Arquivo",
+      "fileHash": "SHA-256 do arquivo",
+      "digital": "Com assinatura digital",
+      "noDigital": "Sem assinatura digital detectada",
+      "sealedAt": "Selado em {date}",
+      "key": "Chave {key}"
     }
   }
 }

@@ -143,6 +143,21 @@ export function ContractSign({
           <p className="text-sm">{t("declined")}</p>
         )}
         {view.expired && <p className="text-sm">{t("expired")}</p>}
+        {view.seal && (
+          <p className="mt-2 font-mono text-xs">
+            {t.rich("sealed", {
+              code: view.seal.code,
+              link: (chunks) => (
+                <Link
+                  href={`/verificar?code=${view.seal?.code}`}
+                  className="underline underline-offset-4"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </p>
+        )}
       </div>
 
       {open && account !== null && !mounted ? null : open && wrongAccount ? (
