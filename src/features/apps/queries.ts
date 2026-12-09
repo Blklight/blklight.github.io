@@ -43,6 +43,7 @@ export function useToggleApp() {
       active,
     }: {
       slug: string;
+      /** When active: the activation row id (`MyApp.id`). */
       appId: string;
       active: boolean;
     }) =>

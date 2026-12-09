@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import type { Step } from "@/app/onboarding/page";
+import type { Step } from "@/app/onboarding/onboarding-page";
 import { cn } from "@/lib/utils";
 
 const STEPS: { id: Step }[] = [

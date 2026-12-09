@@ -16,6 +16,7 @@ describe("routeCrumbs", () => {
       [{ key: "edit" }, { key: "book" }, { key: "preview" }],
     ],
     ["/invoices/clients", [{ key: "invoices" }, { key: "clients" }]],
+    ["/invoices/calculator", [{ key: "invoices" }, { key: "calculator" }]],
     ["/invoices/nrz7m5mhc2lytqvtolmiynhq", [{ key: "invoices" }]],
     ["/edit/rkw3cg2bg4vk7uiiasdmlb68", [{ key: "edit" }]],
     [

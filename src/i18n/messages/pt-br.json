@@ -1063,7 +1063,8 @@
     "publicInvoiceTitle": "Documento · Blklight",
     "bookNotFound": "Livro não encontrado",
     "bookDescription": "Livro de {author} no Blklight.",
-    "contractsTitle": "Contratos · Blklight"
+    "contractsTitle": "Contratos · Blklight",
+    "invoiceCalculatorTitle": "Calculadora · Faturas · Blklight"
   },
   "invoices": {
     "doc": {
@@ -1284,7 +1285,8 @@
         "status": "Status"
       },
       "validUntil": "válido até {date}",
-      "attention": "Precisa de atenção"
+      "attention": "Precisa de atenção",
+      "calculator": "Calculadora"
     },
     "clients": {
       "back": "← Faturas",
@@ -1473,6 +1475,43 @@
         "body": "O documento fica travado: depois disso não dá para editar, só duplicar ou cancelar.",
         "action": "Gerar link"
       }
+    },
+    "calculator": {
+      "eyebrow": "Faturas",
+      "title": "Calculadora",
+      "lead": "Organize quanto cobrar e copie o resumo para mandar ao cliente. Nada aqui é salvo: ao sair da página, tudo zera.",
+      "rateSection": "Quanto vale sua hora",
+      "rateHint": "Opcional. Parte do que você quer ganhar no mês e chega no valor/hora. Pode pular e digitar o valor/hora direto em Este trabalho.",
+      "income": "Quanto quer tirar por mês",
+      "costs": "Custos fixos do mês",
+      "tax": "Impostos (%)",
+      "billableHours": "Horas cobráveis por semana",
+      "billableHelp": "Só as horas que viram cobrança: tire reuniões, e-mail, prospecção e pausas.",
+      "suggested": "Valor/hora sugerido",
+      "noSuggestion": "Preencha a renda e as horas para sugerir um valor.",
+      "useSuggested": "Usar este valor",
+      "jobSection": "Este trabalho",
+      "jobHint": "Horas estimadas por tarefa. A complexidade cobre o risco de demorar mais (×1, ×1,2, ×1,5) e a contingência é uma margem sobre o total.",
+      "jobTitle": "Nome do trabalho",
+      "jobTitlePlaceholder": "Ex.: Site institucional",
+      "task": "Tarefa",
+      "taskPlaceholder": "Ex.: Layout",
+      "hours": "Horas",
+      "complexity": "Complexidade",
+      "addTask": "Tarefa",
+      "removeTask": "Remover tarefa",
+      "hourlyRate": "Valor/hora",
+      "contingency": "Contingência (%)",
+      "totalHours": "Horas",
+      "workDays": "Dias úteis",
+      "total": "Valor",
+      "copy": "Copiar texto",
+      "copied": "Texto copiado.",
+      "copyError": "Não foi possível copiar.",
+      "textTitle": "Estimativa",
+      "textUntitled": "Estimativa",
+      "textTotal": "Total: {hours} (~{days, plural, one {# dia útil} other {# dias úteis}})",
+      "textValue": "Valor: {value}"
     }
   },
   "appsPage": {
@@ -1897,7 +1936,8 @@
     "about": "Sobre",
     "contracts": "Contratos",
     "c": "Contrato",
-    "new": "Novo"
+    "new": "Novo",
+    "calculator": "Calculadora"
   },
   "reader": {
     "readingTime": "{minutes} min de leitura",

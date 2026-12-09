@@ -1063,7 +1063,8 @@
     "publicInvoiceTitle": "Document · Blklight",
     "bookNotFound": "Book not found",
     "bookDescription": "A book by {author} on Blklight.",
-    "contractsTitle": "Contracts · Blklight"
+    "contractsTitle": "Contracts · Blklight",
+    "invoiceCalculatorTitle": "Calculator · Invoices · Blklight"
   },
   "invoices": {
     "doc": {
@@ -1284,7 +1285,8 @@
         "status": "Status"
       },
       "validUntil": "valid until {date}",
-      "attention": "Needs attention"
+      "attention": "Needs attention",
+      "calculator": "Calculator"
     },
     "clients": {
       "back": "← Invoices",
@@ -1473,6 +1475,43 @@
         "body": "The document gets locked: after this you can't edit it, only duplicate or void it.",
         "action": "Create link"
       }
+    },
+    "calculator": {
+      "eyebrow": "Invoices",
+      "title": "Calculator",
+      "lead": "Work out what to charge and copy the summary to send to the client. Nothing here is saved: leaving the page clears it.",
+      "rateSection": "What your hour is worth",
+      "rateHint": "Optional. Starts from what you want to earn in a month and lands on an hourly rate. Skip it and type the rate in This job.",
+      "income": "What you want to take home per month",
+      "costs": "Fixed monthly costs",
+      "tax": "Taxes (%)",
+      "billableHours": "Billable hours per week",
+      "billableHelp": "Only hours you can bill: leave out meetings, email, prospecting and breaks.",
+      "suggested": "Suggested hourly rate",
+      "noSuggestion": "Fill in income and hours to suggest a rate.",
+      "useSuggested": "Use this rate",
+      "jobSection": "This job",
+      "jobHint": "Estimated hours per task. Complexity covers the risk of taking longer (×1, ×1.2, ×1.5) and contingency is a margin on the total.",
+      "jobTitle": "Job name",
+      "jobTitlePlaceholder": "E.g. Company website",
+      "task": "Task",
+      "taskPlaceholder": "E.g. Layout",
+      "hours": "Hours",
+      "complexity": "Complexity",
+      "addTask": "Task",
+      "removeTask": "Remove task",
+      "hourlyRate": "Hourly rate",
+      "contingency": "Contingency (%)",
+      "totalHours": "Hours",
+      "workDays": "Workdays",
+      "total": "Amount",
+      "copy": "Copy text",
+      "copied": "Text copied.",
+      "copyError": "Could not copy.",
+      "textTitle": "Estimate",
+      "textUntitled": "Estimate",
+      "textTotal": "Total: {hours} (~{days, plural, one {# workday} other {# workdays}})",
+      "textValue": "Amount: {value}"
     }
   },
   "appsPage": {
@@ -1897,7 +1936,8 @@
     "about": "About",
     "contracts": "Contracts",
     "c": "Contract",
-    "new": "New"
+    "new": "New",
+    "calculator": "Calculator"
   },
   "reader": {
     "readingTime": "{minutes} min read",
