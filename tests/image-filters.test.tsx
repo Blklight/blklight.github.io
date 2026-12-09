@@ -6,6 +6,9 @@ import {
   filterUrl,
   IMAGE_FILTERS,
 } from "@/components/image-filters/presets";
+import enUs from "@/i18n/messages/en-us.json";
+import es419 from "@/i18n/messages/es-419.json";
+import ptBr from "@/i18n/messages/pt-br.json";
 
 describe("image filter presets", () => {
   it("has unique ids", () => {
@@ -16,6 +19,13 @@ describe("image filter presets", () => {
   it("only offers presets that exist", () => {
     const ids = new Set(IMAGE_FILTERS.map((filter) => filter.id));
     for (const id of COVER_FILTERS) expect(ids.has(id), id).toBe(true);
+  });
+
+  it("names every offered preset in every locale", () => {
+    for (const messages of [ptBr, enUs, es419]) {
+      const labels: Record<string, string> = messages.imageFilters;
+      for (const id of COVER_FILTERS) expect(labels[id], id).toBeTruthy();
+    }
   });
 
   it("keeps every table value in 0..1 with matching stop counts", () => {

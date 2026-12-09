@@ -2244,5 +2244,33 @@
       "cta": "Ir para Apps",
       "loading": "Carregando…"
     }
+  },
+  "imageFilters": {
+    "duo-sepia": "Sépia",
+    "duo-carmim": "Carmim",
+    "duo-magenta": "Magenta",
+    "ink-gold": "Tinta e ouro",
+    "old-gold": "Ouro velho",
+    "gold-negative": "Negativo dourado",
+    "crimson-cream": "Carmim e creme",
+    "crimson-gold": "Carmim e ouro",
+    "crimson-parchment": "Carmim e pergaminho",
+    "crimson-light": "Carmim claro",
+    "red-black": "Vermelho e preto",
+    "uv-gold": "Ultravioleta e ouro",
+    "uv-gold-warm": "Ultravioleta e ouro, quente",
+    "dusk": "Crepúsculo",
+    "uv-sky": "Ultravioleta e céu",
+    "uv-sky-light": "Ultravioleta e céu, claro",
+    "magenta-white": "Magenta e branco",
+    "magenta-light": "Magenta claro",
+    "orange-white": "Laranja e branco",
+    "orange-light": "Laranja claro",
+    "blue-crimson-gold": "Azul, carmim e ouro",
+    "burn": "Queimado",
+    "ember": "Brasa",
+    "neon": "Neon",
+    "neon-spectrum": "Espectro neon",
+    "prism": "Prisma"
   }
 }

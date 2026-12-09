@@ -2244,5 +2244,33 @@
       "cta": "Go to Apps",
       "loading": "Loading…"
     }
+  },
+  "imageFilters": {
+    "duo-sepia": "Sepia",
+    "duo-carmim": "Crimson",
+    "duo-magenta": "Magenta",
+    "ink-gold": "Ink and gold",
+    "old-gold": "Old gold",
+    "gold-negative": "Gold negative",
+    "crimson-cream": "Crimson and cream",
+    "crimson-gold": "Crimson and gold",
+    "crimson-parchment": "Crimson and parchment",
+    "crimson-light": "Light crimson",
+    "red-black": "Red and black",
+    "uv-gold": "Ultraviolet and gold",
+    "uv-gold-warm": "Warm ultraviolet and gold",
+    "dusk": "Dusk",
+    "uv-sky": "Ultraviolet and sky",
+    "uv-sky-light": "Light ultraviolet and sky",
+    "magenta-white": "Magenta and white",
+    "magenta-light": "Light magenta",
+    "orange-white": "Orange and white",
+    "orange-light": "Light orange",
+    "blue-crimson-gold": "Blue, crimson and gold",
+    "burn": "Burn",
+    "ember": "Ember",
+    "neon": "Neon",
+    "neon-spectrum": "Neon spectrum",
+    "prism": "Prism"
   }
 }
