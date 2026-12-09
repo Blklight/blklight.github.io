@@ -152,7 +152,7 @@ Falta:
 **Contratos em `main`:** v1 (front #48, API #19), documento genérico (#49, #20), signatários (#50, #21) e selo com QR e folha de registro (#51, #22). Decisões em `docs/CONTRATOS.md`.
 
 **Antes do primeiro deploy da API em produção** (ainda não existe):
-1. Rodar as migrações até a `0042` (`0037`–`0042` são de contratos).
+1. Rodar as migrações até a `0044` (`0037`–`0042` são de contratos; `0043` cria o app Contratos e assinaturas e o ativa para quem já tinha contratos; `0044` abre o app Faturas, que deixa de ser beta).
 2. Gerar a chave do selo (comando no `.env.example`) e guardar em `CONTRACT_SEAL_KEY`, só no cofre de segredos. Sem ela, produção não sela. Trocar a chave depois: a pública antiga vai em `CONTRACT_SEAL_RETIRED_KEYS`.
 3. Contratos enviados antes dos signatários (só existem no dev) precisam ser reenviados para ganhar links de assinatura.
 
@@ -160,6 +160,12 @@ Falta:
 
 **Depois:**
 - ~~**Criar o platform app "Contratos e assinaturas"**~~ Feito em 2026-12-09 (`feat/contracts-app`). O app é `contracts`, aberto, por isso aparece no onboarding. A migration 0043 cria o app e ativa-o para quem já tinha contratos. A API exige o app nas rotas de autor de `/contracts` e para criar ou trocar um documento para o tipo contrato. Assinar nunca exige o app: o link público, `/contracts/to-sign` e "Para assinar" ficam abertos, e links já enviados continuam valendo mesmo com o app desligado. **Apps que combinam:** `pairsWith` em `app-meta.ts` (só no front) diz quais apps vão bem juntos sem depender um do outro; o verso do card mostra "Combina com". Com os dois ativos, as pontes aparecem (gerar contrato a partir da fatura, importar clientes no contrato); com um só, vira uma dica que leva a `/account/apps`. Modelo para os próximos pares.
+- **Apps, 2026-12-09** (front #55 e #56, API #26):
+  - Apps sem telas (`available: false` em `app-meta.ts`) ficam escondidos no onboarding e em `/account/apps` até existirem.
+  - Faturas está aberto a todos, sem convite.
+  - O nome de cada app vem de `apps.<slug>.name`, por idioma: Editorial/Publisher/Editorial, Faturas/Invoices/Facturas, Contratos e assinaturas/Contracts & signatures/Contratos y firmas. O admin continua vendo o nome do catálogo da API.
+  - Desativar um app sempre dava 404, porque a tela mandava o id do catálogo e não o id da ativação. Corrigido.
+- **Calculadora de Faturas** (`/invoices/calculator`, front #56): sugere o valor/hora a partir de renda, custos, impostos e horas cobráveis, e orça um trabalho por tarefas, complexidade e contingência. Copia um texto para o cliente. Nada é salvo. Em aberto: conferir no celular (a linha de cada tarefa tem 4 colunas fixas).
 - **Contratos fora do publisher: feito** (branch `feat/contracts-out-of-publisher`, 2026-12-09). Editor em `/contracts/new` e `/contracts/[id]/edit` (rotas em inglês, como `/edit` e `/write`); `/edit/[id]` de contrato e `/write/contract` redirecionam. No editor de contrato: sem Publicar nem status; botões Enviar (salva antes; contrato assinado reenvia pelo painel, que avisa da nova versão) e Contratos. "Contrato" saiu de `/write`; o painel do dashboard e o seletor do dossiê pedem `excludeType=contract`. A API recusa publicar contrato (400). Dados não migrados: contrato continua documento `type: "contract"`.
 - PDF do contrato: papel de ponta a ponta feito (sem margem de página nem moldura, margem interna repetida em cada página, texturas lisas). Fundos saem sem marcar "gráficos de segundo plano", folha branca pura, impressão sempre no tema claro, contrato sem cor/textura de papel. Em aberto: PDF gerado no servidor (Chromium) se a impressão do navegador não bastar.
 - Signatários: testemunha sem área própria não assina; o editor só vê partes já salvas no painel.
