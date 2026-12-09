@@ -105,4 +105,24 @@ describe("AppsStep", () => {
     expect(reader).not.toHaveAttribute("aria-pressed");
     expect(screen.getByRole("button", { name: /continuar/i })).toBeDisabled();
   });
+
+  it("names paired apps on the back of the card, even ones not offered here", () => {
+    render(
+      <AppsStep
+        apps={[
+          app("contracts", "Contracts & signatures"),
+          { ...app("invoices", "Invoices"), accessMode: "beta" },
+        ]}
+        initial={[]}
+        onConfirm={vi.fn()}
+        onBack={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: "Contracts & signatures" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Invoices" })).toBeNull();
+    expect(screen.getByText("Combina com")).toBeInTheDocument();
+    expect(screen.getByText("Invoices")).toBeInTheDocument();
+  });
 });

@@ -21,6 +21,8 @@ interface Props {
   app: PlatformApp;
   selected?: boolean;
   onToggle?: () => void;
+  /** Names of the apps this one pairs with (`pairsWith` resolved against the catalog). */
+  pairs?: string[];
 }
 
 /**
@@ -28,7 +30,12 @@ interface Props {
  * marks around the label and the name, and an ink bar that turns the card
  * over to what the app does.
  */
-export const SimpleFlipCard = ({ app, selected = false, onToggle }: Props) => {
+export const SimpleFlipCard = ({
+  app,
+  selected = false,
+  onToggle,
+  pairs = [],
+}: Props) => {
   const t = useTranslations("onboarding");
   const format = useFormatter();
   const appMeta = useAppMeta();
@@ -157,6 +164,12 @@ export const SimpleFlipCard = ({ app, selected = false, onToggle }: Props) => {
               <p className="pt-5 text-xs">
                 <span className="opacity-70">{t("idealFor")} </span>
                 {meta.idealFor}
+              </p>
+            )}
+            {pairs.length > 0 && (
+              <p className="pt-1 text-xs">
+                <span className="opacity-70">{t("pairsWith")} </span>
+                {format.list(pairs)}
               </p>
             )}
             <div className="relative mt-3 flex items-center justify-between text-xs">

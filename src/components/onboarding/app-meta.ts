@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Code,
+  FileSignature,
   type LucideIcon,
   PenTool,
   ReceiptText,
@@ -21,6 +22,8 @@ interface Meta {
    * card; `paper` is the ficha stock, read with ink text in every theme.
    */
   accent: { text: string; inverted: string; badge: string; paper: string };
+  /** Apps that work well together; each one still works on its own. */
+  pairsWith?: string[];
 }
 
 const ACCENTS = {
@@ -47,6 +50,12 @@ const ACCENTS = {
     inverted: "text-teal-400 dark:text-teal-600",
     badge: "bg-teal-400 border-teal-400",
     paper: "bg-teal-300",
+  },
+  crimson: {
+    text: "text-crimson-500 dark:text-crimson-400",
+    inverted: "text-crimson-400 dark:text-crimson-500",
+    badge: "bg-crimson-400 border-crimson-400",
+    paper: "bg-crimson-300",
   },
   magenta: {
     text: "text-magenta-500 dark:text-magenta-400",
@@ -79,6 +88,14 @@ const META: Record<string, Meta> = {
     available: true,
     href: "/invoices",
     accent: ACCENTS.teal,
+    pairsWith: ["contracts"],
+  },
+  contracts: {
+    icon: FileSignature,
+    available: true,
+    href: "/contracts",
+    accent: ACCENTS.crimson,
+    pairsWith: ["invoices"],
   },
   canvas: {
     icon: StickyNote,
@@ -118,6 +135,7 @@ export function useAppMeta() {
         available: meta?.available ?? false,
         href: meta?.href,
         accent: meta?.accent ?? ACCENTS.blklight,
+        pairsWith: meta?.pairsWith ?? [],
       };
     },
     [t],

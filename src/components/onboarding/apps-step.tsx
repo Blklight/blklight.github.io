@@ -115,6 +115,9 @@ export const AppsStep = ({ apps, initial, onConfirm, onBack }: Props) => {
               app={app}
               selected={selected.has(app.slug)}
               onToggle={() => toggle(app.slug)}
+              pairs={appMeta(app).pairsWith.flatMap(
+                (slug) => apps.find((a) => a.slug === slug)?.name ?? [],
+              )}
             />
           ))}
         </div>

@@ -357,6 +357,7 @@
     "soon": "Em breve",
     "available": "Disponível",
     "idealFor": "Ideal para",
+    "pairsWith": "Combina com",
     "cantActivate": "Ainda não dá para ativar",
     "selected": "Selecionado",
     "clickToSelect": "Clique para selecionar"
@@ -617,6 +618,14 @@
       "feature2": "Link para o cliente aprovar",
       "feature3": "Pagamentos, PIX e vencimentos",
       "idealFor": "freelancers e equipes que cobram por projeto"
+    },
+    "contracts": {
+      "tagline": "Trabalho",
+      "description": "Contratos enviados por link, assinados e selados.",
+      "feature1": "Partes, valores e prazos no documento",
+      "feature2": "Assinatura por link, com código por e-mail",
+      "feature3": "Selo verificável em cada via",
+      "idealFor": "quem fecha serviços e parcerias"
     }
   },
   "upload": {
