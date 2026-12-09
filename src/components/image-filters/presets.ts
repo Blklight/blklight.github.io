@@ -4,7 +4,12 @@ import { SURFACES, TYPE_THEME } from "@/components/feed/cards/card-theme";
 export interface ImageFilter {
   id: string;
   /** Project the preset came from; `blklight` = generated here. */
-  source: "blklight" | "ultimatemercer" | "allnew" | "blklight-example";
+  source:
+    | "blklight"
+    | "ultimatemercer"
+    | "allnew"
+    | "blklight-example"
+    | "ultimate-ideas";
   /** File name (and original filter id) in the source project. */
   name: string;
   matrix: string;
@@ -306,6 +311,116 @@ export const IMAGE_FILTERS: ImageFilter[] = [
     b: "1 0 0.1 0.05 1",
     space: "linearRGB",
   },
+  {
+    id: "vintage-gold",
+    source: "ultimate-ideas",
+    name: "vintage-yellow",
+    matrix: RED_AS_GRAY,
+    r: "0.1234901 0.9098039",
+    g: "0.1098039 0.7921568",
+    b: "0.0156862 0.0627450",
+    space: "sRGB",
+  },
+  {
+    id: "blue-acid",
+    source: "ultimate-ideas",
+    name: "blue-acid-green",
+    matrix: RED_AS_GRAY,
+    r: "0.0705882 0.4",
+    g: "0.0117647 0.8745098",
+    b: "0.7058823 0.2274509",
+    space: "sRGB",
+  },
+  {
+    id: "violet-canary",
+    source: "ultimate-ideas",
+    name: "pale-bluish-canary",
+    matrix: RED_AS_GRAY,
+    r: "0.1647058 0.2901960 0.9764705",
+    g: "0 0.9294117 1",
+    b: "0.2901960 0.3529411 0.5882352",
+    space: "sRGB",
+  },
+  {
+    id: "violet-teal",
+    source: "ultimate-ideas",
+    name: "trendy-blue",
+    matrix: RED_AS_GRAY,
+    r: "0.2705882 0.1333333",
+    g: "0.0784313 0.8156862",
+    b: "0.8588235 0.7803921",
+    space: "sRGB",
+  },
+  {
+    id: "magenta-cyan",
+    source: "ultimate-ideas",
+    name: "magenta-cyan",
+    matrix: RED_AS_GRAY,
+    r: "0.6078431 0.2431372",
+    g: "0.0549019 0.8705882",
+    b: "0.4313725 0.9333333",
+    space: "sRGB",
+  },
+  {
+    id: "eighties",
+    source: "ultimate-ideas",
+    name: "80-cyan",
+    matrix: RED_AS_GRAY,
+    r: "0.4156862 0.325490",
+    g: "0.0823529 0.9411764",
+    b: "0.5411764 0.8705882",
+    space: "sRGB",
+  },
+  {
+    id: "uv-mint",
+    source: "ultimate-ideas",
+    name: "duotone_spotify_blue",
+    matrix: RED_AS_GRAY,
+    r: "0.2588235294 0.61960784317",
+    g: "0.1333333333 0.937254902",
+    b: "0.9450980392 0.8823529412",
+    space: "sRGB",
+  },
+  {
+    id: "magenta-amber",
+    source: "ultimate-ideas",
+    name: "duotone_peachypink",
+    matrix: RED_AS_GRAY,
+    r: "0.7411764706 0.9882352941",
+    g: "0.0431372549 0.7333333333",
+    b: "0.568627451 0.05098039216",
+    space: "sRGB",
+  },
+  {
+    id: "pink-ice",
+    source: "ultimate-ideas",
+    name: "duotone_pink_blue",
+    matrix: RED_AS_GRAY,
+    r: "0.78 0.53",
+    g: "0.09 0.98",
+    b: "0.44 0.99",
+    space: "sRGB",
+  },
+  {
+    id: "red-cyan",
+    source: "ultimate-ideas",
+    name: "red-cyan",
+    matrix: RED_AS_GRAY,
+    r: "0.9960 0",
+    g: "0 1",
+    b: "0 1",
+    space: "sRGB",
+  },
+  {
+    id: "black-light",
+    source: "ultimate-ideas",
+    name: "black-light",
+    matrix: RED_AS_GRAY,
+    r: "0.28 0",
+    g: "0.04 0",
+    b: "1 0",
+    space: "sRGB",
+  },
 ];
 
 /** Presets an author can pick; the other duo-* stay for the feed's automatic duotone. */
@@ -339,6 +454,21 @@ export const COVER_FILTERS = [
   "teal-orange",
   "night",
   "riso",
+] as const;
+
+/** Under review in /lab/filters; approved ones move to COVER_FILTERS. */
+export const CANDIDATE_FILTERS = [
+  "vintage-gold",
+  "blue-acid",
+  "violet-canary",
+  "violet-teal",
+  "magenta-cyan",
+  "eighties",
+  "uv-mint",
+  "magenta-amber",
+  "pink-ice",
+  "red-cyan",
+  "black-light",
 ] as const;
 
 export type CoverFilterId = (typeof COVER_FILTERS)[number];
