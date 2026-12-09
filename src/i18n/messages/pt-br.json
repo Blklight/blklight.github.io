@@ -2190,6 +2190,13 @@
       "timestamp": "Carimbo de tempo",
       "timestampLine": "{date}, por {tsa}",
       "timestampPending": "Pendente"
+    },
+    "app": {
+      "eyebrow": "App Contratos e assinaturas",
+      "title": "Ative o app para escrever contratos",
+      "lead": "Escrever e enviar contratos é um app da plataforma. Assinar um contrato que você recebeu não precisa dele.",
+      "cta": "Ir para Apps",
+      "loading": "Carregando…"
     }
   }
 }

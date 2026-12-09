@@ -2190,6 +2190,13 @@
       "timestamp": "Sello de tiempo",
       "timestampLine": "{date}, por {tsa}",
       "timestampPending": "Pendiente"
+    },
+    "app": {
+      "eyebrow": "App Contratos y firmas",
+      "title": "Activa la app para escribir contratos",
+      "lead": "Escribir y enviar contratos es una app de la plataforma. Firmar un contrato que recibiste no la necesita.",
+      "cta": "Ir a Apps",
+      "loading": "Cargando…"
     }
   }
 }

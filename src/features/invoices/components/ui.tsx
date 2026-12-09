@@ -16,10 +16,20 @@ import {
 import { useHasApp } from "@/features/apps/queries";
 import { cn } from "@/lib/utils";
 
-/** The tool is the "invoices" platform app: without it active, point to the apps page. */
-function AppGate({ children }: { children: React.ReactNode }) {
-  const t = useTranslations("invoices.app");
-  const has = useHasApp("invoices");
+type AppCopy = "invoices.app" | "contracts.app";
+
+/** A platform app's screens: without `slug` active, point to the apps page. */
+export function AppGate({
+  slug,
+  copy,
+  children,
+}: {
+  slug: string;
+  copy: AppCopy;
+  children: React.ReactNode;
+}) {
+  const t = useTranslations(copy);
+  const has = useHasApp(slug);
   if (has === null) {
     return (
       <output className="block px-4 py-10 font-mono text-sm text-muted-foreground md:px-8">
@@ -28,14 +38,39 @@ function AppGate({ children }: { children: React.ReactNode }) {
     );
   }
   if (has) return <>{children}</>;
+  return <AppActivate copy={copy} />;
+}
+
+/** `inline`: inside a page that already has its h1 and padding. */
+export function AppActivate({
+  copy,
+  inline = false,
+}: {
+  copy: AppCopy;
+  inline?: boolean;
+}) {
+  const t = useTranslations(copy);
+  const Heading = inline ? "h2" : "h1";
   return (
-    <div className="flex max-w-2xl flex-col items-start gap-4 px-4 py-10 md:px-8">
+    <div
+      className={cn(
+        "flex max-w-2xl flex-col items-start gap-4",
+        !inline && "px-4 py-10 md:px-8",
+      )}
+    >
       <p className={EYEBROW}>{t("eyebrow")}</p>
-      <h1 className="font-mono text-3xl md:text-4xl font-bold uppercase tracking-tight leading-[0.95]">
+      <Heading
+        className={cn(
+          "font-mono font-bold uppercase tracking-tight leading-[0.95]",
+          inline ? "text-2xl" : "text-3xl md:text-4xl",
+        )}
+      >
         {t("title")}
-      </h1>
+      </Heading>
       <p className="text-muted-foreground">{t("lead")}</p>
-      <p className="text-sm text-muted-foreground">{t("invite")}</p>
+      {t.has("invite") && (
+        <p className="text-sm text-muted-foreground">{t("invite")}</p>
+      )}
       <Link href="/account/apps" className={PRIMARY}>
         {t("cta")}
         <PrimaryArrow />
@@ -89,7 +124,9 @@ export function InvoicesShell({ children }: { children: React.ReactNode }) {
           className="mix-blend-overlay print:hidden"
         />
         <div className="relative z-10">
-          <AppGate>{children}</AppGate>
+          <AppGate slug="invoices" copy="invoices.app">
+            {children}
+          </AppGate>
         </div>
       </section>
     </RequireAuth>

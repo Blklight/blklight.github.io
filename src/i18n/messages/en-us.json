@@ -2190,6 +2190,13 @@
       "timestamp": "Timestamp",
       "timestampLine": "{date}, by {tsa}",
       "timestampPending": "Pending"
+    },
+    "app": {
+      "eyebrow": "Contracts & signatures app",
+      "title": "Activate the app to write contracts",
+      "lead": "Writing and sending contracts is a platform app. Signing a contract you received does not need it.",
+      "cta": "Go to Apps",
+      "loading": "Loading…"
     }
   }
 }
