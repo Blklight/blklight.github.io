@@ -1963,7 +1963,9 @@
         "rg": "RG",
         "passport": "Pasaporte",
         "other": "Otro"
-      }
+      },
+      "account": "Cuenta Blklight (opcional)",
+      "accountHint": "Con una cuenta, solo ella firma esta parte, con sesión iniciada. Sin cuenta, la parte firma por su propio enlace."
     },
     "errors": {
       "NOT_FOUND": "Contrato no encontrado.",
@@ -1975,7 +1977,10 @@
       "NOT_A_PDF": "El archivo no es un PDF.",
       "FILE_TOO_LARGE": "El PDF debe tener como máximo 10 MB.",
       "VALIDATION_ERROR": "Revisa los campos: algún valor no es válido.",
-      "generic": "No se pudo completar. Inténtalo de nuevo."
+      "generic": "No se pudo completar. Inténtalo de nuevo.",
+      "NOT_A_SIGNER": "Este enlace es solo de lectura: cada parte firma por su propio enlace.",
+      "SIGNER_LOGIN_REQUIRED": "Esta firma es de otra cuenta. Inicia sesión con esa cuenta para firmar.",
+      "SIGNER_NOT_FOUND": "Una de las cuentas indicadas en las partes no existe. Revisa el @."
     },
     "public": {
       "metaTitle": "Contrato",
@@ -2005,7 +2010,11 @@
       "pdf": "Descargar PDF",
       "pdfHelp": "¿Prefieres firmar con certificado? Descarga el PDF, fírmalo en el <link>firmador de gov.br</link> y envía el archivo firmado a quien te mandó el contrato.",
       "signBy": "Firma hasta el {date}.",
-      "taxIdOf": "Documento ({type})"
+      "taxIdOf": "Documento ({type})",
+      "pending": "{count, plural, one {Falta # firma.} other {Faltan # firmas.}}",
+      "viewOnly": "Este enlace es solo de lectura. Cada parte firma por su propio enlace.",
+      "loginToSign": "Esta parte la firma la cuenta {account}. <link>Inicia sesión</link> para firmar.",
+      "otherAccount": "Esta parte la firma la cuenta {account}, no la tuya. <link>Inicia sesión con ella</link> para firmar."
     },
     "panel": {
       "eyebrow": "Documentos",
@@ -2053,7 +2062,15 @@
         "external_signed": "PDF firmado adjuntado",
         "link_revoked": "Enlace revocado",
         "link_regenerated": "Nuevo enlace"
-      }
+      },
+      "progress": "{signed} de {total} firmaron",
+      "signers": "Quién firma",
+      "signerSigned": "Firmó el {date}",
+      "signerPending": "Esperando",
+      "copySignerLink": "Copiar enlace de firma",
+      "toSign": "Para firmar",
+      "toSignFrom": "De {author}, como {role}",
+      "signNow": "Firmar"
     },
     "fromInvoice": {
       "title": "Contrato — {project}",

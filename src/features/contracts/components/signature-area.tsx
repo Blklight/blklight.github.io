@@ -1,3 +1,4 @@
+import { SIGNATURE_LABEL } from "@/features/documents/design/signature";
 import { cn } from "@/lib/utils";
 import type { SignatureMode } from "../signature-area";
 
@@ -24,6 +25,7 @@ export function SignatureArea({
   document,
   labels,
   color,
+  signed,
 }: {
   mode: SignatureMode;
   role: string;
@@ -32,6 +34,8 @@ export function SignatureArea({
   labels: SignatureAreaLabels;
   /** The paper's text color, when the theme sets one. */
   color?: string;
+  /** Platform signature of this party: the stamp inside the box. */
+  signed?: { name: string; document: string; date: string } | null;
 }) {
   const ink = color ? { color } : undefined;
   return (
@@ -47,11 +51,20 @@ export function SignatureArea({
       </div>
 
       <div className="background-texture relative flex min-h-28 items-center justify-center bg-muted-foreground/10">
-        {mode === "platform" && (
-          <span className="text-[10px] uppercase tracking-widest opacity-50">
-            {labels.awaiting}
-          </span>
-        )}
+        {mode === "platform" &&
+          (signed ? (
+            <div className="mx-3 my-3 max-w-[calc(100%-1.5rem)] break-words border border-current px-2 py-1 text-center">
+              <div className="text-[9px] uppercase">{SIGNATURE_LABEL}</div>
+              <div className="text-sm font-bold uppercase">{signed.name}</div>
+              <div className="text-xs">{signed.document}</div>
+              <div className="text-xs">{signed.date}</div>
+              <div className="mt-1 text-[9px] uppercase">Blklight</div>
+            </div>
+          ) : (
+            <span className="text-[10px] uppercase tracking-widest opacity-50">
+              {labels.awaiting}
+            </span>
+          ))}
         {mode === "handwritten" && (
           <span
             aria-hidden

@@ -8,6 +8,7 @@ import type { PaperStyle } from "@/components/document/types";
 import { DocumentBody } from "@/components/reader/document-body";
 import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
+import { formatSignatureDate as signatureDate } from "@/features/documents/design/signature";
 import {
   derivePaperDesign,
   documentParts,
@@ -16,8 +17,8 @@ import {
 import { formatCurrency, formatDate } from "@/features/invoices/format";
 import { cn } from "@/lib/utils";
 import type { DocumentStyle } from "@/types/api.types";
-import { formatDocument, partyIdType } from "../tax-id";
-import type { ContractSnapshot } from "../types";
+import { formatDocument, guessIdType, partyIdType } from "../tax-id";
+import { type ContractSnapshot, type PublicContract, partyOf } from "../types";
 import { SignatureArea } from "./signature-area";
 
 const NO_STYLE: DocumentStyle = {
@@ -36,9 +37,12 @@ const NO_STYLE: DocumentStyle = {
  */
 export async function ContractPaper({
   snapshot,
+  signatures,
   children,
 }: {
   snapshot: ContractSnapshot;
+  /** Who signed this copy on the platform: their areas show the stamp. */
+  signatures?: PublicContract["signatures"];
   /** Signature state and actions, below the text. */
   children?: React.ReactNode;
 }) {
@@ -188,8 +192,11 @@ export async function ContractPaper({
         className={cn("doc-contract", fontClass)}
         style={getPaperProseStyle(paperColors)}
         renderSignature={(part, index) => {
-          const party =
-            part.party === null ? undefined : fields.parties[part.party];
+          const party = partyOf(fields.parties, part.party);
+          const signed =
+            part.mode === "platform" && party?.id
+              ? signatures?.find((s) => s.partyId === party.id)?.signature
+              : null;
           return (
             <SignatureArea
               key={index}
@@ -202,6 +209,18 @@ export async function ContractPaper({
                   : ""
               }
               color={paperColors?.text || undefined}
+              signed={
+                signed
+                  ? {
+                      name: signed.name,
+                      document: formatDocument(
+                        signed.taxId,
+                        signed.idType ?? guessIdType(signed.taxId),
+                      ),
+                      date: signatureDate(signed.at),
+                    }
+                  : null
+              }
               labels={{
                 name: tSign("name"),
                 document: tSign("document"),

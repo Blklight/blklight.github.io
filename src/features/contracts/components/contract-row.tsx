@@ -15,7 +15,7 @@ import {
 } from "../api";
 import { useContractMutation } from "../queries";
 import { clientParty, contractState } from "../state";
-import type { Contract } from "../types";
+import { type Contract, partyOf } from "../types";
 
 const STATE_TONE: Record<string, string> = {
   draft: "border-foreground/40 text-muted-foreground",
@@ -39,15 +39,22 @@ export function ContractRow({
   announce: Announce;
 }) {
   const t = useTranslations("contracts.panel");
+  const tRoles = useTranslations("contracts.fields.roles");
   const tErr = useTranslations("contracts.errors");
   const fileRef = useRef<HTMLInputElement>(null);
   const [confirmResend, setConfirmResend] = useState(false);
   const state = contractState(c);
   const client = clientParty(c);
-  const link =
-    c.publicToken && typeof window !== "undefined"
-      ? `${window.location.origin}/c/${c.publicToken}`
+  const urlOf = (token: string | null) =>
+    token && typeof window !== "undefined"
+      ? `${window.location.origin}/c/${token}`
       : null;
+  const link = urlOf(c.publicToken);
+  const copy = (url: string) =>
+    navigator.clipboard
+      .writeText(url)
+      .then(() => announce(t("copied")))
+      .catch(onError);
 
   const onError = (e: unknown) =>
     announce(
@@ -108,6 +115,9 @@ export function ContractRow({
               c.fields.amountCents !== null &&
                 formatCurrency(c.fields.amountCents, c.fields.currency, locale),
               c.version > 0 && t("version", { version: c.version }),
+              c.status === "sent" &&
+                c.progress.total > 1 &&
+                t("progress", c.progress),
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -159,18 +169,6 @@ export function ContractRow({
         )}
         {link && (
           <>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() =>
-                navigator.clipboard
-                  .writeText(link)
-                  .then(() => announce(t("copied")))
-                  .catch(onError)
-              }
-            >
-              {t("copyLink")}
-            </Button>
             <a
               href={link}
               target="_blank"
@@ -239,6 +237,39 @@ export function ContractRow({
           </>
         )}
       </div>
+
+      {c.signers.length > 0 && (
+        <ul aria-label={t("signers")} className="mt-4 flex flex-col gap-2">
+          {c.signers.map((s) => {
+            const party = partyOf(c.fields.parties, s.partyId);
+            const url = urlOf(s.token);
+            return (
+              <li
+                key={s.partyId}
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-2 text-sm"
+              >
+                <span className="font-medium">
+                  {party ? tRoles(party.role) : "—"}
+                  {party?.name ? ` · ${party.name}` : ""}
+                </span>
+                {s.username && (
+                  <span className="text-muted-foreground">@{s.username}</span>
+                )}
+                <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                  {s.signedAt
+                    ? t("signerSigned", { date: at(s.signedAt) })
+                    : t("signerPending")}
+                </span>
+                {url && !s.signedAt && (
+                  <Button size="sm" variant="outline" onClick={() => copy(url)}>
+                    {t("copySignerLink")}
+                  </Button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       {(c.signatures.length > 0 ||
         c.external.length > 0 ||

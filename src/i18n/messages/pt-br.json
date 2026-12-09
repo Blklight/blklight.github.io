@@ -1963,7 +1963,9 @@
         "rg": "RG",
         "passport": "Passaporte",
         "other": "Outro"
-      }
+      },
+      "account": "Conta Blklight (opcional)",
+      "accountHint": "Com uma conta, só ela assina esta parte, logada. Sem conta, a parte assina pelo próprio link."
     },
     "errors": {
       "NOT_FOUND": "Contrato não encontrado.",
@@ -1975,7 +1977,10 @@
       "NOT_A_PDF": "O arquivo não é um PDF.",
       "FILE_TOO_LARGE": "O PDF deve ter no máximo 10 MB.",
       "VALIDATION_ERROR": "Confira os campos: algum valor é inválido.",
-      "generic": "Não foi possível concluir. Tente de novo."
+      "generic": "Não foi possível concluir. Tente de novo.",
+      "NOT_A_SIGNER": "Este link é só para leitura: cada parte assina pelo próprio link.",
+      "SIGNER_LOGIN_REQUIRED": "Esta assinatura é de outra conta. Entre com a conta indicada para assinar.",
+      "SIGNER_NOT_FOUND": "Uma das contas indicadas nas partes não existe. Confira o @."
     },
     "public": {
       "metaTitle": "Contrato",
@@ -2005,7 +2010,11 @@
       "pdf": "Baixar PDF",
       "pdfHelp": "Prefere assinar com certificado? Baixe o PDF e assine no <link>assinador do gov.br</link>, depois envie o arquivo assinado para quem mandou o contrato.",
       "signBy": "Assine até {date}.",
-      "taxIdOf": "Documento ({type})"
+      "taxIdOf": "Documento ({type})",
+      "pending": "{count, plural, one {Falta # assinatura.} other {Faltam # assinaturas.}}",
+      "viewOnly": "Este link é só para leitura. Cada parte assina pelo próprio link.",
+      "loginToSign": "Esta parte é assinada pela conta {account}. <link>Entre</link> para assinar.",
+      "otherAccount": "Esta parte é assinada pela conta {account}, não pela sua. <link>Entre com ela</link> para assinar."
     },
     "panel": {
       "eyebrow": "Documentos",
@@ -2053,7 +2062,15 @@
         "external_signed": "PDF assinado anexado",
         "link_revoked": "Link revogado",
         "link_regenerated": "Novo link"
-      }
+      },
+      "progress": "{signed} de {total} assinaram",
+      "signers": "Quem assina",
+      "signerSigned": "Assinou em {date}",
+      "signerPending": "Aguardando",
+      "copySignerLink": "Copiar link de assinatura",
+      "toSign": "Para assinar",
+      "toSignFrom": "De {author}, como {role}",
+      "signNow": "Assinar"
     },
     "fromInvoice": {
       "title": "Contrato — {project}",

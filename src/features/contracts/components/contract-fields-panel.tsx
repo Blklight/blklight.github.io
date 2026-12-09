@@ -296,6 +296,33 @@ export function ContractFieldsPanel({
                   )}
                 </Field>
                 <Field>
+                  <FieldLabel htmlFor={`${pid}-user`}>
+                    {t("account")}
+                  </FieldLabel>
+                  <Input
+                    id={`${pid}-user`}
+                    placeholder="@usuario"
+                    autoComplete="off"
+                    value={party.username ? `@${party.username}` : ""}
+                    aria-describedby={`${pid}-user-hint`}
+                    onChange={(e) =>
+                      setParty(i, {
+                        username:
+                          e.target.value
+                            .replace(/^@/, "")
+                            .trim()
+                            .toLowerCase() || undefined,
+                      })
+                    }
+                  />
+                  <p
+                    id={`${pid}-user-hint`}
+                    className="text-xs text-muted-foreground"
+                  >
+                    {t("accountHint")}
+                  </p>
+                </Field>
+                <Field>
                   <FieldLabel htmlFor={`${pid}-email`}>{t("email")}</FieldLabel>
                   <Input
                     id={`${pid}-email`}
