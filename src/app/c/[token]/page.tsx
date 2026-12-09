@@ -20,8 +20,19 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle"), robots: { index: false, follow: false } };
 }
 
-const PRINT =
-  "@media print { @page { size: A4; margin: 12mm; } html { background: #fff !important; } body, .main-background { background: transparent !important; } .main-background { padding: 0 !important; min-height: 0 !important; } [data-sonner-toaster] { display: none; } }";
+// Print: the paper is the page. No page margin, no frame; the sheet's padding
+// repeats on every page (clone), and flat tones replace tiled textures, which
+// show seams in PDFs.
+const PRINT = `@media print {
+  @page { size: A4; margin: 0; }
+  html { background: #fff !important; }
+  body, .main-background { background: transparent !important; }
+  .main-background { padding: 0 !important; min-height: 0 !important; }
+  [data-sonner-toaster] { display: none; }
+  .contract-paper { border: 0 !important; overflow: visible !important; }
+  .contract-sheet { padding: 16mm 18mm !important; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .contract-paper .background-texture { background-image: none !important; }
+}`;
 
 /** The client's link: reads the frozen copy (never the live document), signs or declines. */
 export default function PublicContractPage({ params }: Props) {

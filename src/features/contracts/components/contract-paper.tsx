@@ -73,8 +73,8 @@ export async function ContractPaper({
       textureStyle={textureStyle}
       grains={paperStyle?.grains}
       grainSettings={paperStyle?.grainSettings}
-      className="bg-background shadow-xl print:shadow-none"
-      contentClassName="md:p-10 p-8"
+      className="contract-paper bg-background shadow-xl print:shadow-none"
+      contentClassName="contract-sheet md:p-10 p-8"
     >
       {header.enabled && (
         <DocumentHeaderRenderer
