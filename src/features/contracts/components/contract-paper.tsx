@@ -17,6 +17,7 @@ import {
 import { formatCurrency, formatDate } from "@/features/invoices/format";
 import { cn } from "@/lib/utils";
 import type { DocumentStyle } from "@/types/api.types";
+import { maskDocument } from "../mask";
 import { formatDocument, guessIdType, partyIdType } from "../tax-id";
 import { type ContractSnapshot, type PublicContract, partyOf } from "../types";
 import { SignatureArea } from "./signature-area";
@@ -213,9 +214,11 @@ export async function ContractPaper({
                 signed
                   ? {
                       name: signed.name,
-                      document: formatDocument(
-                        signed.taxId,
-                        signed.idType ?? guessIdType(signed.taxId),
+                      document: maskDocument(
+                        formatDocument(
+                          signed.taxId,
+                          signed.idType ?? guessIdType(signed.taxId),
+                        ),
                       ),
                       date: signatureDate(signed.at),
                     }

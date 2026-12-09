@@ -59,6 +59,11 @@ Branch `feat/contracts` no front e na API. Atualizado em 2026-12-08. O vínculo 
 - A assinatura e o selo guardam `emailVerified` com o e-mail mascarado.
 - Ainda não testado de ponta a ponta com e-mail real: o envio está desligado no dev. Os testes de integração cobrem o fluxo com o envio simulado.
 
+## Documento mascarado (2026-12-09)
+
+- A identificação das partes (cabeçalho, texto e o "DOCUMENTO:" de cada área) mostra o número completo: faz parte do contrato.
+- O que vem da assinatura mascara, deixando só os 4 últimos caracteres: o carimbo na área, as linhas "Assinado por" do `/c`, o selo e a folha de registro (`src/features/contracts/mask.ts`, igual ao da API).
+
 ## Rotas
 
 - Rotas com sessão:

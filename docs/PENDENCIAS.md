@@ -160,9 +160,7 @@ Falta:
 
 **Depois:**
 - PDF gerado mais fiel ao que se vê na tela (hoje é a impressão da página).
-- Decidir se o documento aparece mascarado nas áreas de assinatura (o selo e a folha de registro já mascaram).
 - Signatários: testemunha sem área própria não assina; o editor só vê partes já salvas no painel.
-- Erro no console do `/contracts`: "Could not validate that a segment in your UI has instant navigation".
 
 **Tudo em `main`** até a leitura (front #46, API #17) e o bloco de código, formatação e fontes (front #47, API #18).
 
