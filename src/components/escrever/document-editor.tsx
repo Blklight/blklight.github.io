@@ -43,9 +43,12 @@ import type { DesignTab } from "@/components/escrever/design/sidebar";
 import { DocumentPaperFooter } from "@/components/escrever/document-paper-footer";
 import {
   ACTION,
+  barBlocks,
   DocumentPaperHeader,
 } from "@/components/escrever/document-paper-header";
 import {
+  CONTRACT_INSERT_GROUPS,
+  CONTRACT_TEXT_BLOCKS,
   EditorBlockMenu,
   EditorBubbleMenu,
 } from "@/components/escrever/editor-toolbar";
@@ -59,6 +62,7 @@ import {
   SidePanelFrame,
   SideTabs,
 } from "@/components/escrever/side-panel";
+import { ContractPartiesContext } from "@/components/escrever/signature-area-view";
 import { SlashMenu } from "@/components/escrever/slash-command";
 import { TemplatePicker } from "@/components/escrever/template-picker";
 import { useAutosave } from "@/components/escrever/use-autosave";
@@ -73,6 +77,9 @@ import {
   ExpandableScreenTrigger,
 } from "@/components/ui/expandable-screen";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { ContractFieldsPanel } from "@/features/contracts/components/contract-fields-panel";
+import { useContract } from "@/features/contracts/queries";
+import type { Party } from "@/features/contracts/types";
 import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import type { SignatureContext } from "@/features/documents/design/signature";
@@ -178,6 +185,7 @@ export function DocumentEditor({
     ? kindByType(initialValues.typeName)
     : (newKind ?? kindByType("article"));
   const docType = kind.type;
+  const isContract = docType === "contract";
   const typeLabel = tk(`${kind.type}.label`);
   const titlePlaceholder = tk(`${kind.type}.titlePlaceholder`);
   const abstractPlaceholder = tk(`${kind.type}.abstractPlaceholder`);
@@ -283,6 +291,8 @@ export function DocumentEditor({
     initialValues?.status ?? "draft",
   );
   const saveMutation = useSaveDocument(documentId);
+  const contract = useContract(isContract ? documentId : undefined);
+  const contractParties = contract.data?.fields.parties ?? NO_PARTIES;
   const publishMutation = usePublishDocument(documentId);
   const [showLinkModal, setShowLinkModal] = useState(false);
   const [showCoverUrlInput, setShowCoverUrlInput] = useState(false);
@@ -322,6 +332,7 @@ export function DocumentEditor({
   const editor = useDocumentTiptap({
     content: initialValues?.content as Content | null | undefined,
     placeholder: tk(`${kind.type}.contentPlaceholder`),
+    variant: isContract ? "contract" : "document",
     onUpdate: (e) => {
       const text = e.getText();
       setValue("content", e.getJSON(), { shouldDirty: true });
@@ -355,11 +366,14 @@ export function DocumentEditor({
     setCharCount(text.length);
   }, [draftContent, editor, initialValues]);
 
-  // Step the global navbar out of the way while the themes sheet, the design
+  // Step the global navbar out of the way while the themes or contract sheet, the design
   // bottom sheet (narrow screens) or the publish overlay is open (they render at z-50; the navbar is z-99).
   useEffect(() => {
     const open =
-      sidePanel === "themes" || (isDesignMode && !isWide) || isPublishOpen;
+      sidePanel === "themes" ||
+      sidePanel === "contract" ||
+      (isDesignMode && !isWide) ||
+      isPublishOpen;
     useEditorOverlaysStore.getState().setOverlaysOpen(open);
     return () => {
       useEditorOverlaysStore.getState().setOverlaysOpen(false);
@@ -661,6 +675,9 @@ export function DocumentEditor({
               >
                 <DocumentPaperHeader
                   editor={editor}
+                  blocks={
+                    isContract ? barBlocks(CONTRACT_TEXT_BLOCKS) : undefined
+                  }
                   status={documentStatus}
                   typography={typography}
                   onTypographyChange={setTypography}
@@ -703,6 +720,7 @@ export function DocumentEditor({
                     <SideTabs
                       open={sidePanel}
                       onToggle={toggleSidePanel}
+                      contract={isContract}
                       className="h-8 items-center lg:hidden"
                     />
                   }
@@ -720,6 +738,7 @@ export function DocumentEditor({
                     vertical
                     open={sidePanel}
                     onToggle={toggleSidePanel}
+                    contract={isContract}
                     className="sticky top-32"
                   />
                 </div>
@@ -770,20 +789,19 @@ export function DocumentEditor({
                       name="title"
                       control={form.control}
                       render={({ field }) => (
-                        <input
+                        <GrowingTextarea
                           {...field}
-                          type="text"
                           readOnly={isDesignMode}
                           placeholder={titlePlaceholder}
                           data-testid="editor-title-input"
                           data-doc-title
-                          className={`w-full text-4xl md:text-5xl font-bold tracking-tight bg-transparent border-none outline-none mb-4 transition-colors duration-300 ${fontClass}`}
+                          className={`w-full text-3xl md:text-4xl font-bold tracking-tight bg-transparent border-none outline-none mb-3 transition-colors duration-300 ${fontClass}`}
                           style={{ color: paperColors?.text || undefined }}
                         />
                       )}
                     />
                     <style>{`
-            input[placeholder="${titlePlaceholder}"]::placeholder {
+            textarea[placeholder="${titlePlaceholder}"]::placeholder {
               color: ${paperColors?.muted || "hsl(var(--muted-foreground) / 0.5)"};
             }
           `}</style>
@@ -798,10 +816,9 @@ export function DocumentEditor({
                       name="subtitle"
                       control={form.control}
                       render={({ field }) => (
-                        <input
+                        <GrowingTextarea
                           {...field}
                           value={field.value || ""}
-                          type="text"
                           readOnly={isDesignMode}
                           placeholder={abstractPlaceholder}
                           data-testid="editor-subtitle-input"
@@ -811,35 +828,37 @@ export function DocumentEditor({
                       )}
                     />
                     <style>{`
-            input[placeholder="${abstractPlaceholder}"]::placeholder {
+            textarea[placeholder="${abstractPlaceholder}"]::placeholder {
               color: ${paperColors?.muted || "hsl(var(--muted-foreground) / 0.5)"};
             }
           `}</style>
                   </DesignRegion>
 
-                  {/* Cover Image */}
-                  <DesignRegion {...region("cover")} className="mb-10">
-                    <div>
-                      <CoverImageEditor
-                        coverImage={coverImage ?? null}
-                        onCoverChange={handleCoverUpload}
-                        onCoverRemove={() => {
-                          setCoverImage(null);
-                          setCoverSettings({ ...DEFAULT_COVER_SETTINGS });
-                        }}
-                        settings={coverSettings}
-                        onSettingsChange={setCoverSettings}
-                        paperColors={paperColors}
-                      />
-                    </div>
-                  </DesignRegion>
+                  {/* Cover Image (contracts carry none: a logo belongs in the letterhead) */}
+                  {!isContract && (
+                    <DesignRegion {...region("cover")} className="mb-10">
+                      <div>
+                        <CoverImageEditor
+                          coverImage={coverImage ?? null}
+                          onCoverChange={handleCoverUpload}
+                          onCoverRemove={() => {
+                            setCoverImage(null);
+                            setCoverSettings({ ...DEFAULT_COVER_SETTINGS });
+                          }}
+                          settings={coverSettings}
+                          onSettingsChange={setCoverSettings}
+                          paperColors={paperColors}
+                        />
+                      </div>
+                    </DesignRegion>
+                  )}
 
                   {/* Editor (read-only and faded in design mode) */}
                   <div
                     data-testid="editor-content"
                     lang="pt-BR"
                     inert={isDesignMode}
-                    className={`relative z-10 editor-wrapper doc-prose editor-${typography} ${paperColors ? "custom-paper" : ""} ${isDesignMode ? "pointer-events-none select-none opacity-50 transition-opacity" : ""}`}
+                    className={`relative z-10 editor-wrapper doc-prose editor-${typography} ${isContract ? "doc-contract" : ""} ${paperColors ? "custom-paper" : ""} ${isDesignMode ? "pointer-events-none select-none opacity-50 transition-opacity" : ""}`}
                     style={{
                       ["--custom-text-color" as string]: paperColors?.text,
                       ["--custom-muted-color" as string]: paperColors?.muted,
@@ -847,7 +866,9 @@ export function DocumentEditor({
                   >
                     {isDesignMode && editor.isEmpty && <DesignSample />}
                     <div hidden={isDesignMode && editor.isEmpty}>
-                      <EditorContent editor={editor} />
+                      <ContractPartiesContext.Provider value={contractParties}>
+                        <EditorContent editor={editor} />
+                      </ContractPartiesContext.Provider>
                     </div>
                     {!isDesignMode && (
                       <>
@@ -855,8 +876,16 @@ export function DocumentEditor({
                           editor={editor}
                           onShowLinkModal={() => setShowLinkModal(true)}
                         />
-                        <EditorBlockMenu editor={editor} />
-                        <BlockHandle editor={editor} />
+                        <EditorBlockMenu
+                          editor={editor}
+                          groups={
+                            isContract ? CONTRACT_INSERT_GROUPS : undefined
+                          }
+                        />
+                        <BlockHandle
+                          editor={editor}
+                          blocks={isContract ? CONTRACT_TEXT_BLOCKS : undefined}
+                        />
                         <SlashMenu />
                         <ImageInsertDialog />
                       </>
@@ -864,7 +893,7 @@ export function DocumentEditor({
                   </div>
 
                   {/* Signature */}
-                  {isSignatureVisible(signatureContext) && (
+                  {!isContract && isSignatureVisible(signatureContext) && (
                     <DesignRegion {...region("signature")} className="mt-12">
                       <SignatureBlock
                         context={signatureContext}
@@ -931,6 +960,30 @@ export function DocumentEditor({
                 designStore={designStore}
                 onClose={() => setSidePanel(null)}
               />
+            </SheetContent>
+          </Sheet>
+
+          <Sheet
+            open={sidePanel === "contract"}
+            onOpenChange={(open) => !open && setSidePanel(null)}
+          >
+            <SheetContent side="right" className="p-0" showCloseButton={false}>
+              <SheetTitle className="sr-only">{t("contractPanel")}</SheetTitle>
+              <SidePanelFrame
+                title={t("contractPanel")}
+                onClose={() => setSidePanel(null)}
+              >
+                {documentId ? (
+                  <ContractFieldsPanel
+                    documentId={documentId}
+                    organizationId={organizationId}
+                  />
+                ) : (
+                  <p className="p-4 text-sm text-muted-foreground">
+                    {t("contractSaveFirst")}
+                  </p>
+                )}
+              </SidePanelFrame>
             </SheetContent>
           </Sheet>
 
@@ -1029,5 +1082,34 @@ function DesignSample() {
       <h2>{t("sampleHeading")}</h2>
       <p>{t("sample3")}</p>
     </div>
+  );
+}
+
+const NO_PARTIES: Party[] = [];
+
+/** Title and subtitle wrap like the reader's heading: one line, grown to fit, Enter does not break it. */
+function GrowingTextarea({
+  onKeyDown,
+  ...props
+}: React.ComponentProps<"textarea">) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when the text changes
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [props.value]);
+  return (
+    <textarea
+      {...props}
+      ref={ref}
+      rows={1}
+      className={cn("block resize-none overflow-hidden", props.className)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.preventDefault();
+        onKeyDown?.(e);
+      }}
+    />
   );
 }

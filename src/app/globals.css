@@ -742,6 +742,35 @@
   @apply bg-transparent border-[8px] border-[#252525] dark:border-[#eaeaea];
 }
 
+/* From lg the page sits in a fixed frame (8px border + rule, z-100) that would
+   cut sheets glued to the viewport edge: float them inside it instead. */
+@media (min-width: 64rem) {
+  [data-slot="sheet-content"] {
+    border: 1px solid var(--foreground);
+  }
+  [data-slot="sheet-content"]:is([data-side="right"], [data-side="left"]) {
+    top: 1.25rem;
+    bottom: 1.25rem;
+    height: auto;
+  }
+  [data-slot="sheet-content"][data-side="right"] {
+    right: 1.25rem;
+  }
+  [data-slot="sheet-content"][data-side="left"] {
+    left: 1.25rem;
+  }
+  [data-slot="sheet-content"]:is([data-side="top"], [data-side="bottom"]) {
+    left: 1.25rem;
+    right: 1.25rem;
+  }
+  [data-slot="sheet-content"][data-side="bottom"] {
+    bottom: 1.25rem;
+  }
+  [data-slot="sheet-content"][data-side="top"] {
+    top: 1.25rem;
+  }
+}
+
 /* ============================================================
    ARTICLE GRID
    ============================================================ */
@@ -1397,6 +1426,13 @@
   .doc-prose p:is([style*="center"], [style*="right"]) {
     text-indent: 0;
   }
+  /* Contracts read as blocks: no first-line indent, a gap between paragraphs. */
+  .doc-prose.doc-contract p {
+    text-indent: 0;
+  }
+  .doc-prose.doc-contract p + p {
+    margin-top: 0.75em;
+  }
   .doc-prose :is(h1, h2, h3, h4, h5, h6) {
     font-weight: 700;
     line-height: 1.2;
@@ -1453,6 +1489,23 @@
   }
   .doc-prose ol {
     list-style: decimal;
+  }
+  /* Roman numerals left-aligned at the text edge (outside markers hang right-aligned).
+     shortcut: ignores the list's start attribute, upgrade with counter-reset from it if lists ever resume. */
+  .doc-prose ol[type="I"] {
+    list-style: none;
+    counter-reset: roman;
+    padding-left: 2.25em;
+  }
+  .doc-prose ol[type="I"] > li {
+    position: relative;
+    counter-increment: roman;
+  }
+  .doc-prose ol[type="I"] > li::before {
+    content: counter(roman, upper-roman) ".";
+    position: absolute;
+    left: -2.25em;
+    color: var(--tw-prose-bullets, var(--muted-foreground));
   }
   .doc-prose li {
     margin: 0.15em 0;

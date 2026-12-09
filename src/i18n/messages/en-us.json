@@ -119,7 +119,8 @@
     "noApps": "No active apps.",
     "fromFeed": "From the feed",
     "openFeed": "Open the feed",
-    "manageApps": "Manage apps"
+    "manageApps": "Manage apps",
+    "contracts": "Your contracts"
   },
   "common": {
     "untitled": "Untitled",
@@ -421,7 +422,9 @@
       "words": "{count, plural, one {# word} other {# words}}",
       "chars": "{count, plural, one {# character} other {# characters}}",
       "reading": "~{minutes} min read"
-    }
+    },
+    "contractPanel": "Contract",
+    "contractSaveFirst": "Save the document before filling in the parties and values."
   },
   "admin": {
     "crumbOverview": "admin / overview",
@@ -671,13 +674,21 @@
       "codeBlock": "Code block",
       "image": "Image",
       "rule": "Divider",
-      "divider": "Divider"
+      "divider": "Divider",
+      "romanList": "Roman numeral list (I, II, III)",
+      "dateBlank": "Blank date (__/__/____)",
+      "dateLong": "Today's date in full",
+      "signPlatform": "Platform signature",
+      "signExternal": "External signature (gov.br)",
+      "signHandwritten": "Handwritten signature"
     },
     "groups": {
       "text": "Text",
       "lists": "Lists",
       "blocks": "Blocks",
-      "media": "Media"
+      "media": "Media",
+      "dates": "Dates",
+      "signatures": "Signatures"
     },
     "none": "No blocks found",
     "insert": "Insert block",
@@ -741,7 +752,8 @@
     "sections": "Design sections",
     "sideTabs": {
       "themes": "Themes",
-      "design": "Design"
+      "design": "Design",
+      "contract": "Contract"
     },
     "sidePanel": "Side panel",
     "closePanel": "Close panel",
@@ -1035,7 +1047,8 @@
     "invoiceBrandTitle": "Brand · Invoices · Blklight",
     "publicInvoiceTitle": "Document · Blklight",
     "bookNotFound": "Book not found",
-    "bookDescription": "A book by {author} on Blklight."
+    "bookDescription": "A book by {author} on Blklight.",
+    "contractsTitle": "Contracts · Blklight"
   },
   "invoices": {
     "doc": {
@@ -1158,7 +1171,9 @@
       "contract": "Contract",
       "contractHelp": "Links a contract document. On send, a copy is frozen and the client must accept it to approve.",
       "noContract": "No contract",
-      "newContract": "Write a contract"
+      "newContract": "Write a contract",
+      "generateContract": "Create a contract from this document",
+      "generatingContract": "Creating contract…"
     },
     "editor": {
       "notFound": "Document not found.",
@@ -1345,7 +1360,11 @@
       "confirmReject": "Confirm rejection",
       "cancel": "Cancel",
       "notFoundTitle": "This link is not available",
-      "notFoundHint": "Ask whoever sent the document for a new link."
+      "notFoundHint": "Ask whoever sent the document for a new link.",
+      "readContract": "Read the contract",
+      "backToDocument": "Back to the document",
+      "contractSignedBy": "Signed by {name} on {date}.",
+      "contractSignedExternally": "Signed outside the platform on {date}."
     },
     "currency": {
       "other": "Other…",
@@ -1860,7 +1879,9 @@
     "anatomy": "Anatomy",
     "covers": "Covers",
     "cards": "Cards",
-    "about": "About"
+    "about": "About",
+    "contracts": "Contracts",
+    "c": "Contract"
   },
   "reader": {
     "readingTime": "{minutes} min read",
@@ -1905,5 +1926,160 @@
     "lineNumbers": "Line numbers",
     "caption": "Caption",
     "errorLook": "Error look"
+  },
+  "contracts": {
+    "fields": {
+      "loading": "Loading…",
+      "parties": "Parties",
+      "addParty": "Party",
+      "importClient": "Import a client from invoices",
+      "noParties": "No parties yet. To send, add at least the client.",
+      "role": "Role",
+      "roles": {
+        "contractor": "Contractor",
+        "client": "Client",
+        "witness": "Witness"
+      },
+      "removeParty": "Remove party",
+      "name": "Name",
+      "taxId": "CPF or CNPJ",
+      "taxIdHint": "This does not look like a valid CPF or CNPJ. A foreign ID? You can keep it.",
+      "email": "Email",
+      "address": "Address",
+      "terms": "Value and dates",
+      "amount": "Amount",
+      "currency": "Currency",
+      "paymentTerms": "Payment terms",
+      "startsAt": "Start",
+      "endsAt": "End",
+      "signBy": "Sign by",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved."
+    },
+    "errors": {
+      "NOT_FOUND": "Contract not found.",
+      "INVALID_TRANSITION": "This action does not apply to the contract's current state.",
+      "MISSING_CLIENT_PARTY": "Add the client to the parties before sending.",
+      "EXPIRED": "The signing deadline has passed.",
+      "STALE_COPY": "The contract changed while you were reading. Reload the page.",
+      "TAX_ID_MISMATCH": "This CPF or CNPJ is not the client's.",
+      "NOT_A_PDF": "The file is not a PDF.",
+      "FILE_TOO_LARGE": "The PDF must be at most 10 MB.",
+      "VALIDATION_ERROR": "Check the fields: a value is invalid.",
+      "generic": "That did not work. Try again."
+    },
+    "public": {
+      "metaTitle": "Contract",
+      "parties": "Parties",
+      "terms": "Value and dates",
+      "amount": "Amount",
+      "startsAt": "Start",
+      "endsAt": "End",
+      "paymentTerms": "Payment terms",
+      "verify": "Version {version}, sent on {date}. Code of this copy:",
+      "signature": "Signature",
+      "signedBy": "Signed by {name} ({taxId}) on {date}.",
+      "signedExternally": "Signed outside the platform on {date}.",
+      "declined": "The contract was declined.",
+      "expired": "The deadline to sign this contract has passed.",
+      "name": "Full name",
+      "taxId": "CPF or CNPJ",
+      "taxIdHelp": "Recorded with the date, IP address and the code of this copy.",
+      "taxIdInvalid": "Invalid CPF or CNPJ.",
+      "accept": "I have read and agree to this contract (version {version}).",
+      "sign": "Sign",
+      "signing": "Signing…",
+      "declineOpen": "Decline",
+      "reason": "Reason (optional)",
+      "decline": "Decline contract",
+      "back": "Back",
+      "pdf": "Download PDF",
+      "pdfHelp": "Prefer a certificate signature? Download the PDF, sign it with the <link>gov.br signer</link>, then send the signed file to whoever sent you the contract.",
+      "signBy": "Sign by {date}."
+    },
+    "panel": {
+      "eyebrow": "Documents",
+      "title": "Contracts",
+      "new": "New contract",
+      "loading": "Loading…",
+      "loadError": "Could not load the contracts.",
+      "empty": "No contracts yet. Write a contract document, fill in the parties in the editor's Contract tab and send the link for the client to sign.",
+      "noClient": "No client",
+      "version": "version {version}",
+      "editedAfterSending": "The document changed after sending. The client still sees the sent version; resend to update it.",
+      "editedAfterSigning": "The document changed after signing. The signature covers the signed version.",
+      "state": {
+        "draft": "Draft",
+        "sent": "Sent",
+        "viewed": "Viewed",
+        "signed": "Signed",
+        "declined": "Declined",
+        "expired": "Expired"
+      },
+      "send": "Send",
+      "resend": "Resend",
+      "sentOk": "Version {version} sent.",
+      "resendWarning": "Resending creates a new version; the current signature stays valid only for the previous one.",
+      "resendConfirm": "Create new version",
+      "cancel": "Cancel",
+      "copyLink": "Copy link",
+      "copied": "Link copied.",
+      "openLink": "Open link",
+      "revoke": "Revoke link",
+      "revoked": "Link revoked. The old address stops working.",
+      "regenerate": "New link",
+      "regenerated": "New link created.",
+      "attachPdf": "Attach signed PDF",
+      "attached": "Signed PDF attached.",
+      "history": "Signatures and history",
+      "signatureLine": "Signed by {name} on version {version} at {date} (IP {ip}).",
+      "externalLine": "PDF signed outside, version {version}, at {date}:",
+      "noDigitalSignature": "(no digital signature detected)",
+      "events": {
+        "sent": "Sent",
+        "viewed": "Viewed by the client",
+        "signed": "Signed",
+        "declined": "Declined",
+        "external_signed": "Signed PDF attached",
+        "link_revoked": "Link revoked",
+        "link_regenerated": "New link"
+      }
+    },
+    "fromInvoice": {
+      "title": "Contract — {project}",
+      "contractorFallback": "CONTRACTOR",
+      "clientFallback": "CLIENT",
+      "partiesHeading": "1. Parties",
+      "parties": "{contractor}, the CONTRACTOR, and {client}, the CLIENT, enter into this contract on the terms below.",
+      "objectHeading": "2. Scope",
+      "object": "Services for the project {project}, including:",
+      "paymentHeading": "3. Price and payment",
+      "payment": "For the services, the CLIENT will pay the CONTRACTOR a total of {total}.",
+      "termHeading": "4. Term",
+      "termUntil": "The services will be delivered by {date}.",
+      "termOpen": "The delivery date will be agreed between the parties.",
+      "generalHeading": "5. General terms",
+      "general": "Changes to the scope will be agreed in writing between the parties."
+    },
+    "signature": {
+      "party": "Party",
+      "pickParty": "Pick a party",
+      "noParties": "Add the parties in the Contract panel.",
+      "mode": "Signature type",
+      "name": "Name",
+      "document": "ID",
+      "awaiting": "Awaiting signature",
+      "modes": {
+        "platform": "On the platform",
+        "external": "External",
+        "handwritten": "By hand"
+      },
+      "footer": {
+        "platform": "[Digital signature]",
+        "external": "[External signature]",
+        "handwritten": "[Signature]"
+      }
+    }
   }
 }

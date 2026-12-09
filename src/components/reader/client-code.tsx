@@ -33,7 +33,7 @@ function ClientCode({
 /** The document's parts on the client: HTML runs as they are, code blocks highlighted here. */
 export function ClientDocumentParts({ parts }: { parts: DocumentPart[] }) {
   return parts.map((part, index) =>
-    part.kind === "code" ? (
+    part.kind === "signature" ? null : part.kind === "code" ? (
       // biome-ignore lint/suspicious/noArrayIndexKey: parts are positional and never reorder
       <ClientCode key={index} {...part} />
     ) : (

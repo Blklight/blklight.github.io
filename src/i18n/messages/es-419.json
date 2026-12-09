@@ -119,7 +119,8 @@
     "noApps": "Ninguna app activa.",
     "fromFeed": "Del feed",
     "openFeed": "Abrir el feed",
-    "manageApps": "Gestionar apps"
+    "manageApps": "Gestionar apps",
+    "contracts": "Tus contratos"
   },
   "common": {
     "untitled": "Sin título",
@@ -421,7 +422,9 @@
       "words": "{count, plural, one {# palabra} other {# palabras}}",
       "chars": "{count, plural, one {# carácter} other {# caracteres}}",
       "reading": "~{minutes} min de lectura"
-    }
+    },
+    "contractPanel": "Contrato",
+    "contractSaveFirst": "Guarda el documento antes de completar las partes y los valores."
   },
   "admin": {
     "crumbOverview": "admin / resumen",
@@ -671,13 +674,21 @@
       "codeBlock": "Bloque de código",
       "image": "Imagen",
       "rule": "Línea",
-      "divider": "Divisoria"
+      "divider": "Divisoria",
+      "romanList": "Lista en romanos (I, II, III)",
+      "dateBlank": "Fecha en blanco (__/__/____)",
+      "dateLong": "Fecha de hoy completa",
+      "signPlatform": "Firma en la plataforma",
+      "signExternal": "Firma externa (gov.br)",
+      "signHandwritten": "Firma a mano"
     },
     "groups": {
       "text": "Texto",
       "lists": "Listas",
       "blocks": "Bloques",
-      "media": "Multimedia"
+      "media": "Multimedia",
+      "dates": "Fechas",
+      "signatures": "Firmas"
     },
     "none": "No se encontró ningún bloque",
     "insert": "Insertar bloque",
@@ -741,7 +752,8 @@
     "sections": "Secciones del diseño",
     "sideTabs": {
       "themes": "Temas",
-      "design": "Diseño"
+      "design": "Diseño",
+      "contract": "Contrato"
     },
     "sidePanel": "Panel lateral",
     "closePanel": "Cerrar panel",
@@ -1035,7 +1047,8 @@
     "invoiceBrandTitle": "Marca · Facturas · Blklight",
     "publicInvoiceTitle": "Documento · Blklight",
     "bookNotFound": "Libro no encontrado",
-    "bookDescription": "Libro de {author} en Blklight."
+    "bookDescription": "Libro de {author} en Blklight.",
+    "contractsTitle": "Contratos · Blklight"
   },
   "invoices": {
     "doc": {
@@ -1158,7 +1171,9 @@
       "contract": "Contrato",
       "contractHelp": "Vincula un documento de tipo contrato. Al enviar, se congela una copia y el cliente debe aceptarla para aprobar.",
       "noContract": "Sin contrato",
-      "newContract": "Escribir un contrato"
+      "newContract": "Escribir un contrato",
+      "generateContract": "Crear un contrato a partir de este documento",
+      "generatingContract": "Creando contrato…"
     },
     "editor": {
       "notFound": "Documento no encontrado.",
@@ -1345,7 +1360,11 @@
       "confirmReject": "Confirmar rechazo",
       "cancel": "Cancelar",
       "notFoundTitle": "Este enlace no está disponible",
-      "notFoundHint": "Pide un enlace nuevo a quien te envió el documento."
+      "notFoundHint": "Pide un enlace nuevo a quien te envió el documento.",
+      "readContract": "Leer el contrato",
+      "backToDocument": "Volver al documento",
+      "contractSignedBy": "Firmado por {name} el {date}.",
+      "contractSignedExternally": "Firmado fuera de la plataforma el {date}."
     },
     "currency": {
       "other": "Otra…",
@@ -1860,7 +1879,9 @@
     "anatomy": "Anatomía",
     "covers": "Portadas",
     "cards": "Tarjetas",
-    "about": "Acerca de"
+    "about": "Acerca de",
+    "contracts": "Contratos",
+    "c": "Contrato"
   },
   "reader": {
     "readingTime": "{minutes} min de lectura",
@@ -1905,5 +1926,160 @@
     "lineNumbers": "Números de línea",
     "caption": "Leyenda",
     "errorLook": "Aspecto de error"
+  },
+  "contracts": {
+    "fields": {
+      "loading": "Cargando…",
+      "parties": "Partes",
+      "addParty": "Parte",
+      "importClient": "Importar cliente de facturas",
+      "noParties": "Aún no hay partes. Para enviar, incluye al menos al contratante (cliente).",
+      "role": "Rol",
+      "roles": {
+        "contractor": "Contratada",
+        "client": "Contratante",
+        "witness": "Testigo"
+      },
+      "removeParty": "Quitar parte",
+      "name": "Nombre",
+      "taxId": "CPF o CNPJ",
+      "taxIdHint": "No parece un CPF o CNPJ válido. ¿Documento extranjero? Puedes mantenerlo.",
+      "email": "Correo",
+      "address": "Dirección",
+      "terms": "Valor y plazos",
+      "amount": "Valor",
+      "currency": "Moneda",
+      "paymentTerms": "Forma de pago",
+      "startsAt": "Inicio",
+      "endsAt": "Fin",
+      "signBy": "Firmar hasta",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "saved": "Guardado."
+    },
+    "errors": {
+      "NOT_FOUND": "Contrato no encontrado.",
+      "INVALID_TRANSITION": "Esta acción no aplica al estado actual del contrato.",
+      "MISSING_CLIENT_PARTY": "Incluye al contratante (cliente) en las partes antes de enviar.",
+      "EXPIRED": "El plazo para firmar ya pasó.",
+      "STALE_COPY": "El contrato cambió mientras leías. Recarga la página.",
+      "TAX_ID_MISMATCH": "El CPF o CNPJ no es el del contratante.",
+      "NOT_A_PDF": "El archivo no es un PDF.",
+      "FILE_TOO_LARGE": "El PDF debe tener como máximo 10 MB.",
+      "VALIDATION_ERROR": "Revisa los campos: algún valor no es válido.",
+      "generic": "No se pudo completar. Inténtalo de nuevo."
+    },
+    "public": {
+      "metaTitle": "Contrato",
+      "parties": "Partes",
+      "terms": "Valor y plazos",
+      "amount": "Valor",
+      "startsAt": "Inicio",
+      "endsAt": "Fin",
+      "paymentTerms": "Forma de pago",
+      "verify": "Versión {version}, enviada el {date}. Código de esta copia:",
+      "signature": "Firma",
+      "signedBy": "Firmado por {name} ({taxId}) el {date}.",
+      "signedExternally": "Firmado fuera de la plataforma el {date}.",
+      "declined": "El contrato fue rechazado.",
+      "expired": "El plazo para firmar este contrato ya pasó.",
+      "name": "Nombre completo",
+      "taxId": "CPF o CNPJ",
+      "taxIdHelp": "Queda registrado con la fecha, la IP y el código de esta copia.",
+      "taxIdInvalid": "CPF o CNPJ inválido.",
+      "accept": "Leí y acepto este contrato (versión {version}).",
+      "sign": "Firmar",
+      "signing": "Firmando…",
+      "declineOpen": "Rechazar",
+      "reason": "Motivo (opcional)",
+      "decline": "Rechazar contrato",
+      "back": "Volver",
+      "pdf": "Descargar PDF",
+      "pdfHelp": "¿Prefieres firmar con certificado? Descarga el PDF, fírmalo en el <link>firmador de gov.br</link> y envía el archivo firmado a quien te mandó el contrato.",
+      "signBy": "Firma hasta el {date}."
+    },
+    "panel": {
+      "eyebrow": "Documentos",
+      "title": "Contratos",
+      "new": "Nuevo contrato",
+      "loading": "Cargando…",
+      "loadError": "No se pudieron cargar los contratos.",
+      "empty": "Aún no hay contratos. Escribe un documento de tipo contrato, completa las partes en la pestaña Contrato del editor y envía el enlace para que el cliente firme.",
+      "noClient": "Sin contratante",
+      "version": "versión {version}",
+      "editedAfterSending": "El documento cambió después del envío. El cliente aún ve la versión enviada; reenvía para actualizarla.",
+      "editedAfterSigning": "El documento cambió después de la firma. La firma vale para la versión firmada.",
+      "state": {
+        "draft": "Borrador",
+        "sent": "Enviado",
+        "viewed": "Visto",
+        "signed": "Firmado",
+        "declined": "Rechazado",
+        "expired": "Plazo vencido"
+      },
+      "send": "Enviar",
+      "resend": "Reenviar",
+      "sentOk": "Versión {version} enviada.",
+      "resendWarning": "Reenviar crea una nueva versión; la firma actual sigue valiendo solo para la versión anterior.",
+      "resendConfirm": "Crear nueva versión",
+      "cancel": "Cancelar",
+      "copyLink": "Copiar enlace",
+      "copied": "Enlace copiado.",
+      "openLink": "Abrir enlace",
+      "revoke": "Revocar enlace",
+      "revoked": "Enlace revocado. La dirección anterior deja de funcionar.",
+      "regenerate": "Nuevo enlace",
+      "regenerated": "Nuevo enlace creado.",
+      "attachPdf": "Adjuntar PDF firmado",
+      "attached": "PDF firmado adjuntado.",
+      "history": "Firmas e historial",
+      "signatureLine": "Firmado por {name} en la versión {version} el {date} (IP {ip}).",
+      "externalLine": "PDF firmado fuera, versión {version}, el {date}:",
+      "noDigitalSignature": "(sin firma digital detectada)",
+      "events": {
+        "sent": "Enviado",
+        "viewed": "Visto por el cliente",
+        "signed": "Firmado",
+        "declined": "Rechazado",
+        "external_signed": "PDF firmado adjuntado",
+        "link_revoked": "Enlace revocado",
+        "link_regenerated": "Nuevo enlace"
+      }
+    },
+    "fromInvoice": {
+      "title": "Contrato — {project}",
+      "contractorFallback": "CONTRATADA",
+      "clientFallback": "CONTRATANTE",
+      "partiesHeading": "1. Partes",
+      "parties": "{contractor}, en adelante la CONTRATADA, y {client}, en adelante la CONTRATANTE, celebran este contrato en los términos siguientes.",
+      "objectHeading": "2. Objeto",
+      "object": "Prestación de servicios para el proyecto {project}, que comprende:",
+      "paymentHeading": "3. Valor y pago",
+      "payment": "Por los servicios, la CONTRATANTE pagará a la CONTRATADA un total de {total}.",
+      "termHeading": "4. Plazo",
+      "termUntil": "Los servicios se entregarán hasta el {date}.",
+      "termOpen": "El plazo de entrega se acordará entre las partes.",
+      "generalHeading": "5. Disposiciones generales",
+      "general": "Los cambios de alcance se acordarán por escrito entre las partes."
+    },
+    "signature": {
+      "party": "Parte",
+      "pickParty": "Elegir parte",
+      "noParties": "Agrega las partes en el panel Contrato.",
+      "mode": "Tipo de firma",
+      "name": "Nombre",
+      "document": "Documento",
+      "awaiting": "Esperando firma",
+      "modes": {
+        "platform": "En la plataforma",
+        "external": "Externa",
+        "handwritten": "A mano"
+      },
+      "footer": {
+        "platform": "[Firma digital]",
+        "external": "[Firma externa]",
+        "handwritten": "[Firma]"
+      }
+    }
   }
 }

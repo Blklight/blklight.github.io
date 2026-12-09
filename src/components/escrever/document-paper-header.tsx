@@ -34,12 +34,12 @@ export interface DocumentPaperHeaderProps {
 }
 
 // h4-h6 stay in the "/" and "+" menus and the block handle; the bar keeps h1-h3.
-const ARTICLE_BLOCKS = [
-  TEXT_BLOCKS.slice(0, 4),
-  TEXT_BLOCKS.filter(
-    (b) => !b.id.startsWith("heading") && b.id !== "paragraph",
-  ),
+export const barBlocks = (blocks: Block[]) => [
+  blocks.slice(0, 4),
+  blocks.filter((b) => !b.id.startsWith("heading") && b.id !== "paragraph"),
 ];
+
+const ARTICLE_BLOCKS = barBlocks(TEXT_BLOCKS);
 
 const TIME = { hour: "2-digit", minute: "2-digit" } as const;
 

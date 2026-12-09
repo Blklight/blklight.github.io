@@ -1,6 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useState } from "react";
@@ -8,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { TextureOverlay } from "@/components/ui/texture-overlay";
-import { renderDocumentContent } from "@/features/documents/document-read";
 import {
   decideQuote,
   InvoiceApiError,
@@ -22,6 +22,7 @@ import {
   PrimaryArrow,
   useActionStatus,
 } from "@/features/invoices/components/ui";
+import { formatDate } from "@/features/invoices/format";
 import { invoiceKeys, usePublicInvoice } from "@/features/invoices/queries";
 import { isExpired } from "@/features/invoices/rules";
 
@@ -78,10 +79,8 @@ function PublicInvoice() {
   if (!doc.data) return <Paper>{t("loading")}</Paper>;
 
   const view = doc.data;
-  // Same schema serializer as published documents: never raw HTML from the API.
-  const contractHtml = view.contract
-    ? renderDocumentContent(view.contract.content)
-    : "";
+  // A contract already signed for this exact copy needs no second acceptance (API rule).
+  const mustAccept = !!view.contract && !view.contract.signature;
   const expired = isExpired(view);
   const canDecide = view.kind === "quote" && view.status === "sent" && !expired;
 
@@ -111,12 +110,25 @@ function PublicInvoice() {
             {t("contract")}
           </p>
           <p className="font-medium">{view.contract.title}</p>
-          {contractHtml ? (
-            <div
-              className="doc-prose mt-3 max-h-96 overflow-y-auto"
-              // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML comes from renderDocumentContent (TipTap schema serializer) over the frozen contract JSON, same path as published documents
-              dangerouslySetInnerHTML={{ __html: contractHtml }}
-            />
+          {view.contract.signature && (
+            <p className="mt-1">
+              {view.contract.signature.name
+                ? t("contractSignedBy", {
+                    name: view.contract.signature.name,
+                    date: formatDate(view.contract.signature.at.slice(0, 10)),
+                  })
+                : t("contractSignedExternally", {
+                    date: formatDate(view.contract.signature.at.slice(0, 10)),
+                  })}
+            </p>
+          )}
+          {view.contract.content ? (
+            <Link
+              href={`/f/${encodeURIComponent(token)}/contrato`}
+              className="mt-2 inline-block underline underline-offset-4"
+            >
+              {t("readContract")}
+            </Link>
           ) : (
             <p className="mt-1 text-muted-foreground">{t("contractPending")}</p>
           )}
@@ -175,7 +187,7 @@ function PublicInvoice() {
               autoComplete="name"
             />
           </div>
-          {view.contract && (
+          {mustAccept && view.contract && (
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
@@ -198,9 +210,7 @@ function PublicInvoice() {
             <button
               type="submit"
               className={PRIMARY}
-              disabled={
-                deciding || !name.trim() || (!!view.contract && !accepted)
-              }
+              disabled={deciding || !name.trim() || (mustAccept && !accepted)}
             >
               {t("confirmApprove")}
               <PrimaryArrow />

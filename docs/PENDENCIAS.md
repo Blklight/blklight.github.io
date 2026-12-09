@@ -149,7 +149,13 @@ Falta:
 
 ### Retomar aqui (2026-12-08)
 
-**Próximo: contratos.** Combinado com o dono: depois deste merge, a próxima frente são os contratos (documento do tipo contrato e o vínculo com orçamentos/faturas). Rumo já decidido em `docs/FATURAS.md`, seção "Contratos (vínculo, não cópia)". Começar levantando o que já existe e o que falta, e trazer o plano para o dono antes de codar.
+**Contratos v1 em `main` (front #48, API #19).** Campos próprios, envio sozinho com link, assinatura por nome e CPF/CNPJ com hash, PDF para assinar no gov.br, painel `/contracts`, "gerar a partir do orçamento" e áreas de assinatura (só visual). Decisões em `docs/CONTRATOS.md`. Próximo, cada fase numa branch nova:
+- A. Documento genérico com tipo (CPF, CNPJ, RG, Passaporte, Outro); dígitos conferidos só em CPF e CNPJ.
+- C. Signatários: cada área "na plataforma" ligada a um usuário do Blklight (assina logado, aviso só na aba "Para assinar" do `/contracts`) ou a um link próprio para quem não tem conta; status parcial ("2 de 3"); a Contratada assina pelo mesmo fluxo. Partes ganham id estável (hoje a área guarda o índice da parte).
+- D. Selo da plataforma: chave Ed25519 em cofre de segredos, registro selado quando todos assinam, página pública `/verificar`, PDF final com página de auditoria e QR.
+- E. Opcional: código por e-mail antes de assinar; carimbo de tempo gratuito (FreeTSA ou OpenTimestamps).
+- PDF gerado mais fiel ao que se vê na tela (hoje é a impressão da página).
+- Decidir se o documento aparece mascarado nas áreas de assinatura.
 
 **Tudo em `main`** até a leitura (front #46, API #17) e o bloco de código, formatação e fontes (front #47, API #18).
 
@@ -266,7 +272,7 @@ Referência de aparência para estudo: https://un.ms/research.
 - Feito: componente `code-block` do shadcn (`src/components/ui/code-block.tsx`), cores com Shiki no servidor (`DocumentCode`, saída em `"use cache"` porque o Shiki lê o relógio), seletor de linguagem no editor (`code-block-view.tsx`), 31 linguagens em `src/lib/highlighter.tsx`, títulos h4–h6 (menus "/" e "+", não na barra). Artigo de teste: `/feed_bruno/teste-elementos-e-codigo`.
 - Próximos possíveis: nome de arquivo no cabeçalho (atributo novo no nó), linhas destacadas e diff por linha, quebrar linha, "mostrar mais" em blocos longos, cores no próprio editor (`useHighlightedCode` já veio com o componente), abas com o mesmo código em várias linguagens.
 - O livro continua sem bloco de código.
-- Dossiê já usa o bloco (cores no navegador). `/f/[token]` (contrato da fatura) ainda usa o HTML antigo, sem o bloco novo.
+- Dossiê já usa o bloco (cores no navegador). O contrato da fatura (`/f/[token]/contrato`) e o contrato público (`/c/[token]`) já usam o bloco novo.
 
 ### Formatação e fontes (2026-12-08)
 

@@ -302,6 +302,13 @@ function Dashboard() {
               {t("manageApps")}
               <ArrowRight className="size-3.5" />
             </Link>
+            <Link
+              href="/contracts"
+              className="mt-2 flex w-fit items-center gap-2 font-mono text-xs uppercase tracking-wider hover:underline underline-offset-4"
+            >
+              {t("contracts")}
+              <ArrowRight className="size-3.5" />
+            </Link>
           </section>
 
           <section aria-labelledby="do-feed">

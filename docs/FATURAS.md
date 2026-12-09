@@ -77,19 +77,18 @@ Faturas é o app `invoices` do catálogo (migração `0029` na API, também no s
   - por isso o campo fica na fatura: `contract_document_id`, anulável, com `ON DELETE SET NULL`;
   - se o contrato for apagado, o vínculo some e a fatura continua.
 - **Cópia congelada (os documentos não têm tabela de versões):**
-  - no envio, a API copia título e HTML do contrato para a fatura (`contract_snapshot`, jsonb: `documentId`, `title`, `html`);
+  - no envio, a API copia título e conteúdo (TipTap JSON, não HTML) do contrato para a fatura (`data.contractSnapshot`: `documentId`, `title`, `content`, e `signature` quando o contrato já foi assinado para essa mesma cópia);
   - o cliente aprova **essa cópia**, mesmo que o contrato seja editado depois;
   - o registro de aprovação guarda o título do contrato aceito.
 - **Página pública (`/f/[token]`):**
-  - mostra "Contrato vinculado: <título>" com link para lê-lo;
-  - quando há contrato, aprovar exige marcar "Li e aceito o contrato".
+  - mostra "Contrato vinculado: <título>" com link para lê-lo em `/f/[token]/contrato`;
+  - quando há contrato, aprovar exige marcar "Li e aceito o contrato", a não ser que ele já esteja assinado para essa cópia.
 - **Segurança (regra para a API):**
   - o contrato pode ser privado, e o cliente não tem conta;
   - a rota pública serve **só a cópia congelada** que está na própria fatura, e só enquanto o link estiver ativo;
   - ela nunca lê o documento original, então não dá acesso a edições posteriores nem a outros documentos do dono;
   - revogar o link revoga também essa leitura.
-- **Fase posterior:** "Gerar contrato a partir do orçamento" abre o editor no tipo contrato, já com cliente, itens, valores e termos preenchidos.
-- **Fora do escopo por agora:** assinatura formal do cliente. O módulo `signatures` atual registra a autoria de quem escreve, não a assinatura de terceiros. Até lá, o registro de aprovação (nome, data, IP, versão) serve de aceite.
+- **Feito em 2026-12-08:** "Gerar contrato a partir deste documento" e a assinatura do cliente pelo link do contrato. Ver `docs/CONTRATOS.md`.
 
 ## Futuro (anotado, sem data)
 
