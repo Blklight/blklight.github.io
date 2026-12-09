@@ -19,6 +19,11 @@ import type {
   PaperTexture,
 } from "@/components/document/types";
 import { normalizeLetterheadStyle } from "@/components/document/types";
+import {
+  type SignatureAreaAttrs,
+  SignatureAreaNode,
+  signatureAreaAttrs,
+} from "@/features/contracts/signature-area";
 import { linkLetterhead } from "@/features/documents/design/blklight-letterhead";
 import type {
   DocumentFull,
@@ -71,6 +76,7 @@ function readExtensions() {
       HTMLAttributes: { class: "max-w-full h-auto" },
     }),
     CodeBlockNode,
+    SignatureAreaNode,
     Highlight.configure({ HTMLAttributes: { class: "doc-mark" } }),
     Typography,
     TextAlign.configure({ types: ["heading", "paragraph"] }),
@@ -101,7 +107,8 @@ export type DocumentPart =
       code: string;
       language: string | null;
       options: CodeBlockOptions;
-    };
+    }
+  | ({ kind: "signature" } & SignatureAreaAttrs);
 
 /**
  * The document split for the reader: runs of HTML, and each top-level code
@@ -141,6 +148,9 @@ export function documentParts(content: unknown): DocumentPart[] {
         language: (node.attrs?.language as string | null | undefined) ?? null,
         options: codeBlockOptions(node.attrs),
       });
+    } else if (node.type === "signatureArea") {
+      flush();
+      parts.push({ kind: "signature", ...signatureAreaAttrs(node.attrs) });
     } else {
       run.push(node);
     }

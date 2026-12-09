@@ -677,14 +677,18 @@
       "divider": "Divisoria",
       "romanList": "Lista en romanos (I, II, III)",
       "dateBlank": "Fecha en blanco (__/__/____)",
-      "dateLong": "Fecha de hoy completa"
+      "dateLong": "Fecha de hoy completa",
+      "signPlatform": "Firma en la plataforma",
+      "signExternal": "Firma externa (gov.br)",
+      "signHandwritten": "Firma a mano"
     },
     "groups": {
       "text": "Texto",
       "lists": "Listas",
       "blocks": "Bloques",
       "media": "Multimedia",
-      "dates": "Fechas"
+      "dates": "Fechas",
+      "signatures": "Firmas"
     },
     "none": "No se encontró ningún bloque",
     "insert": "Insertar bloque",
@@ -2057,6 +2061,25 @@
       "termOpen": "El plazo de entrega se acordará entre las partes.",
       "generalHeading": "5. Disposiciones generales",
       "general": "Los cambios de alcance se acordarán por escrito entre las partes."
+    },
+    "signature": {
+      "party": "Parte",
+      "pickParty": "Elegir parte",
+      "noParties": "Agrega las partes en el panel Contrato.",
+      "mode": "Tipo de firma",
+      "name": "Nombre",
+      "document": "Documento",
+      "awaiting": "Esperando firma",
+      "modes": {
+        "platform": "En la plataforma",
+        "external": "Externa",
+        "handwritten": "A mano"
+      },
+      "footer": {
+        "platform": "[Firma digital]",
+        "external": "[Firma externa]",
+        "handwritten": "[Firma]"
+      }
     }
   }
 }

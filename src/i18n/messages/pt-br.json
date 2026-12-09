@@ -677,14 +677,18 @@
       "divider": "Divisória",
       "romanList": "Lista em romanos (I, II, III)",
       "dateBlank": "Data em branco (__/__/____)",
-      "dateLong": "Data de hoje por extenso"
+      "dateLong": "Data de hoje por extenso",
+      "signPlatform": "Assinatura na plataforma",
+      "signExternal": "Assinatura externa (gov.br)",
+      "signHandwritten": "Assinatura à mão"
     },
     "groups": {
       "text": "Texto",
       "lists": "Listas",
       "blocks": "Blocos",
       "media": "Mídia",
-      "dates": "Datas"
+      "dates": "Datas",
+      "signatures": "Assinaturas"
     },
     "none": "Nenhum bloco encontrado",
     "insert": "Inserir bloco",
@@ -2057,6 +2061,25 @@
       "termOpen": "O prazo de entrega será combinado entre as partes.",
       "generalHeading": "5. Disposições gerais",
       "general": "Alterações de escopo serão acordadas por escrito entre as partes."
+    },
+    "signature": {
+      "party": "Parte",
+      "pickParty": "Escolher parte",
+      "noParties": "Inclua as partes no painel Contrato.",
+      "mode": "Tipo de assinatura",
+      "name": "Nome",
+      "document": "Documento",
+      "awaiting": "Aguardando assinatura",
+      "modes": {
+        "platform": "Na plataforma",
+        "external": "Externa",
+        "handwritten": "À mão"
+      },
+      "footer": {
+        "platform": "[Assinatura digital]",
+        "external": "[Assinatura externa]",
+        "handwritten": "[Assinatura]"
+      }
     }
   }
 }

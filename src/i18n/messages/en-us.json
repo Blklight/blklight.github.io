@@ -677,14 +677,18 @@
       "divider": "Divider",
       "romanList": "Roman numeral list (I, II, III)",
       "dateBlank": "Blank date (__/__/____)",
-      "dateLong": "Today's date in full"
+      "dateLong": "Today's date in full",
+      "signPlatform": "Platform signature",
+      "signExternal": "External signature (gov.br)",
+      "signHandwritten": "Handwritten signature"
     },
     "groups": {
       "text": "Text",
       "lists": "Lists",
       "blocks": "Blocks",
       "media": "Media",
-      "dates": "Dates"
+      "dates": "Dates",
+      "signatures": "Signatures"
     },
     "none": "No blocks found",
     "insert": "Insert block",
@@ -2057,6 +2061,25 @@
       "termOpen": "The delivery date will be agreed between the parties.",
       "generalHeading": "5. General terms",
       "general": "Changes to the scope will be agreed in writing between the parties."
+    },
+    "signature": {
+      "party": "Party",
+      "pickParty": "Pick a party",
+      "noParties": "Add the parties in the Contract panel.",
+      "mode": "Signature type",
+      "name": "Name",
+      "document": "ID",
+      "awaiting": "Awaiting signature",
+      "modes": {
+        "platform": "On the platform",
+        "external": "External",
+        "handwritten": "By hand"
+      },
+      "footer": {
+        "platform": "[Digital signature]",
+        "external": "[External signature]",
+        "handwritten": "[Signature]"
+      }
     }
   }
 }

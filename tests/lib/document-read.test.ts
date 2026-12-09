@@ -236,3 +236,27 @@ describe("roman numeral lists", () => {
     expect(html).toContain('type="I"');
   });
 });
+
+describe("signature areas", () => {
+  it("splits a signature area into its own part with safe attributes", () => {
+    const parts = documentParts({
+      type: "doc",
+      content: [
+        { type: "paragraph", content: [{ type: "text", text: "A" }] },
+        { type: "signatureArea", attrs: { mode: "external", party: 1 } },
+        { type: "signatureArea", attrs: { mode: "bogus", party: -2 } },
+      ],
+    });
+    expect(parts.map((p) => p.kind)).toEqual([
+      "html",
+      "signature",
+      "signature",
+    ]);
+    expect(parts[1]).toEqual({ kind: "signature", mode: "external", party: 1 });
+    expect(parts[2]).toEqual({
+      kind: "signature",
+      mode: "platform",
+      party: null,
+    });
+  });
+});

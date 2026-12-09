@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import type { DocumentStyle } from "@/types/api.types";
 import { formatTaxId } from "../tax-id";
 import type { ContractSnapshot } from "../types";
+import { SignatureArea } from "./signature-area";
 
 const NO_STYLE: DocumentStyle = {
   typography: "serif",
@@ -43,6 +44,7 @@ export async function ContractPaper({
 }) {
   const t = await getTranslations("contracts.public");
   const tRoles = await getTranslations("contracts.fields.roles");
+  const tSign = await getTranslations("contracts.signature");
   const tk = await getTranslations("kinds");
   const locale = await getLocale();
   const style = { ...NO_STYLE, ...(snapshot.style ?? {}) } as DocumentStyle;
@@ -181,6 +183,26 @@ export async function ContractPaper({
         parts={documentParts(snapshot.content)}
         className={cn("doc-contract", fontClass)}
         style={getPaperProseStyle(paperColors)}
+        renderSignature={(part, index) => {
+          const party =
+            part.party === null ? undefined : fields.parties[part.party];
+          return (
+            <SignatureArea
+              key={index}
+              mode={part.mode}
+              role={party ? tRoles(party.role) : tSign("party")}
+              name={party?.name ?? ""}
+              document={party?.taxId ? formatTaxId(party.taxId) : ""}
+              color={paperColors?.text || undefined}
+              labels={{
+                name: tSign("name"),
+                document: tSign("document"),
+                awaiting: tSign("awaiting"),
+                footer: tSign(`footer.${part.mode}`),
+              }}
+            />
+          );
+        }}
       />
 
       {children}

@@ -26,9 +26,12 @@ import {
   List,
   ListOrdered,
   Minus,
+  PenLine,
   Pilcrow,
   Plus,
   Quote,
+  Signature,
+  Stamp,
   Strikethrough,
 } from "lucide-react";
 import { type Messages, useTranslations } from "next-intl";
@@ -380,10 +383,33 @@ export const INSERT_GROUPS: BlockGroup[] = [
 
 const noCode = (block: Block) => block.id !== "codeBlock";
 
-/** A contract's blocks: the document's, without code. */
-export const CONTRACT_INSERT_GROUPS: BlockGroup[] = INSERT_GROUPS.map(
-  (group) => ({ ...group, blocks: group.blocks.filter(noCode) }),
-);
+const signatureArea =
+  (mode: "platform" | "external" | "handwritten") => (e: Editor) =>
+    e
+      .chain()
+      .focus()
+      .insertContent({ type: "signatureArea", attrs: { mode } })
+      .run();
+
+/** A contract's signature areas, one per way of signing. */
+export const SIGNATURE_BLOCKS: Block[] = [
+  { id: "signPlatform", icon: <Signature />, run: signatureArea("platform") },
+  { id: "signExternal", icon: <Stamp />, run: signatureArea("external") },
+  {
+    id: "signHandwritten",
+    icon: <PenLine />,
+    run: signatureArea("handwritten"),
+  },
+];
+
+/** A contract's blocks: the document's without code, plus the signature areas. */
+export const CONTRACT_INSERT_GROUPS: BlockGroup[] = [
+  ...INSERT_GROUPS.map((group) => ({
+    ...group,
+    blocks: group.blocks.filter(noCode),
+  })),
+  { id: "signatures", blocks: SIGNATURE_BLOCKS },
+];
 export const CONTRACT_TEXT_BLOCKS: Block[] = TEXT_BLOCKS.filter(noCode);
 
 /** A book page's blocks: no lists, code or top-level heading (the section title is it). */

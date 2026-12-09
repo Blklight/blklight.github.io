@@ -18,6 +18,7 @@ import {
   pastedImageFiles,
   uploadAndInsert,
 } from "@/components/escrever/image-insert";
+import { SignatureAreaWithView } from "@/components/escrever/signature-area-view";
 import { SlashCommand } from "@/components/escrever/slash-command";
 import { useUploadToast } from "@/features/uploads/api";
 
@@ -60,6 +61,7 @@ export function useDocumentTiptap({
         codeBlock: false,
       }),
       CodeBlockWithLanguage,
+      SignatureAreaWithView,
       Placeholder.configure({ placeholder: () => placeholderRef.current }),
       ImageExtension.configure({
         HTMLAttributes: { class: "max-w-full h-auto" },

@@ -62,6 +62,7 @@ import {
   SidePanelFrame,
   SideTabs,
 } from "@/components/escrever/side-panel";
+import { ContractPartiesContext } from "@/components/escrever/signature-area-view";
 import { SlashMenu } from "@/components/escrever/slash-command";
 import { TemplatePicker } from "@/components/escrever/template-picker";
 import { useAutosave } from "@/components/escrever/use-autosave";
@@ -77,6 +78,8 @@ import {
 } from "@/components/ui/expandable-screen";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { ContractFieldsPanel } from "@/features/contracts/components/contract-fields-panel";
+import { useContract } from "@/features/contracts/queries";
+import type { Party } from "@/features/contracts/types";
 import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import type { SignatureContext } from "@/features/documents/design/signature";
@@ -288,6 +291,8 @@ export function DocumentEditor({
     initialValues?.status ?? "draft",
   );
   const saveMutation = useSaveDocument(documentId);
+  const contract = useContract(isContract ? documentId : undefined);
+  const contractParties = contract.data?.fields.parties ?? NO_PARTIES;
   const publishMutation = usePublishDocument(documentId);
   const [showLinkModal, setShowLinkModal] = useState(false);
   const [showCoverUrlInput, setShowCoverUrlInput] = useState(false);
@@ -861,7 +866,9 @@ export function DocumentEditor({
                   >
                     {isDesignMode && editor.isEmpty && <DesignSample />}
                     <div hidden={isDesignMode && editor.isEmpty}>
-                      <EditorContent editor={editor} />
+                      <ContractPartiesContext.Provider value={contractParties}>
+                        <EditorContent editor={editor} />
+                      </ContractPartiesContext.Provider>
                     </div>
                     {!isDesignMode && (
                       <>
@@ -886,7 +893,7 @@ export function DocumentEditor({
                   </div>
 
                   {/* Signature */}
-                  {isSignatureVisible(signatureContext) && (
+                  {!isContract && isSignatureVisible(signatureContext) && (
                     <DesignRegion {...region("signature")} className="mt-12">
                       <SignatureBlock
                         context={signatureContext}
@@ -1077,6 +1084,8 @@ function DesignSample() {
     </div>
   );
 }
+
+const NO_PARTIES: Party[] = [];
 
 /** Title and subtitle wrap like the reader's heading: one line, grown to fit, Enter does not break it. */
 function GrowingTextarea({

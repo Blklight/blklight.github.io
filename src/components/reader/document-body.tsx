@@ -2,10 +2,21 @@ import type { DocumentPart } from "@/features/documents/document-read";
 import { cn } from "@/lib/utils";
 import { DocumentCode } from "./document-code";
 
+type SignaturePart = Extract<DocumentPart, { kind: "signature" }>;
+
 /** The document's parts: HTML runs as they are, code blocks as highlighted components. */
-export function DocumentParts({ parts }: { parts: DocumentPart[] }) {
+export function DocumentParts({
+  parts,
+  renderSignature,
+}: {
+  parts: DocumentPart[];
+  /** Signature areas (contracts); left out where nothing renders them. */
+  renderSignature?: (part: SignaturePart, index: number) => React.ReactNode;
+}) {
   return parts.map((part, index) =>
-    part.kind === "code" ? (
+    part.kind === "signature" ? (
+      (renderSignature?.(part, index) ?? null)
+    ) : part.kind === "code" ? (
       // biome-ignore lint/suspicious/noArrayIndexKey: parts are positional and never reorder
       <DocumentCode key={index} {...part} />
     ) : (
@@ -28,14 +39,16 @@ export function DocumentBody({
   parts,
   className,
   style,
+  renderSignature,
 }: {
   parts: DocumentPart[];
   className?: string;
   style?: React.CSSProperties;
+  renderSignature?: (part: SignaturePart, index: number) => React.ReactNode;
 }) {
   return (
     <div lang="pt-BR" className={cn("doc-prose", className)} style={style}>
-      <DocumentParts parts={parts} />
+      <DocumentParts parts={parts} renderSignature={renderSignature} />
     </div>
   );
 }
