@@ -2272,16 +2272,8 @@
     "neon": "Neon",
     "neon-spectrum": "Neon spectrum",
     "prism": "Prism",
-    "duo-amarelo": "Yellow",
-    "duo-ceu": "Sky",
-    "duo-esmeralda": "Emerald",
-    "duo-lima": "Lime",
-    "cyanotype": "Cyanotype",
     "teal-orange": "Teal and orange",
     "night": "Night",
-    "riso": "Riso",
-    "noir": "Noir",
-    "screen-crimson": "Crimson screen print",
-    "screen-uv": "Ultraviolet screen print"
+    "riso": "Riso"
   }
 }

@@ -12,8 +12,6 @@ export interface ImageFilter {
   g: string;
   b: string;
   space: "sRGB" | "linearRGB";
-  /** `discrete` cuts the gradient into flat bands (screen print). */
-  kind?: "table" | "discrete";
 }
 
 const LUMA =
@@ -49,16 +47,6 @@ export const IMAGE_FILTERS: ImageFilter[] = [
     space: "sRGB",
   },
   {
-    id: "cyanotype",
-    source: "blklight",
-    name: "cyanotype",
-    matrix: LUMA,
-    r: "0.043 0.184 0.91",
-    g: "0.165 0.435 0.933",
-    b: "0.29 0.624 0.941",
-    space: "sRGB",
-  },
-  {
     id: "teal-orange",
     source: "blklight",
     name: "teal-orange",
@@ -87,38 +75,6 @@ export const IMAGE_FILTERS: ImageFilter[] = [
     g: "0.247 0.282 0.957",
     b: "0.627 0.69 0.933",
     space: "sRGB",
-  },
-  {
-    id: "noir",
-    source: "blklight",
-    name: "noir",
-    matrix: LUMA,
-    r: "0.04 0.04 0.5 0.97 0.97",
-    g: "0.04 0.04 0.5 0.97 0.97",
-    b: "0.04 0.04 0.5 0.97 0.97",
-    space: "sRGB",
-  },
-  {
-    id: "screen-crimson",
-    source: "blklight",
-    name: "screen-crimson",
-    matrix: LUMA,
-    r: "0.0706 0.922 0.969",
-    g: "0.0706 0.118 0.941",
-    b: "0.0706 0.196 0.851",
-    space: "sRGB",
-    kind: "discrete",
-  },
-  {
-    id: "screen-uv",
-    source: "blklight",
-    name: "screen-uv",
-    matrix: LUMA,
-    r: "0.0706 0.416 0.969",
-    g: "0.0706 0.302 0.941",
-    b: "0.0706 1 0.851",
-    space: "sRGB",
-    kind: "discrete",
   },
   {
     id: "old-gold",
@@ -380,21 +336,9 @@ export const COVER_FILTERS = [
   "neon",
   "neon-spectrum",
   "prism",
-] as const;
-
-/** Under review in /lab/filters; approved ones move to COVER_FILTERS. */
-export const CANDIDATE_FILTERS = [
-  "duo-amarelo",
-  "duo-ceu",
-  "duo-esmeralda",
-  "duo-lima",
-  "cyanotype",
   "teal-orange",
   "night",
   "riso",
-  "noir",
-  "screen-crimson",
-  "screen-uv",
 ] as const;
 
 export type CoverFilterId = (typeof COVER_FILTERS)[number];
