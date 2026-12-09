@@ -27,23 +27,14 @@ export const AppsStep = ({ apps, initial, onConfirm, onBack }: Props) => {
   const appMeta = useAppMeta();
   const [query, setQuery] = useState("");
 
-  // Available apps first; "em breve" ones stay visible but can't be picked.
+  // Apps without screens yet stay out until they exist.
   const openApps = useMemo(
-    () =>
-      apps
-        .filter((a) => a.accessMode === "open")
-        .sort(
-          (a, b) => Number(appMeta(b).available) - Number(appMeta(a).available),
-        ),
+    () => apps.filter((a) => a.accessMode === "open" && appMeta(a).available),
     [apps, appMeta],
   );
   const [selected, setSelected] = useState<Set<string>>(
     () =>
-      new Set(
-        initial.filter((slug) =>
-          openApps.some((a) => a.slug === slug && appMeta(a).available),
-        ),
-      ),
+      new Set(initial.filter((slug) => openApps.some((a) => a.slug === slug))),
   );
 
   // Selection is keyed by slug, not id: the onboarding API

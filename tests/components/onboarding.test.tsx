@@ -90,7 +90,7 @@ describe("AppsStep", () => {
     expect(onConfirm).toHaveBeenCalledWith(["publisher"]);
   });
 
-  it("keeps apps marked as em breve out of the selection", async () => {
+  it("hides apps that have no screens yet", () => {
     render(
       <AppsStep
         apps={[app("publisher", "Publisher"), app("reader", "Reader")]}
@@ -99,10 +99,10 @@ describe("AppsStep", () => {
         onBack={vi.fn()}
       />,
     );
-    const reader = screen.getByRole("button", { name: "Reader" });
-    expect(reader).toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(reader);
-    expect(reader).not.toHaveAttribute("aria-pressed");
+    expect(
+      screen.getByRole("button", { name: "Publisher" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reader" })).toBeNull();
     expect(screen.getByRole("button", { name: /continuar/i })).toBeDisabled();
   });
 
