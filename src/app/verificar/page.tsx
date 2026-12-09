@@ -142,9 +142,34 @@ async function SealView({ seal }: { seal: PublicSeal }) {
                   role: tRoles(s.role),
                   date: date(s.at),
                 })}
+                {s.emailVerified &&
+                  ` · ${t("emailVerified", { email: s.emailVerified })}`}
               </li>
             ))}
           </ul>
+        )}
+      </div>
+      <div className={row}>
+        <span className={label}>{t("timestamp")}</span>
+        {seal.timestamp ? (
+          <span className="flex flex-col gap-1">
+            {t("timestampLine", {
+              date: date(seal.timestamp.at),
+              tsa: new URL(seal.timestamp.tsa).host,
+            })}
+            <a
+              href={`data:application/timestamp-reply;base64,${seal.timestamp.token}`}
+              download={`${record.code}.tsr`}
+              className="w-fit underline underline-offset-4"
+            >
+              {t("timestampDownload")}
+            </a>
+            <span className="text-xs text-muted-foreground">
+              {t("timestampHelp")}
+            </span>
+          </span>
+        ) : (
+          <span>{t("timestampPending")}</span>
         )}
       </div>
       <p className="font-mono text-xs text-muted-foreground">

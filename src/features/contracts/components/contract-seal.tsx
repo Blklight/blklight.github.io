@@ -38,6 +38,7 @@ const Corners = () =>
 export async function ContractSeal({ seal }: { seal: PublicSeal }) {
   const t = await getTranslations("contracts.seal");
   const tRoles = await getTranslations("contracts.fields.roles");
+  const tVerify = await getTranslations("contracts.verify");
   const format = await getFormatter();
   const date = (iso: string) =>
     format.dateTime(new Date(iso), { dateStyle: "long", timeStyle: "short" });
@@ -65,12 +66,16 @@ export async function ContractSeal({ seal }: { seal: PublicSeal }) {
     ? []
     : record.signers.map((s) => ({
         key: `${s.role}-${s.at}`,
-        text: t("signer", {
-          name: s.name,
-          document: s.document,
-          role: tRoles(s.role),
-          date: date(s.at),
-        }),
+        text:
+          t("signer", {
+            name: s.name,
+            document: s.document,
+            role: tRoles(s.role),
+            date: date(s.at),
+          }) +
+          (s.emailVerified
+            ? ` · ${tVerify("emailVerified", { email: s.emailVerified })}`
+            : ""),
       }));
 
   return (
@@ -160,6 +165,15 @@ export async function ContractSeal({ seal }: { seal: PublicSeal }) {
           <dd className="font-bold">{record.code}</dd>
           <dt className="uppercase opacity-60">{t("sealedAtLabel")}</dt>
           <dd>{date(record.sealedAt)}</dd>
+          <dt className="uppercase opacity-60">{t("timestamp")}</dt>
+          <dd>
+            {seal.timestamp
+              ? t("timestampLine", {
+                  date: date(seal.timestamp.at),
+                  tsa: new URL(seal.timestamp.tsa).host,
+                })
+              : t("timestampPending")}
+          </dd>
           <dt className="uppercase opacity-60">{t("key")}</dt>
           <dd>Ed25519 · {seal.keyId}</dd>
         </dl>

@@ -4,6 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
@@ -330,6 +331,23 @@ export function ContractFieldsPanel({
                     value={party.email}
                     onChange={(e) => setParty(i, { email: e.target.value })}
                   />
+                  {(contract.data?.emailCodeAvailable || party.emailCode) && (
+                    <label
+                      htmlFor={`${pid}-code`}
+                      className="mt-1 flex items-start gap-2 text-sm"
+                    >
+                      <Checkbox
+                        id={`${pid}-code`}
+                        checked={party.emailCode === true}
+                        disabled={!party.email.trim() && !party.emailCode}
+                        onCheckedChange={(v) =>
+                          setParty(i, { emailCode: v === true || undefined })
+                        }
+                        className="mt-0.5"
+                      />
+                      {t("emailCode")}
+                    </label>
+                  )}
                 </Field>
                 <Field>
                   <FieldLabel htmlFor={`${pid}-address`}>

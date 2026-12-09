@@ -1965,7 +1965,8 @@
         "other": "Otro"
       },
       "account": "Cuenta Blklight (opcional)",
-      "accountHint": "Con una cuenta, solo ella firma esta parte, con sesión iniciada. Sin cuenta, la parte firma por su propio enlace."
+      "accountHint": "Con una cuenta, solo ella firma esta parte, con sesión iniciada. Sin cuenta, la parte firma por su propio enlace.",
+      "emailCode": "Pedir un código por correo antes de firmar"
     },
     "errors": {
       "NOT_FOUND": "Contrato no encontrado.",
@@ -1980,7 +1981,13 @@
       "generic": "No se pudo completar. Inténtalo de nuevo.",
       "NOT_A_SIGNER": "Este enlace es solo de lectura: cada parte firma por su propio enlace.",
       "SIGNER_LOGIN_REQUIRED": "Esta firma es de otra cuenta. Inicia sesión con esa cuenta para firmar.",
-      "SIGNER_NOT_FOUND": "Una de las cuentas indicadas en las partes no existe. Revisa el @."
+      "SIGNER_NOT_FOUND": "Una de las cuentas indicadas en las partes no existe. Revisa el @.",
+      "EMAIL_UNAVAILABLE": "El envío de correos está apagado. Desmarca el código por correo o intenta más tarde.",
+      "EMAIL_CODE_REQUIRED": "Escribe el código enviado por correo.",
+      "EMAIL_CODE_EXPIRED": "El código venció o ya se usó. Pide uno nuevo.",
+      "EMAIL_CODE_INVALID": "Código incorrecto.",
+      "EMAIL_CODE_TOO_SOON": "Espera un minuto para pedir otro código.",
+      "EMAIL_CODE_NOT_USED": "Esta parte no firma con código."
     },
     "public": {
       "metaTitle": "Contrato",
@@ -2014,7 +2021,12 @@
       "pending": "{count, plural, one {Falta # firma.} other {Faltan # firmas.}}",
       "viewOnly": "Este enlace es solo de lectura. Cada parte firma por su propio enlace.",
       "loginToSign": "Esta parte la firma la cuenta {account}. <link>Inicia sesión</link> para firmar.",
-      "otherAccount": "Esta parte la firma la cuenta {account}, no la tuya. <link>Inicia sesión con ella</link> para firmar."
+      "otherAccount": "Esta parte la firma la cuenta {account}, no la tuya. <link>Inicia sesión con ella</link> para firmar.",
+      "code": "Código enviado por correo",
+      "codeSend": "Enviar código",
+      "codeResend": "Enviar otro",
+      "codeHelp": "Enviamos un código de 6 dígitos a {email}.",
+      "codeSent": "Código enviado a {email}. Vale por 10 minutos."
     },
     "panel": {
       "eyebrow": "Documentos",
@@ -2131,7 +2143,13 @@
       "digital": "Con firma digital",
       "noDigital": "Sin firma digital detectada",
       "sealedAt": "Sellado el {date}",
-      "key": "Clave {key}"
+      "key": "Clave {key}",
+      "emailVerified": "código confirmado en {email}",
+      "timestamp": "Sello de tiempo",
+      "timestampLine": "{date}, por {tsa}",
+      "timestampPending": "Pendiente: la autoridad de sellado aún no respondió.",
+      "timestampDownload": "Descargar token (.tsr)",
+      "timestampHelp": "Verifícalo fuera de la plataforma con openssl ts -verify y los certificados de la autoridad."
     },
     "seal": {
       "title": "Sello Blklight",
@@ -2154,7 +2172,10 @@
       "code": "Código del sello",
       "sealedAtLabel": "Sellado el",
       "key": "Clave",
-      "auditCheck": "Para verificar, abre {url} o escanea el código QR. La página muestra este mismo registro e indica si la firma de la plataforma coincide. Cualquier cambio en el registro anula el sello."
+      "auditCheck": "Para verificar, abre {url} o escanea el código QR. La página muestra este mismo registro e indica si la firma de la plataforma coincide. Cualquier cambio en el registro anula el sello.",
+      "timestamp": "Sello de tiempo",
+      "timestampLine": "{date}, por {tsa}",
+      "timestampPending": "Pendiente"
     }
   }
 }

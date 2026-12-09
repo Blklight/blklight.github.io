@@ -14,6 +14,7 @@ import {
   ContractApiError,
   declineContract,
   markContractSeen,
+  requestSignCode,
   signContract,
 } from "../api";
 import {
@@ -62,6 +63,21 @@ export function ContractSign({
       timeStyle: "short",
       timeZone: "America/Sao_Paulo",
     }).format(new Date(iso));
+
+  const [code, setCode] = useState("");
+  const [codeSent, setCodeSent] = useState<string | null>(null);
+  const [codeBusy, setCodeBusy] = useState(false);
+  const sendCode = async () => {
+    setCodeBusy(true);
+    setError(null);
+    try {
+      setCodeSent((await requestSignCode(token, snapshot.hash)).email);
+    } catch (e) {
+      setError(e instanceof ContractApiError ? tErr(e.code) : tErr("generic"));
+    } finally {
+      setCodeBusy(false);
+    }
+  };
 
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true);
@@ -177,7 +193,12 @@ export function ContractSign({
                 onSubmit={(e) => {
                   e.preventDefault();
                   run(() =>
-                    signContract(token, { name, taxId, hash: snapshot.hash }),
+                    signContract(token, {
+                      name,
+                      taxId,
+                      hash: snapshot.hash,
+                      code: view.me?.email ? code : undefined,
+                    }),
                   );
                 }}
               >
@@ -214,6 +235,40 @@ export function ContractSign({
                     </p>
                   </Field>
                 </div>
+                {view.me?.email && (
+                  <Field>
+                    <FieldLabel htmlFor={`${id}-code`}>{t("code")}</FieldLabel>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Input
+                        id={`${id}-code`}
+                        required
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        pattern="\d{6}"
+                        maxLength={6}
+                        className="w-32 font-mono tracking-widest"
+                        value={code}
+                        aria-describedby={`${id}-code-hint`}
+                        onChange={(e) =>
+                          setCode(e.target.value.replace(/\D/g, ""))
+                        }
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={codeBusy}
+                        onClick={sendCode}
+                      >
+                        {codeSent ? t("codeResend") : t("codeSend")}
+                      </Button>
+                    </div>
+                    <p id={`${id}-code-hint`} className="text-xs opacity-70">
+                      {codeSent
+                        ? t("codeSent", { email: codeSent })
+                        : t("codeHelp", { email: view.me.email })}
+                    </p>
+                  </Field>
+                )}
                 <label
                   htmlFor={`${id}-accept`}
                   className="flex items-start gap-2 text-sm"
@@ -230,7 +285,11 @@ export function ContractSign({
                   <Button
                     type="submit"
                     disabled={
-                      busy || !accepted || !taxIdValid || name.trim().length < 3
+                      busy ||
+                      !accepted ||
+                      !taxIdValid ||
+                      name.trim().length < 3 ||
+                      (!!view.me?.email && code.length !== 6)
                     }
                   >
                     {busy ? t("signing") : t("sign")}

@@ -17,6 +17,8 @@ export interface Party {
   /** Blklight account that must sign this party's area, logged in (without "@"). */
   username?: string;
   email: string;
+  /** Signs only after typing a code sent to `email`. */
+  emailCode?: boolean;
   address: string;
 }
 
@@ -123,6 +125,8 @@ export interface SealRecord {
     document: string;
     idType: IdType;
     at: string;
+    /** Masked address a code was confirmed at. */
+    emailVerified?: string;
   }[];
   external: {
     fileName: string;
@@ -137,6 +141,8 @@ export interface PublicSeal {
   keyId: string;
   signature: string;
   valid: boolean;
+  /** RFC 3161 token (base64 DER) over the record; null while pending. */
+  timestamp: { tsa: string; at: string; token: string } | null;
 }
 
 export const CONTRACT_STATUSES = [
@@ -172,6 +178,8 @@ export interface Contract extends ContractData {
   /** Platform signatures of the current version over the signers it expects. */
   progress: { signed: number; total: number };
   signers: ContractSigner[];
+  /** Parties can be asked for a code by email (the email feature is on). */
+  emailCodeAvailable: boolean;
 }
 
 export type PublicSignature = Pick<
@@ -189,7 +197,8 @@ export interface PublicContract {
   /** This version's signature per signing party. */
   signatures: { partyId: string; signature: PublicSignature | null }[];
   /** The party this link signs for; null on the contract's view-only link. */
-  me: { partyId: string; username: string | null } | null;
+  /** `email`: masked address the code goes to, when this party signs with a code. */
+  me: { partyId: string; username: string | null; email: string | null } | null;
   external: Pick<ExternalSignature, "at" | "hash" | "version"> | null;
   seal: ContractSeal | null;
 }
