@@ -1,6 +1,13 @@
 "use client";
 
-import { MoreHorizontal, Palette, Plus, Search, Users } from "lucide-react";
+import {
+  Calculator as CalculatorIcon,
+  MoreHorizontal,
+  Palette,
+  Plus,
+  Search,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -195,6 +202,10 @@ function InvoicesDashboard() {
             <Link href="/invoices/brand" className={TOOL}>
               <Palette className="size-3.5" aria-hidden />
               {t("brand")}
+            </Link>
+            <Link href="/invoices/calculator" className={TOOL}>
+              <CalculatorIcon className="size-3.5" aria-hidden />
+              {t("calculator")}
             </Link>
           </span>
         }

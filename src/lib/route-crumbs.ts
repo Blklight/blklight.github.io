@@ -14,6 +14,7 @@ export const ROUTE_KEYS = [
   "c",
   "clients",
   "brand",
+  "calculator",
   "books",
   "trails",
   "admin",
