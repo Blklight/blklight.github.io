@@ -379,6 +379,7 @@ export interface DocumentCardStyle {
   typography: Typography;
   paperStyle: Record<string, unknown> | null;
   paperTexture: Record<string, unknown> | null;
+  coverSettings?: Record<string, unknown> | null;
 }
 
 /**

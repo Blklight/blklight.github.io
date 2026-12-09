@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ImageFilterDefs } from "@/components/image-filters/image-filter-defs";
 import {
   COVER_FILTERS,
+  cardFilter,
   coverFilterValue,
   filterUrl,
   IMAGE_FILTERS,
@@ -63,5 +64,13 @@ describe("image filter presets", () => {
     expect(coverFilterValue("bogus")).toBe("none");
     expect(isCoverFilter("riso")).toBe(true);
     expect(isCoverFilter("duo-tutorial")).toBe(false);
+  });
+
+  it("falls back to the card duotone without an author filter", () => {
+    expect(cardFilter({ filter: "riso" }, "duo-ceu")).toBe(filterUrl("riso"));
+    expect(cardFilter({ filter: "none" }, "duo-ceu")).toBe(
+      filterUrl("duo-ceu"),
+    );
+    expect(cardFilter(null, "duo-ceu")).toBe(filterUrl("duo-ceu"));
   });
 });

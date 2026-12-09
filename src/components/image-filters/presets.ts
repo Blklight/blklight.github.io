@@ -422,3 +422,14 @@ export function coverFilterValue(filter: string): string {
   if (filter === "sepia") return "sepia(100%)";
   return filter !== "none" && OFFERED.has(filter) ? filterUrl(filter) : "none";
 }
+
+/** The author's cover filter on a card; the card's own duotone when there is none. */
+export function cardFilter(
+  coverSettings: Record<string, unknown> | null | undefined,
+  fallbackId: string,
+): string {
+  const filter = coverSettings?.filter;
+  return isCoverFilter(filter) && filter !== "none"
+    ? coverFilterValue(filter)
+    : filterUrl(fallbackId);
+}
