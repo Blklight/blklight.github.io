@@ -261,6 +261,7 @@ export function InvoiceForm({
   contracts,
   onGenerateContract,
   generatingContract = false,
+  contractsApp = true,
 }: {
   form: UseFormReturn<InvoiceDraftValues>;
   kind: InvoiceKind;
@@ -271,6 +272,8 @@ export function InvoiceForm({
   /** Creates a contract draft from this document, links it and opens the editor. */
   onGenerateContract?: () => void;
   generatingContract?: boolean;
+  /** Writing and generating contracts belong to the contracts app; linking one stays here. */
+  contractsApp?: boolean;
 }) {
   const t = useTranslations("invoices.form");
   const locale = useLocale();
@@ -692,26 +695,41 @@ export function InvoiceForm({
               </Select>
             )}
           />
-          <FieldDescription className="flex flex-wrap gap-x-4 gap-y-1">
-            <Link
-              href="/contracts/new"
-              className="underline underline-offset-4"
-            >
-              {t("newContract")}
-            </Link>
-            {onGenerateContract && (
-              <button
-                type="button"
-                onClick={onGenerateContract}
-                disabled={generatingContract}
-                className="underline underline-offset-4 disabled:opacity-50"
+          {contractsApp ? (
+            <FieldDescription className="flex flex-wrap gap-x-4 gap-y-1">
+              <Link
+                href="/contracts/new"
+                className="underline underline-offset-4"
               >
-                {generatingContract
-                  ? t("generatingContract")
-                  : t("generateContract")}
-              </button>
-            )}
-          </FieldDescription>
+                {t("newContract")}
+              </Link>
+              {onGenerateContract && (
+                <button
+                  type="button"
+                  onClick={onGenerateContract}
+                  disabled={generatingContract}
+                  className="underline underline-offset-4 disabled:opacity-50"
+                >
+                  {generatingContract
+                    ? t("generatingContract")
+                    : t("generateContract")}
+                </button>
+              )}
+            </FieldDescription>
+          ) : (
+            <FieldDescription>
+              {t.rich("contractsAppHint", {
+                link: (chunks) => (
+                  <Link
+                    href="/account/apps"
+                    className="underline underline-offset-4"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </FieldDescription>
+          )}
         </Field>
         <Field>
           <div className="flex items-center gap-1">

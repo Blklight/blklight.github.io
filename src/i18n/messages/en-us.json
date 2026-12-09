@@ -120,7 +120,7 @@
     "fromFeed": "From the feed",
     "openFeed": "Open the feed",
     "manageApps": "Manage apps",
-    "contracts": "Your contracts"
+    "contractsToSign": "Contracts to sign ({count})"
   },
   "common": {
     "untitled": "Untitled",
@@ -1182,7 +1182,8 @@
       "noContract": "No contract",
       "newContract": "Write a contract",
       "generateContract": "Create a contract from this document",
-      "generatingContract": "Creating contract…"
+      "generatingContract": "Creating contract…",
+      "contractsAppHint": "Contracts & signatures pairs with invoices: <link>activate the app</link> to write or generate contracts."
     },
     "editor": {
       "notFound": "Document not found.",

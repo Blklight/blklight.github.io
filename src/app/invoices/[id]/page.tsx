@@ -22,6 +22,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useHasApp } from "@/features/apps/queries";
 import { saveContractFields } from "@/features/contracts/api";
 import { contractFromInvoice } from "@/features/contracts/from-invoice";
 import { createDocument } from "@/features/documents/api";
@@ -158,6 +159,7 @@ function InvoiceEditor({
   const editable = canEdit(invoice);
   const canManage = useCanManage(invoice.owner);
   const contracts = useOwnerContracts(invoice.owner);
+  const contractsApp = useHasApp("contracts") === true;
 
   const form = useForm<InvoiceDraftValues>({
     resolver: zodResolver(invoiceDraftSchema),
@@ -507,6 +509,7 @@ function InvoiceEditor({
                 clients={clients}
                 defaultRateCents={brand.defaultHourlyRateCents}
                 contracts={contracts}
+                contractsApp={contractsApp}
                 onGenerateContract={() =>
                   generateContract.mutate(undefined, {
                     onSuccess: (id) => router.push(`/contracts/${id}/edit`),

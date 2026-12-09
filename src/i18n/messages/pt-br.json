@@ -120,7 +120,7 @@
     "fromFeed": "Do feed",
     "openFeed": "Abrir o feed",
     "manageApps": "Gerenciar apps",
-    "contracts": "Seus contratos"
+    "contractsToSign": "Contratos para assinar ({count})"
   },
   "common": {
     "untitled": "Sem título",
@@ -1182,7 +1182,8 @@
       "noContract": "Sem contrato",
       "newContract": "Escrever um contrato",
       "generateContract": "Gerar contrato a partir deste documento",
-      "generatingContract": "Gerando contrato…"
+      "generatingContract": "Gerando contrato…",
+      "contractsAppHint": "Contratos e assinaturas combina com faturas: <link>ative o app</link> para escrever ou gerar contratos."
     },
     "editor": {
       "notFound": "Documento não encontrado.",
