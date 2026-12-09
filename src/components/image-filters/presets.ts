@@ -342,26 +342,6 @@ export const IMAGE_FILTERS: ImageFilter[] = [
     space: "sRGB",
   },
   {
-    id: "magenta-cyan",
-    source: "ultimate-ideas",
-    name: "magenta-cyan",
-    matrix: RED_AS_GRAY,
-    r: "0.6078431 0.2431372",
-    g: "0.0549019 0.8705882",
-    b: "0.4313725 0.9333333",
-    space: "sRGB",
-  },
-  {
-    id: "eighties",
-    source: "ultimate-ideas",
-    name: "80-cyan",
-    matrix: RED_AS_GRAY,
-    r: "0.4156862 0.325490",
-    g: "0.0823529 0.9411764",
-    b: "0.5411764 0.8705882",
-    space: "sRGB",
-  },
-  {
     id: "magenta-amber",
     source: "ultimate-ideas",
     name: "duotone_peachypink",
@@ -420,9 +400,6 @@ export const COVER_FILTERS = [
   "pink-ice",
   "magenta-amber",
 ] as const;
-
-/** Under review in /lab/filters; approved ones move to COVER_FILTERS. */
-export const CANDIDATE_FILTERS = ["magenta-cyan", "eighties"] as const;
 
 export type CoverFilterId = (typeof COVER_FILTERS)[number];
 

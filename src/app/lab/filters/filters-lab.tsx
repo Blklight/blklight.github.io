@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 import {
-  CANDIDATE_FILTERS,
   COVER_FILTERS,
   filterUrl,
   IMAGE_FILTERS,
@@ -25,7 +24,6 @@ const byIds = (ids: readonly string[]) =>
     (id) => IMAGE_FILTERS.find((filter) => filter.id === id) as ImageFilter,
   );
 const GROUPS = [
-  { title: "Candidatos", filters: byIds(CANDIDATE_FILTERS) },
   { title: "Aprovados", filters: byIds(COVER_FILTERS) },
 ];
 
