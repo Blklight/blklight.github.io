@@ -49,6 +49,16 @@ Branch `feat/contracts` no front e na API. Atualizado em 2026-12-08. O vínculo 
 - Chave: só no cofre de segredos. Sem ela, produção não sela (avisa no log); desenvolvimento e testes usam uma chave descartável por execução. Ao trocar a chave, a antiga vai em `CONTRACT_SEAL_RETIRED_KEYS` (pública, SPKI base64) para os selos antigos continuarem válidos.
 - O selo prova que a Blklight registrou essas assinaturas assim; não é certificado ICP-Brasil.
 
+## Carimbo de tempo e código por e-mail (migrações `0041` e `0042`, 2026-12-09)
+
+- Carimbo de tempo (RFC 3161): depois de selar, a API manda o SHA-256 do registro canônico para uma autoridade pública (`CONTRACT_TSA_URL`, padrão `http://timestamp.digicert.com`; o FreeTSA estava fora do ar e respondia 500). O token volta inteiro em `contract_seals.timestamp`. HTTP basta: o token é assinado pela autoridade.
+- A autoridade fora do ar não segura o selo: o carimbo fica pendente e cada leitura do selo tenta de novo, até 5 vezes (`timestamp_tries`). Variável vazia desliga.
+- `/verificar` mostra a data do carimbo e baixa o `.tsr`. Conferência fora da plataforma: `openssl ts -verify -in BLK-….tsr -token_in -digest <sha256 do registro canônico> -CApath /etc/ssl/certs` (testado com a DigiCert: OK).
+- Código por e-mail: opção por parte no painel ("Pedir código por e-mail antes de assinar"), só aparece com o e-mail ligado (`emailCodeAvailable`). Enviar com a opção marcada e o e-mail desligado falha (`EMAIL_UNAVAILABLE`).
+- `POST /public/contracts/:token/code` manda 6 dígitos para o e-mail da parte na hora (`sendEmailNow`, não espera a fila de 10 min). Vale 10 minutos, um pedido por minuto, 5 tentativas. Só o hash fica no banco, em `contract_sign_codes` (fora do `data`, para a tentativa errada contar mesmo com o rollback da assinatura).
+- A assinatura e o selo guardam `emailVerified` com o e-mail mascarado.
+- Ainda não testado de ponta a ponta com e-mail real: o envio está desligado no dev. Os testes de integração cobrem o fluxo com o envio simulado.
+
 ## Rotas
 
 - Rotas com sessão:

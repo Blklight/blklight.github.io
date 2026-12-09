@@ -22,6 +22,12 @@ export type ContractErrorCode =
   | "NOT_A_SIGNER"
   | "SIGNER_LOGIN_REQUIRED"
   | "SIGNER_NOT_FOUND"
+  | "EMAIL_UNAVAILABLE"
+  | "EMAIL_CODE_REQUIRED"
+  | "EMAIL_CODE_EXPIRED"
+  | "EMAIL_CODE_INVALID"
+  | "EMAIL_CODE_TOO_SOON"
+  | "EMAIL_CODE_NOT_USED"
   | "VALIDATION_ERROR";
 
 const CODES = new Set<string>([
@@ -36,6 +42,12 @@ const CODES = new Set<string>([
   "NOT_A_SIGNER",
   "SIGNER_LOGIN_REQUIRED",
   "SIGNER_NOT_FOUND",
+  "EMAIL_UNAVAILABLE",
+  "EMAIL_CODE_REQUIRED",
+  "EMAIL_CODE_EXPIRED",
+  "EMAIL_CODE_INVALID",
+  "EMAIL_CODE_TOO_SOON",
+  "EMAIL_CODE_NOT_USED",
   "VALIDATION_ERROR",
 ]);
 
@@ -116,13 +128,22 @@ export const getPublicContract = (token: string) =>
 
 export const signContract = (
   token: string,
-  input: { name: string; taxId: string; hash: string },
+  input: { name: string; taxId: string; hash: string; code?: string },
 ) =>
   call(
     apiClient.post<ApiResponse<PublicContract>>(pub(token, "/sign"), {
       ...input,
       accept: true,
     }),
+  );
+
+/** Emails a 6-digit code to the link's party; returns the masked address. */
+export const requestSignCode = (token: string, hash: string) =>
+  call(
+    apiClient.post<ApiResponse<{ email: string; expiresAt: string }>>(
+      pub(token, "/code"),
+      { hash },
+    ),
   );
 
 export const declineContract = (

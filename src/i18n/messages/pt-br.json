@@ -1965,7 +1965,8 @@
         "other": "Outro"
       },
       "account": "Conta Blklight (opcional)",
-      "accountHint": "Com uma conta, só ela assina esta parte, logada. Sem conta, a parte assina pelo próprio link."
+      "accountHint": "Com uma conta, só ela assina esta parte, logada. Sem conta, a parte assina pelo próprio link.",
+      "emailCode": "Pedir código por e-mail antes de assinar"
     },
     "errors": {
       "NOT_FOUND": "Contrato não encontrado.",
@@ -1980,7 +1981,13 @@
       "generic": "Não foi possível concluir. Tente de novo.",
       "NOT_A_SIGNER": "Este link é só para leitura: cada parte assina pelo próprio link.",
       "SIGNER_LOGIN_REQUIRED": "Esta assinatura é de outra conta. Entre com a conta indicada para assinar.",
-      "SIGNER_NOT_FOUND": "Uma das contas indicadas nas partes não existe. Confira o @."
+      "SIGNER_NOT_FOUND": "Uma das contas indicadas nas partes não existe. Confira o @.",
+      "EMAIL_UNAVAILABLE": "O envio de e-mail está desligado. Desmarque o código por e-mail ou tente mais tarde.",
+      "EMAIL_CODE_REQUIRED": "Digite o código enviado por e-mail.",
+      "EMAIL_CODE_EXPIRED": "O código venceu ou foi usado. Peça um novo.",
+      "EMAIL_CODE_INVALID": "Código errado.",
+      "EMAIL_CODE_TOO_SOON": "Espere um minuto para pedir outro código.",
+      "EMAIL_CODE_NOT_USED": "Esta parte não assina com código."
     },
     "public": {
       "metaTitle": "Contrato",
@@ -2014,7 +2021,12 @@
       "pending": "{count, plural, one {Falta # assinatura.} other {Faltam # assinaturas.}}",
       "viewOnly": "Este link é só para leitura. Cada parte assina pelo próprio link.",
       "loginToSign": "Esta parte é assinada pela conta {account}. <link>Entre</link> para assinar.",
-      "otherAccount": "Esta parte é assinada pela conta {account}, não pela sua. <link>Entre com ela</link> para assinar."
+      "otherAccount": "Esta parte é assinada pela conta {account}, não pela sua. <link>Entre com ela</link> para assinar.",
+      "code": "Código enviado por e-mail",
+      "codeSend": "Enviar código",
+      "codeResend": "Enviar outro",
+      "codeHelp": "Enviamos um código de 6 dígitos para {email}.",
+      "codeSent": "Código enviado para {email}. Vale por 10 minutos."
     },
     "panel": {
       "eyebrow": "Documentos",
@@ -2131,7 +2143,13 @@
       "digital": "Com assinatura digital",
       "noDigital": "Sem assinatura digital detectada",
       "sealedAt": "Selado em {date}",
-      "key": "Chave {key}"
+      "key": "Chave {key}",
+      "emailVerified": "código confirmado em {email}",
+      "timestamp": "Carimbo de tempo",
+      "timestampLine": "{date}, por {tsa}",
+      "timestampPending": "Pendente: a autoridade de carimbo ainda não respondeu.",
+      "timestampDownload": "Baixar token (.tsr)",
+      "timestampHelp": "Confira fora da plataforma com openssl ts -verify e os certificados da autoridade."
     },
     "seal": {
       "title": "Selo Blklight",
@@ -2154,7 +2172,10 @@
       "code": "Código do selo",
       "sealedAtLabel": "Selado em",
       "key": "Chave",
-      "auditCheck": "Para conferir, abra {url} ou leia o QR code. A página mostra este mesmo registro e diz se a assinatura da plataforma confere. Qualquer mudança no registro invalida o selo."
+      "auditCheck": "Para conferir, abra {url} ou leia o QR code. A página mostra este mesmo registro e diz se a assinatura da plataforma confere. Qualquer mudança no registro invalida o selo.",
+      "timestamp": "Carimbo de tempo",
+      "timestampLine": "{date}, por {tsa}",
+      "timestampPending": "Pendente"
     }
   }
 }

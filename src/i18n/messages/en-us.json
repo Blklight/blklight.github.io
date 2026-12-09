@@ -1965,7 +1965,8 @@
         "other": "Other"
       },
       "account": "Blklight account (optional)",
-      "accountHint": "With an account, only it signs this party, logged in. Without one, the party signs through its own link."
+      "accountHint": "With an account, only it signs this party, logged in. Without one, the party signs through its own link.",
+      "emailCode": "Ask for a code by email before signing"
     },
     "errors": {
       "NOT_FOUND": "Contract not found.",
@@ -1980,7 +1981,13 @@
       "generic": "That did not work. Try again.",
       "NOT_A_SIGNER": "This link is view-only: each party signs through its own link.",
       "SIGNER_LOGIN_REQUIRED": "This signature belongs to another account. Sign in with that account to sign.",
-      "SIGNER_NOT_FOUND": "One of the accounts set on the parties does not exist. Check the @."
+      "SIGNER_NOT_FOUND": "One of the accounts set on the parties does not exist. Check the @.",
+      "EMAIL_UNAVAILABLE": "Email sending is off. Uncheck the email code or try later.",
+      "EMAIL_CODE_REQUIRED": "Type the code sent by email.",
+      "EMAIL_CODE_EXPIRED": "The code expired or was used. Ask for a new one.",
+      "EMAIL_CODE_INVALID": "Wrong code.",
+      "EMAIL_CODE_TOO_SOON": "Wait a minute before asking for another code.",
+      "EMAIL_CODE_NOT_USED": "This party does not sign with a code."
     },
     "public": {
       "metaTitle": "Contract",
@@ -2014,7 +2021,12 @@
       "pending": "{count, plural, one {# signature left.} other {# signatures left.}}",
       "viewOnly": "This link is view-only. Each party signs through its own link.",
       "loginToSign": "This party is signed by the account {account}. <link>Sign in</link> to sign.",
-      "otherAccount": "This party is signed by the account {account}, not yours. <link>Sign in with it</link> to sign."
+      "otherAccount": "This party is signed by the account {account}, not yours. <link>Sign in with it</link> to sign.",
+      "code": "Code sent by email",
+      "codeSend": "Send code",
+      "codeResend": "Send another",
+      "codeHelp": "We send a 6-digit code to {email}.",
+      "codeSent": "Code sent to {email}. It lasts 10 minutes."
     },
     "panel": {
       "eyebrow": "Documents",
@@ -2131,7 +2143,13 @@
       "digital": "Digitally signed",
       "noDigital": "No digital signature detected",
       "sealedAt": "Sealed on {date}",
-      "key": "Key {key}"
+      "key": "Key {key}",
+      "emailVerified": "code confirmed at {email}",
+      "timestamp": "Timestamp",
+      "timestampLine": "{date}, by {tsa}",
+      "timestampPending": "Pending: the time-stamp authority has not answered yet.",
+      "timestampDownload": "Download token (.tsr)",
+      "timestampHelp": "Check it outside the platform with openssl ts -verify and the authority's certificates."
     },
     "seal": {
       "title": "Blklight seal",
@@ -2154,7 +2172,10 @@
       "code": "Seal code",
       "sealedAtLabel": "Sealed on",
       "key": "Key",
-      "auditCheck": "To check, open {url} or scan the QR code. The page shows this same record and says whether the platform's signature matches. Any change to the record voids the seal."
+      "auditCheck": "To check, open {url} or scan the QR code. The page shows this same record and says whether the platform's signature matches. Any change to the record voids the seal.",
+      "timestamp": "Timestamp",
+      "timestampLine": "{date}, by {tsa}",
+      "timestampPending": "Pending"
     }
   }
 }
