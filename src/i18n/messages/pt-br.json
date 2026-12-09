@@ -2271,6 +2271,17 @@
     "ember": "Brasa",
     "neon": "Neon",
     "neon-spectrum": "Espectro neon",
-    "prism": "Prisma"
+    "prism": "Prisma",
+    "duo-amarelo": "Amarelo",
+    "duo-ceu": "Céu",
+    "duo-esmeralda": "Esmeralda",
+    "duo-lima": "Lima",
+    "cyanotype": "Cianotipia",
+    "teal-orange": "Petróleo e laranja",
+    "night": "Noite",
+    "riso": "Riso",
+    "noir": "Noir",
+    "screen-crimson": "Serigrafia carmim",
+    "screen-uv": "Serigrafia ultravioleta"
   }
 }

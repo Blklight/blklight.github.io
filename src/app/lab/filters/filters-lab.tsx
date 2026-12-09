@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 import {
+  CANDIDATE_FILTERS,
   COVER_FILTERS,
   filterUrl,
   IMAGE_FILTERS,
@@ -19,15 +20,25 @@ const IMAGES = [
   "/badges/holo-bg.jpg",
   "/avatar.png",
 ];
-const PICKED = COVER_FILTERS.map(
-  (id) => IMAGE_FILTERS.find((filter) => filter.id === id) as ImageFilter,
-);
+const byIds = (ids: readonly string[]) =>
+  ids.map(
+    (id) => IMAGE_FILTERS.find((filter) => filter.id === id) as ImageFilter,
+  );
+const GROUPS = [
+  { title: "Candidatos", filters: byIds(CANDIDATE_FILTERS) },
+  { title: "Aprovados", filters: byIds(COVER_FILTERS) },
+];
 
 function stops(filter: ImageFilter) {
   const [r, g, b] = [filter.r, filter.g, filter.b].map((table) =>
     table.split(/\s+/).map((value) => Math.round(Number(value) * 255)),
   );
-  return r.map((_, i) => `rgb(${r[i]} ${g[i]} ${b[i]})`).join(", ");
+  const colors = r.map((_, i) => `rgb(${r[i]} ${g[i]} ${b[i]})`);
+  if (filter.kind !== "discrete") return colors.join(", ");
+  const band = 100 / colors.length;
+  return colors
+    .map((color, i) => `${color} ${i * band}% ${(i + 1) * band}%`)
+    .join(", ");
 }
 
 function Samples({ images, filter }: { images: string[]; filter?: string }) {
@@ -116,28 +127,36 @@ export function FiltersLab() {
           Original
         </figcaption>
       </figure>
-      <div className="grid gap-8 md:grid-cols-2">
-        {PICKED.map((filter) => (
-          <figure key={filter.id}>
-            <Samples images={selected} filter={filterUrl(filter.id)} />
-            <div
-              className="mt-2 h-2"
-              style={{
-                background: `linear-gradient(to right, ${stops(filter)})`,
-              }}
-            />
-            <figcaption className="mt-2 font-mono text-xs">
-              <span className="block font-semibold">
-                {t(filter.id as (typeof COVER_FILTERS)[number])} · {filter.id}
-              </span>
-              <span className="text-muted-foreground">
-                origem: {filter.source} · {filter.name}
-                {filter.space === "linearRGB" ? " · linearRGB" : ""}
-              </span>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
+      {GROUPS.map((group) => (
+        <section key={group.title} className="mb-12">
+          <h2 className="mb-4 font-mono text-sm uppercase tracking-wider">
+            {group.title} ({group.filters.length})
+          </h2>
+          <div className="grid gap-8 md:grid-cols-2">
+            {group.filters.map((filter) => (
+              <figure key={filter.id}>
+                <Samples images={selected} filter={filterUrl(filter.id)} />
+                <div
+                  className="mt-2 h-2"
+                  style={{
+                    background: `linear-gradient(to right, ${stops(filter)})`,
+                  }}
+                />
+                <figcaption className="mt-2 font-mono text-xs">
+                  <span className="block font-semibold">
+                    {t(filter.id as Parameters<typeof t>[0])} · {filter.id}
+                  </span>
+                  <span className="text-muted-foreground">
+                    origem: {filter.source} · {filter.name}
+                    {filter.space === "linearRGB" ? " · linearRGB" : ""}
+                    {filter.kind === "discrete" ? " · discrete" : ""}
+                  </span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      ))}
     </>
   );
 }

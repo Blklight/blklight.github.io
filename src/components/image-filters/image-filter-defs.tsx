@@ -18,9 +18,9 @@ export function ImageFilterDefs() {
           >
             <feColorMatrix type="matrix" values={filter.matrix} />
             <feComponentTransfer>
-              <feFuncR type="table" tableValues={filter.r} />
-              <feFuncG type="table" tableValues={filter.g} />
-              <feFuncB type="table" tableValues={filter.b} />
+              <feFuncR type={filter.kind ?? "table"} tableValues={filter.r} />
+              <feFuncG type={filter.kind ?? "table"} tableValues={filter.g} />
+              <feFuncB type={filter.kind ?? "table"} tableValues={filter.b} />
             </feComponentTransfer>
           </filter>
         ))}

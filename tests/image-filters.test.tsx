@@ -2,6 +2,7 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ImageFilterDefs } from "@/components/image-filters/image-filter-defs";
 import {
+  CANDIDATE_FILTERS,
   COVER_FILTERS,
   filterUrl,
   IMAGE_FILTERS,
@@ -18,13 +19,17 @@ describe("image filter presets", () => {
 
   it("only offers presets that exist", () => {
     const ids = new Set(IMAGE_FILTERS.map((filter) => filter.id));
-    for (const id of COVER_FILTERS) expect(ids.has(id), id).toBe(true);
+    for (const id of [...COVER_FILTERS, ...CANDIDATE_FILTERS]) {
+      expect(ids.has(id), id).toBe(true);
+    }
   });
 
   it("names every offered preset in every locale", () => {
     for (const messages of [ptBr, enUs, es419]) {
       const labels: Record<string, string> = messages.imageFilters;
-      for (const id of COVER_FILTERS) expect(labels[id], id).toBeTruthy();
+      for (const id of [...COVER_FILTERS, ...CANDIDATE_FILTERS]) {
+        expect(labels[id], id).toBeTruthy();
+      }
     }
   });
 
