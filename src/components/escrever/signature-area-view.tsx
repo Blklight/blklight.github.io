@@ -74,7 +74,7 @@ function SignatureAreaView({
       contentEditable={false}
       className={`group relative rounded-xs outline-offset-4 ${selected ? "outline-2 outline-foreground" : ""}`}
     >
-      <div className="absolute -top-2 right-0 z-10 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 data-[open]:opacity-100">
+      <div className="absolute -top-2 right-0 z-10 flex gap-1 font-mono opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 data-[open]:opacity-100">
         <Select
           items={partyItems}
           value={currentKey}
