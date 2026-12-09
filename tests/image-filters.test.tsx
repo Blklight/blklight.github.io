@@ -1,12 +1,21 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ImageFilterDefs } from "@/components/image-filters/image-filter-defs";
-import { filterUrl, IMAGE_FILTERS } from "@/components/image-filters/presets";
+import {
+  COVER_FILTERS,
+  filterUrl,
+  IMAGE_FILTERS,
+} from "@/components/image-filters/presets";
 
 describe("image filter presets", () => {
   it("has unique ids", () => {
     const ids = IMAGE_FILTERS.map((filter) => filter.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("only offers presets that exist", () => {
+    const ids = new Set(IMAGE_FILTERS.map((filter) => filter.id));
+    for (const id of COVER_FILTERS) expect(ids.has(id), id).toBe(true);
   });
 
   it("keeps every table value in 0..1 with matching stop counts", () => {

@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import {
+  COVER_FILTERS,
   filterUrl,
   IMAGE_FILTERS,
   type ImageFilter,
@@ -17,6 +18,7 @@ const IMAGES = [
   "/badges/holo-bg.jpg",
   "/avatar.png",
 ];
+const PICKED = new Set<string>(COVER_FILTERS);
 const SOURCES: ImageFilter["source"][] = [
   "blklight",
   "ultimatemercer",
@@ -122,7 +124,9 @@ export function FiltersLab() {
             {source}
           </h2>
           <div className="grid gap-8 md:grid-cols-2">
-            {IMAGE_FILTERS.filter((filter) => filter.source === source).map(
+            {IMAGE_FILTERS.filter(
+              (filter) => filter.source === source && PICKED.has(filter.id),
+            ).map(
               (filter) => (
                 <figure key={filter.id}>
                   <Samples images={selected} filter={filterUrl(filter.id)} />
