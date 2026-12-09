@@ -1426,6 +1426,14 @@
   .doc-prose p:is([style*="center"], [style*="right"]) {
     text-indent: 0;
   }
+  /* Contracts read as blocks: no first-line indent, a gap between paragraphs. */
+  .doc-prose.doc-contract p {
+    text-indent: 0;
+  }
+  .doc-prose.doc-contract > p + p,
+  .doc-prose.doc-contract .ProseMirror > p + p {
+    margin-top: 0.75em;
+  }
   .doc-prose :is(h1, h2, h3, h4, h5, h6) {
     font-weight: 700;
     line-height: 1.2;

@@ -853,7 +853,7 @@ export function DocumentEditor({
                     data-testid="editor-content"
                     lang="pt-BR"
                     inert={isDesignMode}
-                    className={`relative z-10 editor-wrapper doc-prose editor-${typography} ${paperColors ? "custom-paper" : ""} ${isDesignMode ? "pointer-events-none select-none opacity-50 transition-opacity" : ""}`}
+                    className={`relative z-10 editor-wrapper doc-prose editor-${typography} ${isContract ? "doc-contract" : ""} ${paperColors ? "custom-paper" : ""} ${isDesignMode ? "pointer-events-none select-none opacity-50 transition-opacity" : ""}`}
                     style={{
                       ["--custom-text-color" as string]: paperColors?.text,
                       ["--custom-muted-color" as string]: paperColors?.muted,

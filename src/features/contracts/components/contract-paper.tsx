@@ -179,7 +179,7 @@ export async function ContractPaper({
 
       <DocumentBody
         parts={documentParts(snapshot.content)}
-        className={fontClass}
+        className={cn("doc-contract", fontClass)}
         style={getPaperProseStyle(paperColors)}
       />
 
