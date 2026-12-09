@@ -149,7 +149,13 @@ Falta:
 
 ### Retomar aqui (2026-12-08)
 
-**Contratos (2026-12-08, branches `feat/contracts` no front e na API).** Campos próprios, envio sozinho com link, assinatura por nome e CPF/CNPJ com hash, PDF para assinar no gov.br, painel `/contracts` e "gerar a partir do orçamento". Decisões, modelo e o que ficou de fora estão em `docs/CONTRATOS.md`. Falta: revisão do dono, PR e merge.
+**Contratos v1 em `main` (front #48, API #19).** Campos próprios, envio sozinho com link, assinatura por nome e CPF/CNPJ com hash, PDF para assinar no gov.br, painel `/contracts`, "gerar a partir do orçamento" e áreas de assinatura (só visual). Decisões em `docs/CONTRATOS.md`. Próximo, cada fase numa branch nova:
+- A. Documento genérico com tipo (CPF, CNPJ, RG, Passaporte, Outro); dígitos conferidos só em CPF e CNPJ.
+- C. Signatários: cada área "na plataforma" ligada a um usuário do Blklight (assina logado, aviso só na aba "Para assinar" do `/contracts`) ou a um link próprio para quem não tem conta; status parcial ("2 de 3"); a Contratada assina pelo mesmo fluxo. Partes ganham id estável (hoje a área guarda o índice da parte).
+- D. Selo da plataforma: chave Ed25519 em cofre de segredos, registro selado quando todos assinam, página pública `/verificar`, PDF final com página de auditoria e QR.
+- E. Opcional: código por e-mail antes de assinar; carimbo de tempo gratuito (FreeTSA ou OpenTimestamps).
+- PDF gerado mais fiel ao que se vê na tela (hoje é a impressão da página).
+- Decidir se o documento aparece mascarado nas áreas de assinatura.
 
 **Tudo em `main`** até a leitura (front #46, API #17) e o bloco de código, formatação e fontes (front #47, API #18).
 
