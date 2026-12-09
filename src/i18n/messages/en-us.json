@@ -1942,8 +1942,8 @@
       },
       "removeParty": "Remove party",
       "name": "Name",
-      "taxId": "CPF or CNPJ",
-      "taxIdHint": "This does not look like a valid CPF or CNPJ. A foreign ID? You can keep it.",
+      "taxId": "ID document",
+      "taxIdHint": "Invalid number for this document type.",
       "email": "Email",
       "address": "Address",
       "terms": "Value and dates",
@@ -1955,7 +1955,15 @@
       "signBy": "Sign by",
       "save": "Save",
       "saving": "Saving…",
-      "saved": "Saved."
+      "saved": "Saved.",
+      "idType": "Document type",
+      "idTypes": {
+        "cpf": "CPF",
+        "cnpj": "CNPJ",
+        "rg": "RG",
+        "passport": "Passport",
+        "other": "Other"
+      }
     },
     "errors": {
       "NOT_FOUND": "Contract not found.",
@@ -1963,7 +1971,7 @@
       "MISSING_CLIENT_PARTY": "Add the client to the parties before sending.",
       "EXPIRED": "The signing deadline has passed.",
       "STALE_COPY": "The contract changed while you were reading. Reload the page.",
-      "TAX_ID_MISMATCH": "This CPF or CNPJ is not the client's.",
+      "TAX_ID_MISMATCH": "The document is not the client's.",
       "NOT_A_PDF": "The file is not a PDF.",
       "FILE_TOO_LARGE": "The PDF must be at most 10 MB.",
       "VALIDATION_ERROR": "Check the fields: a value is invalid.",
@@ -1984,9 +1992,9 @@
       "declined": "The contract was declined.",
       "expired": "The deadline to sign this contract has passed.",
       "name": "Full name",
-      "taxId": "CPF or CNPJ",
+      "taxId": "ID document",
       "taxIdHelp": "Recorded with the date, IP address and the code of this copy.",
-      "taxIdInvalid": "Invalid CPF or CNPJ.",
+      "taxIdInvalid": "Invalid number.",
       "accept": "I have read and agree to this contract (version {version}).",
       "sign": "Sign",
       "signing": "Signing…",
@@ -1996,7 +2004,8 @@
       "back": "Back",
       "pdf": "Download PDF",
       "pdfHelp": "Prefer a certificate signature? Download the PDF, sign it with the <link>gov.br signer</link>, then send the signed file to whoever sent you the contract.",
-      "signBy": "Sign by {date}."
+      "signBy": "Sign by {date}.",
+      "taxIdOf": "ID document ({type})"
     },
     "panel": {
       "eyebrow": "Documents",

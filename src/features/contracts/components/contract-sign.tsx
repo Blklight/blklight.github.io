@@ -14,7 +14,13 @@ import {
   markContractSeen,
   signContract,
 } from "../api";
-import { formatTaxId, taxIdKind } from "../tax-id";
+import {
+  formatDocument,
+  guessIdType,
+  normalizeTaxId,
+  partyIdType,
+  validDocument,
+} from "../tax-id";
 import type { PublicContract } from "../types";
 
 const GOV_BR_SIGN = "https://www.gov.br/pt-br/servicos/assinatura-eletronica";
@@ -29,6 +35,7 @@ export function ContractSign({
 }) {
   const t = useTranslations("contracts.public");
   const tErr = useTranslations("contracts.errors");
+  const tTypes = useTranslations("contracts.fields.idTypes");
   const router = useRouter();
   // Server and browser must format alike (hydration): explicit locale and time zone.
   const locale = useLocale();
@@ -68,7 +75,14 @@ export function ContractSign({
     }
   };
 
-  const taxIdValid = taxIdKind(taxId) !== null;
+  // The client's document type, when the author filled it: the number must be one of that type.
+  const clientParty = snapshot.fields.parties.find(
+    (p) => p.role === "client" && normalizeTaxId(p.taxId),
+  );
+  const idType = clientParty ? partyIdType(clientParty) : null;
+  const taxIdValid = idType
+    ? validDocument(taxId, idType)
+    : normalizeTaxId(taxId).length >= 3;
   const open = view.status === "sent" && !view.expired;
 
   return (
@@ -86,7 +100,10 @@ export function ContractSign({
           <p className="text-sm">
             {t("signedBy", {
               name: signature.name,
-              taxId: formatTaxId(signature.taxId),
+              taxId: formatDocument(
+                signature.taxId,
+                signature.idType ?? guessIdType(signature.taxId),
+              ),
               date: at(signature.at),
             })}
           </p>
@@ -136,7 +153,11 @@ export function ContractSign({
                   />
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor={`${id}-tax`}>{t("taxId")}</FieldLabel>
+                  <FieldLabel htmlFor={`${id}-tax`}>
+                    {idType
+                      ? t("taxIdOf", { type: tTypes(idType) })
+                      : t("taxId")}
+                  </FieldLabel>
                   <Input
                     id={`${id}-tax`}
                     required

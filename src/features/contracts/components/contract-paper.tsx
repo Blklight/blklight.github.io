@@ -16,7 +16,7 @@ import {
 import { formatCurrency, formatDate } from "@/features/invoices/format";
 import { cn } from "@/lib/utils";
 import type { DocumentStyle } from "@/types/api.types";
-import { formatTaxId } from "../tax-id";
+import { formatDocument, partyIdType } from "../tax-id";
 import type { ContractSnapshot } from "../types";
 import { SignatureArea } from "./signature-area";
 
@@ -101,7 +101,11 @@ export async function ContractPaper({
                   {tRoles(p.role)}
                 </dt>
                 <dd className="font-medium">{p.name}</dd>
-                {p.taxId && <dd style={muted}>{formatTaxId(p.taxId)}</dd>}
+                {p.taxId && (
+                  <dd style={muted}>
+                    {formatDocument(p.taxId, partyIdType(p))}
+                  </dd>
+                )}
                 {p.email && <dd style={muted}>{p.email}</dd>}
                 {p.address && (
                   <dd className="whitespace-pre-line" style={muted}>
@@ -192,7 +196,11 @@ export async function ContractPaper({
               mode={part.mode}
               role={party ? tRoles(party.role) : tSign("party")}
               name={party?.name ?? ""}
-              document={party?.taxId ? formatTaxId(party.taxId) : ""}
+              document={
+                party?.taxId
+                  ? formatDocument(party.taxId, partyIdType(party))
+                  : ""
+              }
               color={paperColors?.text || undefined}
               labels={{
                 name: tSign("name"),

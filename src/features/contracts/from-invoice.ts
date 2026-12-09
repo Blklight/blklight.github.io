@@ -2,6 +2,7 @@ import type { JSONContent } from "@tiptap/core";
 import { formatCurrency, formatDate } from "@/features/invoices/format";
 import { totalsOf } from "@/features/invoices/rules";
 import type { BrandProfile, Client, Invoice } from "@/features/invoices/types";
+import { guessIdType } from "./tax-id";
 import type { ContractFields, Party } from "./types";
 
 /** Translator for `contracts.fromInvoice`; structural so tests can pass a stub. */
@@ -82,6 +83,7 @@ export function contractFromInvoice(
       role: "contractor",
       name: contractor,
       taxId: brand.taxId,
+      idType: guessIdType(brand.taxId),
       email: brand.email,
       address: brand.address,
     },
@@ -91,6 +93,7 @@ export function contractFromInvoice(
             role: "client" as const,
             name: client.name,
             taxId: client.taxId,
+            idType: guessIdType(client.taxId),
             email: client.email,
             address: client.address,
           },
