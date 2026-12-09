@@ -21,7 +21,7 @@ import {
   type SignatureMode,
   signatureAreaAttrs,
 } from "@/features/contracts/signature-area";
-import { formatTaxId } from "@/features/contracts/tax-id";
+import { formatDocument, partyIdType } from "@/features/contracts/tax-id";
 import type { Party } from "@/features/contracts/types";
 
 /** The contract's parties, for the signature areas in the editor. */
@@ -102,7 +102,11 @@ function SignatureAreaView({
         mode={mode as SignatureMode}
         role={current ? tRoles(current.role) : t("party")}
         name={current?.name ?? ""}
-        document={current?.taxId ? formatTaxId(current.taxId) : ""}
+        document={
+          current?.taxId
+            ? formatDocument(current.taxId, partyIdType(current))
+            : ""
+        }
         labels={{
           name: t("name"),
           document: t("document"),

@@ -1942,8 +1942,8 @@
       },
       "removeParty": "Remover parte",
       "name": "Nome",
-      "taxId": "CPF ou CNPJ",
-      "taxIdHint": "Não parece um CPF ou CNPJ válido. Documento estrangeiro? Pode manter.",
+      "taxId": "Documento",
+      "taxIdHint": "Número inválido para este tipo de documento.",
       "email": "E-mail",
       "address": "Endereço",
       "terms": "Valor e prazos",
@@ -1955,7 +1955,15 @@
       "signBy": "Assinar até",
       "save": "Salvar",
       "saving": "Salvando…",
-      "saved": "Salvo."
+      "saved": "Salvo.",
+      "idType": "Tipo de documento",
+      "idTypes": {
+        "cpf": "CPF",
+        "cnpj": "CNPJ",
+        "rg": "RG",
+        "passport": "Passaporte",
+        "other": "Outro"
+      }
     },
     "errors": {
       "NOT_FOUND": "Contrato não encontrado.",
@@ -1963,7 +1971,7 @@
       "MISSING_CLIENT_PARTY": "Inclua o contratante (cliente) nas partes antes de enviar.",
       "EXPIRED": "O prazo para assinar já passou.",
       "STALE_COPY": "O contrato mudou enquanto você lia. Recarregue a página.",
-      "TAX_ID_MISMATCH": "O CPF ou CNPJ não é o do contratante.",
+      "TAX_ID_MISMATCH": "O documento não é o do contratante.",
       "NOT_A_PDF": "O arquivo não é um PDF.",
       "FILE_TOO_LARGE": "O PDF deve ter no máximo 10 MB.",
       "VALIDATION_ERROR": "Confira os campos: algum valor é inválido.",
@@ -1984,9 +1992,9 @@
       "declined": "O contrato foi recusado.",
       "expired": "O prazo para assinar este contrato já passou.",
       "name": "Nome completo",
-      "taxId": "CPF ou CNPJ",
+      "taxId": "Documento",
       "taxIdHelp": "Fica registrado junto com a data, o IP e o código desta cópia.",
-      "taxIdInvalid": "CPF ou CNPJ inválido.",
+      "taxIdInvalid": "Número inválido.",
       "accept": "Li e concordo com este contrato (versão {version}).",
       "sign": "Assinar",
       "signing": "Assinando…",
@@ -1996,7 +2004,8 @@
       "back": "Voltar",
       "pdf": "Baixar PDF",
       "pdfHelp": "Prefere assinar com certificado? Baixe o PDF e assine no <link>assinador do gov.br</link>, depois envie o arquivo assinado para quem mandou o contrato.",
-      "signBy": "Assine até {date}."
+      "signBy": "Assine até {date}.",
+      "taxIdOf": "Documento ({type})"
     },
     "panel": {
       "eyebrow": "Documentos",

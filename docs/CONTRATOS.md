@@ -5,7 +5,7 @@ Branch `feat/contracts` no front e na API. Atualizado em 2026-12-08. O vínculo 
 ## Decisões do dono (2026-12-08)
 
 - Um contrato é um documento do tipo `contract`. Ele pode ir junto de um orçamento ou fatura, ou ser enviado sozinho, com link, cópia congelada e aceite próprios.
-- O cliente assina digitando nome e CPF/CNPJ e marcando o aceite. A API grava data, IP, navegador e o SHA-256 da cópia. É uma assinatura eletrônica simples.
+- O cliente assina digitando nome e documento e marcando o aceite. A API grava data, IP, navegador e o SHA-256 da cópia. É uma assinatura eletrônica simples.
 - Para quem prefere assinar com certificado: o cliente baixa o PDF (impressão do navegador) e assina fora, por exemplo no assinador do gov.br. O dono depois anexa o PDF assinado.
 - O painel fica em `/contracts`, fora do app Faturas, e não depende dele estar ativo.
 - O documento continua editável depois de assinado. A assinatura vale para a cópia (hash). O painel avisa "editado após a assinatura", e reenviar cria uma versão nova.
@@ -27,7 +27,7 @@ Branch `feat/contracts` no front e na API. Atualizado em 2026-12-08. O vínculo 
   - `expired`: enviado, ainda sem assinatura, com `signBy` vencido;
   - `outdated`: o hash do documento atual é diferente do hash da cópia.
 - Hash: SHA-256 de JSON canônico (chaves ordenadas) de título, conteúdo e campos.
-- CPF/CNPJ: `contracts.tax-id.ts`, com cópia idêntica no front. Valida o CNPJ alfanumérico de 2026. Se o contratante tiver CPF/CNPJ válido, só esse documento assina.
+- Documento: cada parte tem um tipo (`idType`: CPF, CNPJ, RG, Passaporte, Outro) e o número em `taxId`. Só CPF e CNPJ têm os dígitos conferidos, incluindo o CNPJ alfanumérico de 2026. Partes salvas antes dos tipos têm o tipo deduzido do número. Se o contratante tiver documento, só esse número assina, seja qual for o tipo. Código em `contracts.tax-id.ts`, com cópia idêntica no front.
 
 ## Rotas
 
@@ -69,7 +69,6 @@ Branch `feat/contracts` no front e na API. Atualizado em 2026-12-08. O vínculo 
 - Contrato recorrente.
 - Aditivos.
 - Validar o certificado do PDF assinado: hoje só há o aviso "sem assinatura digital detectada" quando falta `/ByteRange`.
-- Assinatura por quem não tem CPF/CNPJ: a parte estrangeira entra nos campos com documento livre, mas não consegue assinar pelo link.
 - Contratos de organização: só quem escreveu o documento os vê e envia, como na edição. A organização não tem visão compartilhada.
 - O contrato da fatura (`/f/[token]/contrato`) não leva o papel nem o timbre, porque a fatura guarda só título e texto.
 - No PDF impresso, os ícones do bloco de código aparecem. O componente é do shadcn (`src/components/ui/code-block.tsx`).

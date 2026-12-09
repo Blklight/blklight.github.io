@@ -1,12 +1,17 @@
 // Shared with blklight-api (src/features/contracts/contracts.types.ts): keep both copies identical.
 
+import type { IdType } from "./tax-id";
+
 export const PARTY_ROLES = ["contractor", "client", "witness"] as const;
 export type PartyRole = (typeof PARTY_ROLES)[number];
 
 export interface Party {
   role: PartyRole;
   name: string;
+  /** The document number (any type; the name stays from when it was CPF/CNPJ only). */
   taxId: string;
+  /** Absent on parties saved before types existed: see partyIdType. */
+  idType?: IdType;
   email: string;
   address: string;
 }
@@ -43,6 +48,7 @@ export interface ContractSignature {
   hash: string;
   name: string;
   taxId: string;
+  idType?: IdType;
   at: string;
   ip: string;
   userAgent: string;
@@ -114,7 +120,7 @@ export interface PublicContract {
   snapshot: ContractSnapshot;
   signature: Pick<
     ContractSignature,
-    "name" | "taxId" | "at" | "hash" | "version"
+    "name" | "taxId" | "idType" | "at" | "hash" | "version"
   > | null;
   external: Pick<ExternalSignature, "at" | "hash" | "version"> | null;
 }

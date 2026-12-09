@@ -19,7 +19,13 @@ import { useClients } from "@/features/invoices/queries";
 import type { OwnerKey } from "@/features/invoices/types";
 import { ContractApiError, saveContractFields } from "../api";
 import { useContract, useContractMutation } from "../queries";
-import { taxIdKind } from "../tax-id";
+import {
+  guessIdType,
+  ID_TYPES,
+  type IdType,
+  partyIdType,
+  validDocument,
+} from "../tax-id";
 import {
   type ContractFields,
   PARTY_ROLES,
@@ -41,7 +47,11 @@ const EMPTY: Edited = {
 type EditedParty = Party & { key: string };
 type Edited = Omit<ContractFields, "parties"> & { parties: EditedParty[] };
 
-const withKey = (p: Party): EditedParty => ({ ...p, key: crypto.randomUUID() });
+const withKey = (p: Party): EditedParty => ({
+  ...p,
+  idType: partyIdType(p),
+  key: crypto.randomUUID(),
+});
 const withoutKey = ({ key: _key, ...p }: EditedParty): Party => p;
 
 const newParty = (role: PartyRole): EditedParty => ({
@@ -49,6 +59,7 @@ const newParty = (role: PartyRole): EditedParty => ({
   role,
   name: "",
   taxId: "",
+  idType: "cpf",
   email: "",
   address: "",
 });
@@ -172,6 +183,7 @@ export function ContractFieldsPanel({
                     role: "client",
                     name: c.name,
                     taxId: c.taxId,
+                    idType: guessIdType(c.taxId),
                     email: c.email,
                     address: c.address,
                   },
@@ -197,8 +209,9 @@ export function ContractFieldsPanel({
         <ol className="flex flex-col gap-4">
           {fields.parties.map((party, i) => {
             const pid = `${id}-p${i}`;
+            const idType = partyIdType(party);
             const badTaxId =
-              party.taxId.trim() !== "" && !taxIdKind(party.taxId);
+              party.taxId.trim() !== "" && !validDocument(party.taxId, idType);
             return (
               <li
                 key={party.key}
@@ -248,6 +261,24 @@ export function ContractFieldsPanel({
                 </Field>
                 <Field>
                   <FieldLabel htmlFor={`${pid}-tax`}>{t("taxId")}</FieldLabel>
+                  <Select
+                    items={Object.fromEntries(
+                      ID_TYPES.map((k) => [k, t(`idTypes.${k}`)]),
+                    )}
+                    value={idType}
+                    onValueChange={(v) => setParty(i, { idType: v as IdType })}
+                  >
+                    <SelectTrigger className="w-full" aria-label={t("idType")}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent alignItemWithTrigger={false}>
+                      {ID_TYPES.map((k) => (
+                        <SelectItem key={k} value={k}>
+                          {t(`idTypes.${k}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <Input
                     id={`${pid}-tax`}
                     value={party.taxId}

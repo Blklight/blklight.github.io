@@ -1942,8 +1942,8 @@
       },
       "removeParty": "Quitar parte",
       "name": "Nombre",
-      "taxId": "CPF o CNPJ",
-      "taxIdHint": "No parece un CPF o CNPJ válido. ¿Documento extranjero? Puedes mantenerlo.",
+      "taxId": "Documento",
+      "taxIdHint": "Número inválido para este tipo de documento.",
       "email": "Correo",
       "address": "Dirección",
       "terms": "Valor y plazos",
@@ -1955,7 +1955,15 @@
       "signBy": "Firmar hasta",
       "save": "Guardar",
       "saving": "Guardando…",
-      "saved": "Guardado."
+      "saved": "Guardado.",
+      "idType": "Tipo de documento",
+      "idTypes": {
+        "cpf": "CPF",
+        "cnpj": "CNPJ",
+        "rg": "RG",
+        "passport": "Pasaporte",
+        "other": "Otro"
+      }
     },
     "errors": {
       "NOT_FOUND": "Contrato no encontrado.",
@@ -1963,7 +1971,7 @@
       "MISSING_CLIENT_PARTY": "Incluye al contratante (cliente) en las partes antes de enviar.",
       "EXPIRED": "El plazo para firmar ya pasó.",
       "STALE_COPY": "El contrato cambió mientras leías. Recarga la página.",
-      "TAX_ID_MISMATCH": "El CPF o CNPJ no es el del contratante.",
+      "TAX_ID_MISMATCH": "El documento no es el del contratante.",
       "NOT_A_PDF": "El archivo no es un PDF.",
       "FILE_TOO_LARGE": "El PDF debe tener como máximo 10 MB.",
       "VALIDATION_ERROR": "Revisa los campos: algún valor no es válido.",
@@ -1984,9 +1992,9 @@
       "declined": "El contrato fue rechazado.",
       "expired": "El plazo para firmar este contrato ya pasó.",
       "name": "Nombre completo",
-      "taxId": "CPF o CNPJ",
+      "taxId": "Documento",
       "taxIdHelp": "Queda registrado con la fecha, la IP y el código de esta copia.",
-      "taxIdInvalid": "CPF o CNPJ inválido.",
+      "taxIdInvalid": "Número inválido.",
       "accept": "Leí y acepto este contrato (versión {version}).",
       "sign": "Firmar",
       "signing": "Firmando…",
@@ -1996,7 +2004,8 @@
       "back": "Volver",
       "pdf": "Descargar PDF",
       "pdfHelp": "¿Prefieres firmar con certificado? Descarga el PDF, fírmalo en el <link>firmador de gov.br</link> y envía el archivo firmado a quien te mandó el contrato.",
-      "signBy": "Firma hasta el {date}."
+      "signBy": "Firma hasta el {date}.",
+      "taxIdOf": "Documento ({type})"
     },
     "panel": {
       "eyebrow": "Documentos",
