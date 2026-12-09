@@ -65,7 +65,7 @@ const ACCENTS = {
   },
 };
 
-// shortcut: copy for known apps lives in the `apps.<slug>` messages until the API seed carries localized tagline, category and descriptions.
+// shortcut: names and copy for known apps live in the `apps.<slug>` messages until the API seed carries localized tagline, category and descriptions.
 const META: Record<string, Meta> = {
   publisher: {
     icon: PenTool,
@@ -111,12 +111,13 @@ export function useAppMeta() {
   const t = useTranslations("apps");
   return useCallback(
     (
-      app: Pick<PlatformApp, "slug" | "description"> &
+      app: Pick<PlatformApp, "slug" | "name" | "description"> &
         Partial<Pick<PlatformApp, "tagline" | "category">>,
     ) => {
       const meta = META[app.slug];
       const known = meta ? (app.slug as KnownApp) : null;
       return {
+        name: known ? t(`${known}.name`) : app.name,
         icon: meta?.icon ?? null,
         tagline: known
           ? t(`${known}.tagline`)

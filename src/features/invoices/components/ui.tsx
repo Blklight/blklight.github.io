@@ -68,9 +68,6 @@ export function AppActivate({
         {t("title")}
       </Heading>
       <p className="text-muted-foreground">{t("lead")}</p>
-      {t.has("invite") && (
-        <p className="text-sm text-muted-foreground">{t("invite")}</p>
-      )}
       <Link href="/account/apps" className={PRIMARY}>
         {t("cta")}
         <PrimaryArrow />

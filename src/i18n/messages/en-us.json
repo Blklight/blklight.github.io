@@ -580,6 +580,7 @@
   },
   "apps": {
     "publisher": {
+      "name": "Publisher",
       "tagline": "Writing",
       "description": "Write and publish articles, tutorials and books.",
       "feature1": "Editor with font, paper and cover",
@@ -588,6 +589,7 @@
       "idealFor": "essays, articles and tutorials with a look of their own"
     },
     "reader": {
+      "name": "Reader",
       "tagline": "Reading",
       "description": "Highlight, annotate and organize what you read.",
       "feature1": "Highlights in the text",
@@ -596,6 +598,7 @@
       "idealFor": "studying and keeping what's worth rereading"
     },
     "dev-tools": {
+      "name": "Dev Tools",
       "tagline": "Code",
       "description": "Code notes, exercises and technical tutorials.",
       "feature1": "Code notes",
@@ -604,6 +607,7 @@
       "idealFor": "people who write and learn programming"
     },
     "canvas": {
+      "name": "Canvas",
       "tagline": "Ideas",
       "description": "A sticky-note board to capture and connect ideas.",
       "feature1": "Free sticky notes",
@@ -612,6 +616,7 @@
       "idealFor": "sketching before writing"
     },
     "invoices": {
+      "name": "Invoices",
       "tagline": "Work",
       "description": "Branded quotes and invoices.",
       "feature1": "Hourly or fixed-price quotes",
@@ -620,6 +625,7 @@
       "idealFor": "freelancers and teams billing per project"
     },
     "contracts": {
+      "name": "Contracts & signatures",
       "tagline": "Work",
       "description": "Contracts sent by link, signed and sealed.",
       "feature1": "Parties, amounts and dates in the document",
@@ -1436,10 +1442,9 @@
     "app": {
       "eyebrow": "Invoices app",
       "title": "Activate the app to use it",
-      "lead": "Quotes and invoices are a platform app. Activate it in Apps; while in beta, it needs an invite.",
+      "lead": "Quotes and invoices are a platform app. Activate it in Apps to use it.",
       "cta": "Go to Apps",
-      "loading": "Loading…",
-      "invite": "Ask a platform admin for an invite; once accepted, the app shows up in Apps to turn on."
+      "loading": "Loading…"
     },
     "confirm": {
       "cancel": "Go back",

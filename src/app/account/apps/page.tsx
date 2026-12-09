@@ -14,6 +14,7 @@ import {
   useMyApps,
   useToggleApp,
 } from "@/features/apps/queries";
+import type { PlatformApp } from "@/types/api.types";
 
 export default function AppsPage() {
   return (
@@ -38,16 +39,15 @@ function Apps() {
   const toggle = useToggleApp();
   const activeIds = new Set((mine.data ?? []).map((a) => a.appId));
 
-  const onToggle = (
-    app: { id: string; slug: string; name: string; accessMode: string },
-    active: boolean,
-  ) =>
+  const onToggle = (app: PlatformApp, active: boolean) =>
     toggle.mutate(
       { slug: app.slug, appId: app.id, active },
       {
         onSuccess: () =>
           toast.success(
-            t(active ? "deactivated" : "activated", { name: app.name }),
+            t(active ? "deactivated" : "activated", {
+              name: appMeta(app).name,
+            }),
           ),
         onError: () =>
           toast.error(

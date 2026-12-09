@@ -54,7 +54,7 @@ export const AppsStep = ({ apps, initial, onConfirm, onBack }: Props) => {
     if (!q) return openApps;
     return openApps.filter((a) => {
       const meta = appMeta(a);
-      return [a.name, meta.tagline, meta.description]
+      return [meta.name, meta.tagline, meta.description]
         .join(" ")
         .toLowerCase()
         .includes(q);
@@ -106,9 +106,10 @@ export const AppsStep = ({ apps, initial, onConfirm, onBack }: Props) => {
               app={app}
               selected={selected.has(app.slug)}
               onToggle={() => toggle(app.slug)}
-              pairs={appMeta(app).pairsWith.flatMap(
-                (slug) => apps.find((a) => a.slug === slug)?.name ?? [],
-              )}
+              pairs={appMeta(app).pairsWith.flatMap((slug) => {
+                const paired = apps.find((a) => a.slug === slug);
+                return paired ? appMeta(paired).name : [];
+              })}
             />
           ))}
         </div>

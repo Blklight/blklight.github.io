@@ -81,8 +81,8 @@ describe("AppsStep", () => {
     const next = screen.getByRole("button", { name: /continuar/i });
     expect(next).toBeDisabled();
 
-    await userEvent.click(screen.getByRole("button", { name: "Publisher" }));
-    expect(screen.getByRole("button", { name: "Publisher" })).toHaveAttribute(
+    await userEvent.click(screen.getByRole("button", { name: "Editorial" }));
+    expect(screen.getByRole("button", { name: "Editorial" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -100,13 +100,13 @@ describe("AppsStep", () => {
       />,
     );
     expect(
-      screen.getByRole("button", { name: "Publisher" }),
+      screen.getByRole("button", { name: "Editorial" }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Reader" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Leitor" })).toBeNull();
     expect(screen.getByRole("button", { name: /continuar/i })).toBeDisabled();
   });
 
-  it("names paired apps on the back of the card, even ones not offered here", () => {
+  it("shows localized names and pairs, even with apps not offered here", () => {
     render(
       <AppsStep
         apps={[
@@ -119,10 +119,10 @@ describe("AppsStep", () => {
       />,
     );
     expect(
-      screen.getByRole("button", { name: "Contracts & signatures" }),
+      screen.getByRole("button", { name: "Contratos e assinaturas" }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Invoices" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Faturas" })).toBeNull();
     expect(screen.getByText("Combina com")).toBeInTheDocument();
-    expect(screen.getByText("Invoices")).toBeInTheDocument();
+    expect(screen.getByText("Faturas")).toBeInTheDocument();
   });
 });

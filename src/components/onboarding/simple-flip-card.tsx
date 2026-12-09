@@ -68,7 +68,7 @@ export const SimpleFlipCard = ({
       <div className="relative mt-8 p-3">
         <CornerBrackets size="size-3" className="opacity-80" />
         <h3 className="font-mono text-3xl font-medium uppercase wrap-break-word">
-          {app.name}
+          {meta.name}
         </h3>
         <p className="mt-1 text-sm opacity-80 line-clamp-2">
           {meta.description}
@@ -91,7 +91,7 @@ export const SimpleFlipCard = ({
           tabIndex={0}
           aria-pressed={locked ? undefined : selected}
           aria-disabled={locked || undefined}
-          aria-label={app.name}
+          aria-label={meta.name}
           onClick={locked ? undefined : onToggle}
           onKeyDown={handleKey}
           className={cn(
@@ -113,7 +113,7 @@ export const SimpleFlipCard = ({
             <ChamferButton
               onClick={flip}
               onKeyDown={(e) => e.stopPropagation()}
-              aria-label={t("aboutApp", { name: app.name })}
+              aria-label={t("aboutApp", { name: meta.name })}
               corner="br"
               className="mt-6 w-full bg-dark text-light hover:bg-dark/85"
             >

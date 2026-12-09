@@ -59,7 +59,7 @@ export const AppTile = ({ app, selected = false, href }: Props) => {
           <div className="relative mt-3 px-2.5 py-2">
             <CornerBrackets size="size-2" className="opacity-80" />
             <p className="font-mono text-sm font-medium uppercase leading-tight wrap-break-word group-hover:underline underline-offset-2">
-              {app.name}
+              {meta.name}
             </p>
             <p className="mt-1 text-[0.65rem] leading-snug opacity-80 line-clamp-2">
               {meta.description}
@@ -70,7 +70,7 @@ export const AppTile = ({ app, selected = false, href }: Props) => {
       {href && (
         <Link
           href={href}
-          aria-label={app.name}
+          aria-label={meta.name}
           className="absolute inset-0 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-foreground"
         />
       )}
