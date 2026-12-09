@@ -404,3 +404,21 @@ export const COVER_FILTERS = [
 export type CoverFilterId = (typeof COVER_FILTERS)[number];
 
 export const filterUrl = (id: string) => `url(#if-${id})`;
+
+export type CoverFilter = "none" | "grayscale" | "sepia" | CoverFilterId;
+
+const OFFERED = new Set<string>([
+  "none",
+  "grayscale",
+  "sepia",
+  ...COVER_FILTERS,
+]);
+
+export const isCoverFilter = (value: unknown): value is CoverFilter =>
+  typeof value === "string" && OFFERED.has(value);
+
+export function coverFilterValue(filter: string): string {
+  if (filter === "grayscale") return "grayscale(100%)";
+  if (filter === "sepia") return "sepia(100%)";
+  return filter !== "none" && OFFERED.has(filter) ? filterUrl(filter) : "none";
+}

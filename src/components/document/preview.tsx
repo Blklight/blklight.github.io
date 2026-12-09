@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { coverFilterValue } from "@/components/image-filters/presets";
 import type { GrainSettings } from "@/features/documents/design/grains";
 import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
@@ -41,19 +42,6 @@ export interface PreviewDesignProps {
   textContext?: LetterheadTextContext | null;
   /** Data for the automatic signature; absent = author fields empty. */
   signatureContext?: SignatureContext | null;
-}
-
-function getStaticCoverFilter(settings: CoverImageSettings): string {
-  switch (settings.filter) {
-    case "grayscale":
-      return settings.filterHoverBehavior === "apply"
-        ? "none"
-        : "grayscale(100%)";
-    case "sepia":
-      return settings.filterHoverBehavior === "apply" ? "none" : "sepia(100%)";
-    default:
-      return "none";
-  }
 }
 
 export function DocumentPreview(props: PreviewDesignProps) {
@@ -116,7 +104,10 @@ export function DocumentPreview(props: PreviewDesignProps) {
               className="w-full h-full object-cover"
               style={{
                 objectPosition: coverSettings.position,
-                filter: getStaticCoverFilter(coverSettings),
+                filter:
+                  coverSettings.filterHoverBehavior === "apply"
+                    ? "none"
+                    : coverFilterValue(coverSettings.filter),
               }}
             />
           </div>

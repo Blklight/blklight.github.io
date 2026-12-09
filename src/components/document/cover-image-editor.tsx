@@ -12,6 +12,11 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { type Messages, useTranslations } from "next-intl";
 import { useLayoutEffect, useState } from "react";
+import {
+  COVER_FILTERS,
+  type CoverFilter,
+  coverFilterValue,
+} from "@/components/image-filters/presets";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -32,7 +37,7 @@ export interface CoverImageSettings {
   filterHoverBehavior: "none" | "apply" | "remove";
 }
 
-export type CoverFilter = "none" | "grayscale" | "sepia";
+export type { CoverFilter };
 
 export const DEFAULT_COVER_SETTINGS: CoverImageSettings = {
   position: "center",
@@ -80,10 +85,11 @@ const RADIUS_PRESETS: { id: string; label: string; value: number }[] = [
 ];
 
 // ── Filter presets ──
-const FILTER_OPTIONS: { id: CoverFilter; label: string }[] = [
-  { id: "none", label: "Nenhum" },
-  { id: "grayscale", label: "Grayscale" },
-  { id: "sepia", label: "Sepia" },
+const FILTER_OPTIONS: CoverFilter[] = [
+  "none",
+  "grayscale",
+  "sepia",
+  ...COVER_FILTERS,
 ];
 
 // ── Hover behavior ──
@@ -96,18 +102,6 @@ const HOVER_BEHAVIORS: {
   { id: "apply", label: "Aplicar", description: "Ativa no hover" },
   { id: "remove", label: "Remover", description: "Remove no hover" },
 ];
-
-// ── Helper: get CSS filter value ──
-function getCssFilter(filter: CoverFilter): string {
-  switch (filter) {
-    case "grayscale":
-      return "grayscale(100%)";
-    case "sepia":
-      return "sepia(100%)";
-    default:
-      return "none";
-  }
-}
 
 // ── Main component ──
 export function CoverImageEditor({
@@ -128,6 +122,11 @@ export function CoverImageEditor({
   accordion?: boolean;
 }) {
   const t = useTranslations("coverEditor");
+  const tFilter = useTranslations("imageFilters");
+  const filterLabel = (id: CoverFilter) =>
+    id === "none" || id === "grayscale" || id === "sepia"
+      ? t(`filterNames.${id}`)
+      : tFilter(id);
   const [isHovering, setIsHovering] = useState(false);
   const [isHoveringImage, setIsHoveringImage] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -142,7 +141,7 @@ export function CoverImageEditor({
   // Compute current filter based on hover state and behavior
   const computedFilter = (() => {
     if (settings.filter === "none") return "none";
-    const filterValue = getCssFilter(settings.filter);
+    const filterValue = coverFilterValue(settings.filter);
 
     if (settings.filterHoverBehavior === "apply") {
       return isHoveringImage ? filterValue : "none";
@@ -280,21 +279,21 @@ export function CoverImageEditor({
   );
 
   const filterBody = (
-    <div className="grid grid-cols-3 gap-2">
-      {FILTER_OPTIONS.map((f) => (
+    <div className="grid max-h-96 grid-cols-3 gap-2 overflow-y-auto">
+      {FILTER_OPTIONS.map((id) => (
         <button
-          key={`preview-${f.id}`}
+          key={`preview-${id}`}
           type="button"
           onClick={() =>
             onSettingsChange({
               ...settings,
-              filter: f.id,
+              filter: id,
               filterHoverBehavior:
-                f.id === "none" ? "none" : settings.filterHoverBehavior,
+                id === "none" ? "none" : settings.filterHoverBehavior,
             })
           }
           className={`relative aspect-[16/9] overflow-hidden border rounded transition-all ${
-            settings.filter === f.id
+            settings.filter === id
               ? "border-foreground ring-1 ring-foreground"
               : "border-border hover:border-muted-foreground"
           }`}
@@ -302,15 +301,15 @@ export function CoverImageEditor({
           {/* biome-ignore lint/performance/noImgElement: arbitrary external URL (user cover/avatar or demo asset); next/image would need remotePatterns for every host */}
           <img
             src={coverImage}
-            alt={t(`filterNames.${f.id}`)}
+            alt={filterLabel(id)}
             className="w-full h-full object-cover"
             style={{
               objectPosition: settings.position,
-              filter: getCssFilter(f.id),
+              filter: coverFilterValue(id),
             }}
           />
           <span className="absolute bottom-0 inset-x-0 bg-background/80 text-[9px] font-mono uppercase tracking-wider py-0.5 text-center">
-            {t(`filterNames.${f.id}`)}
+            {filterLabel(id)}
           </span>
         </button>
       ))}
@@ -347,9 +346,9 @@ export function CoverImageEditor({
       </div>
       <p className="text-[9px] font-mono italic text-muted-foreground">
         {settings.filterHoverBehavior === "apply"
-          ? t("hoverApply", { filter: t(`filterNames.${settings.filter}`) })
+          ? t("hoverApply", { filter: filterLabel(settings.filter) })
           : settings.filterHoverBehavior === "remove"
-            ? t("hoverRemove", { filter: t(`filterNames.${settings.filter}`) })
+            ? t("hoverRemove", { filter: filterLabel(settings.filter) })
             : t("hoverNone")}
       </p>
     </>
@@ -456,10 +455,7 @@ export function CoverImageEditor({
               className="w-full h-full object-cover"
               style={{
                 objectPosition: settings.position,
-                filter:
-                  settings.filter !== "none"
-                    ? getCssFilter(settings.filter)
-                    : "none",
+                filter: coverFilterValue(settings.filter),
                 transition: "filter 0.4s ease, object-position 0.3s ease",
               }}
             />

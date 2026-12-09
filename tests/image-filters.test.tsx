@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import { ImageFilterDefs } from "@/components/image-filters/image-filter-defs";
 import {
   COVER_FILTERS,
+  coverFilterValue,
   filterUrl,
   IMAGE_FILTERS,
+  isCoverFilter,
 } from "@/components/image-filters/presets";
 import enUs from "@/i18n/messages/en-us.json";
 import es419 from "@/i18n/messages/es-419.json";
@@ -51,5 +53,15 @@ describe("image filter presets", () => {
     );
     const id = filterUrl("duo-brand").slice(4, -1);
     expect(container.querySelector(id)).not.toBeNull();
+  });
+
+  it("maps a saved cover filter to CSS", () => {
+    expect(coverFilterValue("none")).toBe("none");
+    expect(coverFilterValue("sepia")).toBe("sepia(100%)");
+    expect(coverFilterValue("riso")).toBe(filterUrl("riso"));
+    expect(coverFilterValue("duo-tutorial")).toBe("none");
+    expect(coverFilterValue("bogus")).toBe("none");
+    expect(isCoverFilter("riso")).toBe(true);
+    expect(isCoverFilter("duo-tutorial")).toBe(false);
   });
 });

@@ -12,6 +12,7 @@ import {
 } from "@/components/document/signature-block";
 import type { PaperStyle } from "@/components/document/types";
 import { typeHex, typeKey } from "@/components/feed/cards/card-theme";
+import { coverFilterValue } from "@/components/image-filters/presets";
 import { Navbar } from "@/components/navbar";
 import { ArticleReader } from "@/components/notes/article-reader";
 import { AuthorMore } from "@/components/reader/author-more";
@@ -27,7 +28,6 @@ import { PaperSurface } from "@/features/documents/design/paper-surface";
 import type { SignatureContext } from "@/features/documents/design/signature";
 import {
   contentWordCount,
-  coverFilterCss,
   deriveReadDesign,
   documentHeadings,
   documentParts,
@@ -208,7 +208,7 @@ export default async function PublicDocumentPage({
                     className="w-full h-full object-cover"
                     style={{
                       objectPosition: design.cover.position,
-                      filter: coverFilterCss(design.cover),
+                      filter: coverFilterValue(design.cover.filter),
                     }}
                   />
                 </div>

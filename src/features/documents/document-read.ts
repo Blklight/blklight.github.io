@@ -19,6 +19,7 @@ import type {
   PaperTexture,
 } from "@/components/document/types";
 import { normalizeLetterheadStyle } from "@/components/document/types";
+import { isCoverFilter } from "@/components/image-filters/presets";
 import {
   type SignatureAreaAttrs,
   SignatureAreaNode,
@@ -200,7 +201,7 @@ function normalizeCover(raw: unknown): ReadCoverSettings {
     position: typeof c.position === "string" ? c.position : "center",
     borderRadius: asNumber(c.borderRadius, 0),
     height: asNumber(c.height, 280),
-    filter: filter === "grayscale" || filter === "sepia" ? filter : "none",
+    filter: isCoverFilter(filter) ? filter : "none",
   };
 }
 
@@ -334,13 +335,6 @@ export function deriveReadDesign(document: DocumentFull): ReadDesign {
     coverImage: document.coverImageUrl,
     cover: normalizeCover(style.coverSettings),
   };
-}
-
-/** Cover filter CSS (mirrors preview.tsx getStaticCoverFilter). */
-export function coverFilterCss(cover: ReadCoverSettings): string {
-  if (cover.filter === "grayscale") return "grayscale(100%)";
-  if (cover.filter === "sepia") return "sepia(100%)";
-  return "none";
 }
 
 // Inline text joins as is (marks split words into several text nodes); blocks are spaced.
