@@ -47,11 +47,19 @@ export function isDesignCustomized(
 export function applyTemplateToDocument(
   designStore: UseBoundStore<StoreApi<DocumentDesignStore>>,
   template: DesignTemplate,
+  /** Contracts: plain paper, so the template's paper color and texture are left out. */
+  { plainPaper = false }: { plainPaper?: boolean } = {},
 ): void {
   const current = selectDesignState(designStore.getState());
   const snapshot = cloneSnapshot(template.snapshot);
   designStore.getState().loadDesignSnapshot({
     ...snapshot,
+    ...(plainPaper
+      ? {
+          paperStyle: defaultDocumentDesign.paperStyle,
+          paperTexture: defaultDocumentDesign.paperTexture,
+        }
+      : {}),
     coverImage: current.coverImage,
     coverSettings: current.coverSettings,
   });

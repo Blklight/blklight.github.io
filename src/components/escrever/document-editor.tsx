@@ -976,6 +976,7 @@ export function DocumentEditor({
               <TemplatePicker
                 designStore={designStore}
                 onClose={() => setSidePanel(null)}
+                plainPaper={isContract}
               />
             </SheetContent>
           </Sheet>

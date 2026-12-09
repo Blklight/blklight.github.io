@@ -159,7 +159,7 @@ Falta:
 **Fase E feita** (branch `feat/contract-proofs`): carimbo de tempo da DigiCert no selo e código por e-mail antes de assinar. O código só funciona com o e-mail ligado (`FEATURE_EMAIL`); falta testá-lo com e-mail real. Detalhes em `docs/CONTRATOS.md`.
 
 **Depois:**
-- PDF do contrato: papel de ponta a ponta feito (sem margem de página nem moldura, margem interna repetida em cada página, texturas lisas). Fundos saem sem marcar "gráficos de segundo plano", folha branca pura, impressão sempre no tema claro, contrato sem cor/textura de papel. A aba Temas do editor ainda aplica a cor de papel do modelo ao estilo (ignorada no contrato). Em aberto: PDF gerado no servidor (Chromium) se a impressão do navegador não bastar.
+- PDF do contrato: papel de ponta a ponta feito (sem margem de página nem moldura, margem interna repetida em cada página, texturas lisas). Fundos saem sem marcar "gráficos de segundo plano", folha branca pura, impressão sempre no tema claro, contrato sem cor/textura de papel. Em aberto: PDF gerado no servidor (Chromium) se a impressão do navegador não bastar.
 - Signatários: testemunha sem área própria não assina; o editor só vê partes já salvas no painel.
 
 **Tudo em `main`** até a leitura (front #46, API #17) e o bloco de código, formatação e fontes (front #47, API #18).

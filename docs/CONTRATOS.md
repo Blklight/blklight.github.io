@@ -68,6 +68,8 @@ Branch `feat/contracts` no front e na API. Atualizado em 2026-12-08. O vínculo 
 
 - Contrato usa papel liso: sem cor, textura ou grão de papel. No editor, o design do contrato só tem Fonte e Cabeçalho e rodapé; uma cor de papel já salva no estilo é ignorada na tela e na leitura.
 - Impressão: folha branca pura de ponta a ponta (`@page { margin: 0 }`, margem interna repetida por página), fundos impressos sem a opção "gráficos de segundo plano" (`print-color-adjust: exact`), texturas ladrilhadas viram tom liso.
+- A aba Temas aplica fonte e cabeçalho nos contratos, nunca a cor ou a textura do papel (`applyTemplateToDocument(…, { plainPaper })`).
+- O contrato de um orçamento ou fatura (`/f/[token]/contrato`) usa o mesmo papel do `/c` (`ContractPaper`): a fatura congela também estilo, autor, organização e campos do contrato no envio. Faturas enviadas antes só têm o texto e saem sem partes nem timbre.
 - O site inteiro imprime no tema claro: o `ThemeProvider` tira `dark`/`book` do `<html>` no `beforeprint` e devolve no `afterprint`.
 
 ## Rotas
