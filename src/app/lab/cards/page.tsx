@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { SPAN } from "@/components/bento/bento-layout";
-import { DuotoneDefs } from "@/components/feed/cards/duotone-defs";
 import { LAB_CARDS } from "@/components/feed/cards/models";
 import { TypeInkContext } from "@/components/feed/cards/parts";
 import { Button } from "@/components/ui/button";
@@ -83,7 +82,6 @@ export default function CardsLabPage() {
 
   return (
     <div className="px-6 py-10 md:px-10">
-      <DuotoneDefs />
       <h1 className="font-sans text-4xl font-bold tracking-tight">Cards</h1>
       <p className="mt-2 max-w-2xl text-muted-foreground">
         Cada modelo nos tamanhos que suporta. Para criar um novo, copie{" "}

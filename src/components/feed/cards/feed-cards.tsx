@@ -1,5 +1,6 @@
 "use client";
 
+import { filterUrl } from "@/components/image-filters/presets";
 import { DitherSpotlight } from "@/components/onboarding/dither-spotlight";
 import type { Corner } from "@/components/ui/chamfer-utils";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
@@ -151,7 +152,7 @@ export function CoverCard({ data, size }: CardProps) {
           alt=""
           loading="lazy"
           decoding="async"
-          style={{ filter: `url(#duo-${surface.id})` }}
+          style={{ filter: filterUrl(`duo-${surface.id}`) }}
           className="absolute inset-0 size-full object-cover transition-opacity duration-700 ease-out group-hover/card:opacity-0 motion-reduce:transition-none"
         />
       </div>
@@ -297,7 +298,7 @@ export function StampCard({ data, size }: CardProps) {
             alt=""
             loading="lazy"
             decoding="async"
-            style={{ filter: `url(#duo-${surface.id})` }}
+            style={{ filter: filterUrl(`duo-${surface.id}`) }}
             className="absolute inset-0 size-full object-cover"
           />
           <div

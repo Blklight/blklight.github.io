@@ -1,0 +1,32 @@
+import { render } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { ImageFilterDefs } from "@/components/image-filters/image-filter-defs";
+import { filterUrl, IMAGE_FILTERS } from "@/components/image-filters/presets";
+
+describe("image filter presets", () => {
+  it("has unique ids", () => {
+    const ids = IMAGE_FILTERS.map((filter) => filter.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("keeps every table value in 0..1 with matching stop counts", () => {
+    for (const filter of IMAGE_FILTERS) {
+      const tables = [filter.r, filter.g, filter.b].map((table) =>
+        table.split(/\s+/).map(Number),
+      );
+      expect(new Set(tables.map((t) => t.length)).size, filter.id).toBe(1);
+      for (const value of tables.flat()) {
+        expect(value >= 0 && value <= 1, filter.id).toBe(true);
+      }
+    }
+  });
+
+  it("renders one filter per preset, reachable through filterUrl", () => {
+    const { container } = render(<ImageFilterDefs />);
+    expect(container.querySelectorAll("filter")).toHaveLength(
+      IMAGE_FILTERS.length,
+    );
+    const id = filterUrl("duo-brand").slice(4, -1);
+    expect(container.querySelector(id)).not.toBeNull();
+  });
+});

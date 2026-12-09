@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { BentoGrid } from "@/components/bento/bento-grid";
 import { FEED_TYPES, TYPE_THEME } from "@/components/feed/cards/card-theme";
-import { DuotoneDefs } from "@/components/feed/cards/duotone-defs";
 import { FeaturedCard } from "@/components/feed/cards/featured-card";
 import {
   CoverCard,
@@ -168,7 +167,6 @@ export default function FeedPage() {
     <>
       <Navbar />
 
-      <DuotoneDefs />
       <main className="w-full px-4 pb-16 md:px-8">
         <header className="pt-10 pb-8 grid gap-6 lg:grid-cols-[1fr_minmax(0,28rem)] lg:items-end">
           <div>
