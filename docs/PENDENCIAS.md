@@ -159,7 +159,10 @@ Falta:
 **Fase E feita** (branch `feat/contract-proofs`): carimbo de tempo da DigiCert no selo e código por e-mail antes de assinar. O código só funciona com o e-mail ligado (`FEATURE_EMAIL`); falta testá-lo com e-mail real. Detalhes em `docs/CONTRATOS.md`.
 
 **Depois:**
-- **Contratos saem do publisher** (decisão do dono, 2026-12-09): contrato é outra proposta, não um texto para publicar. Hoje ele é um tipo de documento do editor (`type: "contract"`); deve virar área própria, fora do fluxo de escrever e publicar. Antes de mexer, decidir: onde fica o editor do contrato, o que sai do editor de documentos (abas, design, publicação) e como migrar os contratos que já existem.
+- **Contratos saem do publisher** (decisão do dono, 2026-12-09): contrato é outra proposta, não um texto para publicar. Decidido:
+  1. Editor em rota própria, `/contracts/[id]/editar`, a partir do painel `/contracts`. Mesmo componente de editor (modo contrato). `/edit/[id]` de um contrato redireciona para lá.
+  2. Saem do editor de contrato: publicar/visibilidade, slug, capa, feed/perfil, troca de tipo e abas de design além de fonte e cabeçalho. Fica o painel Contrato como principal, com enviar e imprimir no topo. "Contrato" sai dos tipos para criar no publisher; cria-se pelo `/contracts`.
+  3. Sem migrar dados: contrato continua um documento `type: "contract"` com a tabela `contracts` ligada. Listas e feed do publisher escondem o tipo; o redirecionamento cobre links antigos. Tabela própria só se um dia fizer falta.
 - PDF do contrato: papel de ponta a ponta feito (sem margem de página nem moldura, margem interna repetida em cada página, texturas lisas). Fundos saem sem marcar "gráficos de segundo plano", folha branca pura, impressão sempre no tema claro, contrato sem cor/textura de papel. Em aberto: PDF gerado no servidor (Chromium) se a impressão do navegador não bastar.
 - Signatários: testemunha sem área própria não assina; o editor só vê partes já salvas no painel.
 
