@@ -147,15 +147,32 @@ Falta:
 
 ## Leitura e Dossiê
 
-### Retomar aqui (2026-12-08)
+### Retomar aqui (2026-12-09)
 
-**Contratos v1 em `main` (front #48, API #19).** Campos próprios, envio sozinho com link, assinatura por nome e CPF/CNPJ com hash, PDF para assinar no gov.br, painel `/contracts`, "gerar a partir do orçamento" e áreas de assinatura (só visual). Decisões em `docs/CONTRATOS.md`. Próximo, cada fase numa branch nova:
-- A. Documento genérico: PR front #49, API #20.
-- C. Signatários: feito na branch `feat/contract-signers` (empilhada sobre a A). Em aberto: testemunhas sem área própria não assinam; o editor só vê partes já salvas no painel.
-- D. Selo: feito na branch `feat/contract-seal`. QR e folha de registro no PDF feitos. Em aberto: carimbo de tempo externo (fase E).
-- E. Opcional: código por e-mail antes de assinar; carimbo de tempo gratuito (FreeTSA ou OpenTimestamps).
+**Contratos em `main`:** v1 (front #48, API #19), documento genérico (#49, #20), signatários (#50, #21) e selo com QR e folha de registro (#51, #22). Decisões em `docs/CONTRATOS.md`.
+
+**Antes do primeiro deploy da API em produção** (ainda não existe):
+1. Rodar as migrações até a `0040` (`0037`–`0040` são de contratos).
+2. Gerar a chave do selo (comando no `.env.example`) e guardar em `CONTRACT_SEAL_KEY`, só no cofre de segredos. Sem ela, produção não sela. Trocar a chave depois: a pública antiga vai em `CONTRACT_SEAL_RETIRED_KEYS`.
+3. Contratos enviados antes dos signatários (só existem no dev) precisam ser reenviados para ganhar links de assinatura.
+
+**Fase E, encaminhada (não começar até o e-mail voltar):**
+- Código por e-mail antes de assinar. Depende do envio de e-mail (`src/features/email`, Resend), hoje desligado. Desenho:
+  - opção por parte no painel ("pedir código por e-mail"), usando o e-mail que a parte já tem nos campos;
+  - `POST /public/contracts/:token/code` envia 6 dígitos (validade de 10 min, 5 tentativas, hash do código no `data`, limite por IP);
+  - `sign` passa a exigir `code` quando a parte pede;
+  - assinatura e selo guardam `emailVerified: true` e o e-mail mascarado.
+- Carimbo de tempo externo no selo. Não depende de e-mail, dá para fazer antes:
+  - FreeTSA (RFC 3161): `POST` do SHA-256 do registro canônico, guardar o token (`.tsr`, base64) em `contract_seals`;
+  - ou OpenTimestamps: âncora no Bitcoin, prova completa só horas depois (precisa de um job de upgrade).
+  - Recomendação: FreeTSA primeiro; falha de rede não impede o selo (carimbo fica pendente e uma rotina tenta de novo).
+  - `/verificar` mostra "Carimbo de tempo: FreeTSA, <data>" e oferece o `.tsr` para baixar.
+
+**Depois:**
 - PDF gerado mais fiel ao que se vê na tela (hoje é a impressão da página).
-- Decidir se o documento aparece mascarado nas áreas de assinatura.
+- Decidir se o documento aparece mascarado nas áreas de assinatura (o selo e a folha de registro já mascaram).
+- Signatários: testemunha sem área própria não assina; o editor só vê partes já salvas no painel.
+- Erro no console do `/contracts`: "Could not validate that a segment in your UI has instant navigation".
 
 **Tudo em `main`** até a leitura (front #46, API #17) e o bloco de código, formatação e fontes (front #47, API #18).
 
