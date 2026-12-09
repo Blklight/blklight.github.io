@@ -184,11 +184,12 @@ export function Calculator() {
             {tasks.map((task, i) => (
               <li
                 key={task.key}
-                className="grid grid-cols-[minmax(0,1fr)_5rem_9rem_2.25rem] items-center gap-2"
+                className="grid grid-cols-[5rem_minmax(0,1fr)_2.25rem] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_5rem_9rem_2.25rem]"
               >
                 <Input
                   aria-label={`${t("task")} ${i + 1}`}
                   placeholder={t("taskPlaceholder")}
+                  className="col-span-3 sm:col-span-1"
                   value={task.name}
                   onChange={(e) => setTask(task.key, { name: e.target.value })}
                 />
