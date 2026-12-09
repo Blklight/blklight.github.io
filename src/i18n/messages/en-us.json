@@ -2061,7 +2061,8 @@
         "declined": "Declined",
         "external_signed": "Signed PDF attached",
         "link_revoked": "Link revoked",
-        "link_regenerated": "New link"
+        "link_regenerated": "New link",
+        "sealed": "Sealed"
       },
       "progress": "{signed} of {total} signed",
       "signers": "Signers",
@@ -2106,6 +2107,54 @@
         "external": "[External signature]",
         "handwritten": "[Signature]"
       }
+    },
+    "verify": {
+      "metaTitle": "Verify contract",
+      "eyebrow": "Contracts",
+      "title": "Verify seal",
+      "intro": "Type the code printed on the contract (BLK-…) to check who signed and whether the record is the one the platform sealed.",
+      "code": "Seal code",
+      "submit": "Verify",
+      "notFound": "No seal with this code.",
+      "valid": "Valid seal: Blklight sealed this record and it has not changed since.",
+      "invalid": "Invalid seal: the record does not match the platform's signature. Do not trust it.",
+      "kindPlatform": "Signed on the platform",
+      "kindExternal": "PDF signed outside the platform",
+      "contract": "Contract",
+      "version": "Version {version}, sent on {date}",
+      "author": "Sent by",
+      "hash": "Copy code (SHA-256)",
+      "signers": "Signed by",
+      "signer": "{name} ({document}), {role}, on {date}",
+      "file": "File",
+      "fileHash": "File SHA-256",
+      "digital": "Digitally signed",
+      "noDigital": "No digital signature detected",
+      "sealedAt": "Sealed on {date}",
+      "key": "Key {key}"
+    },
+    "seal": {
+      "title": "Blklight seal",
+      "footer": "Platform seal",
+      "qr": "QR code to verify the seal",
+      "sealedAt": "Sealed on {date}",
+      "kindPlatform": "{count, plural, one {# signature on the platform} other {# signatures on the platform}}",
+      "kindExternal": "PDF signed outside the platform",
+      "check": "Point your camera at the code or check it at <link>{site}</link>.",
+      "signer": "{name} ({document}), {role}, on {date}",
+      "audit": "Signature record",
+      "auditIntro": "Summary of what Blklight recorded and sealed for this version. Documents are masked.",
+      "contract": "Contract",
+      "version": "Version",
+      "versionLine": "{version}, sent on {date}",
+      "author": "Sent by",
+      "hash": "Copy code (SHA-256)",
+      "signers": "Signatures",
+      "externalLine": "Attached PDF: {file}",
+      "code": "Seal code",
+      "sealedAtLabel": "Sealed on",
+      "key": "Key",
+      "auditCheck": "To check, open {url} or scan the QR code. The page shows this same record and says whether the platform's signature matches. Any change to the record voids the seal."
     }
   }
 }

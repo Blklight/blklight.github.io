@@ -40,6 +40,15 @@ Branch `feat/contracts` no front e na API. Atualizado em 2026-12-08. O vínculo 
 - `GET /contracts/to-sign`: contratos esperando a assinatura do usuário logado (aba "Para assinar" em `/contracts`). Sem e-mail ou notificação: o aviso é só o painel.
 - Cada área "na plataforma" mostra o carimbo de quem assinou (nome, documento, data) na página do link.
 
+## Selo da plataforma (migração `0040`, 2026-12-09)
+
+- Quando todas as partes de uma versão assinam, ou quando o dono anexa um PDF assinado fora, a API grava um registro em `contract_seals` e o assina com a chave Ed25519 da plataforma (`CONTRACT_SEAL_KEY`).
+- O registro guarda título, versão, hash da cópia, data do envio, autor, organização e quem assinou (nome, papel, documento mascarado com só os 4 últimos caracteres, data). No PDF externo guarda nome do arquivo, SHA-256 dos bytes e se tem assinatura digital.
+- Código `BLK-XXXX-XXXX-XXXX`, sem 0/O e 1/I para ser lido do papel. A página `/c` mostra o bloco do selo (QR para `/verificar?code=…`, código, data, número de assinaturas). Na impressão, uma folha final "Registro de assinaturas" traz o registro completo com documentos mascarados, o QR e a URL. O QR é SVG gerado no servidor (`qrcode`).
+- `/verificar?code=…` (front) e `GET /public/seals/:code` (API): qualquer pessoa confere o registro e se a assinatura bate. `GET /public/seal-keys` publica as chaves públicas para conferir fora da plataforma.
+- Chave: só no cofre de segredos. Sem ela, produção não sela (avisa no log); desenvolvimento e testes usam uma chave descartável por execução. Ao trocar a chave, a antiga vai em `CONTRACT_SEAL_RETIRED_KEYS` (pública, SPKI base64) para os selos antigos continuarem válidos.
+- O selo prova que a Blklight registrou essas assinaturas assim; não é certificado ICP-Brasil.
+
 ## Rotas
 
 - Rotas com sessão:

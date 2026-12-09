@@ -2061,7 +2061,8 @@
         "declined": "Rechazado",
         "external_signed": "PDF firmado adjuntado",
         "link_revoked": "Enlace revocado",
-        "link_regenerated": "Nuevo enlace"
+        "link_regenerated": "Nuevo enlace",
+        "sealed": "Sellado"
       },
       "progress": "{signed} de {total} firmaron",
       "signers": "Quién firma",
@@ -2106,6 +2107,54 @@
         "external": "[Firma externa]",
         "handwritten": "[Firma]"
       }
+    },
+    "verify": {
+      "metaTitle": "Verificar contrato",
+      "eyebrow": "Contratos",
+      "title": "Verificar sello",
+      "intro": "Escribe el código impreso en el contrato (BLK-…) para ver quién firmó y si el registro es el que la plataforma selló.",
+      "code": "Código del sello",
+      "submit": "Verificar",
+      "notFound": "No hay ningún sello con este código.",
+      "valid": "Sello válido: Blklight selló este registro y no cambió desde entonces.",
+      "invalid": "Sello inválido: el registro no coincide con la firma de la plataforma. No confíes en él.",
+      "kindPlatform": "Firmado en la plataforma",
+      "kindExternal": "PDF firmado fuera de la plataforma",
+      "contract": "Contrato",
+      "version": "Versión {version}, enviada el {date}",
+      "author": "Enviado por",
+      "hash": "Código de la copia (SHA-256)",
+      "signers": "Quién firmó",
+      "signer": "{name} ({document}), {role}, el {date}",
+      "file": "Archivo",
+      "fileHash": "SHA-256 del archivo",
+      "digital": "Con firma digital",
+      "noDigital": "Sin firma digital detectada",
+      "sealedAt": "Sellado el {date}",
+      "key": "Clave {key}"
+    },
+    "seal": {
+      "title": "Sello Blklight",
+      "footer": "Sello de la plataforma",
+      "qr": "Código QR para verificar el sello",
+      "sealedAt": "Sellado el {date}",
+      "kindPlatform": "{count, plural, one {# firma en la plataforma} other {# firmas en la plataforma}}",
+      "kindExternal": "PDF firmado fuera de la plataforma",
+      "check": "Apunta la cámara al código o verifícalo en <link>{site}</link>.",
+      "signer": "{name} ({document}), {role}, el {date}",
+      "audit": "Registro de firmas",
+      "auditIntro": "Resumen de lo que Blklight registró y selló para esta versión. Los documentos aparecen enmascarados.",
+      "contract": "Contrato",
+      "version": "Versión",
+      "versionLine": "{version}, enviada el {date}",
+      "author": "Enviado por",
+      "hash": "Código de la copia (SHA-256)",
+      "signers": "Firmas",
+      "externalLine": "PDF adjunto: {file}",
+      "code": "Código del sello",
+      "sealedAtLabel": "Sellado el",
+      "key": "Clave",
+      "auditCheck": "Para verificar, abre {url} o escanea el código QR. La página muestra este mismo registro e indica si la firma de la plataforma coincide. Cualquier cambio en el registro anula el sello."
     }
   }
 }
