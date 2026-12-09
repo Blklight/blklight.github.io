@@ -39,9 +39,14 @@ function Apps() {
   const toggle = useToggleApp();
   const activeIds = new Set((mine.data ?? []).map((a) => a.appId));
 
+  // DELETE /platform-apps/me/:id takes the activation row id, not the catalog id.
   const onToggle = (app: PlatformApp, active: boolean) =>
     toggle.mutate(
-      { slug: app.slug, appId: app.id, active },
+      {
+        slug: app.slug,
+        appId: mine.data?.find((a) => a.appId === app.id)?.id ?? app.id,
+        active,
+      },
       {
         onSuccess: () =>
           toast.success(
