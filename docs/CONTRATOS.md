@@ -68,6 +68,8 @@ Branch `feat/contracts` no front e na API. Atualizado em 2026-12-08. O vínculo 
 
 - Contrato usa papel liso: sem cor, textura ou grão de papel. No editor, o design do contrato só tem Fonte e Cabeçalho e rodapé; uma cor de papel já salva no estilo é ignorada na tela e na leitura.
 - Impressão: folha branca pura de ponta a ponta (`@page { margin: 0 }`, margem interna repetida por página), fundos impressos sem a opção "gráficos de segundo plano" (`print-color-adjust: exact`), texturas ladrilhadas viram tom liso.
+- Área de assinatura sem parte (modos "À mão" e "Externa"): rótulo, nome e documento são digitados na própria área (atributos `label`, `name`, `document` do nó, até 200 caracteres); o que ficar vazio sai `____` para preencher à mão. Caso típico: testemunhas que assinam no papel. A área "Na plataforma" continua exigindo uma parte cadastrada.
+- O painel Contrato cria o id da parte ao adicioná-la (a API aceita esse id, recusa repetido e ainda gera um para partes sem id). As partes não salvas já aparecem no seletor das áreas e sobrevivem a fechar e reabrir o painel; somem ao recarregar a página sem salvar.
 - A aba Temas aplica fonte e cabeçalho nos contratos, nunca a cor ou a textura do papel (`applyTemplateToDocument(…, { plainPaper })`).
 - O contrato de um orçamento ou fatura (`/f/[token]/contrato`) usa o mesmo papel do `/c` (`ContractPaper`): a fatura congela também estilo, autor, organização e campos do contrato no envio. Faturas enviadas antes só têm o texto e saem sem partes nem timbre.
 - O site inteiro imprime no tema claro: o `ThemeProvider` tira `dark`/`book` do `<html>` no `beforeprint` e devolve no `afterprint`.

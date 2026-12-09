@@ -297,7 +297,13 @@ export function DocumentEditor({
   );
   const saveMutation = useSaveDocument(documentId);
   const contract = useContract(isContract ? documentId : undefined);
-  const contractParties = contract.data?.fields.parties ?? NO_PARTIES;
+  // The panel's unsaved parties, so areas can pick a new party before saving; dropped when saved data arrives.
+  const [draftParties, setDraftParties] = useState<Party[] | null>(null);
+  useEffect(() => {
+    if (contract.data) setDraftParties(null);
+  }, [contract.data]);
+  const contractParties =
+    draftParties ?? contract.data?.fields.parties ?? NO_PARTIES;
   const publishMutation = usePublishDocument(documentId);
   const [showLinkModal, setShowLinkModal] = useState(false);
   const [showCoverUrlInput, setShowCoverUrlInput] = useState(false);
@@ -995,6 +1001,8 @@ export function DocumentEditor({
                   <ContractFieldsPanel
                     documentId={documentId}
                     organizationId={organizationId}
+                    draftParties={draftParties}
+                    onPartiesChange={setDraftParties}
                   />
                 ) : (
                   <p className="p-4 text-sm text-muted-foreground">

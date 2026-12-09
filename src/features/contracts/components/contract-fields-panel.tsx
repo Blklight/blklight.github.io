@@ -2,7 +2,7 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -55,8 +55,10 @@ const withKey = (p: Party): EditedParty => ({
 });
 const withoutKey = ({ key: _key, ...p }: EditedParty): Party => p;
 
+// Ids are made here, not only on save, so the editor's signature areas can point to a party right away.
 const newParty = (role: PartyRole): EditedParty => ({
   key: crypto.randomUUID(),
+  id: crypto.randomUUID(),
   role,
   name: "",
   taxId: "",
@@ -78,9 +80,15 @@ const inputToCents = (value: string) => {
 export function ContractFieldsPanel({
   documentId,
   organizationId,
+  draftParties,
+  onPartiesChange,
 }: {
   documentId: string;
   organizationId: string | null;
+  /** Unsaved parties from a previous opening of the panel. */
+  draftParties?: Party[] | null;
+  /** The parties as edited, unsaved included. */
+  onPartiesChange?: (parties: Party[]) => void;
 }) {
   const t = useTranslations("contracts.fields");
   const tErr = useTranslations("contracts.errors");
@@ -94,11 +102,23 @@ export function ContractFieldsPanel({
   );
 
   const loaded = contract.data?.fields;
+  // The draft belongs to the data seen on opening; a later load (after a save) takes the saved parties.
+  const opened = useRef({ loaded, draft: draftParties });
   useEffect(() => {
     if (!loaded) return;
-    setFields({ ...loaded, parties: loaded.parties.map(withKey) });
+    const { current } = opened;
+    const parties =
+      loaded === current.loaded && current.draft
+        ? current.draft
+        : loaded.parties;
+    setFields({ ...loaded, parties: parties.map(withKey) });
     setAmount(centsToInput(loaded.amountCents));
   }, [loaded]);
+
+  const edited = fields.parties;
+  useEffect(() => {
+    if (fields !== EMPTY) onPartiesChange?.(edited.map(withoutKey));
+  }, [fields, edited, onPartiesChange]);
 
   const owner: OwnerKey = organizationId ? `org:${organizationId}` : "me";
   const hasInvoices = useHasApp("invoices") === true;
@@ -181,6 +201,7 @@ export function ContractFieldsPanel({
                   ...f.parties,
                   {
                     key: crypto.randomUUID(),
+                    id: crypto.randomUUID(),
                     role: "client",
                     name: c.name,
                     taxId: c.taxId,

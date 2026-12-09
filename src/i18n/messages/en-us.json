@@ -2118,7 +2118,11 @@
         "platform": "[Digital signature]",
         "external": "[External signature]",
         "handwritten": "[Signature]"
-      }
+      },
+      "noParty": "No party (type in the area)",
+      "typedLabel": "Area label",
+      "typedName": "Name",
+      "typedDocument": "Document"
     },
     "verify": {
       "metaTitle": "Verify contract",

@@ -28,6 +28,7 @@ import { type Party, partyOf } from "@/features/contracts/types";
 export const ContractPartiesContext = createContext<Party[]>([]);
 
 const TRIGGER = "h-7 w-auto min-w-36 rounded-xs text-xs";
+const NONE = "__none";
 
 function SignatureAreaView({
   node,
@@ -37,17 +38,32 @@ function SignatureAreaView({
   const t = useTranslations("contracts.signature");
   const tRoles = useTranslations("contracts.fields.roles");
   const parties = useContext(ContractPartiesContext);
-  const { mode, party } = signatureAreaAttrs(node.attrs);
+  const attrs = signatureAreaAttrs(node.attrs);
+  const { mode, party } = attrs;
   const current = partyOf(parties, party);
+  // No party and not on the platform: label, name and document are typed here.
+  const typed = !current && mode !== "platform";
+  const field = (key: "label" | "name" | "document", label: string) => (
+    <input
+      aria-label={label}
+      value={attrs[key]}
+      maxLength={200}
+      placeholder={key === "label" ? t("party") : "______________________"}
+      onChange={(e) => updateAttributes({ [key]: e.target.value })}
+      className="min-w-0 max-w-full bg-transparent font-[inherit] uppercase outline-none placeholder:text-current placeholder:opacity-60 focus-visible:ring-1 focus-visible:ring-current"
+      style={{ fieldSizing: "content" } as React.CSSProperties}
+    />
+  );
   // Saved parties have ids; the index is only for drafts from before ids.
   const keyOf = (p: Party, i: number) => p.id ?? `#${i}`;
-  const partyItems: Record<string, string> = Object.fromEntries(
-    parties.map((p, i) => [
+  const partyItems: Record<string, string> = Object.fromEntries([
+    [NONE, t("noParty")],
+    ...parties.map((p, i) => [
       keyOf(p, i),
       p.name ? `${tRoles(p.role)} · ${p.name}` : tRoles(p.role),
     ]),
-  );
-  const currentKey = current ? keyOf(current, parties.indexOf(current)) : null;
+  ]);
+  const currentKey = current ? keyOf(current, parties.indexOf(current)) : NONE;
   const modeItems = Object.fromEntries(
     SIGNATURE_MODES.map((m) => [m, t(`modes.${m}`)]),
   );
@@ -65,7 +81,11 @@ function SignatureAreaView({
           onValueChange={(v) =>
             updateAttributes({
               party:
-                v === null ? null : v.startsWith("#") ? Number(v.slice(1)) : v,
+                v === null || v === NONE
+                  ? null
+                  : v.startsWith("#")
+                    ? Number(v.slice(1))
+                    : v,
             })
           }
         >
@@ -73,16 +93,15 @@ function SignatureAreaView({
             <SelectValue placeholder={t("pickParty")} />
           </SelectTrigger>
           <SelectContent>
-            {parties.length === 0 ? (
+            {Object.entries(partyItems).map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+            {parties.length === 0 && (
               <p className="px-2 py-1.5 text-xs text-muted-foreground">
                 {t("noParties")}
               </p>
-            ) : (
-              Object.entries(partyItems).map(([value, label]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))
             )}
           </SelectContent>
         </Select>
@@ -105,12 +124,20 @@ function SignatureAreaView({
       </div>
       <SignatureArea
         mode={mode as SignatureMode}
-        role={current ? tRoles(current.role) : t("party")}
-        name={current?.name ?? ""}
+        role={
+          current
+            ? tRoles(current.role)
+            : typed
+              ? field("label", t("typedLabel"))
+              : t("party")
+        }
+        name={current?.name ?? (typed ? field("name", t("typedName")) : "")}
         document={
           current?.taxId
             ? formatDocument(current.taxId, partyIdType(current))
-            : ""
+            : typed
+              ? field("document", t("typedDocument"))
+              : ""
         }
         labels={{
           name: t("name"),

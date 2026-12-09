@@ -206,12 +206,14 @@ export async function ContractPaper({
             <SignatureArea
               key={index}
               mode={part.mode}
-              role={party ? tRoles(party.role) : tSign("party")}
-              name={party?.name ?? ""}
+              role={party ? tRoles(party.role) : part.label || tSign("party")}
+              name={party ? party.name : part.name}
               document={
-                party?.taxId
-                  ? formatDocument(party.taxId, partyIdType(party))
-                  : ""
+                party
+                  ? party.taxId
+                    ? formatDocument(party.taxId, partyIdType(party))
+                    : ""
+                  : part.document
               }
               color={paperColors?.text || undefined}
               signed={

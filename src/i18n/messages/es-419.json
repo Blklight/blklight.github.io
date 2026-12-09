@@ -2118,7 +2118,11 @@
         "platform": "[Firma digital]",
         "external": "[Firma externa]",
         "handwritten": "[Firma]"
-      }
+      },
+      "noParty": "Sin parte (escribir en el área)",
+      "typedLabel": "Rótulo del área",
+      "typedName": "Nombre",
+      "typedDocument": "Documento"
     },
     "verify": {
       "metaTitle": "Verificar contrato",
