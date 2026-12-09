@@ -120,7 +120,7 @@
     "fromFeed": "Do feed",
     "openFeed": "Abrir o feed",
     "manageApps": "Gerenciar apps",
-    "contracts": "Seus contratos"
+    "contractsToSign": "Contratos para assinar ({count})"
   },
   "common": {
     "untitled": "Sem título",
@@ -352,11 +352,12 @@
     "back": "Voltar",
     "or": "ou",
     "yourBadge": "Seu crachá",
-    "aboutApp": "Sobre o {name}",
+    "aboutApp": "Sobre o app {name}",
     "aboutTheApp": "Sobre o app ↻",
     "soon": "Em breve",
     "available": "Disponível",
     "idealFor": "Ideal para",
+    "pairsWith": "Combina com",
     "cantActivate": "Ainda não dá para ativar",
     "selected": "Selecionado",
     "clickToSelect": "Clique para selecionar"
@@ -579,6 +580,7 @@
   },
   "apps": {
     "publisher": {
+      "name": "Editorial",
       "tagline": "Escrita",
       "description": "Escreva e publique artigos, tutoriais e livros.",
       "feature1": "Editor com fonte, papel e capa",
@@ -587,6 +589,7 @@
       "idealFor": "ensaios, artigos e tutoriais com cara própria"
     },
     "reader": {
+      "name": "Leitor",
       "tagline": "Leitura",
       "description": "Destaque, anote e organize o que você lê.",
       "feature1": "Destaques no texto",
@@ -595,6 +598,7 @@
       "idealFor": "estudar e guardar o que vale reler"
     },
     "dev-tools": {
+      "name": "Dev Tools",
       "tagline": "Código",
       "description": "Notas de código, exercícios e tutoriais técnicos.",
       "feature1": "Notas de código",
@@ -603,6 +607,7 @@
       "idealFor": "quem escreve e aprende programação"
     },
     "canvas": {
+      "name": "Canvas",
       "tagline": "Ideias",
       "description": "Um quadro de post-its para capturar e conectar ideias.",
       "feature1": "Post-its livres",
@@ -611,12 +616,22 @@
       "idealFor": "rascunhar antes de escrever"
     },
     "invoices": {
+      "name": "Faturas",
       "tagline": "Trabalho",
       "description": "Orçamentos e faturas com a sua marca.",
       "feature1": "Orçamento por hora ou valor fixo",
       "feature2": "Link para o cliente aprovar",
       "feature3": "Pagamentos, PIX e vencimentos",
       "idealFor": "freelancers e equipes que cobram por projeto"
+    },
+    "contracts": {
+      "name": "Contratos e assinaturas",
+      "tagline": "Trabalho",
+      "description": "Contratos enviados por link, assinados e selados.",
+      "feature1": "Partes, valores e prazos no documento",
+      "feature2": "Assinatura por link, com código por e-mail",
+      "feature3": "Selo verificável em cada via",
+      "idealFor": "quem fecha serviços e parcerias"
     }
   },
   "upload": {
@@ -1173,7 +1188,8 @@
       "noContract": "Sem contrato",
       "newContract": "Escrever um contrato",
       "generateContract": "Gerar contrato a partir deste documento",
-      "generatingContract": "Gerando contrato…"
+      "generatingContract": "Gerando contrato…",
+      "contractsAppHint": "Contratos e assinaturas combina com faturas: <link>ative o app</link> para escrever ou gerar contratos."
     },
     "editor": {
       "notFound": "Documento não encontrado.",
@@ -1426,10 +1442,9 @@
     "app": {
       "eyebrow": "App Faturas",
       "title": "Ative o app para usar",
-      "lead": "Orçamentos e faturas são um app da plataforma. Ative em Apps; enquanto estiver em beta, é preciso um convite.",
+      "lead": "Orçamentos e faturas são um app da plataforma. Ative em Apps para usar.",
       "cta": "Ir para Apps",
-      "loading": "Carregando…",
-      "invite": "Peça um convite a quem administra a plataforma; depois de aceito, o app aparece para ativar em Apps."
+      "loading": "Carregando…"
     },
     "confirm": {
       "cancel": "Voltar",
@@ -1469,8 +1484,8 @@
     "beta": "Beta · por convite",
     "activate": "Ativar",
     "deactivate": "Desativar",
-    "activated": "{name} ativado",
-    "deactivated": "{name} desativado",
+    "activated": "App {name} ativado",
+    "deactivated": "App {name} desativado",
     "needsInvite": "Este app está em beta: peça um convite para ativar.",
     "error": "Não foi possível alterar o app.",
     "inviteOnly": "Precisa de convite"
@@ -2181,6 +2196,13 @@
       "timestamp": "Carimbo de tempo",
       "timestampLine": "{date}, por {tsa}",
       "timestampPending": "Pendente"
+    },
+    "app": {
+      "eyebrow": "App Contratos e assinaturas",
+      "title": "Ative o app para escrever contratos",
+      "lead": "Escrever e enviar contratos é um app da plataforma. Assinar um contrato que você recebeu não precisa dele.",
+      "cta": "Ir para Apps",
+      "loading": "Carregando…"
     }
   }
 }

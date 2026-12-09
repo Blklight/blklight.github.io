@@ -19,6 +19,10 @@ vi.mock("@/features/invoices/queries", () => ({
   useClients: () => ({ data: [] }),
   useInvoiceMutation: () => ({ mutate, isPending: false }),
 }));
+const contractsApp = vi.hoisted(() => ({ active: true }));
+vi.mock("@/features/apps/queries", () => ({
+  useHasApp: () => contractsApp.active,
+}));
 vi.mock("@/features/invoices/owner", () => ({
   useCanManage: () => true,
   useOwnerContracts: () => [],
@@ -114,7 +118,10 @@ const primaryNames = () =>
   );
 
 describe("invoice editor actions", () => {
-  beforeEach(() => mutate.mockClear());
+  beforeEach(() => {
+    mutate.mockClear();
+    contractsApp.active = true;
+  });
 
   it("a draft offers only 'Gerar link' and shows the form", () => {
     current = invoice({ status: "draft", publicToken: null });
@@ -123,6 +130,25 @@ describe("invoice editor actions", () => {
     expect(
       screen.getByRole("textbox", { name: "Projeto" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Escrever um contrato" }),
+    ).toBeInTheDocument();
+  });
+
+  it("without the contracts app, points to it instead of writing contracts", () => {
+    current = invoice({ status: "draft", publicToken: null });
+    contractsApp.active = false;
+    renderWithIntl(<InvoiceEditorPage />);
+    expect(screen.getByRole("link", { name: "ative o app" })).toHaveAttribute(
+      "href",
+      "/account/apps",
+    );
+    expect(
+      screen.queryByRole("link", { name: "Escrever um contrato" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /gerar contrato/i }),
+    ).toBeNull();
   });
 
   it("an approved quote offers only 'Gerar fatura'", () => {

@@ -81,8 +81,8 @@ describe("AppsStep", () => {
     const next = screen.getByRole("button", { name: /continuar/i });
     expect(next).toBeDisabled();
 
-    await userEvent.click(screen.getByRole("button", { name: "Publisher" }));
-    expect(screen.getByRole("button", { name: "Publisher" })).toHaveAttribute(
+    await userEvent.click(screen.getByRole("button", { name: "Editorial" }));
+    expect(screen.getByRole("button", { name: "Editorial" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -90,7 +90,7 @@ describe("AppsStep", () => {
     expect(onConfirm).toHaveBeenCalledWith(["publisher"]);
   });
 
-  it("keeps apps marked as em breve out of the selection", async () => {
+  it("hides apps that have no screens yet", () => {
     render(
       <AppsStep
         apps={[app("publisher", "Publisher"), app("reader", "Reader")]}
@@ -99,10 +99,30 @@ describe("AppsStep", () => {
         onBack={vi.fn()}
       />,
     );
-    const reader = screen.getByRole("button", { name: "Reader" });
-    expect(reader).toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(reader);
-    expect(reader).not.toHaveAttribute("aria-pressed");
+    expect(
+      screen.getByRole("button", { name: "Editorial" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Leitor" })).toBeNull();
     expect(screen.getByRole("button", { name: /continuar/i })).toBeDisabled();
+  });
+
+  it("shows localized names and pairs, even with apps not offered here", () => {
+    render(
+      <AppsStep
+        apps={[
+          app("contracts", "Contracts & signatures"),
+          { ...app("invoices", "Invoices"), accessMode: "beta" },
+        ]}
+        initial={[]}
+        onConfirm={vi.fn()}
+        onBack={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: "Contratos e assinaturas" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Faturas" })).toBeNull();
+    expect(screen.getByText("Combina com")).toBeInTheDocument();
+    expect(screen.getByText("Faturas")).toBeInTheDocument();
   });
 });

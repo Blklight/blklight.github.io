@@ -120,7 +120,7 @@
     "fromFeed": "From the feed",
     "openFeed": "Open the feed",
     "manageApps": "Manage apps",
-    "contracts": "Your contracts"
+    "contractsToSign": "Contracts to sign ({count})"
   },
   "common": {
     "untitled": "Untitled",
@@ -357,6 +357,7 @@
     "soon": "Soon",
     "available": "Available",
     "idealFor": "Ideal for",
+    "pairsWith": "Pairs with",
     "cantActivate": "Can't be turned on yet",
     "selected": "Selected",
     "clickToSelect": "Click to select"
@@ -579,6 +580,7 @@
   },
   "apps": {
     "publisher": {
+      "name": "Publisher",
       "tagline": "Writing",
       "description": "Write and publish articles, tutorials and books.",
       "feature1": "Editor with font, paper and cover",
@@ -587,6 +589,7 @@
       "idealFor": "essays, articles and tutorials with a look of their own"
     },
     "reader": {
+      "name": "Reader",
       "tagline": "Reading",
       "description": "Highlight, annotate and organize what you read.",
       "feature1": "Highlights in the text",
@@ -595,6 +598,7 @@
       "idealFor": "studying and keeping what's worth rereading"
     },
     "dev-tools": {
+      "name": "Dev Tools",
       "tagline": "Code",
       "description": "Code notes, exercises and technical tutorials.",
       "feature1": "Code notes",
@@ -603,6 +607,7 @@
       "idealFor": "people who write and learn programming"
     },
     "canvas": {
+      "name": "Canvas",
       "tagline": "Ideas",
       "description": "A sticky-note board to capture and connect ideas.",
       "feature1": "Free sticky notes",
@@ -611,12 +616,22 @@
       "idealFor": "sketching before writing"
     },
     "invoices": {
+      "name": "Invoices",
       "tagline": "Work",
       "description": "Branded quotes and invoices.",
       "feature1": "Hourly or fixed-price quotes",
       "feature2": "Client approval link",
       "feature3": "Payments, PIX and due dates",
       "idealFor": "freelancers and teams billing per project"
+    },
+    "contracts": {
+      "name": "Contracts & signatures",
+      "tagline": "Work",
+      "description": "Contracts sent by link, signed and sealed.",
+      "feature1": "Parties, amounts and dates in the document",
+      "feature2": "Signing by link, with an emailed code",
+      "feature3": "A verifiable seal on every copy",
+      "idealFor": "closing services and partnerships"
     }
   },
   "upload": {
@@ -1173,7 +1188,8 @@
       "noContract": "No contract",
       "newContract": "Write a contract",
       "generateContract": "Create a contract from this document",
-      "generatingContract": "Creating contract…"
+      "generatingContract": "Creating contract…",
+      "contractsAppHint": "Contracts & signatures pairs with invoices: <link>activate the app</link> to write or generate contracts."
     },
     "editor": {
       "notFound": "Document not found.",
@@ -1426,10 +1442,9 @@
     "app": {
       "eyebrow": "Invoices app",
       "title": "Activate the app to use it",
-      "lead": "Quotes and invoices are a platform app. Activate it in Apps; while in beta, it needs an invite.",
+      "lead": "Quotes and invoices are a platform app. Activate it in Apps to use it.",
       "cta": "Go to Apps",
-      "loading": "Loading…",
-      "invite": "Ask a platform admin for an invite; once accepted, the app shows up in Apps to turn on."
+      "loading": "Loading…"
     },
     "confirm": {
       "cancel": "Go back",
@@ -2181,6 +2196,13 @@
       "timestamp": "Timestamp",
       "timestampLine": "{date}, by {tsa}",
       "timestampPending": "Pending"
+    },
+    "app": {
+      "eyebrow": "Contracts & signatures app",
+      "title": "Activate the app to write contracts",
+      "lead": "Writing and sending contracts is a platform app. Signing a contract you received does not need it.",
+      "cta": "Go to Apps",
+      "loading": "Loading…"
     }
   }
 }

@@ -165,7 +165,7 @@ export const ClassicBadge = ({ data, status, className }: BadgeModelProps) => {
                           appMeta(app).accent.paper,
                         )}
                       >
-                        {app.name}
+                        {appMeta(app).name}
                         <span className="text-[0.6rem] opacity-70">
                           {appMeta(app).tagline}
                         </span>

@@ -10,8 +10,12 @@ export const contractKeys = {
     [...contractKeys.all, "detail", documentId] as const,
 };
 
-export const useContracts = () =>
-  useQuery({ queryKey: contractKeys.list(), queryFn: api.listContracts });
+export const useContracts = (enabled = true) =>
+  useQuery({
+    queryKey: contractKeys.list(),
+    queryFn: api.listContracts,
+    enabled,
+  });
 
 export const useContractsToSign = () =>
   useQuery({

@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Code,
+  FileSignature,
   type LucideIcon,
   PenTool,
   ReceiptText,
@@ -21,6 +22,8 @@ interface Meta {
    * card; `paper` is the ficha stock, read with ink text in every theme.
    */
   accent: { text: string; inverted: string; badge: string; paper: string };
+  /** Apps that work well together; each one still works on its own. */
+  pairsWith?: string[];
 }
 
 const ACCENTS = {
@@ -48,6 +51,12 @@ const ACCENTS = {
     badge: "bg-teal-400 border-teal-400",
     paper: "bg-teal-300",
   },
+  crimson: {
+    text: "text-crimson-500 dark:text-crimson-400",
+    inverted: "text-crimson-400 dark:text-crimson-500",
+    badge: "bg-crimson-400 border-crimson-400",
+    paper: "bg-crimson-300",
+  },
   magenta: {
     text: "text-magenta-500 dark:text-magenta-400",
     inverted: "text-magenta-400 dark:text-magenta-500",
@@ -56,7 +65,7 @@ const ACCENTS = {
   },
 };
 
-// shortcut: copy for known apps lives in the `apps.<slug>` messages until the API seed carries localized tagline, category and descriptions.
+// shortcut: names and copy for known apps live in the `apps.<slug>` messages until the API seed carries localized tagline, category and descriptions.
 const META: Record<string, Meta> = {
   publisher: {
     icon: PenTool,
@@ -79,6 +88,14 @@ const META: Record<string, Meta> = {
     available: true,
     href: "/invoices",
     accent: ACCENTS.teal,
+    pairsWith: ["contracts"],
+  },
+  contracts: {
+    icon: FileSignature,
+    available: true,
+    href: "/contracts",
+    accent: ACCENTS.crimson,
+    pairsWith: ["invoices"],
   },
   canvas: {
     icon: StickyNote,
@@ -94,12 +111,13 @@ export function useAppMeta() {
   const t = useTranslations("apps");
   return useCallback(
     (
-      app: Pick<PlatformApp, "slug" | "description"> &
+      app: Pick<PlatformApp, "slug" | "name" | "description"> &
         Partial<Pick<PlatformApp, "tagline" | "category">>,
     ) => {
       const meta = META[app.slug];
       const known = meta ? (app.slug as KnownApp) : null;
       return {
+        name: known ? t(`${known}.name`) : app.name,
         icon: meta?.icon ?? null,
         tagline: known
           ? t(`${known}.tagline`)
@@ -118,6 +136,7 @@ export function useAppMeta() {
         available: meta?.available ?? false,
         href: meta?.href,
         accent: meta?.accent ?? ACCENTS.blklight,
+        pairsWith: meta?.pairsWith ?? [],
       };
     },
     [t],

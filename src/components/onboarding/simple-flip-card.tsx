@@ -21,6 +21,8 @@ interface Props {
   app: PlatformApp;
   selected?: boolean;
   onToggle?: () => void;
+  /** Names of the apps this one pairs with (`pairsWith` resolved against the catalog). */
+  pairs?: string[];
 }
 
 /**
@@ -28,7 +30,12 @@ interface Props {
  * marks around the label and the name, and an ink bar that turns the card
  * over to what the app does.
  */
-export const SimpleFlipCard = ({ app, selected = false, onToggle }: Props) => {
+export const SimpleFlipCard = ({
+  app,
+  selected = false,
+  onToggle,
+  pairs = [],
+}: Props) => {
   const t = useTranslations("onboarding");
   const format = useFormatter();
   const appMeta = useAppMeta();
@@ -61,7 +68,7 @@ export const SimpleFlipCard = ({ app, selected = false, onToggle }: Props) => {
       <div className="relative mt-8 p-3">
         <CornerBrackets size="size-3" className="opacity-80" />
         <h3 className="font-mono text-3xl font-medium uppercase wrap-break-word">
-          {app.name}
+          {meta.name}
         </h3>
         <p className="mt-1 text-sm opacity-80 line-clamp-2">
           {meta.description}
@@ -84,7 +91,7 @@ export const SimpleFlipCard = ({ app, selected = false, onToggle }: Props) => {
           tabIndex={0}
           aria-pressed={locked ? undefined : selected}
           aria-disabled={locked || undefined}
-          aria-label={app.name}
+          aria-label={meta.name}
           onClick={locked ? undefined : onToggle}
           onKeyDown={handleKey}
           className={cn(
@@ -106,7 +113,7 @@ export const SimpleFlipCard = ({ app, selected = false, onToggle }: Props) => {
             <ChamferButton
               onClick={flip}
               onKeyDown={(e) => e.stopPropagation()}
-              aria-label={t("aboutApp", { name: app.name })}
+              aria-label={t("aboutApp", { name: meta.name })}
               corner="br"
               className="mt-6 w-full bg-dark text-light hover:bg-dark/85"
             >
@@ -157,6 +164,12 @@ export const SimpleFlipCard = ({ app, selected = false, onToggle }: Props) => {
               <p className="pt-5 text-xs">
                 <span className="opacity-70">{t("idealFor")} </span>
                 {meta.idealFor}
+              </p>
+            )}
+            {pairs.length > 0 && (
+              <p className="pt-1 text-xs">
+                <span className="opacity-70">{t("pairsWith")} </span>
+                {format.list(pairs)}
               </p>
             )}
             <div className="relative mt-3 flex items-center justify-between text-xs">

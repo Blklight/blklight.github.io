@@ -27,23 +27,14 @@ export const AppsStep = ({ apps, initial, onConfirm, onBack }: Props) => {
   const appMeta = useAppMeta();
   const [query, setQuery] = useState("");
 
-  // Available apps first; "em breve" ones stay visible but can't be picked.
+  // Apps without screens yet stay out until they exist.
   const openApps = useMemo(
-    () =>
-      apps
-        .filter((a) => a.accessMode === "open")
-        .sort(
-          (a, b) => Number(appMeta(b).available) - Number(appMeta(a).available),
-        ),
+    () => apps.filter((a) => a.accessMode === "open" && appMeta(a).available),
     [apps, appMeta],
   );
   const [selected, setSelected] = useState<Set<string>>(
     () =>
-      new Set(
-        initial.filter((slug) =>
-          openApps.some((a) => a.slug === slug && appMeta(a).available),
-        ),
-      ),
+      new Set(initial.filter((slug) => openApps.some((a) => a.slug === slug))),
   );
 
   // Selection is keyed by slug, not id: the onboarding API
@@ -63,7 +54,7 @@ export const AppsStep = ({ apps, initial, onConfirm, onBack }: Props) => {
     if (!q) return openApps;
     return openApps.filter((a) => {
       const meta = appMeta(a);
-      return [a.name, meta.tagline, meta.description]
+      return [meta.name, meta.tagline, meta.description]
         .join(" ")
         .toLowerCase()
         .includes(q);
@@ -115,6 +106,10 @@ export const AppsStep = ({ apps, initial, onConfirm, onBack }: Props) => {
               app={app}
               selected={selected.has(app.slug)}
               onToggle={() => toggle(app.slug)}
+              pairs={appMeta(app).pairsWith.flatMap((slug) => {
+                const paired = apps.find((a) => a.slug === slug);
+                return paired ? appMeta(paired).name : [];
+              })}
             />
           ))}
         </div>

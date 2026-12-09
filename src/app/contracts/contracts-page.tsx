@@ -5,21 +5,24 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Navbar } from "@/components/navbar";
 import { TextureOverlay } from "@/components/ui/texture-overlay";
+import { useHasApp } from "@/features/apps/queries";
 import { ContractRow } from "@/features/contracts/components/contract-row";
 import { useContracts, useContractsToSign } from "@/features/contracts/queries";
 import {
   ActionStatus,
+  AppActivate,
   PageHeader,
   PRIMARY,
   PrimaryArrow,
   useActionStatus,
 } from "@/features/invoices/components/ui";
 
-/** The author's contract documents and their sending state. Not tied to the invoices app. */
+/** Contracts waiting for the viewer's signature, then the author's own: those need the "contracts" app. */
 export function ContractsPage() {
   const t = useTranslations("contracts.panel");
   const locale = useLocale();
-  const contracts = useContracts();
+  const hasApp = useHasApp("contracts");
+  const contracts = useContracts(hasApp === true);
   const toSign = useContractsToSign();
   const tRoles = useTranslations("contracts.fields.roles");
   const [status, announce] = useActionStatus();
@@ -34,10 +37,12 @@ export function ContractsPage() {
             eyebrow={t("eyebrow")}
             title={t("title")}
             actions={
-              <Link href="/contracts/new" className={PRIMARY}>
-                {t("new")}
-                <PrimaryArrow />
-              </Link>
+              hasApp && (
+                <Link href="/contracts/new" className={PRIMARY}>
+                  {t("new")}
+                  <PrimaryArrow />
+                </Link>
+              )
             }
           />
           <ActionStatus status={status} className="mb-4" />
@@ -74,7 +79,8 @@ export function ContractsPage() {
               </ul>
             </section>
           )}
-          {contracts.isPending && (
+          {hasApp === false && <AppActivate copy="contracts.app" inline />}
+          {(hasApp === null || (hasApp && contracts.isPending)) && (
             <p className="text-sm text-muted-foreground">{t("loading")}</p>
           )}
           {contracts.isError && (

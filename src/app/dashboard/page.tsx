@@ -13,6 +13,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { buttonVariants } from "@/components/ui/button";
 import { FilletCard } from "@/components/ui/fillet-card";
 import { TextureOverlay } from "@/components/ui/texture-overlay";
+import { useContractsToSign } from "@/features/contracts/queries";
 import { getPublicFeed } from "@/features/documents/api";
 import { useMyDocuments } from "@/features/documents/queries";
 import { useCurrentProfile } from "@/features/profile/queries";
@@ -162,6 +163,7 @@ function Dashboard() {
       (await apiClient.get<ApiResponse<MyApp[]>>("/api/v1/platform-apps/me"))
         .data.data,
   });
+  const toSign = useContractsToSign();
   const feed = useQuery({
     queryKey: ["dashboard", "feed"],
     queryFn: () => getPublicFeed({ limit: 4 }),
@@ -302,13 +304,15 @@ function Dashboard() {
               {t("manageApps")}
               <ArrowRight className="size-3.5" />
             </Link>
-            <Link
-              href="/contracts"
-              className="mt-2 flex w-fit items-center gap-2 font-mono text-xs uppercase tracking-wider hover:underline underline-offset-4"
-            >
-              {t("contracts")}
-              <ArrowRight className="size-3.5" />
-            </Link>
+            {toSign.data && toSign.data.length > 0 && (
+              <Link
+                href="/contracts"
+                className="mt-2 flex w-fit items-center gap-2 font-mono text-xs uppercase tracking-wider hover:underline underline-offset-4"
+              >
+                {t("contractsToSign", { count: toSign.data.length })}
+                <ArrowRight className="size-3.5" />
+              </Link>
+            )}
           </section>
 
           <section aria-labelledby="do-feed">
