@@ -159,6 +159,7 @@ Falta:
 **Fase E feita** (branch `feat/contract-proofs`): carimbo de tempo da DigiCert no selo e código por e-mail antes de assinar. O código só funciona com o e-mail ligado (`FEATURE_EMAIL`); falta testá-lo com e-mail real. Detalhes em `docs/CONTRATOS.md`.
 
 **Depois:**
+- **Contratos saem do publisher** (decisão do dono, 2026-12-09): contrato é outra proposta, não um texto para publicar. Hoje ele é um tipo de documento do editor (`type: "contract"`); deve virar área própria, fora do fluxo de escrever e publicar. Antes de mexer, decidir: onde fica o editor do contrato, o que sai do editor de documentos (abas, design, publicação) e como migrar os contratos que já existem.
 - PDF do contrato: papel de ponta a ponta feito (sem margem de página nem moldura, margem interna repetida em cada página, texturas lisas). Fundos saem sem marcar "gráficos de segundo plano", folha branca pura, impressão sempre no tema claro, contrato sem cor/textura de papel. Em aberto: PDF gerado no servidor (Chromium) se a impressão do navegador não bastar.
 - Signatários: testemunha sem área própria não assina; o editor só vê partes já salvas no painel.
 
