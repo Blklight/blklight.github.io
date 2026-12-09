@@ -34,7 +34,7 @@ export function ContractsPage() {
             eyebrow={t("eyebrow")}
             title={t("title")}
             actions={
-              <Link href="/write/contract" className={PRIMARY}>
+              <Link href="/contracts/new" className={PRIMARY}>
                 {t("new")}
                 <PrimaryArrow />
               </Link>

@@ -1881,7 +1881,8 @@
     "cards": "Cards",
     "about": "About",
     "contracts": "Contracts",
-    "c": "Contract"
+    "c": "Contract",
+    "new": "New"
   },
   "reader": {
     "readingTime": "{minutes} min read",

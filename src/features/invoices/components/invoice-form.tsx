@@ -694,7 +694,7 @@ export function InvoiceForm({
           />
           <FieldDescription className="flex flex-wrap gap-x-4 gap-y-1">
             <Link
-              href="/write/contract"
+              href="/contracts/new"
               className="underline underline-offset-4"
             >
               {t("newContract")}

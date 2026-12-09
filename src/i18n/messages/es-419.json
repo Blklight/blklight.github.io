@@ -1881,7 +1881,8 @@
     "cards": "Tarjetas",
     "about": "Acerca de",
     "contracts": "Contratos",
-    "c": "Contrato"
+    "c": "Contrato",
+    "new": "Nuevo"
   },
   "reader": {
     "readingTime": "{minutes} min de lectura",

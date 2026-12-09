@@ -16,7 +16,8 @@ export interface DocumentPaperHeaderProps {
   editor: Editor;
   typography: Typography;
   onTypographyChange: (typography: Typography) => void;
-  status: DocumentStatus;
+  /** Publishing status; none for contracts, which are sent, not published. */
+  status: DocumentStatus | null;
   type: string;
   typeLabel: string;
   /** Extra tabs at the right end of the tab row (side panel on narrow screens). */
@@ -191,16 +192,18 @@ export function DocumentPaperHeader({
           )}
         >
           <span className={cn(chip, typeTheme(type).solid)}>{typeLabel}</span>
-          <span
-            className={cn(
-              chip,
-              // Below sm the tabs run out of room; the status shows in the publish panel.
-              "hidden border border-current/25 sm:flex",
-              status === "published" ? "font-bold" : "opacity-80",
-            )}
-          >
-            {tStatus(status)}
-          </span>
+          {status && (
+            <span
+              className={cn(
+                chip,
+                // Below sm the tabs run out of room; the status shows in the publish panel.
+                "hidden border border-current/25 sm:flex",
+                status === "published" ? "font-bold" : "opacity-80",
+              )}
+            >
+              {tStatus(status)}
+            </span>
+          )}
         </div>
         <Dip />
         <div className="flex h-12 min-w-0 flex-1 flex-col justify-end">

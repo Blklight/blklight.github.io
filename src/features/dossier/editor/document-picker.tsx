@@ -22,7 +22,7 @@ export function DocumentPicker({
   const t = useTranslations("trailEditor");
   const tk = useTranslations("kinds");
   // shortcut: the API lists at most 50 of the author's documents; add search/paging when authors have more.
-  const docs = useMyDocuments({ limit: 50 });
+  const docs = useMyDocuments({ limit: 50, excludeType: "contract" });
   const [query, setQuery] = useState("");
   const sections = [...trail.sections].sort((a, b) => a.position - b.position);
   // null until chosen: new documents go to the first tab, "" means no tab.

@@ -77,6 +77,7 @@ import {
   ExpandableScreenTrigger,
 } from "@/components/ui/expandable-screen";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { ContractEditorActions } from "@/features/contracts/components/contract-editor-actions";
 import { ContractFieldsPanel } from "@/features/contracts/components/contract-fields-panel";
 import { useContract } from "@/features/contracts/queries";
 import type { Party } from "@/features/contracts/types";
@@ -458,10 +459,16 @@ export function DocumentEditor({
     [designStore, organizationId, docType],
   );
 
-  const persistDocumentId = useCallback((id: string | undefined) => {
-    documentIdRef.current = id;
-    setDocumentId(id);
-  }, []);
+  const persistDocumentId = useCallback(
+    (id: string | undefined) => {
+      // A new contract gets its own address once saved, so a reload reopens it.
+      if (id && isContract && !documentIdRef.current)
+        window.history.replaceState(null, "", `/contracts/${id}/edit`);
+      documentIdRef.current = id;
+      setDocumentId(id);
+    },
+    [isContract],
+  );
 
   // --- Autosave (server) ---
   // Debounced save against the last saved snapshot. Only runs once the document
@@ -693,7 +700,7 @@ export function DocumentEditor({
                   blocks={
                     isContract ? barBlocks(CONTRACT_TEXT_BLOCKS) : undefined
                   }
-                  status={documentStatus}
+                  status={isContract ? null : documentStatus}
                   typography={typography}
                   onTypographyChange={setTypography}
                   type={kind.type}
@@ -727,7 +734,14 @@ export function DocumentEditor({
                           <span className="sr-only">Preview</span>
                         </button>
                       )}
-                      {publishTrigger}
+                      {isContract ? (
+                        <ContractEditorActions
+                          documentId={documentId}
+                          save={() => onSave(form.getValues())}
+                        />
+                      ) : (
+                        publishTrigger
+                      )}
                     </>
                   }
                   save={{ lastSaved, isSaving }}
