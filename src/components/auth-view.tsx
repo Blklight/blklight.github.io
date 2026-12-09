@@ -21,13 +21,17 @@ const MODES = ["login", "register"] as const;
 function AuthTabs() {
   const t = useTranslations("auth");
   const router = useRouter();
-  const mode = useSearchParams().get("mode");
+  const searchParams = useSearchParams();
+  const mode = searchParams.get("mode");
   const defaultTab = mode === "register" ? 1 : 0;
+  // Only paths inside the site: "//host" or a full URL would be an open redirect.
+  const next = searchParams.get("next");
+  const back = next?.startsWith("/") && !next.startsWith("//") ? next : null;
 
   const handleLoginSuccess = () => {
     router.push(
       useAuthStore.getState().user?.onboardingComplete
-        ? "/dashboard"
+        ? (back ?? "/dashboard")
         : "/onboarding",
     );
   };

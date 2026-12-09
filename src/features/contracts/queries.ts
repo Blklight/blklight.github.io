@@ -5,12 +5,19 @@ import type { Contract } from "./types";
 export const contractKeys = {
   all: ["contracts"] as const,
   list: () => [...contractKeys.all, "list"] as const,
+  toSign: () => [...contractKeys.all, "to-sign"] as const,
   detail: (documentId: string) =>
     [...contractKeys.all, "detail", documentId] as const,
 };
 
 export const useContracts = () =>
   useQuery({ queryKey: contractKeys.list(), queryFn: api.listContracts });
+
+export const useContractsToSign = () =>
+  useQuery({
+    queryKey: contractKeys.toSign(),
+    queryFn: api.listContractsToSign,
+  });
 
 export const useContract = (documentId: string | undefined) =>
   useQuery({

@@ -27,7 +27,18 @@ Branch `feat/contracts` no front e na API. Atualizado em 2026-12-08. O vínculo 
   - `expired`: enviado, ainda sem assinatura, com `signBy` vencido;
   - `outdated`: o hash do documento atual é diferente do hash da cópia.
 - Hash: SHA-256 de JSON canônico (chaves ordenadas) de título, conteúdo e campos.
-- Documento: cada parte tem um tipo (`idType`: CPF, CNPJ, RG, Passaporte, Outro) e o número em `taxId`. Só CPF e CNPJ têm os dígitos conferidos, incluindo o CNPJ alfanumérico de 2026. Partes salvas antes dos tipos têm o tipo deduzido do número. Se o contratante tiver documento, só esse número assina, seja qual for o tipo. Código em `contracts.tax-id.ts`, com cópia idêntica no front.
+- Documento: cada parte tem um tipo (`idType`: CPF, CNPJ, RG, Passaporte, Outro) e o número em `taxId`. Só CPF e CNPJ têm os dígitos conferidos, incluindo o CNPJ alfanumérico de 2026. Partes salvas antes dos tipos têm o tipo deduzido do número. Se a parte que assina tiver documento, só esse número assina por ela, seja qual for o tipo. Código em `contracts.tax-id.ts`, com cópia idêntica no front.
+
+## Signatários (migração `0039`, 2026-12-09)
+
+- Cada parte tem um `id` estável, dado pela API ao salvar. As áreas de assinatura guardam esse id; rascunhos antigos guardavam o índice da parte, que ainda é lido.
+- Quem assina na plataforma: as partes com área "na plataforma" no texto. Sem nenhuma área assim, assina o contratante, como antes. A lista vai para `snapshot.signers` no envio.
+- Tabela `contract_signers`: uma linha por parte que assina, com token próprio e, se a parte tiver uma conta Blklight (`username` nos campos), o perfil dessa conta. O link de cada parte sobrevive aos reenvios; revogar e regenerar valem para todos.
+- Parte com conta: só essa conta, logada, assina (`SIGNER_LOGIN_REQUIRED`). Parte sem conta: quem tem o link assina, conferindo o documento. Conta inexistente no envio: `SIGNER_NOT_FOUND`.
+- O link do contrato (`public_token`) passou a ser só de leitura (`NOT_A_SIGNER` ao tentar assinar).
+- O contrato fica `signed` quando todas as partes da versão assinaram; até lá fica `sent` e o painel mostra "1 de 2 assinaram". Recusar, por qualquer parte, encerra.
+- `GET /contracts/to-sign`: contratos esperando a assinatura do usuário logado (aba "Para assinar" em `/contracts`). Sem e-mail ou notificação: o aviso é só o painel.
+- Cada área "na plataforma" mostra o carimbo de quem assinou (nome, documento, data) na página do link.
 
 ## Rotas
 

@@ -1963,7 +1963,9 @@
         "rg": "RG",
         "passport": "Passport",
         "other": "Other"
-      }
+      },
+      "account": "Blklight account (optional)",
+      "accountHint": "With an account, only it signs this party, logged in. Without one, the party signs through its own link."
     },
     "errors": {
       "NOT_FOUND": "Contract not found.",
@@ -1975,7 +1977,10 @@
       "NOT_A_PDF": "The file is not a PDF.",
       "FILE_TOO_LARGE": "The PDF must be at most 10 MB.",
       "VALIDATION_ERROR": "Check the fields: a value is invalid.",
-      "generic": "That did not work. Try again."
+      "generic": "That did not work. Try again.",
+      "NOT_A_SIGNER": "This link is view-only: each party signs through its own link.",
+      "SIGNER_LOGIN_REQUIRED": "This signature belongs to another account. Sign in with that account to sign.",
+      "SIGNER_NOT_FOUND": "One of the accounts set on the parties does not exist. Check the @."
     },
     "public": {
       "metaTitle": "Contract",
@@ -2005,7 +2010,11 @@
       "pdf": "Download PDF",
       "pdfHelp": "Prefer a certificate signature? Download the PDF, sign it with the <link>gov.br signer</link>, then send the signed file to whoever sent you the contract.",
       "signBy": "Sign by {date}.",
-      "taxIdOf": "ID document ({type})"
+      "taxIdOf": "ID document ({type})",
+      "pending": "{count, plural, one {# signature left.} other {# signatures left.}}",
+      "viewOnly": "This link is view-only. Each party signs through its own link.",
+      "loginToSign": "This party is signed by the account {account}. <link>Sign in</link> to sign.",
+      "otherAccount": "This party is signed by the account {account}, not yours. <link>Sign in with it</link> to sign."
     },
     "panel": {
       "eyebrow": "Documents",
@@ -2053,7 +2062,15 @@
         "external_signed": "Signed PDF attached",
         "link_revoked": "Link revoked",
         "link_regenerated": "New link"
-      }
+      },
+      "progress": "{signed} of {total} signed",
+      "signers": "Signers",
+      "signerSigned": "Signed on {date}",
+      "signerPending": "Waiting",
+      "copySignerLink": "Copy signing link",
+      "toSign": "To sign",
+      "toSignFrom": "From {author}, as {role}",
+      "signNow": "Sign"
     },
     "fromInvoice": {
       "title": "Contract — {project}",

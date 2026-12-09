@@ -5,8 +5,8 @@ export type SignatureMode = (typeof SIGNATURE_MODES)[number];
 
 export interface SignatureAreaAttrs {
   mode: SignatureMode;
-  /** Index in the contract's parties; null until the author picks one. */
-  party: number | null;
+  /** The party's id; an index in drafts from before party ids; null until picked. */
+  party: string | number | null;
 }
 
 /** The node's attributes with defaults, tolerant of old or partial JSON. */
@@ -16,14 +16,14 @@ export function signatureAreaAttrs(
   const mode = SIGNATURE_MODES.includes(attrs?.mode as SignatureMode)
     ? (attrs?.mode as SignatureMode)
     : "platform";
-  const party = Number(attrs?.party);
-  return {
-    mode,
-    party:
-      attrs?.party !== null && Number.isInteger(party) && party >= 0
-        ? party
-        : null,
-  };
+  const raw = attrs?.party;
+  const party =
+    typeof raw === "string" && raw !== ""
+      ? raw
+      : typeof raw === "number" && Number.isInteger(raw) && raw >= 0
+        ? raw
+        : null;
+  return { mode, party };
 }
 
 /**
@@ -50,7 +50,8 @@ export const SignatureAreaNode = Node.create({
         default: null,
         parseHTML: (el) => {
           const value = el.getAttribute("data-party");
-          return value === null ? null : Number(value);
+          if (value === null) return null;
+          return /^\d+$/.test(value) ? Number(value) : value;
         },
         renderHTML: (attrs) =>
           attrs.party === null ? {} : { "data-party": String(attrs.party) },

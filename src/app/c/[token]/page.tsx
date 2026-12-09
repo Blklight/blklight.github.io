@@ -36,7 +36,7 @@ async function Contract({ params }: Props) {
   const view = await getPublicContract(token);
   if (!view) notFound();
   return (
-    <ContractPaper snapshot={view.snapshot}>
+    <ContractPaper snapshot={view.snapshot} signatures={view.signatures}>
       <ContractSign token={token} view={view} />
     </ContractPaper>
   );

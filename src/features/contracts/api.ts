@@ -1,7 +1,12 @@
 import { isAxiosError } from "axios";
 import { apiClient, unwrap } from "@/lib/api-client";
 import type { ApiResponse } from "@/types/api.types";
-import type { Contract, ContractFields, PublicContract } from "./types";
+import type {
+  Contract,
+  ContractFields,
+  ContractToSign,
+  PublicContract,
+} from "./types";
 
 /** blklight-api `features/contracts`; every owner write returns the updated contract. */
 
@@ -14,6 +19,9 @@ export type ContractErrorCode =
   | "TAX_ID_MISMATCH"
   | "NOT_A_PDF"
   | "FILE_TOO_LARGE"
+  | "NOT_A_SIGNER"
+  | "SIGNER_LOGIN_REQUIRED"
+  | "SIGNER_NOT_FOUND"
   | "VALIDATION_ERROR";
 
 const CODES = new Set<string>([
@@ -25,6 +33,9 @@ const CODES = new Set<string>([
   "TAX_ID_MISMATCH",
   "NOT_A_PDF",
   "FILE_TOO_LARGE",
+  "NOT_A_SIGNER",
+  "SIGNER_LOGIN_REQUIRED",
+  "SIGNER_NOT_FOUND",
   "VALIDATION_ERROR",
 ]);
 
@@ -56,6 +67,9 @@ const pub = (token: string, path = "") =>
 
 export const listContracts = () =>
   call(apiClient.get<ApiResponse<Contract[]>>(BASE));
+
+export const listContractsToSign = () =>
+  call(apiClient.get<ApiResponse<ContractToSign[]>>(`${BASE}/to-sign`));
 
 export const getContract = (documentId: string) =>
   call(apiClient.get<ApiResponse<Contract>>(one(documentId)));
