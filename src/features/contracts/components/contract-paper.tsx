@@ -64,6 +64,11 @@ export async function ContractPaper({
   };
   const { fields } = snapshot;
   const muted = { color: paperColors?.muted || undefined };
+  // A custom paper color also paints the printed page around the paper.
+  const pageColor =
+    paperColors?.bg && /^[#a-z0-9(),.%\s-]+$/i.test(paperColors.bg)
+      ? paperColors.bg
+      : null;
 
   return (
     <PaperSurface
@@ -76,6 +81,9 @@ export async function ContractPaper({
       className="contract-paper bg-background shadow-xl print:shadow-none"
       contentClassName="contract-sheet md:p-10 p-8"
     >
+      {pageColor && (
+        <style>{`@media print { html { background: ${pageColor} !important; } }`}</style>
+      )}
       {header.enabled && (
         <DocumentHeaderRenderer
           header={header}

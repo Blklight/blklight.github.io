@@ -22,10 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // Print: the paper is the page. No page margin, no frame; the sheet's padding
 // repeats on every page (clone), and flat tones replace tiled textures, which
-// show seams in PDFs.
+// show seams in PDFs. Backgrounds print without "Background graphics"
+// (print-color-adjust), and the page takes the paper's color, so whatever
+// margin the browser keeps does not show as a white band.
 const PRINT = `@media print {
   @page { size: A4; margin: 0; }
-  html { background: #fff !important; }
+  html { background: var(--background) !important; }
+  html, html * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   body, .main-background { background: transparent !important; }
   .main-background { padding: 0 !important; min-height: 0 !important; }
   [data-sonner-toaster] { display: none; }
