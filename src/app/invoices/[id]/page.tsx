@@ -509,7 +509,7 @@ function InvoiceEditor({
                 contracts={contracts}
                 onGenerateContract={() =>
                   generateContract.mutate(undefined, {
-                    onSuccess: (id) => router.push(`/edit/${id}`),
+                    onSuccess: (id) => router.push(`/contracts/${id}/edit`),
                     onError: onApiError,
                   })
                 }

@@ -15,6 +15,8 @@ import type {
 export interface MyDocumentsQueryParams {
   limit?: number;
   offset?: number;
+  /** Leave this type out (the publisher's lists drop contracts). */
+  excludeType?: string;
 }
 
 /**

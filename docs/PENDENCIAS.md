@@ -159,10 +159,7 @@ Falta:
 **Fase E feita** (branch `feat/contract-proofs`): carimbo de tempo da DigiCert no selo e código por e-mail antes de assinar. O código só funciona com o e-mail ligado (`FEATURE_EMAIL`); falta testá-lo com e-mail real. Detalhes em `docs/CONTRATOS.md`.
 
 **Depois:**
-- **Contratos saem do publisher** (decisão do dono, 2026-12-09): contrato é outra proposta, não um texto para publicar. Decidido:
-  1. Editor em rota própria, `/contracts/[id]/editar`, a partir do painel `/contracts`. Mesmo componente de editor (modo contrato). `/edit/[id]` de um contrato redireciona para lá.
-  2. Saem do editor de contrato: publicar/visibilidade, slug, capa, feed/perfil, troca de tipo e abas de design além de fonte e cabeçalho. Fica o painel Contrato como principal, com enviar e imprimir no topo. "Contrato" sai dos tipos para criar no publisher; cria-se pelo `/contracts`.
-  3. Sem migrar dados: contrato continua um documento `type: "contract"` com a tabela `contracts` ligada. Listas e feed do publisher escondem o tipo; o redirecionamento cobre links antigos. Tabela própria só se um dia fizer falta.
+- **Contratos fora do publisher: feito** (branch `feat/contracts-out-of-publisher`, 2026-12-09). Editor em `/contracts/new` e `/contracts/[id]/edit` (rotas em inglês, como `/edit` e `/write`); `/edit/[id]` de contrato e `/write/contract` redirecionam. No editor de contrato: sem Publicar nem status; botões Enviar (salva antes; contrato assinado reenvia pelo painel, que avisa da nova versão) e Contratos. "Contrato" saiu de `/write`; o painel do dashboard e o seletor do dossiê pedem `excludeType=contract`. A API recusa publicar contrato (400). Dados não migrados: contrato continua documento `type: "contract"`.
 - PDF do contrato: papel de ponta a ponta feito (sem margem de página nem moldura, margem interna repetida em cada página, texturas lisas). Fundos saem sem marcar "gráficos de segundo plano", folha branca pura, impressão sempre no tema claro, contrato sem cor/textura de papel. Em aberto: PDF gerado no servidor (Chromium) se a impressão do navegador não bastar.
 - Signatários: testemunha sem área própria não assina; o editor só vê partes já salvas no painel.
 
