@@ -59,6 +59,22 @@ Branch `feat/contracts` no front e na API. Atualizado em 2026-12-08. O vínculo 
 - A assinatura e o selo guardam `emailVerified` com o e-mail mascarado.
 - Ainda não testado de ponta a ponta com e-mail real: o envio está desligado no dev. Os testes de integração cobrem o fluxo com o envio simulado.
 
+## Documento mascarado (2026-12-09)
+
+- A identificação das partes (cabeçalho, texto e o "DOCUMENTO:" de cada área) mostra o número completo: faz parte do contrato.
+- O que vem da assinatura mascara, deixando só os 4 últimos caracteres: o carimbo na área, as linhas "Assinado por" do `/c`, o selo e a folha de registro (`src/features/contracts/mask.ts`, igual ao da API).
+
+## Papel e impressão (2026-12-09)
+
+- Contrato usa papel liso: sem cor, textura ou grão de papel. No editor, o design do contrato só tem Fonte e Cabeçalho e rodapé; uma cor de papel já salva no estilo é ignorada na tela e na leitura.
+- Impressão: folha branca pura de ponta a ponta (`@page { margin: 0 }`, margem interna repetida por página), fundos impressos sem a opção "gráficos de segundo plano" (`print-color-adjust: exact`), texturas ladrilhadas viram tom liso.
+- Área de assinatura sem parte (modos "À mão" e "Externa"): rótulo, nome e documento são digitados na própria área (atributos `label`, `name`, `document` do nó, até 200 caracteres); o que ficar vazio sai `____` para preencher à mão. Caso típico: testemunhas que assinam no papel. A área "Na plataforma" continua exigindo uma parte cadastrada.
+- O painel Contrato cria o id da parte ao adicioná-la (a API aceita esse id, recusa repetido e ainda gera um para partes sem id). As partes não salvas já aparecem no seletor das áreas e sobrevivem a fechar e reabrir o painel; somem ao recarregar a página sem salvar.
+- Contrato fica fora do publisher: escrito em `/contracts/new` e `/contracts/[id]/edit`, nunca publicado (a API responde 400), fora de `/write`, do painel do dashboard e do seletor do dossiê. No editor, Publicar dá lugar a Enviar e ao link para o painel.
+- A aba Temas aplica fonte e cabeçalho nos contratos, nunca a cor ou a textura do papel (`applyTemplateToDocument(…, { plainPaper })`).
+- O contrato de um orçamento ou fatura (`/f/[token]/contrato`) usa o mesmo papel do `/c` (`ContractPaper`): a fatura congela também estilo, autor, organização e campos do contrato no envio. Faturas enviadas antes só têm o texto e saem sem partes nem timbre.
+- O site inteiro imprime no tema claro: o `ThemeProvider` tira `dark`/`book` do `<html>` no `beforeprint` e devolve no `afterprint`.
+
 ## Rotas
 
 - Rotas com sessão:

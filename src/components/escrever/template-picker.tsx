@@ -26,7 +26,10 @@ import {
   designFieldsFingerprint,
   isDesignCustomized,
 } from "@/lib/apply-design-template";
-import type { DocumentDesignStore } from "@/store/create-document-design-store";
+import {
+  type DocumentDesignStore,
+  defaultDocumentDesign,
+} from "@/store/create-document-design-store";
 import type { DesignTemplate } from "@/store/useDesignTemplatesStore";
 import { useDesignTemplatesStore } from "@/store/useDesignTemplatesStore";
 import { TemplatePickerItem } from "./template-picker-item";
@@ -34,9 +37,15 @@ import { TemplatePickerItem } from "./template-picker-item";
 interface TemplatePickerProps {
   designStore: UseBoundStore<StoreApi<DocumentDesignStore>>;
   onClose: () => void;
+  /** Contracts: apply font and letterhead only, never the paper's color or texture. */
+  plainPaper?: boolean;
 }
 
-export function TemplatePicker({ designStore, onClose }: TemplatePickerProps) {
+export function TemplatePicker({
+  designStore,
+  onClose,
+  plainPaper = false,
+}: TemplatePickerProps) {
   const t = useTranslations("templates");
   const tc = useTranslations("common");
   const templates = useDesignTemplatesStore((s) => s.templates);
@@ -58,10 +67,19 @@ export function TemplatePicker({ designStore, onClose }: TemplatePickerProps) {
   const currentFingerprint = designFieldsFingerprint(design);
 
   const isApplied = (template: DesignTemplate) =>
-    currentFingerprint === designFieldsFingerprint(template.snapshot);
+    currentFingerprint ===
+    designFieldsFingerprint(
+      plainPaper
+        ? {
+            ...template.snapshot,
+            paperStyle: defaultDocumentDesign.paperStyle,
+            paperTexture: defaultDocumentDesign.paperTexture,
+          }
+        : template.snapshot,
+    );
 
   const apply = (template: DesignTemplate) => {
-    applyTemplateToDocument(designStore, template);
+    applyTemplateToDocument(designStore, template, { plainPaper });
     setPendingTemplate(null);
     onClose();
   };

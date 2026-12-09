@@ -155,7 +155,7 @@ function Dashboard() {
   const format = useFormatter();
   const user = useAuthStore((s) => s.user);
   const { data: profile } = useCurrentProfile(true);
-  const docs = useMyDocuments({ limit: 8 });
+  const docs = useMyDocuments({ limit: 8, excludeType: "contract" });
   const apps = useQuery({
     queryKey: ["platform-apps", "me"],
     queryFn: async () =>

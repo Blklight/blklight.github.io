@@ -36,7 +36,10 @@ const ICONS: Record<DocumentType, ReactNode> = {
 const FEED_KINDS = DOCUMENT_KINDS.filter((k) =>
   ["article", "tutorial", "project"].includes(k.type),
 );
-const OTHER_KINDS = DOCUMENT_KINDS.filter((k) => !FEED_KINDS.includes(k));
+// Contracts are created from /contracts, not in the publisher.
+const OTHER_KINDS = DOCUMENT_KINDS.filter(
+  (k) => !FEED_KINDS.includes(k) && k.type !== "contract",
+);
 
 function KindLink({
   kind,

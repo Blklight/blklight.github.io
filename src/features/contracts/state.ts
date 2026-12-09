@@ -1,4 +1,4 @@
-import type { Contract } from "./types";
+import type { Contract, ContractFields } from "./types";
 
 export type ContractState =
   | "draft"
@@ -20,3 +20,14 @@ export function contractState(c: Contract): ContractState {
 /** The client party shown in the list: first one with the client role. */
 export const clientParty = (c: Contract) =>
   c.fields.parties.find((p) => p.role === "client") ?? null;
+
+/** Fields of a copy that has none (an invoice sent before copies kept them). */
+export const EMPTY_FIELDS: ContractFields = {
+  parties: [],
+  amountCents: null,
+  currency: "BRL",
+  paymentTerms: "",
+  startsAt: null,
+  endsAt: null,
+  signBy: null,
+};

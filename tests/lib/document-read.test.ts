@@ -245,18 +245,44 @@ describe("signature areas", () => {
         { type: "paragraph", content: [{ type: "text", text: "A" }] },
         { type: "signatureArea", attrs: { mode: "external", party: 1 } },
         { type: "signatureArea", attrs: { mode: "bogus", party: -2 } },
+        {
+          type: "signatureArea",
+          attrs: {
+            mode: "handwritten",
+            label: "Testemunha 1",
+            name: 7,
+            document: "x".repeat(300),
+          },
+        },
       ],
     });
     expect(parts.map((p) => p.kind)).toEqual([
       "html",
       "signature",
       "signature",
+      "signature",
     ]);
-    expect(parts[1]).toEqual({ kind: "signature", mode: "external", party: 1 });
+    const typed = { label: "", name: "", document: "" };
+    expect(parts[1]).toEqual({
+      kind: "signature",
+      mode: "external",
+      party: 1,
+      ...typed,
+    });
     expect(parts[2]).toEqual({
       kind: "signature",
       mode: "platform",
       party: null,
+      ...typed,
+    });
+    // Typed text: strings only, capped.
+    expect(parts[3]).toEqual({
+      kind: "signature",
+      mode: "handwritten",
+      party: null,
+      label: "Testemunha 1",
+      name: "",
+      document: "x".repeat(200),
     });
   });
 });

@@ -3,13 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { DocumentBody } from "@/components/reader/document-body";
-import {
-  derivePaperDesign,
-  documentParts,
-} from "@/features/documents/document-read";
+import { ContractPaper } from "@/features/contracts/components/contract-paper";
+import { CONTRACT_PRINT_CSS } from "@/features/contracts/print";
+import { EMPTY_FIELDS } from "@/features/contracts/state";
 import type { PublicInvoice } from "@/features/invoices/types";
-import { cn } from "@/lib/utils";
 import type { ApiResponse } from "@/types/api.types";
 
 interface Props {
@@ -34,10 +31,11 @@ async function getInvoiceContract(token: string) {
   );
 }
 
-/** The contract frozen in the quote or invoice, read in full on its own page. */
+/** The contract frozen in the quote or invoice, on the same paper as the contract's own link. */
 export default function InvoiceContractPage({ params }: Props) {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-12">
+    <main className="mx-auto w-full max-w-3xl px-4 py-12 print:p-0">
+      <style>{CONTRACT_PRINT_CSS}</style>
       <Suspense>
         <InvoiceContract params={params} />
       </Suspense>
@@ -50,12 +48,6 @@ async function InvoiceContract({ params }: Props) {
   const contract = await getInvoiceContract(token);
   if (!contract?.content) notFound();
   const t = await getTranslations("invoices.public");
-  // The invoice keeps only the contract's text, not its paper: the platform's default face.
-  const { fontClass } = derivePaperDesign({
-    typography: "sans",
-    paperStyle: null,
-    paperTexture: null,
-  });
   return (
     <>
       <Link
@@ -64,23 +56,17 @@ async function InvoiceContract({ params }: Props) {
       >
         {t("backToDocument")}
       </Link>
-      <article className="border border-foreground bg-background p-8 shadow-xl md:p-10">
-        <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-          {t("contract")}
-        </p>
-        <h1
-          className={cn(
-            "mb-6 text-3xl font-bold tracking-tight md:text-4xl",
-            fontClass,
-          )}
-        >
-          {contract.title}
-        </h1>
-        <DocumentBody
-          parts={documentParts(contract.content)}
-          className={fontClass}
-        />
-      </article>
+      <ContractPaper
+        snapshot={{
+          title: contract.title,
+          content: contract.content,
+          // Invoices sent before carry only the text: the platform's plain face, no parties.
+          style: contract.style ?? null,
+          author: contract.author ?? { username: "", displayName: null },
+          organization: contract.organization ?? null,
+          fields: contract.fields ?? EMPTY_FIELDS,
+        }}
+      />
     </>
   );
 }

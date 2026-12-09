@@ -77,6 +77,7 @@ import {
   ExpandableScreenTrigger,
 } from "@/components/ui/expandable-screen";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { ContractEditorActions } from "@/features/contracts/components/contract-editor-actions";
 import { ContractFieldsPanel } from "@/features/contracts/components/contract-fields-panel";
 import { useContract } from "@/features/contracts/queries";
 import type { Party } from "@/features/contracts/types";
@@ -215,7 +216,7 @@ export function DocumentEditor({
 
   // --- Design (store + computed — read-only for preview) ---
   const {
-    paperTexture,
+    paperTexture: designPaperTexture,
     documentHeader,
     documentFooter,
     typography,
@@ -224,11 +225,16 @@ export function DocumentEditor({
     coverSettings,
     setCoverImage,
     setCoverSettings,
-    paperColors,
+    paperColors: designPaperColors,
     fontClass,
-    textureStyle,
+    textureStyle: designTextureStyle,
     paperStyle,
   } = useDocumentDesign(designStore);
+  // Contracts print on plain white paper: no paper color, texture or grain.
+  const paperColors = isContract ? null : designPaperColors;
+  const textureStyle = isContract ? {} : designTextureStyle;
+  const paperGrains = isContract ? null : paperStyle.grains;
+  const paperTexture = isContract ? PLAIN_TEXTURE : designPaperTexture;
 
   // --- UI-only state (not persisted in document) ---
   const [isSaving, setIsSaving] = useState(false);
@@ -292,7 +298,13 @@ export function DocumentEditor({
   );
   const saveMutation = useSaveDocument(documentId);
   const contract = useContract(isContract ? documentId : undefined);
-  const contractParties = contract.data?.fields.parties ?? NO_PARTIES;
+  // The panel's unsaved parties, so areas can pick a new party before saving; dropped when saved data arrives.
+  const [draftParties, setDraftParties] = useState<Party[] | null>(null);
+  useEffect(() => {
+    if (contract.data) setDraftParties(null);
+  }, [contract.data]);
+  const contractParties =
+    draftParties ?? contract.data?.fields.parties ?? NO_PARTIES;
   const publishMutation = usePublishDocument(documentId);
   const [showLinkModal, setShowLinkModal] = useState(false);
   const [showCoverUrlInput, setShowCoverUrlInput] = useState(false);
@@ -308,7 +320,9 @@ export function DocumentEditor({
   const [sidePanel, setSidePanel] = useState<SidePanel | null>(null);
   const [isPublishOpen, setIsPublishOpen] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
-  const [activeTab, setActiveTab] = useState<DesignTab>("colors");
+  const [activeTab, setActiveTab] = useState<DesignTab>(
+    isContract ? "font" : "colors",
+  );
   const isDesignMode = sidePanel === "design";
   const isWide = useIsWide();
   const toggleSidePanel = useCallback(
@@ -317,7 +331,9 @@ export function DocumentEditor({
     [],
   );
   // Wide screens split design controls: paper on the left, parts on the right.
-  const [paperTab, setPaperTab] = useState<DesignTab>("colors");
+  const [paperTab, setPaperTab] = useState<DesignTab>(
+    isContract ? "font" : "colors",
+  );
   const [partsTab, setPartsTab] = useState<DesignTab>("letterhead");
   const pickRegion = useCallback((tab: DesignTab) => {
     setActiveTab(tab);
@@ -443,10 +459,16 @@ export function DocumentEditor({
     [designStore, organizationId, docType],
   );
 
-  const persistDocumentId = useCallback((id: string | undefined) => {
-    documentIdRef.current = id;
-    setDocumentId(id);
-  }, []);
+  const persistDocumentId = useCallback(
+    (id: string | undefined) => {
+      // A new contract gets its own address once saved, so a reload reopens it.
+      if (id && isContract && !documentIdRef.current)
+        window.history.replaceState(null, "", `/contracts/${id}/edit`);
+      documentIdRef.current = id;
+      setDocumentId(id);
+    },
+    [isContract],
+  );
 
   // --- Autosave (server) ---
   // Debounced save against the last saved snapshot. Only runs once the document
@@ -678,7 +700,7 @@ export function DocumentEditor({
                   blocks={
                     isContract ? barBlocks(CONTRACT_TEXT_BLOCKS) : undefined
                   }
-                  status={documentStatus}
+                  status={isContract ? null : documentStatus}
                   typography={typography}
                   onTypographyChange={setTypography}
                   type={kind.type}
@@ -712,7 +734,14 @@ export function DocumentEditor({
                           <span className="sr-only">Preview</span>
                         </button>
                       )}
-                      {publishTrigger}
+                      {isContract ? (
+                        <ContractEditorActions
+                          documentId={documentId}
+                          save={() => onSave(form.getValues())}
+                        />
+                      ) : (
+                        publishTrigger
+                      )}
                     </>
                   }
                   save={{ lastSaved, isSaving }}
@@ -748,7 +777,7 @@ export function DocumentEditor({
                   paperColors={paperColors}
                   paperTexture={paperTexture}
                   textureStyle={textureStyle}
-                  grains={paperStyle.grains}
+                  grains={paperGrains}
                   grainSettings={paperStyle.grainSettings}
                   className={cn(
                     "shadow-[0_28px_56px_-28px_rgb(0_0_0/0.45),0_2px_8px_-2px_rgb(0_0_0/0.12)]",
@@ -758,7 +787,7 @@ export function DocumentEditor({
                   contentClassName="md:p-10 p-8"
                 >
                   {/* Paper itself (color, texture, grain): the background of design mode. */}
-                  {isDesignMode && (
+                  {isDesignMode && !isContract && (
                     <button
                       type="button"
                       aria-label={t("editPaper")}
@@ -935,7 +964,11 @@ export function DocumentEditor({
                   closeLabel={t("exitDesign")}
                   onClose={() => setSidePanel(null)}
                 >
-                  {designPanel(paperTab, setPaperTab, PAPER_TABS)}
+                  {designPanel(
+                    paperTab,
+                    setPaperTab,
+                    isContract ? CONTRACT_PAPER_TABS : PAPER_TABS,
+                  )}
                 </SidePanelFrame>
               </aside>
               <aside className={cn(DESIGN_ASIDE, "left-[calc(50%+23.5rem)]")}>
@@ -944,7 +977,11 @@ export function DocumentEditor({
                   closeLabel={t("exitDesign")}
                   onClose={() => setSidePanel(null)}
                 >
-                  {designPanel(partsTab, setPartsTab, PARTS_TABS)}
+                  {designPanel(
+                    partsTab,
+                    setPartsTab,
+                    isContract ? CONTRACT_PARTS_TABS : PARTS_TABS,
+                  )}
                 </SidePanelFrame>
               </aside>
             </>
@@ -959,6 +996,7 @@ export function DocumentEditor({
               <TemplatePicker
                 designStore={designStore}
                 onClose={() => setSidePanel(null)}
+                plainPaper={isContract}
               />
             </SheetContent>
           </Sheet>
@@ -977,6 +1015,8 @@ export function DocumentEditor({
                   <ContractFieldsPanel
                     documentId={documentId}
                     organizationId={organizationId}
+                    draftParties={draftParties}
+                    onPartiesChange={setDraftParties}
                   />
                 ) : (
                   <p className="p-4 text-sm text-muted-foreground">
@@ -997,7 +1037,13 @@ export function DocumentEditor({
             >
               <SheetTitle className="sr-only">Design</SheetTitle>
               <div className="h-full overflow-y-auto pt-10">
-                {designPanel(activeTab, setActiveTab)}
+                {designPanel(
+                  activeTab,
+                  setActiveTab,
+                  isContract
+                    ? [...CONTRACT_PAPER_TABS, ...CONTRACT_PARTS_TABS]
+                    : undefined,
+                )}
               </div>
             </SheetContent>
           </Sheet>
@@ -1054,6 +1100,10 @@ const WIDE_QUERY = "(min-width: 80rem)";
 const PAPER_TABS: DesignTab[] = ["colors", "texture", "grain", "font"];
 const SURFACE_TABS: DesignTab[] = ["colors", "texture", "grain"];
 const PARTS_TABS: DesignTab[] = ["letterhead", "cover", "signature"];
+// Contracts: plain paper (no colors, texture, grain), no cover, no author signature.
+const CONTRACT_PAPER_TABS: DesignTab[] = ["font"];
+const CONTRACT_PARTS_TABS: DesignTab[] = ["letterhead"];
+const PLAIN_TEXTURE = { type: "none", opacity: 0 } as const;
 
 // Flush against the paper (45rem wide, 1rem gap), filling the margin up to 22rem.
 const DESIGN_ASIDE =

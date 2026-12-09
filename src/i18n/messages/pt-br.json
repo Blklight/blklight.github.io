@@ -1881,7 +1881,8 @@
     "cards": "Cards",
     "about": "Sobre",
     "contracts": "Contratos",
-    "c": "Contrato"
+    "c": "Contrato",
+    "new": "Novo"
   },
   "reader": {
     "readingTime": "{minutes} min de leitura",
@@ -2118,7 +2119,11 @@
         "platform": "[Assinatura digital]",
         "external": "[Assinatura externa]",
         "handwritten": "[Assinatura]"
-      }
+      },
+      "noParty": "Sem parte (escrever na área)",
+      "typedLabel": "Rótulo da área",
+      "typedName": "Nome",
+      "typedDocument": "Documento"
     },
     "verify": {
       "metaTitle": "Verificar contrato",

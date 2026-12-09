@@ -103,7 +103,7 @@ export function ContractRow({
         <div className="min-w-0">
           <h2 className="font-medium">
             <Link
-              href={`/edit/${c.documentId}`}
+              href={`/contracts/${c.documentId}/edit`}
               className="underline-offset-4 hover:underline"
             >
               {c.title}

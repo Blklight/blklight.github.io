@@ -4,7 +4,6 @@ import {
   DocumentHeaderRenderer,
 } from "@/components/document/letterhead-renderer";
 import { getPaperProseStyle } from "@/components/document/paper-prose-style";
-import type { PaperStyle } from "@/components/document/types";
 import { DocumentBody } from "@/components/reader/document-body";
 import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
@@ -17,6 +16,7 @@ import {
 import { formatCurrency, formatDate } from "@/features/invoices/format";
 import { cn } from "@/lib/utils";
 import type { DocumentStyle } from "@/types/api.types";
+import { maskDocument } from "../mask";
 import { formatDocument, guessIdType, partyIdType } from "../tax-id";
 import { type ContractSnapshot, type PublicContract, partyOf } from "../types";
 import { SignatureArea } from "./signature-area";
@@ -35,12 +35,19 @@ const NO_STYLE: DocumentStyle = {
  * The frozen copy as the client reads and prints it: the document's paper and
  * letterhead, the parties and terms, the text, and a line to verify the copy.
  */
+export type PaperCopy = Pick<
+  ContractSnapshot,
+  "title" | "content" | "style" | "author" | "organization" | "fields"
+> &
+  Partial<Pick<ContractSnapshot, "version" | "hash" | "sentAt">>;
+
 export async function ContractPaper({
   snapshot,
   signatures,
   children,
 }: {
-  snapshot: ContractSnapshot;
+  /** A contract's frozen copy; an invoice's copy has no version, hash or send date. */
+  snapshot: PaperCopy;
   /** Who signed this copy on the platform: their areas show the stamp. */
   signatures?: PublicContract["signatures"];
   /** Signature state and actions, below the text. */
@@ -52,10 +59,10 @@ export async function ContractPaper({
   const tk = await getTranslations("kinds");
   const locale = await getLocale();
   const style = { ...NO_STYLE, ...(snapshot.style ?? {}) } as DocumentStyle;
+  // Contracts use plain paper: a paper color, texture or grain saved on the style is ignored.
   const { fontClass, paperColors, paperTexture, textureStyle } =
-    derivePaperDesign(style);
+    derivePaperDesign({ ...style, paperStyle: null, paperTexture: null });
   const { header, footer } = linkedLetterhead(style);
-  const paperStyle = style.paperStyle as PaperStyle | null;
   const textContext: LetterheadTextContext = {
     author: snapshot.author,
     organization: snapshot.organization,
@@ -70,10 +77,8 @@ export async function ContractPaper({
       paperColors={paperColors}
       paperTexture={paperTexture}
       textureStyle={textureStyle}
-      grains={paperStyle?.grains}
-      grainSettings={paperStyle?.grainSettings}
-      className="bg-background shadow-xl print:shadow-none"
-      contentClassName="md:p-10 p-8"
+      className="contract-paper bg-background shadow-xl print:shadow-none"
+      contentClassName="contract-sheet md:p-10 p-8"
     >
       {header.enabled && (
         <DocumentHeaderRenderer
@@ -201,21 +206,25 @@ export async function ContractPaper({
             <SignatureArea
               key={index}
               mode={part.mode}
-              role={party ? tRoles(party.role) : tSign("party")}
-              name={party?.name ?? ""}
+              role={party ? tRoles(party.role) : part.label || tSign("party")}
+              name={party ? party.name : part.name}
               document={
-                party?.taxId
-                  ? formatDocument(party.taxId, partyIdType(party))
-                  : ""
+                party
+                  ? party.taxId
+                    ? formatDocument(party.taxId, partyIdType(party))
+                    : ""
+                  : part.document
               }
               color={paperColors?.text || undefined}
               signed={
                 signed
                   ? {
                       name: signed.name,
-                      document: formatDocument(
-                        signed.taxId,
-                        signed.idType ?? guessIdType(signed.taxId),
+                      document: maskDocument(
+                        formatDocument(
+                          signed.taxId,
+                          signed.idType ?? guessIdType(signed.taxId),
+                        ),
                       ),
                       date: signatureDate(signed.at),
                     }
@@ -234,20 +243,22 @@ export async function ContractPaper({
 
       {children}
 
-      <p
-        className="mt-10 break-all font-mono text-[0.6875rem] leading-relaxed"
-        style={muted}
-      >
-        {t("verify", {
-          version: snapshot.version,
-          date: new Intl.DateTimeFormat(locale, {
-            dateStyle: "short",
-            timeStyle: "short",
-            timeZone: "America/Sao_Paulo",
-          }).format(new Date(snapshot.sentAt)),
-        })}{" "}
-        SHA-256 {snapshot.hash}
-      </p>
+      {snapshot.hash && snapshot.version && snapshot.sentAt && (
+        <p
+          className="mt-10 break-all font-mono text-[0.6875rem] leading-relaxed"
+          style={muted}
+        >
+          {t("verify", {
+            version: snapshot.version,
+            date: new Intl.DateTimeFormat(locale, {
+              dateStyle: "short",
+              timeStyle: "short",
+              timeZone: "America/Sao_Paulo",
+            }).format(new Date(snapshot.sentAt as string)),
+          })}{" "}
+          SHA-256 {snapshot.hash}
+        </p>
+      )}
 
       {footer.enabled && (
         <DocumentFooterRenderer

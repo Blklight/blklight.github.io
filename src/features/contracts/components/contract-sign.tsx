@@ -17,6 +17,7 @@ import {
   requestSignCode,
   signContract,
 } from "../api";
+import { maskDocument } from "../mask";
 import {
   formatDocument,
   guessIdType,
@@ -139,7 +140,9 @@ export function ContractSign({
           <p key={`${s.partyId}-${s.at}`} className="text-sm">
             {t("signedBy", {
               name: s.name,
-              taxId: formatDocument(s.taxId, s.idType ?? guessIdType(s.taxId)),
+              taxId: maskDocument(
+                formatDocument(s.taxId, s.idType ?? guessIdType(s.taxId)),
+              ),
               date: at(s.at),
             })}
           </p>

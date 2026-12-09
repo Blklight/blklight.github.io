@@ -28,9 +28,10 @@ export function SignatureArea({
   signed,
 }: {
   mode: SignatureMode;
-  role: string;
-  name: string;
-  document: string;
+  /** Text, or the editor's inputs for an area typed by hand. */
+  role: React.ReactNode;
+  name: React.ReactNode;
+  document: React.ReactNode;
   labels: SignatureAreaLabels;
   /** The paper's text color, when the theme sets one. */
   color?: string;
