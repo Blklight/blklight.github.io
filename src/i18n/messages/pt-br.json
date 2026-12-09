@@ -2014,8 +2014,7 @@
       "pending": "{count, plural, one {Falta # assinatura.} other {Faltam # assinaturas.}}",
       "viewOnly": "Este link é só para leitura. Cada parte assina pelo próprio link.",
       "loginToSign": "Esta parte é assinada pela conta {account}. <link>Entre</link> para assinar.",
-      "otherAccount": "Esta parte é assinada pela conta {account}, não pela sua. <link>Entre com ela</link> para assinar.",
-      "sealed": "Selo Blklight {code}. Confira em <link>blklight.dev/verificar</link>."
+      "otherAccount": "Esta parte é assinada pela conta {account}, não pela sua. <link>Entre com ela</link> para assinar."
     },
     "panel": {
       "eyebrow": "Documentos",
@@ -2133,6 +2132,29 @@
       "noDigital": "Sem assinatura digital detectada",
       "sealedAt": "Selado em {date}",
       "key": "Chave {key}"
+    },
+    "seal": {
+      "title": "Selo Blklight",
+      "footer": "Selo da plataforma",
+      "qr": "QR code para verificar o selo",
+      "sealedAt": "Selado em {date}",
+      "kindPlatform": "{count, plural, one {# assinatura na plataforma} other {# assinaturas na plataforma}}",
+      "kindExternal": "PDF assinado fora da plataforma",
+      "check": "Aponte a câmera para o código ou confira em <link>{site}</link>.",
+      "signer": "{name} ({document}), {role}, em {date}",
+      "audit": "Registro de assinaturas",
+      "auditIntro": "Resumo do que a Blklight registrou e selou para esta versão. Os documentos aparecem mascarados.",
+      "contract": "Contrato",
+      "version": "Versão",
+      "versionLine": "{version}, enviada em {date}",
+      "author": "Enviado por",
+      "hash": "Código da cópia (SHA-256)",
+      "signers": "Assinaturas",
+      "externalLine": "PDF anexado: {file}",
+      "code": "Código do selo",
+      "sealedAtLabel": "Selado em",
+      "key": "Chave",
+      "auditCheck": "Para conferir, abra {url} ou leia o QR code. A página mostra este mesmo registro e diz se a assinatura da plataforma confere. Qualquer mudança no registro invalida o selo."
     }
   }
 }

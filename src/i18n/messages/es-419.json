@@ -2014,8 +2014,7 @@
       "pending": "{count, plural, one {Falta # firma.} other {Faltan # firmas.}}",
       "viewOnly": "Este enlace es solo de lectura. Cada parte firma por su propio enlace.",
       "loginToSign": "Esta parte la firma la cuenta {account}. <link>Inicia sesión</link> para firmar.",
-      "otherAccount": "Esta parte la firma la cuenta {account}, no la tuya. <link>Inicia sesión con ella</link> para firmar.",
-      "sealed": "Sello Blklight {code}. Verifícalo en <link>blklight.dev/verificar</link>."
+      "otherAccount": "Esta parte la firma la cuenta {account}, no la tuya. <link>Inicia sesión con ella</link> para firmar."
     },
     "panel": {
       "eyebrow": "Documentos",
@@ -2133,6 +2132,29 @@
       "noDigital": "Sin firma digital detectada",
       "sealedAt": "Sellado el {date}",
       "key": "Clave {key}"
+    },
+    "seal": {
+      "title": "Sello Blklight",
+      "footer": "Sello de la plataforma",
+      "qr": "Código QR para verificar el sello",
+      "sealedAt": "Sellado el {date}",
+      "kindPlatform": "{count, plural, one {# firma en la plataforma} other {# firmas en la plataforma}}",
+      "kindExternal": "PDF firmado fuera de la plataforma",
+      "check": "Apunta la cámara al código o verifícalo en <link>{site}</link>.",
+      "signer": "{name} ({document}), {role}, el {date}",
+      "audit": "Registro de firmas",
+      "auditIntro": "Resumen de lo que Blklight registró y selló para esta versión. Los documentos aparecen enmascarados.",
+      "contract": "Contrato",
+      "version": "Versión",
+      "versionLine": "{version}, enviada el {date}",
+      "author": "Enviado por",
+      "hash": "Código de la copia (SHA-256)",
+      "signers": "Firmas",
+      "externalLine": "PDF adjunto: {file}",
+      "code": "Código del sello",
+      "sealedAtLabel": "Sellado el",
+      "key": "Clave",
+      "auditCheck": "Para verificar, abre {url} o escanea el código QR. La página muestra este mismo registro e indica si la firma de la plataforma coincide. Cualquier cambio en el registro anula el sello."
     }
   }
 }

@@ -2014,8 +2014,7 @@
       "pending": "{count, plural, one {# signature left.} other {# signatures left.}}",
       "viewOnly": "This link is view-only. Each party signs through its own link.",
       "loginToSign": "This party is signed by the account {account}. <link>Sign in</link> to sign.",
-      "otherAccount": "This party is signed by the account {account}, not yours. <link>Sign in with it</link> to sign.",
-      "sealed": "Blklight seal {code}. Check it at <link>blklight.dev/verificar</link>."
+      "otherAccount": "This party is signed by the account {account}, not yours. <link>Sign in with it</link> to sign."
     },
     "panel": {
       "eyebrow": "Documents",
@@ -2133,6 +2132,29 @@
       "noDigital": "No digital signature detected",
       "sealedAt": "Sealed on {date}",
       "key": "Key {key}"
+    },
+    "seal": {
+      "title": "Blklight seal",
+      "footer": "Platform seal",
+      "qr": "QR code to verify the seal",
+      "sealedAt": "Sealed on {date}",
+      "kindPlatform": "{count, plural, one {# signature on the platform} other {# signatures on the platform}}",
+      "kindExternal": "PDF signed outside the platform",
+      "check": "Point your camera at the code or check it at <link>{site}</link>.",
+      "signer": "{name} ({document}), {role}, on {date}",
+      "audit": "Signature record",
+      "auditIntro": "Summary of what Blklight recorded and sealed for this version. Documents are masked.",
+      "contract": "Contract",
+      "version": "Version",
+      "versionLine": "{version}, sent on {date}",
+      "author": "Sent by",
+      "hash": "Copy code (SHA-256)",
+      "signers": "Signatures",
+      "externalLine": "Attached PDF: {file}",
+      "code": "Seal code",
+      "sealedAtLabel": "Sealed on",
+      "key": "Key",
+      "auditCheck": "To check, open {url} or scan the QR code. The page shows this same record and says whether the platform's signature matches. Any change to the record voids the seal."
     }
   }
 }

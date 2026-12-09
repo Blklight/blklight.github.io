@@ -3,8 +3,12 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { ContractPaper } from "@/features/contracts/components/contract-paper";
+import { ContractSeal } from "@/features/contracts/components/contract-seal";
 import { ContractSign } from "@/features/contracts/components/contract-sign";
-import { getPublicContract } from "@/features/contracts/public-api.server";
+import {
+  getPublicContract,
+  getSeal,
+} from "@/features/contracts/public-api.server";
 
 interface Props {
   params: Promise<{ token: string }>;
@@ -35,9 +39,11 @@ async function Contract({ params }: Props) {
   const { token } = await params;
   const view = await getPublicContract(token);
   if (!view) notFound();
+  const seal = view.seal ? await getSeal(view.seal.code) : null;
   return (
     <ContractPaper snapshot={view.snapshot} signatures={view.signatures}>
       <ContractSign token={token} view={view} />
+      {seal && <ContractSeal seal={seal} />}
     </ContractPaper>
   );
 }
