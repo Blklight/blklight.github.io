@@ -322,16 +322,6 @@ export const IMAGE_FILTERS: ImageFilter[] = [
     space: "sRGB",
   },
   {
-    id: "blue-acid",
-    source: "ultimate-ideas",
-    name: "blue-acid-green",
-    matrix: RED_AS_GRAY,
-    r: "0.0705882 0.4",
-    g: "0.0117647 0.8745098",
-    b: "0.7058823 0.2274509",
-    space: "sRGB",
-  },
-  {
     id: "violet-canary",
     source: "ultimate-ideas",
     name: "pale-bluish-canary",
@@ -372,16 +362,6 @@ export const IMAGE_FILTERS: ImageFilter[] = [
     space: "sRGB",
   },
   {
-    id: "uv-mint",
-    source: "ultimate-ideas",
-    name: "duotone_spotify_blue",
-    matrix: RED_AS_GRAY,
-    r: "0.2588235294 0.61960784317",
-    g: "0.1333333333 0.937254902",
-    b: "0.9450980392 0.8823529412",
-    space: "sRGB",
-  },
-  {
     id: "magenta-amber",
     source: "ultimate-ideas",
     name: "duotone_peachypink",
@@ -399,26 +379,6 @@ export const IMAGE_FILTERS: ImageFilter[] = [
     r: "0.78 0.53",
     g: "0.09 0.98",
     b: "0.44 0.99",
-    space: "sRGB",
-  },
-  {
-    id: "red-cyan",
-    source: "ultimate-ideas",
-    name: "red-cyan",
-    matrix: RED_AS_GRAY,
-    r: "0.9960 0",
-    g: "0 1",
-    b: "0 1",
-    space: "sRGB",
-  },
-  {
-    id: "black-light",
-    source: "ultimate-ideas",
-    name: "black-light",
-    matrix: RED_AS_GRAY,
-    r: "0.28 0",
-    g: "0.04 0",
-    b: "1 0",
     space: "sRGB",
   },
 ];
@@ -454,22 +414,15 @@ export const COVER_FILTERS = [
   "teal-orange",
   "night",
   "riso",
+  "vintage-gold",
+  "violet-canary",
+  "violet-teal",
+  "pink-ice",
+  "magenta-amber",
 ] as const;
 
 /** Under review in /lab/filters; approved ones move to COVER_FILTERS. */
-export const CANDIDATE_FILTERS = [
-  "vintage-gold",
-  "blue-acid",
-  "violet-canary",
-  "violet-teal",
-  "magenta-cyan",
-  "eighties",
-  "uv-mint",
-  "magenta-amber",
-  "pink-ice",
-  "red-cyan",
-  "black-light",
-] as const;
+export const CANDIDATE_FILTERS = ["magenta-cyan", "eighties"] as const;
 
 export type CoverFilterId = (typeof COVER_FILTERS)[number];
 
