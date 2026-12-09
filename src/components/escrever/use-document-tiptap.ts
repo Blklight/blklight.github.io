@@ -9,7 +9,10 @@ import { useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useRef } from "react";
 import { CodeBlockWithLanguage } from "@/components/escrever/code-block-view";
-import { BOOK_INSERT_GROUPS } from "@/components/escrever/editor-toolbar";
+import {
+  BOOK_INSERT_GROUPS,
+  CONTRACT_INSERT_GROUPS,
+} from "@/components/escrever/editor-toolbar";
 import {
   imageFiles,
   pastedImageFiles,
@@ -32,7 +35,7 @@ export function useDocumentTiptap({
 }: {
   content?: Content | null;
   /** A book section offers only the blocks a book page takes; every extension stays loaded so older text keeps its nodes. */
-  variant?: "document" | "book";
+  variant?: "document" | "book" | "contract";
   /** Read on each render, so a language switch shows without rebuilding the editor. */
   placeholder: string;
   onUpdate?: (editor: Editor) => void;
@@ -75,7 +78,9 @@ export function useDocumentTiptap({
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       variant === "book"
         ? SlashCommand.configure({ groups: BOOK_INSERT_GROUPS })
-        : SlashCommand,
+        : variant === "contract"
+          ? SlashCommand.configure({ groups: CONTRACT_INSERT_GROUPS })
+          : SlashCommand,
     ],
     editorProps: {
       attributes: { class: className },

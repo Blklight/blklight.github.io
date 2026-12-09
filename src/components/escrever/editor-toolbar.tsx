@@ -378,6 +378,14 @@ export const INSERT_GROUPS: BlockGroup[] = [
   { id: "dates", blocks: DATE_BLOCKS },
 ];
 
+const noCode = (block: Block) => block.id !== "codeBlock";
+
+/** A contract's blocks: the document's, without code. */
+export const CONTRACT_INSERT_GROUPS: BlockGroup[] = INSERT_GROUPS.map(
+  (group) => ({ ...group, blocks: group.blocks.filter(noCode) }),
+);
+export const CONTRACT_TEXT_BLOCKS: Block[] = TEXT_BLOCKS.filter(noCode);
+
 /** A book page's blocks: no lists, code or top-level heading (the section title is it). */
 export const BOOK_INSERT_GROUPS: BlockGroup[] = [
   {
@@ -444,7 +452,13 @@ export function InsertMenuList({
  * editor wrapper (position: relative) and placed from the line's coordinates,
  * so it scrolls with the text instead of floating over the viewport.
  */
-export function EditorBlockMenu({ editor }: { editor: Editor }) {
+export function EditorBlockMenu({
+  editor,
+  groups = INSERT_GROUPS,
+}: {
+  editor: Editor;
+  groups?: BlockGroup[];
+}) {
   const t = useTranslations("blocks");
   const [open, setOpen] = useState(false);
   // Open upward when the line is too close to the bottom of the screen.
@@ -530,7 +544,7 @@ export function EditorBlockMenu({ editor }: { editor: Editor }) {
           )}
         >
           <InsertMenuList
-            groups={INSERT_GROUPS}
+            groups={groups}
             onPick={(block) => {
               block.run(editor);
               setOpen(false);

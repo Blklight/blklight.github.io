@@ -1483,9 +1483,22 @@
   .doc-prose ol {
     list-style: decimal;
   }
+  /* Roman numerals left-aligned at the text edge (outside markers hang right-aligned).
+     shortcut: ignores the list's start attribute, upgrade with counter-reset from it if lists ever resume. */
   .doc-prose ol[type="I"] {
-    list-style: upper-roman;
-    padding-left: 2em;
+    list-style: none;
+    counter-reset: roman;
+    padding-left: 2.25em;
+  }
+  .doc-prose ol[type="I"] > li {
+    position: relative;
+    counter-increment: roman;
+  }
+  .doc-prose ol[type="I"] > li::before {
+    content: counter(roman, upper-roman) ".";
+    position: absolute;
+    left: -2.25em;
+    color: var(--tw-prose-bullets, var(--muted-foreground));
   }
   .doc-prose li {
     margin: 0.15em 0;

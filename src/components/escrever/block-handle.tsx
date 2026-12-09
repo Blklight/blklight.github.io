@@ -116,7 +116,7 @@ export function BlockHandle({
   return (
     <div
       ref={rootRef}
-      className="absolute z-20 -left-9 hidden md:block"
+      className="absolute z-20 -left-9 hidden -translate-y-1/2 pr-4 md:block"
       style={{ top: hovered.top }}
     >
       <button
@@ -139,7 +139,7 @@ export function BlockHandle({
         }}
         onDragEnd={done}
         className={cn(
-          "-translate-y-1/2 inline-flex h-7 w-5 cursor-grab items-center justify-center rounded-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-foreground active:cursor-grabbing",
+          "inline-flex h-7 w-5 cursor-grab items-center justify-center rounded-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-foreground active:cursor-grabbing",
           menu && "bg-secondary text-foreground",
         )}
       >
@@ -150,7 +150,7 @@ export function BlockHandle({
         <div
           role="menu"
           aria-label={t("options")}
-          className="absolute top-4 left-0 z-30 w-56 rounded-md border-2 border-foreground bg-popover p-1.5 text-popover-foreground shadow-[0_8px_24px_-12px_rgb(0_0_0/0.45)]"
+          className="absolute top-8 left-0 z-30 w-56 rounded-md border-2 border-foreground bg-popover p-1.5 text-popover-foreground shadow-[0_8px_24px_-12px_rgb(0_0_0/0.45)]"
         >
           <p className="px-2 pb-1 font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">
             {t("turnInto")}

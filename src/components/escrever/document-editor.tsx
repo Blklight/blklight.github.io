@@ -43,9 +43,12 @@ import type { DesignTab } from "@/components/escrever/design/sidebar";
 import { DocumentPaperFooter } from "@/components/escrever/document-paper-footer";
 import {
   ACTION,
+  barBlocks,
   DocumentPaperHeader,
 } from "@/components/escrever/document-paper-header";
 import {
+  CONTRACT_INSERT_GROUPS,
+  CONTRACT_TEXT_BLOCKS,
   EditorBlockMenu,
   EditorBubbleMenu,
 } from "@/components/escrever/editor-toolbar";
@@ -324,6 +327,7 @@ export function DocumentEditor({
   const editor = useDocumentTiptap({
     content: initialValues?.content as Content | null | undefined,
     placeholder: tk(`${kind.type}.contentPlaceholder`),
+    variant: isContract ? "contract" : "document",
     onUpdate: (e) => {
       const text = e.getText();
       setValue("content", e.getJSON(), { shouldDirty: true });
@@ -666,6 +670,9 @@ export function DocumentEditor({
               >
                 <DocumentPaperHeader
                   editor={editor}
+                  blocks={
+                    isContract ? barBlocks(CONTRACT_TEXT_BLOCKS) : undefined
+                  }
                   status={documentStatus}
                   typography={typography}
                   onTypographyChange={setTypography}
@@ -862,8 +869,16 @@ export function DocumentEditor({
                           editor={editor}
                           onShowLinkModal={() => setShowLinkModal(true)}
                         />
-                        <EditorBlockMenu editor={editor} />
-                        <BlockHandle editor={editor} />
+                        <EditorBlockMenu
+                          editor={editor}
+                          groups={
+                            isContract ? CONTRACT_INSERT_GROUPS : undefined
+                          }
+                        />
+                        <BlockHandle
+                          editor={editor}
+                          blocks={isContract ? CONTRACT_TEXT_BLOCKS : undefined}
+                        />
                         <SlashMenu />
                         <ImageInsertDialog />
                       </>
