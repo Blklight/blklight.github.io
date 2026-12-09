@@ -4,7 +4,6 @@ import {
   DocumentHeaderRenderer,
 } from "@/components/document/letterhead-renderer";
 import { getPaperProseStyle } from "@/components/document/paper-prose-style";
-import type { PaperStyle } from "@/components/document/types";
 import { DocumentBody } from "@/components/reader/document-body";
 import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
@@ -53,10 +52,10 @@ export async function ContractPaper({
   const tk = await getTranslations("kinds");
   const locale = await getLocale();
   const style = { ...NO_STYLE, ...(snapshot.style ?? {}) } as DocumentStyle;
+  // Contracts use plain paper: a paper color, texture or grain saved on the style is ignored.
   const { fontClass, paperColors, paperTexture, textureStyle } =
-    derivePaperDesign(style);
+    derivePaperDesign({ ...style, paperStyle: null, paperTexture: null });
   const { header, footer } = linkedLetterhead(style);
-  const paperStyle = style.paperStyle as PaperStyle | null;
   const textContext: LetterheadTextContext = {
     author: snapshot.author,
     organization: snapshot.organization,
@@ -64,11 +63,6 @@ export async function ContractPaper({
   };
   const { fields } = snapshot;
   const muted = { color: paperColors?.muted || undefined };
-  // A custom paper color also paints the printed page around the paper.
-  const pageColor =
-    paperColors?.bg && /^[#a-z0-9(),.%\s-]+$/i.test(paperColors.bg)
-      ? paperColors.bg
-      : null;
 
   return (
     <PaperSurface
@@ -76,14 +70,9 @@ export async function ContractPaper({
       paperColors={paperColors}
       paperTexture={paperTexture}
       textureStyle={textureStyle}
-      grains={paperStyle?.grains}
-      grainSettings={paperStyle?.grainSettings}
       className="contract-paper bg-background shadow-xl print:shadow-none"
       contentClassName="contract-sheet md:p-10 p-8"
     >
-      {pageColor && (
-        <style>{`@media print { html { background: ${pageColor} !important; } }`}</style>
-      )}
       {header.enabled && (
         <DocumentHeaderRenderer
           header={header}

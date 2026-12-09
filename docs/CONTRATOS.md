@@ -64,6 +64,12 @@ Branch `feat/contracts` no front e na API. Atualizado em 2026-12-08. O vínculo 
 - A identificação das partes (cabeçalho, texto e o "DOCUMENTO:" de cada área) mostra o número completo: faz parte do contrato.
 - O que vem da assinatura mascara, deixando só os 4 últimos caracteres: o carimbo na área, as linhas "Assinado por" do `/c`, o selo e a folha de registro (`src/features/contracts/mask.ts`, igual ao da API).
 
+## Papel e impressão (2026-12-09)
+
+- Contrato usa papel liso: sem cor, textura ou grão de papel. No editor, o design do contrato só tem Fonte e Cabeçalho e rodapé; uma cor de papel já salva no estilo é ignorada na tela e na leitura.
+- Impressão: folha branca pura de ponta a ponta (`@page { margin: 0 }`, margem interna repetida por página), fundos impressos sem a opção "gráficos de segundo plano" (`print-color-adjust: exact`), texturas ladrilhadas viram tom liso.
+- O site inteiro imprime no tema claro: o `ThemeProvider` tira `dark`/`book` do `<html>` no `beforeprint` e devolve no `afterprint`.
+
 ## Rotas
 
 - Rotas com sessão:
