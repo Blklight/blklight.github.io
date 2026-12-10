@@ -2,7 +2,6 @@ import { Heart } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { createContext, type ReactNode, useContext } from "react";
-import type { BentoSize } from "@/components/bento/bento-layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Corner } from "@/components/ui/chamfer-utils";
 import { cn } from "@/lib/utils";
@@ -194,17 +193,5 @@ export function CardTags({
   );
 }
 
-const TITLE_SIZE: Record<BentoSize, [string, string]> = {
-  "1x1": ["text-2xl", "text-3xl"],
-  "2x1": ["text-3xl", "text-4xl"],
-  "1x2": ["text-3xl", "text-4xl"],
-  "2x2": ["text-4xl", "text-5xl"],
-};
-
-/**
- * Default card title size per bento cell: 24px at 1x1 (allnew), 30px at 2x1/1x2,
- * 36px at 2x2. Impact models (Manchete, Pôster) step up once. Titles are never
- * clamped: the row grows instead.
- */
-export const titleSize = (size: BentoSize, impact = false) =>
-  TITLE_SIZE[size][impact ? 1 : 0];
+/** Every card title is 24px, whatever the model or cell (as in allnew). Never clamped. */
+export const CARD_TITLE = "text-2xl";

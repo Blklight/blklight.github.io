@@ -80,7 +80,7 @@ function Measured({
     return () => observer.disconnect();
   }, [id, onHeight]);
   return (
-    <div ref={ref} className="flex flex-col *:flex-1" style={{ minHeight }}>
+    <div ref={ref} className="grid" style={{ minHeight }}>
       {children}
     </div>
   );

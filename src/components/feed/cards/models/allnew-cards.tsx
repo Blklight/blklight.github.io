@@ -5,7 +5,7 @@ import { ImageTextures } from "@/components/image-filters/image-textures";
 import { cn } from "@/lib/utils";
 import { cardLook } from "../card-look";
 import { typeKey, typeTheme } from "../card-theme";
-import { CardMeta, CardTags, CardTitle, cardFont, titleSize } from "../parts";
+import { CARD_TITLE, CardMeta, CardTitle, cardFont } from "../parts";
 import { type CardProps, Shell, tall } from "../shell";
 
 function TypeBadge({ type, className }: { type: string; className?: string }) {
@@ -64,7 +64,7 @@ export function BackdropCard(props: CardProps) {
         <div className="mt-auto">
           <CardTitle
             doc={data}
-            className={cn("leading-snug", titleSize(size), cardFont(data))}
+            className={cn("leading-snug", CARD_TITLE, cardFont(data))}
           >
             <span
               className={cn("box-decoration-clone bg-dark px-1", theme.onDark)}
@@ -79,7 +79,6 @@ export function BackdropCard(props: CardProps) {
               </span>
             </p>
           )}
-          <CardTags doc={data} className="mt-3 text-light/80" />
           <CardMeta doc={data} className="mt-3" muted="text-light/70" />
         </div>
       </div>
@@ -104,7 +103,7 @@ export function VerticalCard(props: CardProps) {
         <TypeBadge type={data.typeName} className="self-start rounded-sm" />
         <CardTitle
           doc={data}
-          className={cn("mt-3 leading-tight", titleSize(size), cardFont(data))}
+          className={cn("mt-3 leading-tight", CARD_TITLE, cardFont(data))}
         />
         {data.abstract && (
           <p
@@ -143,7 +142,7 @@ export function SimpleCard({ data, size }: CardProps) {
         <TypeBadge type={data.typeName} className="self-start" />
         <CardTitle
           doc={data}
-          className={cn("mt-3 leading-tight", titleSize(size), cardFont(data))}
+          className={cn("mt-3 leading-tight", CARD_TITLE, cardFont(data))}
         />
         {data.abstract && (
           <p
@@ -156,7 +155,6 @@ export function SimpleCard({ data, size }: CardProps) {
             {data.abstract}
           </p>
         )}
-        <CardTags doc={data} className={cn("mt-3 shrink-0", theme.text)} />
         <CardMeta
           doc={data}
           className="mt-auto shrink-0 pt-3"

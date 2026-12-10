@@ -7,14 +7,7 @@ import { PaperSurface } from "@/features/documents/design/paper-surface";
 import { derivePaperDesign } from "@/features/documents/document-read";
 import { cn } from "@/lib/utils";
 import { cardLook } from "./card-look";
-import {
-  CardMeta,
-  CardTags,
-  CardTitle,
-  cardFont,
-  TypeTab,
-  titleSize,
-} from "./parts";
+import { CARD_TITLE, CardMeta, CardTitle, cardFont, TypeTab } from "./parts";
 import {
   type CardProps,
   pick,
@@ -29,7 +22,7 @@ import {
 export type { CardProps } from "./shell";
 
 /** Flat and plain: a pale surface, a heavy rule, the dither on hover. */
-export function TextCard({ data, size }: CardProps) {
+export function TextCard({ data }: CardProps) {
   const surface = surfaceOf(data.id);
   return (
     <Shell
@@ -45,7 +38,7 @@ export function TextCard({ data, size }: CardProps) {
       <div className="relative h-full flex flex-col p-5 pt-12 pointer-events-none [&_a]:pointer-events-auto">
         <CardTitle
           doc={data}
-          className={cn("leading-tight", titleSize(size), cardFont(data))}
+          className={cn("leading-tight", CARD_TITLE, cardFont(data))}
         />
         {data.abstract && (
           <p
@@ -93,7 +86,7 @@ export function PaperCard({ data, size }: CardProps) {
         >
           <CardTitle
             doc={data}
-            className={cn("leading-[1.1]", titleSize(size), design.fontClass)}
+            className={cn("leading-[1.1]", CARD_TITLE, design.fontClass)}
           />
           {data.abstract && (
             <p
@@ -106,7 +99,6 @@ export function PaperCard({ data, size }: CardProps) {
               {data.abstract}
             </p>
           )}
-          {tall(size) && <CardTags doc={data} className="mt-4" />}
           <div
             className="mt-auto pt-3 border-t"
             style={{ borderColor: design.paperColors?.border ?? undefined }}
@@ -160,11 +152,7 @@ export function CoverCard({ data, size }: CardProps) {
       <div className="relative h-full flex flex-col justify-end p-6 pt-18">
         <CardTitle
           doc={data}
-          className={cn(
-            "leading-[1.15]",
-            cardFont(data),
-            titleSize(size, true),
-          )}
+          className={cn("leading-[1.15]", cardFont(data), CARD_TITLE)}
         >
           <span className="box-decoration-clone bg-dark px-1.5 py-0.5">
             {data.title}
@@ -234,11 +222,7 @@ export function MediaCard({ data, size }: CardProps) {
         >
           <CardTitle
             doc={data}
-            className={cn(
-              "order-1 leading-tight",
-              cardFont(data),
-              titleSize(side ? "1x1" : size),
-            )}
+            className={cn("order-1 leading-tight", cardFont(data), CARD_TITLE)}
           />
           {data.abstract && (
             <p
@@ -251,11 +235,7 @@ export function MediaCard({ data, size }: CardProps) {
               {data.abstract}
             </p>
           )}
-          <CardMeta
-            doc={data}
-            className={cn("order-4", side && "mt-auto")}
-            muted="text-dark"
-          />
+          <CardMeta doc={data} className="order-4 mt-auto" muted="text-dark" />
         </div>
       </div>
     </Shell>
@@ -278,7 +258,7 @@ export function HeadlineCard({ data, size }: CardProps) {
           className={cn(
             "font-black tracking-tight leading-[0.95]",
             cardFont(data),
-            titleSize(size, true),
+            CARD_TITLE,
             surface.onDark,
           )}
         />

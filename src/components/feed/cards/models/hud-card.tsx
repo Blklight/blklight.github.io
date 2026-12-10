@@ -6,10 +6,10 @@ import { cn } from "@/lib/utils";
 import { cardLook } from "../card-look";
 import { typeKey } from "../card-theme";
 import {
+  CARD_TITLE,
   CardMeta,
   CardTitle,
   cardFont,
-  titleSize,
   useFormatDate,
 } from "../parts";
 import { type CardProps, Shell } from "../shell";
@@ -22,7 +22,7 @@ const Plus = ({ className }: { className: string }) => (
 );
 
 /** Instrument readout: the cover as a scan with corner telemetry, the title huge beneath. */
-export function HudCard({ data, size }: CardProps) {
+export function HudCard({ data }: CardProps) {
   const categoryName = useCategoryName();
   const tk = useTranslations("kinds");
   const t = useTranslations("feedCard");
@@ -86,7 +86,7 @@ export function HudCard({ data, size }: CardProps) {
             doc={data}
             className={cn(
               "font-black uppercase leading-[0.9] tracking-tighter",
-              titleSize(size, true),
+              CARD_TITLE,
               cardFont(data),
             )}
           />
