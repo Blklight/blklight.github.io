@@ -732,21 +732,13 @@
   "publish": {
     "error": "No se pudo publicar. Inténtalo de nuevo.",
     "title": "Publicar",
-    "escToClose": "Esc para cerrar",
-    "status": "Estado",
     "alreadyPublished": "El documento ya está publicado. Confirmar actualiza la categoría, las etiquetas y el “publicar como”, sin volver a publicar.",
-    "willPublish": "Al publicar, el documento queda visible para otros usuarios y la firma de autoría se fija al documento.",
-    "pendingChanges": "Los cambios pendientes se guardarán automáticamente junto con la publicación.",
-    "noPendingChanges": "Ningún cambio pendiente.",
     "category": "Categoría",
     "required": "(obligatoria)",
-    "selectOne": "selecciona una",
     "publishAs": "Publicar como",
-    "selectTarget": "selecciona el destino",
     "personal": "Personal",
     "tags": "Etiquetas",
     "optional": "(opcional)",
-    "enterToAdd": "enter para agregar",
     "removeTag": "Quitar etiqueta {tag}",
     "tagsPlaceholder": "ej.: tutorial, javascript...",
     "suggestions": "Sugerencias",
@@ -755,7 +747,6 @@
     "pickCategory": "Selecciona una categoría para publicar",
     "saveChanges": "Guardar cambios",
     "confirmPublish": "Confirmar y publicar",
-    "cardTitle": "Tarjeta en el feed",
     "cardHint": "Cómo aparece el documento en el feed. Sin elección, queda el modelo predeterminado.",
     "cardModel": "Modelo",
     "cardDefault": "predeterminado",
@@ -780,7 +771,24 @@
       "backdrop": "Con fondo",
       "vertical": "Vertical",
       "simple": "Simple"
-    }
+    },
+    "back": "Volver al editor",
+    "notFound": "Documento no encontrado.",
+    "steps": "Pasos",
+    "stepDone": "elegida",
+    "tagLimit": "Hasta {max} etiquetas por documento.",
+    "stepTitles": {
+      "card": "Tarjeta en el feed",
+      "classify": "Categoría y etiquetas",
+      "when": "Cuándo publicar"
+    },
+    "categorySearch": "Buscar categoría",
+    "categoryPopular": "Más usadas",
+    "categoryNone": "No se encontró ninguna categoría.",
+    "categoryWholeArea": "Toda el área",
+    "previewSize": "Tamaño de la tarjeta",
+    "previewHint": "Tu tarjeta entre documentos reales del feed. El tamaño final lo decide el feed.",
+    "categorySelected": "Seleccionada"
   },
   "design": {
     "tabs": {

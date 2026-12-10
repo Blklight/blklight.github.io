@@ -19,6 +19,8 @@ interface Props<T extends string> {
   cards: Record<T, BentoCardDef<any>>;
   className?: string;
   animate?: boolean;
+  /** Fixed column count (a preview in part of the page); the viewport decides otherwise. */
+  columns?: number;
 }
 
 // Must match the grid-cols-* breakpoints below (Tailwind sm, lg, xl, 2xl).
@@ -53,8 +55,10 @@ export function BentoGrid<T extends string>({
   cards,
   className,
   animate = true,
+  columns,
 }: Props<T>) {
-  const cols = useColumns();
+  const viewportCols = useColumns();
+  const cols = columns ?? viewportCols;
   const cells = items.flatMap((item) => {
     const def = cards[item.type];
     if (!def) {
@@ -80,9 +84,16 @@ export function BentoGrid<T extends string>({
     <MotionConfig reducedMotion="user">
       <div
         className={cn(
-          "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 grid-flow-dense auto-rows-[var(--bento-row,15rem)] gap-4",
+          "grid grid-flow-dense auto-rows-[var(--bento-row,15rem)] gap-4",
+          !columns &&
+            "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5",
           className,
         )}
+        style={
+          columns
+            ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }
+            : undefined
+        }
       >
         {order.map((i, index) => {
           const { item, def, size } = cells[i];

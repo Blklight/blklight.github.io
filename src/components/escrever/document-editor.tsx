@@ -4,6 +4,7 @@ import type { Content } from "@tiptap/core";
 import { EditorContent } from "@tiptap/react";
 import { FileJson, Save, Send } from "lucide-react";
 import { motion } from "motion/react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   useCallback,
@@ -56,8 +57,6 @@ import {
 } from "@/components/escrever/editor-toolbar";
 import { ImageInsertDialog } from "@/components/escrever/image-insert";
 import { JsonPreviewModal, LinkModal } from "@/components/escrever/modals";
-import type { CardSettings } from "@/components/escrever/publish-card";
-import { PublishPanel } from "@/components/escrever/publish-panel";
 import {
   DesignPanel,
   DesignRegion,
@@ -74,11 +73,6 @@ import { useDocumentForm } from "@/components/escrever/use-document-form";
 import { useDocumentTiptap } from "@/components/escrever/use-document-tiptap";
 import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
-import {
-  ExpandableScreen,
-  ExpandableScreenContent,
-  ExpandableScreenTrigger,
-} from "@/components/ui/expandable-screen";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { ContractEditorActions } from "@/features/contracts/components/contract-editor-actions";
 import { ContractFieldsPanel } from "@/features/contracts/components/contract-fields-panel";
@@ -91,10 +85,7 @@ import {
   type DocumentKind,
   kindByType,
 } from "@/features/documents/document-kinds";
-import {
-  usePublishDocument,
-  useSaveDocument,
-} from "@/features/documents/queries";
+import { useSaveDocument } from "@/features/documents/queries";
 import { useMyOrganizations } from "@/features/organizations/queries";
 import { useValidationMessage } from "@/i18n/use-validation-message";
 import { documentDesignKey } from "@/lib/user-storage";
@@ -109,7 +100,6 @@ import {
 import { useAuthStore } from "@/store/useAuthStore";
 import { useEditorOverlaysStore } from "@/store/useEditorOverlaysStore";
 import type {
-  DocumentCard,
   DocumentStatus,
   MyDocumentDetail,
   UpdateDocumentRequest,
@@ -184,6 +174,7 @@ export function DocumentEditor({
   kind: newKind,
 }: DocumentEditorProps) {
   const t = useTranslations("editor");
+  const router = useRouter();
   const tk = useTranslations("kinds");
   const errorMessage = useValidationMessage();
   const kind = initialValues
@@ -252,16 +243,9 @@ export function DocumentEditor({
     initialValues?.id,
   );
   const documentIdRef = useRef<string | undefined>(initialValues?.id);
-  // Organization the document is published under (null = "Pessoal"). The
-  // selection lives here so it travels with every save/autosave/publish and
-  // can be changed from an already published document.
-  const [organizationId, setOrganizationId] = useState<string | null>(
-    initialValues?.organization?.id ?? null,
-  );
-  // Feed card choices (model and look), saved with the document style.
-  const [cardSettings, setCardSettings] = useState<CardSettings>(
-    () => (initialValues?.style.cardSettings ?? {}) as CardSettings,
-  );
+  // Organization the document is published under (null = "Pessoal"), chosen on
+  // the publish page; every save here sends it back unchanged.
+  const organizationId = initialValues?.organization?.id ?? null;
   // Letterhead markers ({{publicador}}, {{autor}}, {{org}}) and the automatic
   // signature, resolved on display. Author: profile displayName (same
   // query/cache as the navbar), else the username. Org: the selected
@@ -299,11 +283,7 @@ export function DocumentEditor({
     }),
     [letterheadContext, initialValues?.authorship, initialValues?.publishedAt],
   );
-  // Live status: the panel needs to know the document is already published to
-  // avoid a second PATCH /publish (the backend answers 400 in that case).
-  const [documentStatus, setDocumentStatus] = useState<DocumentStatus>(
-    initialValues?.status ?? "draft",
-  );
+  const documentStatus: DocumentStatus = initialValues?.status ?? "draft";
   const saveMutation = useSaveDocument(documentId);
   const contract = useContract(isContract ? documentId : undefined);
   // The panel's unsaved parties, so areas can pick a new party before saving; dropped when saved data arrives.
@@ -313,7 +293,6 @@ export function DocumentEditor({
   }, [contract.data]);
   const contractParties =
     draftParties ?? contract.data?.fields.parties ?? NO_PARTIES;
-  const publishMutation = usePublishDocument(documentId);
   const [showLinkModal, setShowLinkModal] = useState(false);
   const [showCoverUrlInput, setShowCoverUrlInput] = useState(false);
   const [showJsonPreview, setShowJsonPreview] = useState(false);
@@ -326,7 +305,6 @@ export function DocumentEditor({
 
   // --- Side panel (themes / design mode) and publish (UI only) ---
   const [sidePanel, setSidePanel] = useState<SidePanel | null>(null);
-  const [isPublishOpen, setIsPublishOpen] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   const [activeTab, setActiveTab] = useState<DesignTab>(
     isContract ? "font" : "colors",
@@ -392,18 +370,17 @@ export function DocumentEditor({
   }, [draftContent, editor, initialValues]);
 
   // Step the global navbar out of the way while the themes or contract sheet, the design
-  // bottom sheet (narrow screens) or the publish overlay is open (they render at z-50; the navbar is z-99).
+  // bottom sheet (narrow screens) is open (they render at z-50; the navbar is z-99).
   useEffect(() => {
     const open =
       sidePanel === "themes" ||
       sidePanel === "contract" ||
-      ((isDesignMode || isCoverMode) && !isWide) ||
-      isPublishOpen;
+      ((isDesignMode || isCoverMode) && !isWide);
     useEditorOverlaysStore.getState().setOverlaysOpen(open);
     return () => {
       useEditorOverlaysStore.getState().setOverlaysOpen(false);
     };
-  }, [sidePanel, isDesignMode, isCoverMode, isWide, isPublishOpen]);
+  }, [sidePanel, isDesignMode, isCoverMode, isWide]);
 
   // Design mode shows the paper as it will look: the text is read-only.
   useEffect(() => {
@@ -426,7 +403,6 @@ export function DocumentEditor({
       setShowCoverUrlInput(false);
       setShowJsonPreview(false);
       setSidePanel(null);
-      setIsPublishOpen(false);
     };
   }, []);
 
@@ -460,13 +436,12 @@ export function DocumentEditor({
         paperStyle: asRecord(design.paperStyle),
         paperTexture: asRecord(design.paperTexture),
         coverSettings: asRecord(design.coverSettings),
-        cardSettings: { ...cardSettings },
         documentHeader: asRecord(design.documentHeader),
         documentFooter: asRecord(design.documentFooter),
         documentSignature: asRecord(design.documentSignature),
       };
     },
-    [designStore, organizationId, docType, cardSettings],
+    [designStore, organizationId, docType],
   );
 
   const persistDocumentId = useCallback(
@@ -487,7 +462,7 @@ export function DocumentEditor({
   // (use-document-form) still covers unsaved new documents.
   const watchedValues = useWatch({ control: form.control });
   const autosaveRef = useRef<() => Promise<boolean>>(async () => false);
-  const { hasUnsavedChanges, markSaved } = useAutosave({
+  const { markSaved } = useAutosave({
     values: toSaveSnapshot(watchedValues),
     enabled: !!documentId,
     onSave: () => autosaveRef.current(),
@@ -533,78 +508,14 @@ export function DocumentEditor({
   );
   autosaveRef.current = () => onSave(form.getValues());
 
-  // Publish flow: save (with category + tags + organization) if needed, then
-  // PATCH /publish. The overlay stays open while this runs; the PublishPanel
-  // collapses it on success and surfaces errors inline. Throwing keeps the
-  // panel open.
-  const handleConfirmPublish = useCallback(
-    async (metadata: { categoryId: string; tags: string[] }) => {
-      setIsPublishing(true);
-      try {
-        let targetId = documentIdRef.current;
-        const snapshot = toSaveSnapshot(form.getValues());
-        const fullPayload = buildSavePayload(
-          {
-            ...form.getValues(),
-            content: editor?.getJSON() ?? null,
-          },
-          metadata,
-        );
-
-        if (!targetId) {
-          const saved = await saveMutation.mutateAsync(fullPayload);
-          targetId = saved.id;
-          persistDocumentId(targetId);
-          markSaved(snapshot);
-        } else if (hasUnsavedChanges) {
-          await saveMutation.mutateAsync(fullPayload);
-          markSaved(snapshot);
-        } else {
-          await saveMutation.mutateAsync({
-            categoryId: metadata.categoryId,
-            tags: metadata.tags,
-            organizationId,
-            cardSettings: { ...cardSettings },
-          });
-        }
-
-        // A document that is already published cannot be published again (the
-        // backend answers 400), so the panel only updates its metadata and the
-        // organization link.
-        if (documentStatus === "published") {
-          setLastSaved(new Date());
-          toast.success(t("updated"));
-          return;
-        }
-
-        await publishMutation.mutateAsync(targetId);
-        setDocumentStatus("published");
-        setLastSaved(new Date());
-        toast.success(t("published"));
-      } catch (error) {
-        // eslint-disable-next-line no-console
-        console.error("Erro ao publicar documento:", error);
-        toast.error(t("publishError"));
-        throw error;
-      } finally {
-        setIsPublishing(false);
-      }
-    },
-    [
-      t,
-      buildSavePayload,
-      documentStatus,
-      editor,
-      form,
-      hasUnsavedChanges,
-      markSaved,
-      organizationId,
-      persistDocumentId,
-      publishMutation,
-      saveMutation,
-      cardSettings,
-    ],
-  );
+  // Publishing has its own page: save first (creating a new document), then go there.
+  const handleOpenPublish = useCallback(async () => {
+    setIsPublishing(true);
+    const saved = await onSave(form.getValues());
+    setIsPublishing(false);
+    if (saved && documentIdRef.current)
+      router.push(`/edit/${documentIdRef.current}/publish`);
+  }, [onSave, form, router]);
 
   // Optional interactive preview of the exact payload that would be saved.
   const onPreview = useCallback(() => {
@@ -630,18 +541,17 @@ export function DocumentEditor({
   );
 
   const publishTrigger = (
-    <ExpandableScreenTrigger>
-      <Button
-        size="sm"
-        disabled={!isValid || !title?.trim() || isPublishing}
-        data-testid="publish-button"
-        aria-label={t("publish")}
-        className="ml-1 h-8 bg-background font-mono text-xs uppercase tracking-wider text-foreground hover:bg-background/90"
-      >
-        <Send className="w-4 h-4" />
-        <span className="ml-2 hidden sm:inline">{t("publish")}</span>
-      </Button>
-    </ExpandableScreenTrigger>
+    <Button
+      size="sm"
+      onClick={() => void handleOpenPublish()}
+      disabled={!isValid || !title?.trim() || isPublishing}
+      data-testid="publish-button"
+      aria-label={t("publish")}
+      className="ml-1 h-8 bg-background font-mono text-xs uppercase tracking-wider text-foreground hover:bg-background/90"
+    >
+      <Send className="w-4 h-4" />
+      <span className="ml-2 hidden sm:inline">{t("publish")}</span>
+    </Button>
   );
 
   // --- Loading state ---
@@ -661,35 +571,6 @@ export function DocumentEditor({
       (isWide ? tab === paperTab || tab === partsTab : tab === activeTab),
     onSelect: pickRegion,
   });
-
-  const liveAbstract = form.watch("subtitle");
-  const cardDoc: DocumentCard = {
-    id: documentId ?? "draft",
-    title: title || titlePlaceholder,
-    abstract: liveAbstract || null,
-    coverImageUrl: coverImage || null,
-    slug: initialValues?.slug ?? "",
-    typeName: docType,
-    publishedAt: initialValues?.publishedAt ?? new Date().toISOString(),
-    author: {
-      username: currentAuthor.username ?? "",
-      displayName: currentAuthor.displayName ?? null,
-      avatarUrl: null,
-    },
-    authorship: {
-      publicIdentifier: initialValues?.authorship?.publicIdentifier ?? "",
-    },
-    likesCount: 0,
-    category: initialValues?.category ?? null,
-    tags: initialValues?.tags ?? [],
-    organization: null,
-    style: {
-      typography,
-      paperStyle: paperStyle as unknown as Record<string, unknown>,
-      paperTexture: paperTexture as unknown as Record<string, unknown>,
-      coverSettings: coverSettings as unknown as Record<string, unknown>,
-    },
-  };
 
   const coverPanelProps = (image: string) => ({
     coverImage: image,
@@ -727,436 +608,404 @@ export function DocumentEditor({
 
         {/* Editor Styles */}
         <EditorStyles />
-
-        {/* Publish flow: the trigger sits in the paper bar, the panel opens full screen. */}
-        <ExpandableScreen
-          layoutId="escrever-publish"
-          contentRadius="0px"
-          onExpandChange={setIsPublishOpen}
-        >
-          <main className="relative z-10 py-12 bg-background rounded-xs">
-            <div className="mx-auto max-w-3xl px-4 md:px-6">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="relative"
-              >
-                <DocumentPaperHeader
-                  editor={editor}
-                  blocks={
-                    isContract ? barBlocks(CONTRACT_TEXT_BLOCKS) : undefined
-                  }
-                  status={isContract ? null : documentStatus}
-                  typography={typography}
-                  onTypographyChange={setTypography}
-                  type={kind.type}
-                  typeLabel={typeLabel}
-                  locked={isDesignMode}
-                  actions={
-                    <>
+        <main className="relative z-10 py-12 bg-background rounded-xs">
+          <div className="mx-auto max-w-3xl px-4 md:px-6">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="relative"
+            >
+              <DocumentPaperHeader
+                editor={editor}
+                blocks={
+                  isContract ? barBlocks(CONTRACT_TEXT_BLOCKS) : undefined
+                }
+                status={isContract ? null : documentStatus}
+                typography={typography}
+                onTypographyChange={setTypography}
+                type={kind.type}
+                typeLabel={typeLabel}
+                locked={isDesignMode}
+                actions={
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleSubmit(onSave)}
+                      disabled={isSaving}
+                      title={t("save")}
+                      className={cn(ACTION, "px-1.5")}
+                    >
+                      {isSaving ? (
+                        <span className="size-4 animate-spin border-2 border-current border-t-transparent" />
+                      ) : (
+                        <Save />
+                      )}
+                      <span className="sr-only">Salvar</span>
+                    </button>
+                    {process.env.NODE_ENV === "development" && (
                       <button
                         type="button"
-                        onClick={handleSubmit(onSave)}
+                        onClick={onPreview}
                         disabled={isSaving}
-                        title={t("save")}
-                        className={cn(ACTION, "px-1.5")}
+                        title={t("previewJson")}
+                        className={cn(ACTION, "hidden px-1.5 sm:flex")}
                       >
-                        {isSaving ? (
-                          <span className="size-4 animate-spin border-2 border-current border-t-transparent" />
-                        ) : (
-                          <Save />
-                        )}
-                        <span className="sr-only">Salvar</span>
+                        <FileJson />
+                        <span className="sr-only">Preview</span>
                       </button>
-                      {process.env.NODE_ENV === "development" && (
-                        <button
-                          type="button"
-                          onClick={onPreview}
-                          disabled={isSaving}
-                          title={t("previewJson")}
-                          className={cn(ACTION, "hidden px-1.5 sm:flex")}
-                        >
-                          <FileJson />
-                          <span className="sr-only">Preview</span>
-                        </button>
-                      )}
-                      {isContract ? (
-                        <ContractEditorActions
-                          documentId={documentId}
-                          save={() => onSave(form.getValues())}
-                        />
-                      ) : (
-                        publishTrigger
-                      )}
-                    </>
-                  }
-                  save={{ lastSaved, isSaving }}
-                  extraTabs={
-                    <SideTabs
-                      open={sidePanel}
-                      onToggle={toggleSidePanel}
-                      contract={isContract}
-                      className="h-8 items-center lg:hidden"
-                    />
-                  }
-                />
-
-                {/* Side tabs pinned to the paper's right edge (wide screens);
-                  hidden while the design panels sit in the margins. */}
-                <div
-                  className={cn(
-                    "absolute top-24 bottom-0 left-full hidden lg:block",
-                    (isDesignMode || isCoverMode) && isWide && "lg:hidden",
-                  )}
-                >
+                    )}
+                    {isContract ? (
+                      <ContractEditorActions
+                        documentId={documentId}
+                        save={() => onSave(form.getValues())}
+                      />
+                    ) : (
+                      publishTrigger
+                    )}
+                  </>
+                }
+                save={{ lastSaved, isSaving }}
+                extraTabs={
                   <SideTabs
-                    vertical
                     open={sidePanel}
                     onToggle={toggleSidePanel}
                     contract={isContract}
-                    className="sticky top-32"
+                    className="h-8 items-center lg:hidden"
                   />
-                </div>
+                }
+              />
 
-                {/* Document Container */}
-                <PaperSurface
-                  paperColors={paperColors}
-                  paperTexture={paperTexture}
-                  textureStyle={textureStyle}
-                  grains={paperGrains}
-                  grainSettings={paperStyle.grainSettings}
-                  className={cn(
-                    "shadow-[0_28px_56px_-28px_rgb(0_0_0/0.45),0_2px_8px_-2px_rgb(0_0_0/0.12)]",
-                    isDesignMode &&
-                      "outline-2 outline-dashed outline-offset-4 outline-foreground/40",
-                  )}
-                  contentClassName="md:p-10 p-8"
-                >
-                  {/* Paper itself (color, texture, grain): the background of design mode. */}
-                  {isDesignMode && !isContract && (
-                    <button
-                      type="button"
-                      aria-label={t("editPaper")}
-                      onClick={() => {
-                        // Keep the paper tab already open (texture, grain) instead of jumping back to colors.
-                        const current = isWide ? paperTab : activeTab;
-                        pickRegion(
-                          SURFACE_TABS.includes(current) ? current : "colors",
-                        );
-                      }}
-                      className="absolute inset-0 z-0 cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-current"
+              {/* Side tabs pinned to the paper's right edge (wide screens);
+                  hidden while the design panels sit in the margins. */}
+              <div
+                className={cn(
+                  "absolute top-24 bottom-0 left-full hidden lg:block",
+                  (isDesignMode || isCoverMode) && isWide && "lg:hidden",
+                )}
+              >
+                <SideTabs
+                  vertical
+                  open={sidePanel}
+                  onToggle={toggleSidePanel}
+                  contract={isContract}
+                  className="sticky top-32"
+                />
+              </div>
+
+              {/* Document Container */}
+              <PaperSurface
+                paperColors={paperColors}
+                paperTexture={paperTexture}
+                textureStyle={textureStyle}
+                grains={paperGrains}
+                grainSettings={paperStyle.grainSettings}
+                className={cn(
+                  "shadow-[0_28px_56px_-28px_rgb(0_0_0/0.45),0_2px_8px_-2px_rgb(0_0_0/0.12)]",
+                  isDesignMode &&
+                    "outline-2 outline-dashed outline-offset-4 outline-foreground/40",
+                )}
+                contentClassName="md:p-10 p-8"
+              >
+                {/* Paper itself (color, texture, grain): the background of design mode. */}
+                {isDesignMode && !isContract && (
+                  <button
+                    type="button"
+                    aria-label={t("editPaper")}
+                    onClick={() => {
+                      // Keep the paper tab already open (texture, grain) instead of jumping back to colors.
+                      const current = isWide ? paperTab : activeTab;
+                      pickRegion(
+                        SURFACE_TABS.includes(current) ? current : "colors",
+                      );
+                    }}
+                    className="absolute inset-0 z-0 cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-current"
+                  />
+                )}
+
+                {/* Header Letterhead */}
+                {documentHeader.enabled && (
+                  <DesignRegion {...region("letterhead")} className="mb-4">
+                    <DocumentHeaderRenderer
+                      header={documentHeader}
+                      textContext={letterheadContext}
                     />
-                  )}
+                  </DesignRegion>
+                )}
 
-                  {/* Header Letterhead */}
-                  {documentHeader.enabled && (
-                    <DesignRegion {...region("letterhead")} className="mb-4">
-                      <DocumentHeaderRenderer
-                        header={documentHeader}
-                        textContext={letterheadContext}
+                <DesignRegion {...region("font")} label={t("titleAndFont")}>
+                  {/* Title */}
+                  <Controller
+                    name="title"
+                    control={form.control}
+                    render={({ field }) => (
+                      <GrowingTextarea
+                        {...field}
+                        readOnly={isDesignMode}
+                        placeholder={titlePlaceholder}
+                        data-testid="editor-title-input"
+                        data-doc-title
+                        className={`w-full text-3xl md:text-4xl font-bold tracking-tight bg-transparent border-none outline-none mb-3 transition-colors duration-300 ${fontClass}`}
+                        style={{ color: paperColors?.text || undefined }}
                       />
-                    </DesignRegion>
-                  )}
-
-                  <DesignRegion {...region("font")} label={t("titleAndFont")}>
-                    {/* Title */}
-                    <Controller
-                      name="title"
-                      control={form.control}
-                      render={({ field }) => (
-                        <GrowingTextarea
-                          {...field}
-                          readOnly={isDesignMode}
-                          placeholder={titlePlaceholder}
-                          data-testid="editor-title-input"
-                          data-doc-title
-                          className={`w-full text-3xl md:text-4xl font-bold tracking-tight bg-transparent border-none outline-none mb-3 transition-colors duration-300 ${fontClass}`}
-                          style={{ color: paperColors?.text || undefined }}
-                        />
-                      )}
-                    />
-                    <style>{`
+                    )}
+                  />
+                  <style>{`
             textarea[placeholder="${titlePlaceholder}"]::placeholder {
               color: ${paperColors?.muted || "hsl(var(--muted-foreground) / 0.5)"};
             }
           `}</style>
-                    {errors.title && (
-                      <p className="text-red-500 text-sm mb-2">
-                        {errorMessage(errors.title.message)}
-                      </p>
-                    )}
+                  {errors.title && (
+                    <p className="text-red-500 text-sm mb-2">
+                      {errorMessage(errors.title.message)}
+                    </p>
+                  )}
 
-                    {/* Subtitle */}
-                    <Controller
-                      name="subtitle"
-                      control={form.control}
-                      render={({ field }) => (
-                        <GrowingTextarea
-                          {...field}
-                          value={field.value || ""}
-                          readOnly={isDesignMode}
-                          placeholder={abstractPlaceholder}
-                          data-testid="editor-subtitle-input"
-                          className={`w-full text-xl bg-transparent border-none outline-none mb-8 transition-colors duration-300 ${fontClass}`}
-                          style={{ color: paperColors?.muted || undefined }}
-                        />
-                      )}
-                    />
-                    <style>{`
+                  {/* Subtitle */}
+                  <Controller
+                    name="subtitle"
+                    control={form.control}
+                    render={({ field }) => (
+                      <GrowingTextarea
+                        {...field}
+                        value={field.value || ""}
+                        readOnly={isDesignMode}
+                        placeholder={abstractPlaceholder}
+                        data-testid="editor-subtitle-input"
+                        className={`w-full text-xl bg-transparent border-none outline-none mb-8 transition-colors duration-300 ${fontClass}`}
+                        style={{ color: paperColors?.muted || undefined }}
+                      />
+                    )}
+                  />
+                  <style>{`
             textarea[placeholder="${abstractPlaceholder}"]::placeholder {
               color: ${paperColors?.muted || "hsl(var(--muted-foreground) / 0.5)"};
             }
           `}</style>
-                  </DesignRegion>
+                </DesignRegion>
 
-                  {/* Cover Image (contracts carry none: a logo belongs in the letterhead) */}
-                  {!isContract && (
-                    <div className="mb-10">
-                      <CoverImageEditor
-                        coverImage={coverImage ?? null}
-                        onCoverChange={handleCoverUpload}
-                        onCoverRemove={() => {
-                          setCoverImage(null);
-                          setCoverSettings({ ...DEFAULT_COVER_SETTINGS });
-                          if (isCoverMode) setSidePanel(null);
-                        }}
-                        onEdit={() => toggleSidePanel("cover")}
-                        editing={isCoverMode}
-                        settings={coverSettings}
-                        paperColors={paperColors}
-                      />
-                    </div>
-                  )}
-
-                  {/* Editor (read-only and faded in design mode) */}
-                  <div
-                    data-testid="editor-content"
-                    lang="pt-BR"
-                    inert={isDesignMode}
-                    className={`relative z-10 editor-wrapper doc-prose editor-${typography} ${isContract ? "doc-contract" : ""} ${paperColors ? "custom-paper" : ""} ${isDesignMode ? "pointer-events-none select-none opacity-50 transition-opacity" : ""}`}
-                    style={{
-                      ["--custom-text-color" as string]: paperColors?.text,
-                      ["--custom-muted-color" as string]: paperColors?.muted,
-                    }}
-                  >
-                    {isDesignMode && editor.isEmpty && <DesignSample />}
-                    <div hidden={isDesignMode && editor.isEmpty}>
-                      <ContractPartiesContext.Provider value={contractParties}>
-                        <EditorContent editor={editor} />
-                      </ContractPartiesContext.Provider>
-                    </div>
-                    {!isDesignMode && (
-                      <>
-                        <EditorBubbleMenu
-                          editor={editor}
-                          onShowLinkModal={() => setShowLinkModal(true)}
-                        />
-                        <EditorBlockMenu
-                          editor={editor}
-                          groups={
-                            isContract ? CONTRACT_INSERT_GROUPS : undefined
-                          }
-                        />
-                        <BlockHandle
-                          editor={editor}
-                          blocks={isContract ? CONTRACT_TEXT_BLOCKS : undefined}
-                        />
-                        <SlashMenu />
-                        <ImageInsertDialog />
-                      </>
-                    )}
+                {/* Cover Image (contracts carry none: a logo belongs in the letterhead) */}
+                {!isContract && (
+                  <div className="mb-10">
+                    <CoverImageEditor
+                      coverImage={coverImage ?? null}
+                      onCoverChange={handleCoverUpload}
+                      onCoverRemove={() => {
+                        setCoverImage(null);
+                        setCoverSettings({ ...DEFAULT_COVER_SETTINGS });
+                        if (isCoverMode) setSidePanel(null);
+                      }}
+                      onEdit={() => toggleSidePanel("cover")}
+                      editing={isCoverMode}
+                      settings={coverSettings}
+                      paperColors={paperColors}
+                    />
                   </div>
+                )}
 
-                  {/* Signature */}
-                  {!isContract && isSignatureVisible(signatureContext) && (
-                    <DesignRegion {...region("signature")} className="mt-12">
-                      <SignatureBlock
-                        context={signatureContext}
-                        color={paperColors?.text}
-                        background={paperColors?.bg}
+                {/* Editor (read-only and faded in design mode) */}
+                <div
+                  data-testid="editor-content"
+                  lang="pt-BR"
+                  inert={isDesignMode}
+                  className={`relative z-10 editor-wrapper doc-prose editor-${typography} ${isContract ? "doc-contract" : ""} ${paperColors ? "custom-paper" : ""} ${isDesignMode ? "pointer-events-none select-none opacity-50 transition-opacity" : ""}`}
+                  style={{
+                    ["--custom-text-color" as string]: paperColors?.text,
+                    ["--custom-muted-color" as string]: paperColors?.muted,
+                  }}
+                >
+                  {isDesignMode && editor.isEmpty && <DesignSample />}
+                  <div hidden={isDesignMode && editor.isEmpty}>
+                    <ContractPartiesContext.Provider value={contractParties}>
+                      <EditorContent editor={editor} />
+                    </ContractPartiesContext.Provider>
+                  </div>
+                  {!isDesignMode && (
+                    <>
+                      <EditorBubbleMenu
+                        editor={editor}
+                        onShowLinkModal={() => setShowLinkModal(true)}
                       />
-                    </DesignRegion>
-                  )}
-
-                  {/* Footer Letterhead */}
-                  {documentFooter.enabled && (
-                    <DesignRegion
-                      {...region("letterhead")}
-                      label={t("footer")}
-                      className="mt-4"
-                    >
-                      <DocumentFooterRenderer
-                        footer={documentFooter}
-                        textContext={letterheadContext}
+                      <EditorBlockMenu
+                        editor={editor}
+                        groups={isContract ? CONTRACT_INSERT_GROUPS : undefined}
                       />
-                    </DesignRegion>
+                      <BlockHandle
+                        editor={editor}
+                        blocks={isContract ? CONTRACT_TEXT_BLOCKS : undefined}
+                      />
+                      <SlashMenu />
+                      <ImageInsertDialog />
+                    </>
                   )}
-                </PaperSurface>
-                {/* Paper status footer */}
-                <DocumentPaperFooter
-                  wordCount={wordCount}
-                  charCount={charCount}
-                />
-              </motion.div>
-            </div>
-          </main>
-
-          {/* Design panels in the page margins (xl and up): the paper stays put. */}
-          {isDesignMode && isWide && (
-            <>
-              <aside className={cn(DESIGN_ASIDE, "right-[calc(50%+23.5rem)]")}>
-                <SidePanelFrame
-                  title={t("paper")}
-                  closeLabel={t("exitDesign")}
-                  onClose={() => setSidePanel(null)}
-                >
-                  {designPanel(
-                    paperTab,
-                    setPaperTab,
-                    isContract ? CONTRACT_PAPER_TABS : PAPER_TABS,
-                  )}
-                </SidePanelFrame>
-              </aside>
-              <aside className={cn(DESIGN_ASIDE, "left-[calc(50%+23.5rem)]")}>
-                <SidePanelFrame
-                  title={t("parts")}
-                  closeLabel={t("exitDesign")}
-                  onClose={() => setSidePanel(null)}
-                >
-                  {designPanel(
-                    partsTab,
-                    setPartsTab,
-                    isContract ? CONTRACT_PARTS_TABS : PARTS_TABS,
-                  )}
-                </SidePanelFrame>
-              </aside>
-            </>
-          )}
-
-          {/* Cover panels: framing on the left, look on the right (xl and up). */}
-          {isCoverMode && isWide && coverImage && (
-            <>
-              <aside className={cn(DESIGN_ASIDE, "right-[calc(50%+23.5rem)]")}>
-                <SidePanelFrame
-                  title={t("coverFrame")}
-                  onClose={() => setSidePanel(null)}
-                >
-                  <CoverFramePanel {...coverPanelProps(coverImage)} />
-                </SidePanelFrame>
-              </aside>
-              <aside className={cn(DESIGN_ASIDE, "left-[calc(50%+23.5rem)]")}>
-                <SidePanelFrame
-                  title={t("coverLook")}
-                  onClose={() => setSidePanel(null)}
-                >
-                  <CoverLookPanel {...coverPanelProps(coverImage)} />
-                </SidePanelFrame>
-              </aside>
-            </>
-          )}
-
-          <Sheet
-            open={isCoverMode && !isWide}
-            onOpenChange={(open) => !open && setSidePanel(null)}
-          >
-            <SheetContent
-              side="bottom"
-              className="data-[side=bottom]:h-[75dvh] p-0"
-            >
-              <SheetTitle className="sr-only">{t("coverLook")}</SheetTitle>
-              {coverImage && (
-                <div className="h-full overflow-y-auto pt-10">
-                  <CoverFramePanel {...coverPanelProps(coverImage)} />
-                  <CoverLookPanel {...coverPanelProps(coverImage)} />
                 </div>
-              )}
-            </SheetContent>
-          </Sheet>
 
-          {/* Themes: right sheet over the page, as before the side tabs. */}
-          <Sheet
-            open={sidePanel === "themes"}
-            onOpenChange={(open) => !open && setSidePanel(null)}
-          >
-            <SheetContent side="right" className="p-0">
-              <TemplatePicker
-                designStore={designStore}
-                onClose={() => setSidePanel(null)}
-                plainPaper={isContract}
+                {/* Signature */}
+                {!isContract && isSignatureVisible(signatureContext) && (
+                  <DesignRegion {...region("signature")} className="mt-12">
+                    <SignatureBlock
+                      context={signatureContext}
+                      color={paperColors?.text}
+                      background={paperColors?.bg}
+                    />
+                  </DesignRegion>
+                )}
+
+                {/* Footer Letterhead */}
+                {documentFooter.enabled && (
+                  <DesignRegion
+                    {...region("letterhead")}
+                    label={t("footer")}
+                    className="mt-4"
+                  >
+                    <DocumentFooterRenderer
+                      footer={documentFooter}
+                      textContext={letterheadContext}
+                    />
+                  </DesignRegion>
+                )}
+              </PaperSurface>
+              {/* Paper status footer */}
+              <DocumentPaperFooter
+                wordCount={wordCount}
+                charCount={charCount}
               />
-            </SheetContent>
-          </Sheet>
+            </motion.div>
+          </div>
+        </main>
 
-          <Sheet
-            open={sidePanel === "contract"}
-            onOpenChange={(open) => !open && setSidePanel(null)}
-          >
-            <SheetContent side="right" className="p-0" showCloseButton={false}>
-              <SheetTitle className="sr-only">{t("contractPanel")}</SheetTitle>
+        {/* Design panels in the page margins (xl and up): the paper stays put. */}
+        {isDesignMode && isWide && (
+          <>
+            <aside className={cn(DESIGN_ASIDE, "right-[calc(50%+23.5rem)]")}>
               <SidePanelFrame
-                title={t("contractPanel")}
+                title={t("paper")}
+                closeLabel={t("exitDesign")}
                 onClose={() => setSidePanel(null)}
               >
-                {documentId ? (
-                  <ContractFieldsPanel
-                    documentId={documentId}
-                    organizationId={organizationId}
-                    draftParties={draftParties}
-                    onPartiesChange={setDraftParties}
-                  />
-                ) : (
-                  <p className="p-4 text-sm text-muted-foreground">
-                    {t("contractSaveFirst")}
-                  </p>
+                {designPanel(
+                  paperTab,
+                  setPaperTab,
+                  isContract ? CONTRACT_PAPER_TABS : PAPER_TABS,
                 )}
               </SidePanelFrame>
-            </SheetContent>
-          </Sheet>
-
-          <Sheet
-            open={isDesignMode && !isWide}
-            onOpenChange={(open) => !open && setSidePanel(null)}
-          >
-            <SheetContent
-              side="bottom"
-              className="data-[side=bottom]:h-[75dvh] p-0"
-            >
-              <SheetTitle className="sr-only">Design</SheetTitle>
-              <div className="h-full overflow-y-auto pt-10">
+            </aside>
+            <aside className={cn(DESIGN_ASIDE, "left-[calc(50%+23.5rem)]")}>
+              <SidePanelFrame
+                title={t("parts")}
+                closeLabel={t("exitDesign")}
+                onClose={() => setSidePanel(null)}
+              >
                 {designPanel(
-                  activeTab,
-                  setActiveTab,
-                  isContract
-                    ? [...CONTRACT_PAPER_TABS, ...CONTRACT_PARTS_TABS]
-                    : undefined,
+                  partsTab,
+                  setPartsTab,
+                  isContract ? CONTRACT_PARTS_TABS : PARTS_TABS,
                 )}
-              </div>
-            </SheetContent>
-          </Sheet>
+              </SidePanelFrame>
+            </aside>
+          </>
+        )}
 
-          <ExpandableScreenContent className="bg-background">
-            <PublishPanel
-              status={documentStatus}
-              hasUnsavedChanges={hasUnsavedChanges || !documentId}
-              isPublishing={isPublishing}
-              initialCategoryId={initialValues?.category?.id ?? null}
-              initialTags={initialValues?.tags.map((t) => t.name) ?? undefined}
-              organizationId={organizationId}
-              onOrganizationChange={setOrganizationId}
-              onConfirm={handleConfirmPublish}
-              card={
-                isContract
-                  ? undefined
-                  : {
-                      doc: cardDoc,
-                      settings: cardSettings,
-                      onChange: setCardSettings,
-                    }
-              }
+        {/* Cover panels: framing on the left, look on the right (xl and up). */}
+        {isCoverMode && isWide && coverImage && (
+          <>
+            <aside className={cn(DESIGN_ASIDE, "right-[calc(50%+23.5rem)]")}>
+              <SidePanelFrame
+                title={t("coverFrame")}
+                onClose={() => setSidePanel(null)}
+              >
+                <CoverFramePanel {...coverPanelProps(coverImage)} />
+              </SidePanelFrame>
+            </aside>
+            <aside className={cn(DESIGN_ASIDE, "left-[calc(50%+23.5rem)]")}>
+              <SidePanelFrame
+                title={t("coverLook")}
+                onClose={() => setSidePanel(null)}
+              >
+                <CoverLookPanel {...coverPanelProps(coverImage)} />
+              </SidePanelFrame>
+            </aside>
+          </>
+        )}
+
+        <Sheet
+          open={isCoverMode && !isWide}
+          onOpenChange={(open) => !open && setSidePanel(null)}
+        >
+          <SheetContent
+            side="bottom"
+            className="data-[side=bottom]:h-[75dvh] p-0"
+          >
+            <SheetTitle className="sr-only">{t("coverLook")}</SheetTitle>
+            {coverImage && (
+              <div className="h-full overflow-y-auto pt-10">
+                <CoverFramePanel {...coverPanelProps(coverImage)} />
+                <CoverLookPanel {...coverPanelProps(coverImage)} />
+              </div>
+            )}
+          </SheetContent>
+        </Sheet>
+
+        {/* Themes: right sheet over the page, as before the side tabs. */}
+        <Sheet
+          open={sidePanel === "themes"}
+          onOpenChange={(open) => !open && setSidePanel(null)}
+        >
+          <SheetContent side="right" className="p-0">
+            <TemplatePicker
+              designStore={designStore}
+              onClose={() => setSidePanel(null)}
+              plainPaper={isContract}
             />
-          </ExpandableScreenContent>
-        </ExpandableScreen>
+          </SheetContent>
+        </Sheet>
+
+        <Sheet
+          open={sidePanel === "contract"}
+          onOpenChange={(open) => !open && setSidePanel(null)}
+        >
+          <SheetContent side="right" className="p-0" showCloseButton={false}>
+            <SheetTitle className="sr-only">{t("contractPanel")}</SheetTitle>
+            <SidePanelFrame
+              title={t("contractPanel")}
+              onClose={() => setSidePanel(null)}
+            >
+              {documentId ? (
+                <ContractFieldsPanel
+                  documentId={documentId}
+                  organizationId={organizationId}
+                  draftParties={draftParties}
+                  onPartiesChange={setDraftParties}
+                />
+              ) : (
+                <p className="p-4 text-sm text-muted-foreground">
+                  {t("contractSaveFirst")}
+                </p>
+              )}
+            </SidePanelFrame>
+          </SheetContent>
+        </Sheet>
+
+        <Sheet
+          open={isDesignMode && !isWide}
+          onOpenChange={(open) => !open && setSidePanel(null)}
+        >
+          <SheetContent
+            side="bottom"
+            className="data-[side=bottom]:h-[75dvh] p-0"
+          >
+            <SheetTitle className="sr-only">Design</SheetTitle>
+            <div className="h-full overflow-y-auto pt-10">
+              {designPanel(
+                activeTab,
+                setActiveTab,
+                isContract
+                  ? [...CONTRACT_PAPER_TABS, ...CONTRACT_PARTS_TABS]
+                  : undefined,
+              )}
+            </div>
+          </SheetContent>
+        </Sheet>
 
         {/* Modals */}
         <LinkModal

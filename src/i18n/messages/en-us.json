@@ -732,21 +732,13 @@
   "publish": {
     "error": "Couldn't publish. Try again.",
     "title": "Publish",
-    "escToClose": "Esc to close",
-    "status": "Status",
     "alreadyPublished": "The document is already published. Confirming updates the category, tags and “publish as”, without republishing.",
-    "willPublish": "When published, the document becomes visible to other users and the authorship signature is fixed to it.",
-    "pendingChanges": "Pending changes will be saved automatically along with the publication.",
-    "noPendingChanges": "No pending changes.",
     "category": "Category",
     "required": "(required)",
-    "selectOne": "pick one",
     "publishAs": "Publish as",
-    "selectTarget": "pick the target",
     "personal": "Personal",
     "tags": "Tags",
     "optional": "(optional)",
-    "enterToAdd": "enter to add",
     "removeTag": "Remove tag {tag}",
     "tagsPlaceholder": "e.g. tutorial, javascript...",
     "suggestions": "Suggestions",
@@ -755,7 +747,6 @@
     "pickCategory": "Pick a category to publish",
     "saveChanges": "Save changes",
     "confirmPublish": "Confirm and publish",
-    "cardTitle": "Feed card",
     "cardHint": "How the document shows in the feed. With no choice, the default model stays.",
     "cardModel": "Model",
     "cardDefault": "default",
@@ -780,7 +771,24 @@
       "backdrop": "Backdrop",
       "vertical": "Vertical",
       "simple": "Simple"
-    }
+    },
+    "back": "Back to editor",
+    "notFound": "Document not found.",
+    "steps": "Steps",
+    "stepDone": "picked",
+    "tagLimit": "Up to {max} tags per document.",
+    "stepTitles": {
+      "card": "Feed card",
+      "classify": "Category and tags",
+      "when": "When to publish"
+    },
+    "categorySearch": "Search categories",
+    "categoryPopular": "Most used",
+    "categoryNone": "No category found.",
+    "categoryWholeArea": "Whole area",
+    "previewSize": "Card size",
+    "previewHint": "Your card among real feed documents. The final size comes from the feed.",
+    "categorySelected": "Selected"
   },
   "design": {
     "tabs": {

@@ -732,21 +732,13 @@
   "publish": {
     "error": "Não foi possível publicar. Tente novamente.",
     "title": "Publicar",
-    "escToClose": "Esc para fechar",
-    "status": "Status",
     "alreadyPublished": "O documento já está publicado. Confirmar atualiza a categoria, as tags e o “publicar como”, sem republicar.",
-    "willPublish": "Ao publicar, o documento fica visível para outros usuários e a assinatura de autoria é fixada ao documento.",
-    "pendingChanges": "Alterações pendentes serão salvas automaticamente junto com a publicação.",
-    "noPendingChanges": "Nenhuma alteração pendente.",
     "category": "Categoria",
     "required": "(obrigatória)",
-    "selectOne": "selecione uma",
     "publishAs": "Publicar como",
-    "selectTarget": "selecione o destino",
     "personal": "Pessoal",
     "tags": "Tags",
     "optional": "(opcional)",
-    "enterToAdd": "enter para adicionar",
     "removeTag": "Remover tag {tag}",
     "tagsPlaceholder": "ex: tutorial, javascript...",
     "suggestions": "Sugestões",
@@ -755,7 +747,6 @@
     "pickCategory": "Selecione uma categoria para publicar",
     "saveChanges": "Salvar alterações",
     "confirmPublish": "Confirmar e publicar",
-    "cardTitle": "Card no feed",
     "cardHint": "Como o documento aparece no feed. Sem escolha, fica o modelo padrão.",
     "cardModel": "Modelo",
     "cardDefault": "padrão",
@@ -780,7 +771,24 @@
       "backdrop": "Com fundo",
       "vertical": "Vertical",
       "simple": "Simples"
-    }
+    },
+    "back": "Voltar ao editor",
+    "notFound": "Documento não encontrado.",
+    "steps": "Etapas",
+    "stepDone": "escolhida",
+    "tagLimit": "Limite de {max} tags por documento.",
+    "stepTitles": {
+      "card": "Card no feed",
+      "classify": "Categoria e tags",
+      "when": "Quando publicar"
+    },
+    "categorySearch": "Buscar categoria",
+    "categoryPopular": "Mais usadas",
+    "categoryNone": "Nenhuma categoria encontrada.",
+    "categoryWholeArea": "Área toda",
+    "previewSize": "Tamanho do card",
+    "previewHint": "Seu card entre documentos reais do feed. O tamanho final vem do feed.",
+    "categorySelected": "Selecionada"
   },
   "design": {
     "tabs": {

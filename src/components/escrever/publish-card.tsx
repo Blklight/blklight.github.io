@@ -2,13 +2,11 @@
 
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { BentoSize } from "@/components/bento/bento-layout";
 import {
   CoverFramePanel,
   type CoverImageSettings,
   CoverLookPanel,
 } from "@/components/document/cover-image-editor";
-import { FEED_CARDS } from "@/components/feed/cards/feed-card-registry";
 import type { ImageTexture } from "@/components/image-filters/image-textures";
 import type { CoverFilter } from "@/components/image-filters/presets";
 import { normalizeCover } from "@/features/documents/document-read";
@@ -34,7 +32,10 @@ const LOOK_KEYS = ["filter", "position", "zoom", "textures"] as const;
 export const hasOwnLook = (settings: CardSettings) =>
   LOOK_KEYS.some((key) => settings[key] !== undefined);
 
-const withCard = (doc: DocumentCard, settings: CardSettings): DocumentCard => ({
+export const withCard = (
+  doc: DocumentCard,
+  settings: CardSettings,
+): DocumentCard => ({
   ...doc,
   style: {
     typography: doc.style?.typography ?? "sans",
@@ -45,18 +46,12 @@ const withCard = (doc: DocumentCard, settings: CardSettings): DocumentCard => ({
   },
 });
 
-// One bento row is 15rem; one column is drawn at 14rem with the grid's 1rem gap.
-const SIZE_BOX: Record<BentoSize, string> = {
-  "1x1": "w-56 h-60",
-  "2x1": "w-[29rem] h-60",
-  "1x2": "w-56 h-[31rem]",
-  "2x2": "w-[29rem] h-[31rem]",
-};
-
 const choice = (active: boolean) =>
   cn(
-    "rounded-none border hairline bg-transparent text-left px-3 py-2 text-sm transition-colors cursor-pointer",
-    active ? "border-accent" : "hover:border-accent/60",
+    "border text-left px-3 py-2 text-sm transition-colors cursor-pointer",
+    active
+      ? "border-foreground bg-foreground text-background"
+      : "border-foreground/20 hover:border-foreground/60",
   );
 
 export function PublishCardSection({
@@ -94,14 +89,7 @@ export function PublishCardSection({
   };
 
   return (
-    <section className="flex flex-col gap-6">
-      <header>
-        <h2 className="text-xs font-mono uppercase tracking-wider text-foreground/60">
-          {t("cardTitle")}
-        </h2>
-        <p className="mt-1 text-xs text-foreground/50">{t("cardHint")}</p>
-      </header>
-
+    <div className="flex flex-col gap-6">
       <div>
         <h3 className="mb-2 text-[10px] font-mono uppercase tracking-wider text-foreground/50">
           {t("cardModel")}
@@ -117,10 +105,10 @@ export function PublishCardSection({
             >
               <span className="flex items-center justify-between gap-2">
                 <span className="font-semibold">{t(`cardModels.${id}`)}</span>
-                {selected === id && <Check className="size-4 text-accent" />}
+                {selected === id && <Check aria-hidden className="size-4" />}
               </span>
               {id === fallback && (
-                <span className="text-[10px] font-mono uppercase tracking-wider text-foreground/50">
+                <span className="text-[10px] font-mono uppercase tracking-wider opacity-60">
                   {t("cardDefault")}
                 </span>
               )}
@@ -164,42 +152,6 @@ export function PublishCardSection({
           <p className="text-xs text-foreground/50">{t("lookNoCover")}</p>
         )}
       </div>
-    </section>
-  );
-}
-
-/** The chosen card in every bento size it takes, with the editor's current data. */
-export function PublishCardPreview({
-  doc,
-  settings,
-}: {
-  doc: DocumentCard;
-  settings: CardSettings;
-}) {
-  const t = useTranslations("publish");
-  const data = withCard(doc, settings);
-  const def = FEED_CARDS[feedCardType(data)];
-  const Card = def.component;
-  const sizes = Object.keys(
-    "sizes" in def ? def.sizes : { "1x1": 1 },
-  ) as BentoSize[];
-  return (
-    <section aria-label={t("preview")} className="flex flex-col gap-3">
-      <h2 className="text-xs font-mono uppercase tracking-wider text-foreground/60">
-        {t("preview")}
-      </h2>
-      <div inert className="flex flex-wrap items-start gap-4">
-        {sizes.map((size) => (
-          <figure key={size} className="flex flex-col gap-1">
-            <div className={SIZE_BOX[size]}>
-              <Card data={data} size={size} />
-            </div>
-            <figcaption className="text-[10px] font-mono text-foreground/50">
-              {size.replace("x", "×")}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-    </section>
+    </div>
   );
 }
