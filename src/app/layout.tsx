@@ -9,6 +9,7 @@ import {
 import { getTranslations } from "next-intl/server";
 import { Html } from "@/components/html";
 import { I18nProvider } from "@/components/i18n-provider";
+import { ImageFilterDefs } from "@/components/image-filters/image-filter-defs";
 import { LayoutBase } from "@/components/layout-base";
 import { QueryProvider } from "@/components/query-provider";
 import { SessionBootstrap } from "@/components/session-bootstrap";
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body>
+        <ImageFilterDefs />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

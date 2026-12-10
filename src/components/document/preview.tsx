@@ -6,6 +6,7 @@ import type { LetterheadTextContext } from "@/features/documents/design/letterhe
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import type { SignatureContext } from "@/features/documents/design/signature";
 import { cn } from "@/lib/utils";
+import { CoverImage } from "./cover-image";
 import type { CoverImageSettings } from "./cover-image-editor";
 import {
   DocumentFooterRenderer,
@@ -41,19 +42,6 @@ export interface PreviewDesignProps {
   textContext?: LetterheadTextContext | null;
   /** Data for the automatic signature; absent = author fields empty. */
   signatureContext?: SignatureContext | null;
-}
-
-function getStaticCoverFilter(settings: CoverImageSettings): string {
-  switch (settings.filter) {
-    case "grayscale":
-      return settings.filterHoverBehavior === "apply"
-        ? "none"
-        : "grayscale(100%)";
-    case "sepia":
-      return settings.filterHoverBehavior === "apply" ? "none" : "sepia(100%)";
-    default:
-      return "none";
-  }
 }
 
 export function DocumentPreview(props: PreviewDesignProps) {
@@ -102,24 +90,7 @@ export function DocumentPreview(props: PreviewDesignProps) {
       </h1>
       {coverImage && (
         <div className="mb-6">
-          <div
-            className="relative overflow-hidden"
-            style={{
-              borderRadius: coverSettings.borderRadius,
-              height: coverSettings.height,
-            }}
-          >
-            {/* biome-ignore lint/performance/noImgElement: arbitrary external URL (user cover/avatar or demo asset); next/image would need remotePatterns for every host */}
-            <img
-              src={coverImage}
-              alt="Capa"
-              className="w-full h-full object-cover"
-              style={{
-                objectPosition: coverSettings.position,
-                filter: getStaticCoverFilter(coverSettings),
-              }}
-            />
-          </div>
+          <CoverImage src={coverImage} cover={coverSettings} />
         </div>
       )}
       <div

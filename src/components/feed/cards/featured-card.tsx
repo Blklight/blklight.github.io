@@ -3,6 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { filterUrl } from "@/components/image-filters/presets";
 import { FilletCard } from "@/components/ui/fillet-card";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import { derivePaperDesign } from "@/features/documents/document-read";
@@ -51,7 +52,7 @@ function CoverBanner({ doc }: { doc: DocumentCard }) {
           src={cover}
           alt=""
           fetchPriority="high"
-          style={{ filter: "url(#duo-brand)" }}
+          style={{ filter: filterUrl("duo-brand") }}
           className="absolute inset-0 size-full object-cover transition-opacity duration-1000 ease-out group-hover/card:opacity-0 motion-reduce:transition-none"
         />
       </div>

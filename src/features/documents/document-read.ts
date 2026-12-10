@@ -11,6 +11,12 @@ import {
   getMutedTextColor,
 } from "@/components/document/color-utils";
 import { FONT_OPTIONS } from "@/components/document/constants";
+import {
+  COVER_ALT_MAX,
+  COVER_ASPECTS,
+  COVER_CREDIT_MAX,
+  type CoverLook,
+} from "@/components/document/cover-image";
 import type {
   DocumentFooter,
   DocumentHeader,
@@ -19,6 +25,8 @@ import type {
   PaperTexture,
 } from "@/components/document/types";
 import { normalizeLetterheadStyle } from "@/components/document/types";
+import { IMAGE_TEXTURES } from "@/components/image-filters/image-textures";
+import { isCoverFilter } from "@/components/image-filters/presets";
 import {
   type SignatureAreaAttrs,
   SignatureAreaNode,
@@ -159,12 +167,7 @@ export function documentParts(content: unknown): DocumentPart[] {
   return parts;
 }
 
-export interface ReadCoverSettings {
-  position: string;
-  borderRadius: number;
-  height: number;
-  filter: string;
-}
+export type ReadCoverSettings = CoverLook;
 
 export interface ReadDesign {
   typography: TypographyId;
@@ -193,14 +196,26 @@ function asNumber(value: unknown, fallback: number): number {
   return typeof value === "number" ? value : fallback;
 }
 
-function normalizeCover(raw: unknown): ReadCoverSettings {
+export function normalizeCover(raw: unknown): ReadCoverSettings {
   const c = asRecord(raw);
   const filter = c.filter;
+  const textures = c.textures;
   return {
     position: typeof c.position === "string" ? c.position : "center",
     borderRadius: asNumber(c.borderRadius, 0),
     height: asNumber(c.height, 280),
-    filter: filter === "grayscale" || filter === "sepia" ? filter : "none",
+    filter: isCoverFilter(filter) ? filter : "none",
+    filterHoverBehavior:
+      c.filterHoverBehavior === "apply" || c.filterHoverBehavior === "remove"
+        ? c.filterHoverBehavior
+        : "none",
+    textures: IMAGE_TEXTURES.filter(
+      (texture) => Array.isArray(textures) && textures.includes(texture),
+    ),
+    zoom: Math.min(3, Math.max(1, asNumber(c.zoom, 1))),
+    aspect: COVER_ASPECTS.find((aspect) => aspect === c.aspect) ?? null,
+    alt: asString(c.alt)?.slice(0, COVER_ALT_MAX) ?? "",
+    credit: asString(c.credit)?.slice(0, COVER_CREDIT_MAX) ?? "",
   };
 }
 
@@ -334,13 +349,6 @@ export function deriveReadDesign(document: DocumentFull): ReadDesign {
     coverImage: document.coverImageUrl,
     cover: normalizeCover(style.coverSettings),
   };
-}
-
-/** Cover filter CSS (mirrors preview.tsx getStaticCoverFilter). */
-export function coverFilterCss(cover: ReadCoverSettings): string {
-  if (cover.filter === "grayscale") return "grayscale(100%)";
-  if (cover.filter === "sepia") return "sepia(100%)";
-  return "none";
 }
 
 // Inline text joins as is (marks split words into several text nodes); blocks are spaced.

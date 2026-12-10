@@ -14,7 +14,6 @@ import type { SignatureContext } from "@/features/documents/design/signature";
 import type { DocumentDesignStore } from "@/store/create-document-design-store";
 import { useCurrentAuthorContext } from "../use-current-author-context";
 import { ColorsPanel } from "./colors-panel";
-import { CoverPanel } from "./cover-panel";
 import { FontPanel } from "./font-panel";
 import { FullDocumentDialog } from "./full-document-dialog";
 import { GrainPanel } from "./grain-panel";
@@ -93,8 +92,6 @@ export function DesignLayout({
         return <GrainPanel {...ctx} />;
       case "font":
         return <FontPanel {...ctx} />;
-      case "cover":
-        return <CoverPanel {...ctx} />;
       case "letterhead":
         return <LetterheadLinkPanel design={ctx.design} />;
       case "signature":

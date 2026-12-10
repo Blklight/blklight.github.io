@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { CoverImage } from "@/components/document/cover-image";
 import {
   DocumentFooterRenderer,
   DocumentHeaderRenderer,
@@ -27,7 +28,6 @@ import { PaperSurface } from "@/features/documents/design/paper-surface";
 import type { SignatureContext } from "@/features/documents/design/signature";
 import {
   contentWordCount,
-  coverFilterCss,
   deriveReadDesign,
   documentHeadings,
   documentParts,
@@ -194,24 +194,7 @@ export default async function PublicDocumentPage({
 
             {design.coverImage && (
               <div className="mb-6">
-                <div
-                  className="relative overflow-hidden"
-                  style={{
-                    borderRadius: design.cover.borderRadius,
-                    height: design.cover.height,
-                  }}
-                >
-                  {/* biome-ignore lint/performance/noImgElement: coverImageUrl can come from an arbitrary API host; next/image would require a domain allowlist */}
-                  <img
-                    src={design.coverImage}
-                    alt=""
-                    className="w-full h-full object-cover"
-                    style={{
-                      objectPosition: design.cover.position,
-                      filter: coverFilterCss(design.cover),
-                    }}
-                  />
-                </div>
+                <CoverImage src={design.coverImage} cover={design.cover} />
               </div>
             )}
 

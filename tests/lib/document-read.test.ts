@@ -7,6 +7,7 @@ import {
   contentWordCount,
   documentHeadings,
   documentParts,
+  normalizeCover,
   renderDocumentContent,
 } from "@/features/documents/document-read";
 
@@ -283,6 +284,38 @@ describe("signature areas", () => {
       label: "Testemunha 1",
       name: "",
       document: "x".repeat(200),
+    });
+  });
+});
+
+describe("normalizeCover", () => {
+  it("keeps valid cover options and drops the rest", () => {
+    const cover = normalizeCover({
+      filter: "riso",
+      filterHoverBehavior: "remove",
+      textures: ["veil", "glitter"],
+      zoom: 9,
+      aspect: "2/1",
+      alt: "a".repeat(500),
+      credit: 42,
+    });
+    expect(cover.filter).toBe("riso");
+    expect(cover.filterHoverBehavior).toBe("remove");
+    expect(cover.textures).toEqual(["veil"]);
+    expect(cover.zoom).toBe(3);
+    expect(cover.aspect).toBe("2/1");
+    expect(cover.alt).toHaveLength(200);
+    expect(cover.credit).toBe("");
+  });
+
+  it("falls back to defaults for junk", () => {
+    const cover = normalizeCover({ filter: "bogus", aspect: "1/1" });
+    expect(cover).toMatchObject({
+      filter: "none",
+      filterHoverBehavior: "none",
+      zoom: 1,
+      aspect: null,
+      textures: [],
     });
   });
 });

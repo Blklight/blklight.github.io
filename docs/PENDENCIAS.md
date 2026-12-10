@@ -170,6 +170,16 @@ Falta:
   - Candidatas, sem `instant` e com login: `/account`, `/account/apps`, `/admin`, `/admin/users/[id]`, `/dashboard`, `/edit/[id]`, `/edit/book/[id]` (e `/preview`), `/edit/trail/[id]` (e `/preview`), `/invoices/brand`, `/invoices/clients`, `/write`, `/write/[type]` e `/`.
   - Conferir no navegador uma a uma antes de mudar.
   - Alternativa: configurar `validationLevel: 'manual-warning'`. Ver `node_modules/next/dist/docs/01-app/02-guides/instant-navigation.md`.
+- **Filtros de imagem v1** (front `feat/image-filters`, API `feat/card-cover-settings`, 2026-12-09):
+  - Os presets são filtros SVG de mapa de gradiente, guardados como dados em `src/components/image-filters/presets.ts`. Um único `<svg>` com todos eles fica no layout raiz (`ImageFilterDefs`), e isso resolve o "só um filtro carrega".
+  - A engrenagem da capa abre dois painéis nas margens do papel: enquadramento à esquerda (`CoverFramePanel`) e aparência à direita (`CoverLookPanel`, onde entram os filtros e, depois, as texturas). Em tela estreita vira uma folha só. A capa saiu do modo design, porque depende da imagem e não de um design reutilizável; com ela saiu a galeria de capas prontas (degradês) do antigo `CoverPanel`.
+  - O autor escolhe entre os 34 de `COVER_FILTERS` no painel da direita; os nomes ficam em `imageFilters.*`, nos 3 idiomas. O id fica salvo em `coverSettings.filter` e não pode mais mudar.
+  - Nos cards do feed vale o filtro da capa; sem ele, o card usa o duotone do tipo. O "projeto do dia" (`featured-card`) continua com o duotone da marca.
+  - `/lab/filters` compara os presets em imagens escolhidas na hora.
+  - Em aberto:
+    - **Capa de livro:** a API valida o filtro com `z.enum(['none','grayscale','sepia'])` em `books.zod.ts`; precisa aceitar os presets.
+    - **Texturização de imagens:** grão, meio-tom etc. Fase futura, planejar o peso antes.
+    - **Dois "Sépia" no seletor:** o sépia em CSS e o `duo-sepia` têm o mesmo nome e ficam parecidos.
 - **Ajustar os cards de apps fora do onboarding.** O `AppTile` aparece em `/account/apps` e no dashboard ("Seus apps"); nós vamos ajustá-lo.
 - **Contratos fora do publisher: feito** (branch `feat/contracts-out-of-publisher`, 2026-12-09). Editor em `/contracts/new` e `/contracts/[id]/edit` (rotas em inglês, como `/edit` e `/write`); `/edit/[id]` de contrato e `/write/contract` redirecionam. No editor de contrato: sem Publicar nem status; botões Enviar (salva antes; contrato assinado reenvia pelo painel, que avisa da nova versão) e Contratos. "Contrato" saiu de `/write`; o painel do dashboard e o seletor do dossiê pedem `excludeType=contract`. A API recusa publicar contrato (400). Dados não migrados: contrato continua documento `type: "contract"`.
 - PDF do contrato: papel de ponta a ponta feito (sem margem de página nem moldura, margem interna repetida em cada página, texturas lisas). Fundos saem sem marcar "gráficos de segundo plano", folha branca pura, impressão sempre no tema claro, contrato sem cor/textura de papel. Em aberto: PDF gerado no servidor (Chromium) se a impressão do navegador não bastar.

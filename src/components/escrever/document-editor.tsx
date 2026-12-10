@@ -17,7 +17,9 @@ import {
 import { Controller, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import {
+  CoverFramePanel,
   CoverImageEditor,
+  CoverLookPanel,
   CoverUrlDialog,
   DEFAULT_COVER_SETTINGS,
   EditorStyles,
@@ -324,6 +326,7 @@ export function DocumentEditor({
     isContract ? "font" : "colors",
   );
   const isDesignMode = sidePanel === "design";
+  const isCoverMode = sidePanel === "cover" && !!coverImage && !isContract;
   const isWide = useIsWide();
   const toggleSidePanel = useCallback(
     (panel: SidePanel) =>
@@ -388,13 +391,13 @@ export function DocumentEditor({
     const open =
       sidePanel === "themes" ||
       sidePanel === "contract" ||
-      (isDesignMode && !isWide) ||
+      ((isDesignMode || isCoverMode) && !isWide) ||
       isPublishOpen;
     useEditorOverlaysStore.getState().setOverlaysOpen(open);
     return () => {
       useEditorOverlaysStore.getState().setOverlaysOpen(false);
     };
-  }, [sidePanel, isDesignMode, isWide, isPublishOpen]);
+  }, [sidePanel, isDesignMode, isCoverMode, isWide, isPublishOpen]);
 
   // Design mode shows the paper as it will look: the text is read-only.
   useEffect(() => {
@@ -650,6 +653,12 @@ export function DocumentEditor({
     onSelect: pickRegion,
   });
 
+  const coverPanelProps = (image: string) => ({
+    coverImage: image,
+    settings: coverSettings,
+    onSettingsChange: setCoverSettings,
+  });
+
   const designPanel = (
     tab: DesignTab,
     onTabChange: (tab: DesignTab) => void,
@@ -760,7 +769,7 @@ export function DocumentEditor({
                 <div
                   className={cn(
                     "absolute top-24 bottom-0 left-full hidden lg:block",
-                    isDesignMode && isWide && "lg:hidden",
+                    (isDesignMode || isCoverMode) && isWide && "lg:hidden",
                   )}
                 >
                   <SideTabs
@@ -865,21 +874,21 @@ export function DocumentEditor({
 
                   {/* Cover Image (contracts carry none: a logo belongs in the letterhead) */}
                   {!isContract && (
-                    <DesignRegion {...region("cover")} className="mb-10">
-                      <div>
-                        <CoverImageEditor
-                          coverImage={coverImage ?? null}
-                          onCoverChange={handleCoverUpload}
-                          onCoverRemove={() => {
-                            setCoverImage(null);
-                            setCoverSettings({ ...DEFAULT_COVER_SETTINGS });
-                          }}
-                          settings={coverSettings}
-                          onSettingsChange={setCoverSettings}
-                          paperColors={paperColors}
-                        />
-                      </div>
-                    </DesignRegion>
+                    <div className="mb-10">
+                      <CoverImageEditor
+                        coverImage={coverImage ?? null}
+                        onCoverChange={handleCoverUpload}
+                        onCoverRemove={() => {
+                          setCoverImage(null);
+                          setCoverSettings({ ...DEFAULT_COVER_SETTINGS });
+                          if (isCoverMode) setSidePanel(null);
+                        }}
+                        onEdit={() => toggleSidePanel("cover")}
+                        editing={isCoverMode}
+                        settings={coverSettings}
+                        paperColors={paperColors}
+                      />
+                    </div>
                   )}
 
                   {/* Editor (read-only and faded in design mode) */}
@@ -986,6 +995,46 @@ export function DocumentEditor({
               </aside>
             </>
           )}
+
+          {/* Cover panels: framing on the left, look on the right (xl and up). */}
+          {isCoverMode && isWide && coverImage && (
+            <>
+              <aside className={cn(DESIGN_ASIDE, "right-[calc(50%+23.5rem)]")}>
+                <SidePanelFrame
+                  title={t("coverFrame")}
+                  onClose={() => setSidePanel(null)}
+                >
+                  <CoverFramePanel {...coverPanelProps(coverImage)} />
+                </SidePanelFrame>
+              </aside>
+              <aside className={cn(DESIGN_ASIDE, "left-[calc(50%+23.5rem)]")}>
+                <SidePanelFrame
+                  title={t("coverLook")}
+                  onClose={() => setSidePanel(null)}
+                >
+                  <CoverLookPanel {...coverPanelProps(coverImage)} />
+                </SidePanelFrame>
+              </aside>
+            </>
+          )}
+
+          <Sheet
+            open={isCoverMode && !isWide}
+            onOpenChange={(open) => !open && setSidePanel(null)}
+          >
+            <SheetContent
+              side="bottom"
+              className="data-[side=bottom]:h-[75dvh] p-0"
+            >
+              <SheetTitle className="sr-only">{t("coverLook")}</SheetTitle>
+              {coverImage && (
+                <div className="h-full overflow-y-auto pt-10">
+                  <CoverFramePanel {...coverPanelProps(coverImage)} />
+                  <CoverLookPanel {...coverPanelProps(coverImage)} />
+                </div>
+              )}
+            </SheetContent>
+          </Sheet>
 
           {/* Themes: right sheet over the page, as before the side tabs. */}
           <Sheet
@@ -1099,7 +1148,7 @@ const WIDE_QUERY = "(min-width: 80rem)";
 
 const PAPER_TABS: DesignTab[] = ["colors", "texture", "grain", "font"];
 const SURFACE_TABS: DesignTab[] = ["colors", "texture", "grain"];
-const PARTS_TABS: DesignTab[] = ["letterhead", "cover", "signature"];
+const PARTS_TABS: DesignTab[] = ["letterhead", "signature"];
 // Contracts: plain paper (no colors, texture, grain), no cover, no author signature.
 const CONTRACT_PAPER_TABS: DesignTab[] = ["font"];
 const CONTRACT_PARTS_TABS: DesignTab[] = ["letterhead"];

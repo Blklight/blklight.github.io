@@ -21,7 +21,7 @@ describe("DesignRegion", () => {
     render(
       <DesignRegion
         active={false}
-        tab="cover"
+        tab="signature"
         selected={false}
         onSelect={() => {}}
       >

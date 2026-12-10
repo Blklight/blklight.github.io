@@ -425,7 +425,9 @@
       "reading": "~{minutes} min read"
     },
     "contractPanel": "Contract",
-    "contractSaveFirst": "Save the document before filling in the parties and values."
+    "contractSaveFirst": "Save the document before filling in the parties and values.",
+    "coverFrame": "Cover · framing",
+    "coverLook": "Cover · look"
   },
   "admin": {
     "crumbOverview": "admin / overview",
@@ -760,7 +762,6 @@
       "texture": "Texture",
       "grain": "Grain",
       "font": "Font",
-      "cover": "Cover",
       "letterhead": "Header and footer",
       "signature": "Signature"
     },
@@ -824,7 +825,6 @@
       "background-texture": "Subtle noise over the paper",
       "texture-item": "Even-toned noise, light or dark to match the paper"
     },
-    "coverImage": "Cover image",
     "covers": {
       "gradient-dark": "Dark gradient",
       "gradient-aurora": "Aurora",
@@ -833,10 +833,6 @@
       "solid-light": "Light background",
       "texture-dots": "Dotted"
     },
-    "coverImageHint": "Add a cover image to the document. Pick a default image or enter a custom URL.",
-    "pickCover": "Pick a cover",
-    "customUrl": "Custom URL",
-    "swapDefault": "Change default image",
     "typography": "Typography",
     "typographyHint": "Pick the document's main font. It affects headings, paragraphs and text elements.",
     "signature": "Digital signature",
@@ -1043,7 +1039,25 @@
         "label": "Remove",
         "description": "Off on hover"
       }
-    }
+    },
+    "textures": "Textures",
+    "textureNames": {
+      "none": "None",
+      "grain": "Grain",
+      "veil": "Veil",
+      "both": "Grain and veil"
+    },
+    "focalPoint": "Focal point",
+    "focalHint": "Click the image to pick the point that stays in focus",
+    "zoom": "Zoom",
+    "aspectFixed": "Fixed (px)",
+    "description": "Description",
+    "altLabel": "Alt text",
+    "altPlaceholder": "What the image shows",
+    "creditLabel": "Credit",
+    "creditPlaceholder": "Photo: name, source",
+    "lookTabs": "Cover look",
+    "hoverNeedsFilter": "Pick a filter to use hover."
   },
   "meta": {
     "siteTitle": "Blklight",
@@ -2244,5 +2258,41 @@
       "cta": "Go to Apps",
       "loading": "Loading…"
     }
+  },
+  "imageFilters": {
+    "duo-sepia": "Sepia",
+    "duo-carmim": "Crimson",
+    "duo-magenta": "Magenta",
+    "ink-gold": "Ink and gold",
+    "old-gold": "Old gold",
+    "gold-negative": "Gold negative",
+    "crimson-cream": "Crimson and cream",
+    "crimson-gold": "Crimson and gold",
+    "crimson-parchment": "Crimson and parchment",
+    "crimson-light": "Light crimson",
+    "red-black": "Red and black",
+    "uv-gold": "Ultraviolet and gold",
+    "uv-gold-warm": "Warm ultraviolet and gold",
+    "dusk": "Dusk",
+    "uv-sky": "Ultraviolet and sky",
+    "uv-sky-light": "Light ultraviolet and sky",
+    "magenta-white": "Magenta and white",
+    "magenta-light": "Light magenta",
+    "orange-white": "Orange and white",
+    "orange-light": "Light orange",
+    "blue-crimson-gold": "Blue, crimson and gold",
+    "burn": "Burn",
+    "ember": "Ember",
+    "neon": "Neon",
+    "neon-spectrum": "Neon spectrum",
+    "prism": "Prism",
+    "teal-orange": "Teal and orange",
+    "night": "Night",
+    "riso": "Riso",
+    "vintage-gold": "Vintage gold",
+    "violet-canary": "Violet, green and canary",
+    "violet-teal": "Violet and teal",
+    "magenta-amber": "Magenta and amber",
+    "pink-ice": "Pink and ice"
   }
 }

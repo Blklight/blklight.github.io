@@ -1,26 +1,35 @@
 "use client";
 
 import {
+  Crosshair,
   ImageIcon,
-  Move,
   RulerIcon,
   Settings2,
   SquareIcon,
+  TextIcon,
   Upload,
   X,
+  ZoomIn,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type Messages, useTranslations } from "next-intl";
-import { useLayoutEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { type MouseEvent, type ReactNode, useState } from "react";
+import type { ImageTexture } from "@/components/image-filters/image-textures";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Section } from "./section";
+  COVER_FILTERS,
+  type CoverFilter,
+  coverFilterValue,
+} from "@/components/image-filters/presets";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import {
+  COVER_ALT_MAX,
+  COVER_ASPECTS,
+  COVER_CREDIT_MAX,
+  type CoverAspect,
+  type CoverHoverBehavior,
+  CoverImage,
+} from "./cover-image";
 import type { PaperColors } from "./types";
 
 // ── Cover image settings ──
@@ -29,10 +38,15 @@ export interface CoverImageSettings {
   borderRadius: number;
   height: number; // px — min 120, max 600
   filter: CoverFilter;
-  filterHoverBehavior: "none" | "apply" | "remove";
+  filterHoverBehavior: CoverHoverBehavior;
+  textures?: ImageTexture[];
+  zoom?: number;
+  aspect?: CoverAspect | null;
+  alt?: string;
+  credit?: string;
 }
 
-export type CoverFilter = "none" | "grayscale" | "sepia";
+export type { CoverFilter };
 
 export const DEFAULT_COVER_SETTINGS: CoverImageSettings = {
   position: "center",
@@ -42,7 +56,6 @@ export const DEFAULT_COVER_SETTINGS: CoverImageSettings = {
   filterHoverBehavior: "none",
 };
 
-// ── Position presets ──
 const POSITION_PRESETS: {
   id: keyof Messages["coverEditor"]["positions"];
   value: string;
@@ -58,101 +71,76 @@ const POSITION_PRESETS: {
   { id: "bottom-right", value: "bottom right" },
 ];
 
-// ── Height presets ──
-const HEIGHT_PRESETS: { id: string; label: string; value: number }[] = [
-  { id: "xs", label: "120", value: 120 },
-  { id: "sm", label: "200", value: 200 },
-  { id: "md", label: "280", value: 280 },
-  { id: "lg", label: "380", value: 380 },
-  { id: "xl", label: "480", value: 480 },
-  { id: "full", label: "600", value: 600 },
+const HEIGHT_PRESETS = [120, 200, 280, 380, 480, 600];
+const RADIUS_PRESETS = [0, 4, 8, 12, 16, 24, 999];
+
+const FILTER_OPTIONS: CoverFilter[] = [
+  "none",
+  "grayscale",
+  "sepia",
+  ...COVER_FILTERS,
 ];
 
-// ── Radius presets ──
-const RADIUS_PRESETS: { id: string; label: string; value: number }[] = [
-  { id: "none", label: "0", value: 0 },
-  { id: "sm", label: "4", value: 4 },
-  { id: "md", label: "8", value: 8 },
-  { id: "lg", label: "12", value: 12 },
-  { id: "xl", label: "16", value: 16 },
-  { id: "2xl", label: "24", value: 24 },
-  { id: "full", label: "999", value: 999 },
-];
+const HOVER_BEHAVIORS: CoverHoverBehavior[] = ["none", "apply", "remove"];
 
-// ── Filter presets ──
-const FILTER_OPTIONS: { id: CoverFilter; label: string }[] = [
-  { id: "none", label: "Nenhum" },
-  { id: "grayscale", label: "Grayscale" },
-  { id: "sepia", label: "Sepia" },
-];
-
-// ── Hover behavior ──
-const HOVER_BEHAVIORS: {
-  id: CoverImageSettings["filterHoverBehavior"];
-  label: string;
-  description: string;
+/** One choice of texture; `both` stacks grain and veil. */
+const TEXTURE_CHOICES: {
+  id: "none" | "grain" | "veil" | "both";
+  textures: ImageTexture[];
 }[] = [
-  { id: "none", label: "Estatico", description: "Filtro fixo" },
-  { id: "apply", label: "Aplicar", description: "Ativa no hover" },
-  { id: "remove", label: "Remover", description: "Remove no hover" },
+  { id: "none", textures: [] },
+  { id: "grain", textures: ["grain"] },
+  { id: "veil", textures: ["veil"] },
+  { id: "both", textures: ["grain", "veil"] },
 ];
 
-// ── Helper: get CSS filter value ──
-function getCssFilter(filter: CoverFilter): string {
-  switch (filter) {
-    case "grayscale":
-      return "grayscale(100%)";
-    case "sepia":
-      return "sepia(100%)";
-    default:
-      return "none";
+const KEYWORD_PERCENT: Record<string, number> = {
+  left: 0,
+  top: 0,
+  center: 50,
+  right: 100,
+  bottom: 100,
+};
+
+/** "top left", "center" or "37% 22%" as x/y percentages. */
+export function parsePosition(position: string): { x: number; y: number } {
+  const parts = position.trim().split(/\s+/);
+  if (parts.every((part) => part.endsWith("%"))) {
+    const [x, y = x] = parts.map((part) => Number.parseFloat(part));
+    return { x, y };
   }
+  let x = 50;
+  let y = 50;
+  for (const part of parts) {
+    if (part === "left" || part === "right") x = KEYWORD_PERCENT[part];
+    if (part === "top" || part === "bottom") y = KEYWORD_PERCENT[part];
+  }
+  return { x, y };
 }
 
-// ── Main component ──
+// ── Cover on the paper ──
 export function CoverImageEditor({
   coverImage,
   onCoverChange,
   onCoverRemove,
+  onEdit,
+  editing = false,
   settings,
-  onSettingsChange,
   paperColors,
-  accordion = false,
 }: {
   coverImage: string | null;
   onCoverChange: () => void;
   onCoverRemove: () => void;
+  /** Opens the cover panels; the gear button is hidden without it. */
+  onEdit?: () => void;
+  /** The cover panels are open: keep the outline and the buttons visible. */
+  editing?: boolean;
   settings: CoverImageSettings;
-  onSettingsChange: (settings: CoverImageSettings) => void;
   paperColors: PaperColors | null;
-  accordion?: boolean;
 }) {
   const t = useTranslations("coverEditor");
   const [isHovering, setIsHovering] = useState(false);
-  const [isHoveringImage, setIsHoveringImage] = useState(false);
-  const [dialogOpen, setDialogOpen] = useState(false);
 
-  // Activity (cacheComponents) hides the page instead of unmounting it: close on hide.
-  useLayoutEffect(() => {
-    return () => {
-      setDialogOpen(false);
-    };
-  }, []);
-
-  // Compute current filter based on hover state and behavior
-  const computedFilter = (() => {
-    if (settings.filter === "none") return "none";
-    const filterValue = getCssFilter(settings.filter);
-
-    if (settings.filterHoverBehavior === "apply") {
-      return isHoveringImage ? filterValue : "none";
-    } else if (settings.filterHoverBehavior === "remove") {
-      return isHoveringImage ? "none" : filterValue;
-    }
-    return filterValue;
-  })();
-
-  // Placeholder state — no cover
   if (!coverImage) {
     return (
       <button
@@ -174,387 +162,484 @@ export function CoverImageEditor({
     );
   }
 
-  // Section bodies (shared between flat and accordion layouts)
-  const positionBody = (
-    <div className="grid grid-cols-3 gap-1">
-      {POSITION_PRESETS.map((p) => (
-        <button
-          key={p.id}
-          type="button"
-          onClick={() => onSettingsChange({ ...settings, position: p.value })}
-          className={`px-2 py-1.5 text-[10px] font-mono uppercase tracking-wider border rounded transition-colors ${
-            settings.position === p.value
-              ? "border-foreground bg-secondary text-foreground"
-              : "border-border text-muted-foreground hover:border-muted-foreground"
-          }`}
-        >
-          {t(`positions.${p.id}`)}
-        </button>
-      ))}
-    </div>
-  );
-
-  const heightBody = (
-    <>
-      <div className="flex gap-1">
-        {HEIGHT_PRESETS.map((h) => (
-          <button
-            key={h.id}
-            type="button"
-            onClick={() => onSettingsChange({ ...settings, height: h.value })}
-            className={`flex-1 px-1 py-1.5 text-[10px] font-mono border rounded transition-colors ${
-              settings.height === h.value
-                ? "border-foreground bg-secondary text-foreground"
-                : "border-border text-muted-foreground hover:border-muted-foreground"
-            }`}
-          >
-            {h.label}
-          </button>
-        ))}
-      </div>
-      <div className="flex items-center gap-2">
-        <input
-          type="range"
-          min={120}
-          max={600}
-          step={4}
-          value={settings.height}
-          onChange={(e) =>
-            onSettingsChange({
-              ...settings,
-              height: Number(e.target.value),
-            })
-          }
-          className="flex-1 accent-foreground h-1"
-        />
-        <span className="text-[10px] font-mono w-12 text-right text-muted-foreground">
-          {settings.height}px
-        </span>
-      </div>
-    </>
-  );
-
-  const radiusBody = (
-    <>
-      <div className="flex gap-1">
-        {RADIUS_PRESETS.map((r) => (
-          <button
-            key={r.id}
-            type="button"
-            onClick={() =>
-              onSettingsChange({
-                ...settings,
-                borderRadius: r.value,
-              })
-            }
-            className={`flex-1 px-1 py-1.5 text-[10px] font-mono border rounded transition-colors ${
-              settings.borderRadius === r.value
-                ? "border-foreground bg-secondary text-foreground"
-                : "border-border text-muted-foreground hover:border-muted-foreground"
-            }`}
-          >
-            {r.label}
-          </button>
-        ))}
-      </div>
-      <div className="flex items-center gap-2">
-        <input
-          type="range"
-          min={0}
-          max={48}
-          step={1}
-          value={settings.borderRadius > 48 ? 48 : settings.borderRadius}
-          onChange={(e) =>
-            onSettingsChange({
-              ...settings,
-              borderRadius: Number(e.target.value),
-            })
-          }
-          className="flex-1 accent-foreground h-1"
-        />
-        <span className="text-[10px] font-mono w-12 text-right text-muted-foreground">
-          {settings.borderRadius}px
-        </span>
-      </div>
-    </>
-  );
-
-  const filterBody = (
-    <div className="grid grid-cols-3 gap-2">
-      {FILTER_OPTIONS.map((f) => (
-        <button
-          key={`preview-${f.id}`}
-          type="button"
-          onClick={() =>
-            onSettingsChange({
-              ...settings,
-              filter: f.id,
-              filterHoverBehavior:
-                f.id === "none" ? "none" : settings.filterHoverBehavior,
-            })
-          }
-          className={`relative aspect-[16/9] overflow-hidden border rounded transition-all ${
-            settings.filter === f.id
-              ? "border-foreground ring-1 ring-foreground"
-              : "border-border hover:border-muted-foreground"
-          }`}
-        >
-          {/* biome-ignore lint/performance/noImgElement: arbitrary external URL (user cover/avatar or demo asset); next/image would need remotePatterns for every host */}
-          <img
-            src={coverImage}
-            alt={t(`filterNames.${f.id}`)}
-            className="w-full h-full object-cover"
-            style={{
-              objectPosition: settings.position,
-              filter: getCssFilter(f.id),
-            }}
-          />
-          <span className="absolute bottom-0 inset-x-0 bg-background/80 text-[9px] font-mono uppercase tracking-wider py-0.5 text-center">
-            {t(`filterNames.${f.id}`)}
-          </span>
-        </button>
-      ))}
-    </div>
-  );
-
-  const hoverBody = (
-    <>
-      <div className="flex gap-1">
-        {HOVER_BEHAVIORS.map((h) => (
-          <button
-            key={h.id}
-            type="button"
-            onClick={() =>
-              onSettingsChange({
-                ...settings,
-                filterHoverBehavior: h.id,
-              })
-            }
-            className={`flex-1 flex flex-col items-center gap-0.5 px-2 py-2 text-[10px] font-mono border rounded transition-colors ${
-              settings.filterHoverBehavior === h.id
-                ? "border-foreground bg-secondary text-foreground"
-                : "border-border text-muted-foreground hover:border-muted-foreground"
-            }`}
-          >
-            <span className="uppercase tracking-wider">
-              {t(`hover.${h.id}.label`)}
-            </span>
-            <span className="text-[8px] opacity-60 normal-case tracking-normal">
-              {t(`hover.${h.id}.description`)}
-            </span>
-          </button>
-        ))}
-      </div>
-      <p className="text-[9px] font-mono italic text-muted-foreground">
-        {settings.filterHoverBehavior === "apply"
-          ? t("hoverApply", { filter: t(`filterNames.${settings.filter}`) })
-          : settings.filterHoverBehavior === "remove"
-            ? t("hoverRemove", { filter: t(`filterNames.${settings.filter}`) })
-            : t("hoverNone")}
-      </p>
-    </>
-  );
-
   return (
-    <>
-      {/* Cover Image with top-right action buttons */}
-      <div
-        className="relative"
-        onMouseEnter={() => setIsHovering(true)}
-        onMouseLeave={() => setIsHovering(false)}
-      >
-        <div
-          className="relative overflow-hidden border transition-colors duration-300"
-          style={{
-            borderColor: paperColors?.border || undefined,
-            borderRadius: settings.borderRadius,
-            height: settings.height,
-          }}
-          onMouseEnter={() => setIsHoveringImage(true)}
-          onMouseLeave={() => setIsHoveringImage(false)}
-        >
-          {/* biome-ignore lint/performance/noImgElement: arbitrary external URL (user cover/avatar or demo asset); next/image would need remotePatterns for every host */}
-          <img
-            src={coverImage}
-            alt={t("coverAlt")}
-            className="w-full h-full object-cover"
-            style={{
-              objectPosition: settings.position,
-              filter: computedFilter,
-              transition: "filter 0.5s ease, object-position 0.3s ease",
-            }}
-          />
-        </div>
+    <div
+      className="relative"
+      onMouseEnter={() => setIsHovering(true)}
+      onMouseLeave={() => setIsHovering(false)}
+    >
+      <CoverImage
+        src={coverImage}
+        cover={settings}
+        fallbackAlt={t("coverAlt")}
+        className={cn(
+          "border transition-colors duration-300",
+          editing && "outline-2 outline-offset-4 outline-solid outline-current",
+        )}
+        style={{ borderColor: paperColors?.border || undefined }}
+      />
 
-        {/* Action buttons — top right, appear on hover */}
-        <AnimatePresence>
-          {isHovering && (
-            <motion.div
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.15 }}
-              className="absolute top-2 right-2 flex items-center gap-1.5 z-10"
+      <AnimatePresence>
+        {(isHovering || editing) && (
+          <motion.div
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.15 }}
+            className="absolute top-2 right-2 flex items-center gap-1.5 z-10"
+          >
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={onCoverChange}
+              className="h-7 w-7 bg-background/90 backdrop-blur-sm border-border/60 shadow-sm"
+              title={t("swap")}
             >
+              <Upload className="w-3.5 h-3.5" />
+            </Button>
+            {onEdit && (
               <Button
                 variant="outline"
                 size="icon"
-                onClick={onCoverChange}
-                className="h-7 w-7 bg-background/90 backdrop-blur-sm border-border/60 shadow-sm"
-                title={t("swap")}
-              >
-                <Upload className="w-3.5 h-3.5" />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => setDialogOpen(true)}
+                onClick={onEdit}
+                aria-pressed={editing}
                 className="h-7 w-7 bg-background/90 backdrop-blur-sm border-border/60 shadow-sm"
                 title={t("edit")}
               >
                 <Settings2 className="w-3.5 h-3.5" />
               </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={onCoverRemove}
-                className="h-7 w-7 bg-background/90 backdrop-blur-sm border-border/60 shadow-sm text-destructive hover:text-destructive"
-                title={t("remove")}
-              >
-                <X className="w-3.5 h-3.5" />
-              </Button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            )}
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={onCoverRemove}
+              className="h-7 w-7 bg-background/90 backdrop-blur-sm border-border/60 shadow-sm text-destructive hover:text-destructive"
+              title={t("remove")}
+            >
+              <X className="w-3.5 h-3.5" />
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+interface CoverPanelProps {
+  coverImage: string;
+  settings: CoverImageSettings;
+  onSettingsChange: (settings: CoverImageSettings) => void;
+}
+
+function Field({
+  icon,
+  label,
+  children,
+}: {
+  icon?: ReactNode;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-2 text-muted-foreground [&_svg]:size-3.5">
+        {icon}
+        <span className="text-[10px] font-mono uppercase tracking-wider">
+          {label}
+        </span>
       </div>
+      {children}
+    </div>
+  );
+}
 
-      {/* ── Editor Dialog ── */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="font-mono text-sm uppercase tracking-wider">
-              {t("edit")}
-            </DialogTitle>
-            <DialogDescription className="text-xs">
-              {t("editHint")}
-            </DialogDescription>
-          </DialogHeader>
+const choice = (active: boolean) =>
+  cn(
+    "border rounded font-mono transition-colors disabled:pointer-events-none disabled:opacity-40",
+    active
+      ? "border-foreground bg-secondary text-foreground"
+      : "border-border text-muted-foreground hover:border-muted-foreground",
+  );
 
-          {/* Live preview */}
-          <div
-            className="relative overflow-hidden border transition-all duration-300"
-            style={{
-              borderColor: "hsl(var(--border))",
-              borderRadius: settings.borderRadius,
-              height: Math.min(settings.height, 260),
-            }}
+function Slider({
+  label,
+  min,
+  max,
+  step,
+  value,
+  unit,
+  onChange,
+}: {
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+  unit: string;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="flex-1 accent-foreground h-1"
+      />
+      <span className="text-[10px] font-mono w-12 text-right text-muted-foreground">
+        {value}
+        {unit}
+      </span>
+    </div>
+  );
+}
+
+const inputClass =
+  "w-full rounded border border-border bg-background px-2 py-1.5 text-xs outline-none focus-visible:border-foreground";
+
+// ── Left panel: framing ──
+export function CoverFramePanel({
+  coverImage,
+  settings,
+  onSettingsChange,
+}: CoverPanelProps) {
+  const t = useTranslations("coverEditor");
+  const set = (patch: Partial<CoverImageSettings>) =>
+    onSettingsChange({ ...settings, ...patch });
+  const focal = parsePosition(settings.position);
+  const zoom = settings.zoom ?? 1;
+
+  const pickFocal = (event: MouseEvent<HTMLButtonElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = Math.round(((event.clientX - rect.left) / rect.width) * 100);
+    const y = Math.round(((event.clientY - rect.top) / rect.height) * 100);
+    const clamp = (n: number) => Math.min(100, Math.max(0, n));
+    set({ position: `${clamp(x)}% ${clamp(y)}%` });
+  };
+
+  return (
+    <div className="flex flex-col gap-5 p-4">
+      <Field icon={<Crosshair />} label={t("focalPoint")}>
+        <button
+          type="button"
+          onClick={pickFocal}
+          aria-label={t("focalHint")}
+          title={t("focalHint")}
+          className="relative block w-full cursor-crosshair overflow-hidden rounded border border-border"
+        >
+          {/* biome-ignore lint/performance/noImgElement: arbitrary external URL (user cover) */}
+          <img src={coverImage} alt="" className="block h-auto w-full" />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_black] transition-[left,top] duration-200"
+            style={{ left: `${focal.x}%`, top: `${focal.y}%` }}
+          />
+        </button>
+        <p className="text-[9px] font-mono italic text-muted-foreground">
+          {t("focalHint")}
+        </p>
+        <div className="grid grid-cols-3 gap-1">
+          {POSITION_PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={settings.position === p.value}
+              onClick={() => set({ position: p.value })}
+              className={cn(
+                "px-2 py-1.5 text-[10px] uppercase tracking-wider",
+                choice(settings.position === p.value),
+              )}
+            >
+              {t(`positions.${p.id}`)}
+            </button>
+          ))}
+        </div>
+      </Field>
+
+      <Field icon={<ZoomIn />} label={t("zoom")}>
+        <Slider
+          label={t("zoom")}
+          min={1}
+          max={3}
+          step={0.05}
+          value={Math.round(zoom * 100) / 100}
+          unit="×"
+          onChange={(value) => set({ zoom: value })}
+        />
+      </Field>
+
+      <Field icon={<RulerIcon />} label={t("height")}>
+        <div className="flex flex-wrap gap-1">
+          <button
+            type="button"
+            aria-pressed={!settings.aspect}
+            onClick={() => set({ aspect: null })}
+            className={cn("px-2 py-1.5 text-[10px]", choice(!settings.aspect))}
           >
-            {/* biome-ignore lint/performance/noImgElement: arbitrary external URL (user cover/avatar or demo asset); next/image would need remotePatterns for every host */}
-            <img
-              src={coverImage}
-              alt={t("previewAlt")}
-              className="w-full h-full object-cover"
-              style={{
-                objectPosition: settings.position,
-                filter:
-                  settings.filter !== "none"
-                    ? getCssFilter(settings.filter)
-                    : "none",
-                transition: "filter 0.4s ease, object-position 0.3s ease",
-              }}
+            {t("aspectFixed")}
+          </button>
+          {COVER_ASPECTS.map((aspect) => (
+            <button
+              key={aspect}
+              type="button"
+              aria-pressed={settings.aspect === aspect}
+              onClick={() => set({ aspect })}
+              className={cn(
+                "flex-1 px-1 py-1.5 text-[10px]",
+                choice(settings.aspect === aspect),
+              )}
+            >
+              {aspect.replace("/", ":")}
+            </button>
+          ))}
+        </div>
+        {!settings.aspect && (
+          <>
+            <div className="flex gap-1">
+              {HEIGHT_PRESETS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={settings.height === value}
+                  onClick={() => set({ height: value })}
+                  className={cn(
+                    "flex-1 px-1 py-1.5 text-[10px]",
+                    choice(settings.height === value),
+                  )}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+            <Slider
+              label={t("height")}
+              min={120}
+              max={600}
+              step={4}
+              value={settings.height}
+              unit="px"
+              onChange={(value) => set({ height: value })}
             />
+          </>
+        )}
+      </Field>
+
+      <Field icon={<SquareIcon />} label={t("radius")}>
+        <div className="flex gap-1">
+          {RADIUS_PRESETS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={settings.borderRadius === value}
+              onClick={() => set({ borderRadius: value })}
+              className={cn(
+                "flex-1 px-1 py-1.5 text-[10px]",
+                choice(settings.borderRadius === value),
+              )}
+            >
+              {value}
+            </button>
+          ))}
+        </div>
+        <Slider
+          label={t("radius")}
+          min={0}
+          max={48}
+          step={1}
+          value={settings.borderRadius > 48 ? 48 : settings.borderRadius}
+          unit="px"
+          onChange={(value) => set({ borderRadius: value })}
+        />
+      </Field>
+
+      <Field icon={<TextIcon />} label={t("description")}>
+        <label className="flex flex-col gap-1 text-[10px] font-mono text-muted-foreground">
+          {t("altLabel")}
+          <input
+            type="text"
+            maxLength={COVER_ALT_MAX}
+            value={settings.alt ?? ""}
+            placeholder={t("altPlaceholder")}
+            onChange={(e) => set({ alt: e.target.value })}
+            className={inputClass}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-[10px] font-mono text-muted-foreground">
+          {t("creditLabel")}
+          <input
+            type="text"
+            maxLength={COVER_CREDIT_MAX}
+            value={settings.credit ?? ""}
+            placeholder={t("creditPlaceholder")}
+            onChange={(e) => set({ credit: e.target.value })}
+            className={inputClass}
+          />
+        </label>
+      </Field>
+    </div>
+  );
+}
+
+// ── Right panel: look ──
+export function CoverLookPanel({
+  coverImage,
+  settings,
+  onSettingsChange,
+}: CoverPanelProps) {
+  const t = useTranslations("coverEditor");
+  const tFilter = useTranslations("imageFilters");
+  const [tab, setTab] = useState<"filters" | "textures">("filters");
+  const set = (patch: Partial<CoverImageSettings>) =>
+    onSettingsChange({ ...settings, ...patch });
+  const filterLabel = (id: CoverFilter) =>
+    id === "none" || id === "grayscale" || id === "sepia"
+      ? t(`filterNames.${id}`)
+      : tFilter(id);
+  const textureChoice =
+    TEXTURE_CHOICES.find(
+      (option) =>
+        option.textures.length === (settings.textures?.length ?? 0) &&
+        option.textures.every((x) => settings.textures?.includes(x)),
+    )?.id ?? "none";
+  const noFilter = settings.filter === "none";
+
+  return (
+    <div className="@container flex flex-col">
+      <nav
+        aria-label={t("lookTabs")}
+        className="flex gap-1 border-b border-border p-3"
+      >
+        {(["filters", "textures"] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-current={tab === id ? "true" : undefined}
+            onClick={() => setTab(id)}
+            className={cn(
+              "rounded-xs px-2 py-1 text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-foreground",
+              tab === id
+                ? "bg-foreground text-background"
+                : "text-foreground/70 hover:bg-secondary hover:text-foreground",
+            )}
+          >
+            {t(id)}
+          </button>
+        ))}
+      </nav>
+
+      {tab === "filters" ? (
+        <div className="flex flex-col gap-5 p-4">
+          <Field label={t("hoverBehavior")}>
+            <div className="flex gap-1">
+              {HOVER_BEHAVIORS.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  disabled={noFilter}
+                  aria-pressed={settings.filterHoverBehavior === id}
+                  onClick={() => set({ filterHoverBehavior: id })}
+                  className={cn(
+                    "flex-1 flex flex-col items-center gap-0.5 px-2 py-2 text-[10px]",
+                    choice(settings.filterHoverBehavior === id),
+                  )}
+                >
+                  <span className="uppercase tracking-wider">
+                    {t(`hover.${id}.label`)}
+                  </span>
+                  <span className="text-[8px] opacity-60 normal-case tracking-normal">
+                    {t(`hover.${id}.description`)}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p className="text-[9px] font-mono italic text-muted-foreground">
+              {noFilter
+                ? t("hoverNeedsFilter")
+                : settings.filterHoverBehavior === "apply"
+                  ? t("hoverApply", { filter: filterLabel(settings.filter) })
+                  : settings.filterHoverBehavior === "remove"
+                    ? t("hoverRemove", { filter: filterLabel(settings.filter) })
+                    : t("hoverNone")}
+            </p>
+          </Field>
+
+          <div className="grid grid-cols-2 gap-2 @lg:grid-cols-3">
+            {FILTER_OPTIONS.map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={settings.filter === id}
+                onClick={() =>
+                  set({
+                    filter: id,
+                    filterHoverBehavior:
+                      id === "none" ? "none" : settings.filterHoverBehavior,
+                  })
+                }
+                className={cn(
+                  "relative aspect-[16/9] overflow-hidden border rounded transition-all",
+                  settings.filter === id
+                    ? "border-foreground ring-1 ring-foreground"
+                    : "border-border hover:border-muted-foreground",
+                )}
+              >
+                {/* biome-ignore lint/performance/noImgElement: arbitrary external URL (user cover/avatar or demo asset); next/image would need remotePatterns for every host */}
+                <img
+                  src={coverImage}
+                  alt=""
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                  style={{
+                    objectPosition: settings.position,
+                    filter: coverFilterValue(id),
+                  }}
+                />
+                <span className="absolute bottom-0 inset-x-0 bg-background/80 text-[9px] font-mono uppercase tracking-wider py-0.5 text-center">
+                  {filterLabel(id)}
+                </span>
+              </button>
+            ))}
           </div>
-
-          {accordion ? (
-            <div className="flex flex-col gap-3 mt-1">
-              <Section
-                label={t("position")}
-                icon={<Move className="w-3.5 h-3.5" />}
-                collapsible
-              >
-                {positionBody}
-              </Section>
-              <Section
-                label={t("height")}
-                icon={<RulerIcon className="w-3.5 h-3.5" />}
-                collapsible
-              >
-                {heightBody}
-              </Section>
-              <Section
-                label={t("radius")}
-                icon={<SquareIcon className="w-3.5 h-3.5" />}
-                collapsible
-              >
-                {radiusBody}
-              </Section>
-              <Section
-                label={t("filters")}
-                icon={<ImageIcon className="w-3.5 h-3.5" />}
-                collapsible
-              >
-                {filterBody}
-              </Section>
-              {settings.filter !== "none" && (
-                <Section label={t("hoverBehavior")} collapsible>
-                  {hoverBody}
-                </Section>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-2 p-4">
+          {TEXTURE_CHOICES.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={textureChoice === option.id}
+              onClick={() => set({ textures: option.textures })}
+              className={cn(
+                "relative aspect-[16/9] overflow-hidden border rounded transition-all",
+                textureChoice === option.id
+                  ? "border-foreground ring-1 ring-foreground"
+                  : "border-border hover:border-muted-foreground",
               )}
-            </div>
-          ) : (
-            <div className="flex flex-col gap-5 mt-1">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <Move className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                    {t("position")}
-                  </span>
-                </div>
-                {positionBody}
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <RulerIcon className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                    {t("height")}
-                  </span>
-                </div>
-                {heightBody}
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <SquareIcon className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                    {t("radius")}
-                  </span>
-                </div>
-                {radiusBody}
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <ImageIcon className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                    {t("filters")}
-                  </span>
-                </div>
-                {filterBody}
-              </div>
-
-              {settings.filter !== "none" && (
-                <div className="flex flex-col gap-2">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                    {t("hoverBehavior")}
-                  </span>
-                  {hoverBody}
-                </div>
-              )}
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-    </>
+            >
+              <CoverImage
+                src={coverImage}
+                cover={{
+                  ...settings,
+                  filterHoverBehavior: "none",
+                  zoom: 1,
+                  aspect: "16/9",
+                  borderRadius: 0,
+                  alt: undefined,
+                  credit: undefined,
+                  textures: option.textures,
+                }}
+              />
+              <span className="absolute bottom-0 inset-x-0 bg-background/80 text-[9px] font-mono uppercase tracking-wider py-0.5 text-center">
+                {t(`textureNames.${option.id}`)}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

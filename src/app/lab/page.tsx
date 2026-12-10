@@ -15,6 +15,7 @@ const LABS = [
   { href: "/lab/reader-actions", label: "Ações do leitor" },
   { href: "/lab/reader-toc", label: "Sumário" },
   { href: "/lab/author-card", label: "Bloco do autor" },
+  { href: "/lab/filters", label: "Filtros" },
 ];
 
 export default function LabPage() {

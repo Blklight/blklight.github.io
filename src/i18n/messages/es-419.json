@@ -425,7 +425,9 @@
       "reading": "~{minutes} min de lectura"
     },
     "contractPanel": "Contrato",
-    "contractSaveFirst": "Guarda el documento antes de completar las partes y los valores."
+    "contractSaveFirst": "Guarda el documento antes de completar las partes y los valores.",
+    "coverFrame": "Portada · encuadre",
+    "coverLook": "Portada · apariencia"
   },
   "admin": {
     "crumbOverview": "admin / resumen",
@@ -760,7 +762,6 @@
       "texture": "Textura",
       "grain": "Granulado",
       "font": "Fuente",
-      "cover": "Portada",
       "letterhead": "Encabezado y pie",
       "signature": "Firma"
     },
@@ -824,7 +825,6 @@
       "background-texture": "Ruido sutil sobre el papel",
       "texture-item": "Ruido de tono uniforme, claro u oscuro según el papel"
     },
-    "coverImage": "Imagen de portada",
     "covers": {
       "gradient-dark": "Degradado oscuro",
       "gradient-aurora": "Aurora",
@@ -833,10 +833,6 @@
       "solid-light": "Fondo claro",
       "texture-dots": "Punteado"
     },
-    "coverImageHint": "Agrega una imagen de portada al documento. Elige entre imágenes predeterminadas o ingresa una URL personalizada.",
-    "pickCover": "Elige una portada",
-    "customUrl": "URL personalizada",
-    "swapDefault": "Cambiar imagen predeterminada",
     "typography": "Tipografía",
     "typographyHint": "Elige la fuente principal del documento. El cambio afecta títulos, párrafos y elementos de texto.",
     "signature": "Firma digital",
@@ -1043,7 +1039,25 @@
         "label": "Quitar",
         "description": "Se quita al pasar el mouse"
       }
-    }
+    },
+    "textures": "Texturas",
+    "textureNames": {
+      "none": "Ninguna",
+      "grain": "Grano",
+      "veil": "Velo",
+      "both": "Grano y velo"
+    },
+    "focalPoint": "Punto focal",
+    "focalHint": "Haz clic en la imagen para elegir el punto que queda en foco",
+    "zoom": "Zoom",
+    "aspectFixed": "Fija (px)",
+    "description": "Descripción",
+    "altLabel": "Texto alternativo",
+    "altPlaceholder": "Qué muestra la imagen",
+    "creditLabel": "Crédito",
+    "creditPlaceholder": "Foto: nombre, fuente",
+    "lookTabs": "Apariencia de la portada",
+    "hoverNeedsFilter": "Elige un filtro para usar el hover."
   },
   "meta": {
     "siteTitle": "Blklight",
@@ -2244,5 +2258,41 @@
       "cta": "Ir a Apps",
       "loading": "Cargando…"
     }
+  },
+  "imageFilters": {
+    "duo-sepia": "Sepia",
+    "duo-carmim": "Carmín",
+    "duo-magenta": "Magenta",
+    "ink-gold": "Tinta y oro",
+    "old-gold": "Oro viejo",
+    "gold-negative": "Negativo dorado",
+    "crimson-cream": "Carmín y crema",
+    "crimson-gold": "Carmín y oro",
+    "crimson-parchment": "Carmín y pergamino",
+    "crimson-light": "Carmín claro",
+    "red-black": "Rojo y negro",
+    "uv-gold": "Ultravioleta y oro",
+    "uv-gold-warm": "Ultravioleta y oro, cálido",
+    "dusk": "Crepúsculo",
+    "uv-sky": "Ultravioleta y cielo",
+    "uv-sky-light": "Ultravioleta y cielo, claro",
+    "magenta-white": "Magenta y blanco",
+    "magenta-light": "Magenta claro",
+    "orange-white": "Naranja y blanco",
+    "orange-light": "Naranja claro",
+    "blue-crimson-gold": "Azul, carmín y oro",
+    "burn": "Quemado",
+    "ember": "Brasa",
+    "neon": "Neón",
+    "neon-spectrum": "Espectro neón",
+    "prism": "Prisma",
+    "teal-orange": "Petróleo y naranja",
+    "night": "Noche",
+    "riso": "Riso",
+    "vintage-gold": "Oro antiguo",
+    "violet-canary": "Violeta, verde y canario",
+    "violet-teal": "Violeta y turquesa",
+    "magenta-amber": "Magenta y ámbar",
+    "pink-ice": "Rosa y hielo"
   }
 }

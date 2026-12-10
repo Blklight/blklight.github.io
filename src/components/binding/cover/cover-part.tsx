@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { getAccessibleTextColor } from "@/components/document/color-utils";
+import { ImageTextures } from "@/components/image-filters/image-textures";
 import { cn } from "@/lib/utils";
 import { patternShapes, seedFrom } from "./pattern";
 import {
@@ -283,17 +284,7 @@ export function CoverPart({
           </div>
         </div>
       )}
-      {style.textures?.includes("grain") && (
-        <div
-          aria-hidden
-          className="background-texture pointer-events-none absolute inset-0"
-        />
-      )}
-      {style.textures?.includes("veil") && (
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="texture-item size-full" />
-        </div>
-      )}
+      <ImageTextures textures={style.textures} />
     </div>
   );
 }
