@@ -5,6 +5,16 @@ import { CARD_TITLE, CardMeta, CardTitle, cardFont, TypeTab } from "../parts";
 import { type CardProps, Shell } from "../shell";
 import { CardCover } from "./allnew-parts";
 
+// Minimum height as a ratio of the card width (cqw: Shell is a container), so
+// the image always gets its own room; content can still grow it. A tall card
+// never asks for more than 70% of the screen height (narrow phones).
+const POSTER_RATIO: Record<CardProps["size"], string> = {
+  "1x1": "min-h-[125cqw]",
+  "1x2": "min-h-[min(166.67cqw,70svh)]",
+  "2x1": "min-h-[62.5cqw]",
+  "2x2": "min-h-[75cqw]",
+};
+
 /**
  * Pôster: the cover fills the card in the type's duotone (or the author's
  * look); a fade only at the foot keeps the byline legible. The title sits
@@ -21,7 +31,9 @@ export function CoverCard(props: CardProps) {
       <TypeTab type={data.typeName} inset />
       <div
         className={cn(
-          "relative flex h-full min-h-125 flex-col justify-end bg-linear-to-b from-transparent from-40% to-black/90 p-4 pt-14",
+          "relative flex min-h-full w-full flex-col justify-end bg-linear-to-b from-transparent from-40% to-black/90 p-4 pt-14",
+          // Trial: the minimum height follows the width, content can still grow it.
+          POSTER_RATIO[size],
         )}
       >
         <CardTitle
