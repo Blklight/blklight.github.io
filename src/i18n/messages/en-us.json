@@ -763,7 +763,6 @@
       "paper": "Paper",
       "cover": "Poster",
       "media": "Media",
-      "stamp": "Stamp",
       "hud": "Panel",
       "backdrop": "Backdrop",
       "vertical": "Vertical",
@@ -777,7 +776,7 @@
       "card": "Feed card",
       "classify": "Category and tags",
       "when": "When to publish",
-      "review": "Review and publish"
+      "review": "Confirm publishing"
     },
     "categorySearch": "Search categories",
     "categoryPopular": "Most used",
@@ -805,7 +804,7 @@
       "card": "How the document shows in the feed. With no choice, the default model stays.",
       "classify": "Where the document lives and how it is found.",
       "when": "Now or on a set date.",
-      "review": "Check everything. Nothing is published before you confirm."
+      "review": "Check everything and confirm. Nothing is published before that."
     }
   },
   "design": {

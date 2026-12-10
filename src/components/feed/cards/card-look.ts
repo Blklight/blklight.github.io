@@ -44,8 +44,7 @@ export function modelDuotone(
   model: FeedCardType,
   doc: Pick<DocumentCard, "id" | "typeName">,
 ): string | undefined {
-  if (model === "cover" || model === "stamp")
-    return `duo-${surfaceOf(doc.id).id}`;
+  if (model === "cover") return `duo-${surfaceOf(doc.id).id}`;
   if (model === "backdrop" || model === "vertical")
     return `duo-${typeKey(doc.typeName)}`;
   return undefined;

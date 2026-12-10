@@ -763,7 +763,6 @@
       "paper": "Papel",
       "cover": "Pôster",
       "media": "Mídia",
-      "stamp": "Selo",
       "hud": "Painel",
       "backdrop": "Com fundo",
       "vertical": "Vertical",
@@ -777,7 +776,7 @@
       "card": "Card no feed",
       "classify": "Categoria e tags",
       "when": "Quando publicar",
-      "review": "Revisar e publicar"
+      "review": "Confirmar publicação"
     },
     "categorySearch": "Buscar categoria",
     "categoryPopular": "Mais usadas",
@@ -805,7 +804,7 @@
       "card": "Como o documento aparece no feed. Sem escolha, fica o modelo padrão.",
       "classify": "Onde o documento mora e como é encontrado.",
       "when": "Agora ou numa data marcada.",
-      "review": "Confira tudo. Nada é publicado antes de você confirmar."
+      "review": "Confira tudo e confirme. Nada é publicado antes disso."
     }
   },
   "design": {

@@ -6,7 +6,6 @@ export type FeedCardType =
   | "paper"
   | "cover"
   | "media"
-  | "stamp"
   | "headline"
   | "hud"
   | "backdrop"
@@ -14,7 +13,7 @@ export type FeedCardType =
   | "simple";
 
 // Model pools: a document's model comes from its id (see feedCardType).
-const WITH_COVER: FeedCardType[] = ["cover", "media", "stamp"];
+const WITH_COVER: FeedCardType[] = ["cover", "media"];
 const PLAIN: FeedCardType[] = ["text", "headline"];
 
 const asRecord = (value: unknown): Record<string, unknown> =>

@@ -5,7 +5,7 @@ import { ImageTextures } from "@/components/image-filters/image-textures";
 import { cn } from "@/lib/utils";
 import { cardLook } from "../card-look";
 import { typeKey, typeTheme } from "../card-theme";
-import { CardMeta, CardTags, CardTitle, cardFont } from "../parts";
+import { CardMeta, CardTags, CardTitle, cardFont, FitText } from "../parts";
 import { type CardProps, Shell, tall } from "../shell";
 
 function TypeBadge({ type, className }: { type: string; className?: string }) {
@@ -150,13 +150,14 @@ export function SimpleCard({ data, size }: CardProps) {
         <TypeBadge type={data.typeName} className="self-start" />
         <CardTitle
           doc={data}
+          fit
           className={cn(
             "mt-3 text-2xl leading-tight line-clamp-3",
             cardFont(data),
           )}
         />
         {data.abstract && (
-          <p
+          <FitText
             className={cn(
               "mt-2 text-sm text-foreground/75",
               tall(size) ? "line-clamp-6" : "line-clamp-2",
@@ -164,12 +165,12 @@ export function SimpleCard({ data, size }: CardProps) {
             )}
           >
             {data.abstract}
-          </p>
+          </FitText>
         )}
-        <CardTags doc={data} className={cn("mt-3", theme.text)} />
+        <CardTags doc={data} className={cn("mt-3 shrink-0", theme.text)} />
         <CardMeta
           doc={data}
-          className="mt-auto pt-3"
+          className="mt-auto shrink-0 pt-3"
           muted="text-foreground/70"
         />
       </div>

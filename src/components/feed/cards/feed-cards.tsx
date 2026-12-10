@@ -12,8 +12,8 @@ import {
   CardTags,
   CardTitle,
   cardFont,
+  FitText,
   TypeTab,
-  useFormatDate,
 } from "./parts";
 import {
   type CardProps,
@@ -270,99 +270,6 @@ export function MediaCard({ data, size }: CardProps) {
   );
 }
 
-// Perforated edge: solid content box plus a ring of holes in the padding.
-// Perforated frame laid over the image's edge: the hole pattern, minus the
-// content box, leaves only a band of white paper whose holes show the image.
-const STAMP_MASK =
-  "radial-gradient(5px, #0000 98%, #000) -6px -6px / 12px 12px round, conic-gradient(#000 0 0) content-box";
-
-/** A postage stamp on a flat envelope. */
-export function StampCard({ data, size }: CardProps) {
-  const formatDate = useFormatDate();
-  const surface = surfaceOf(data.id);
-  const side = wide(size);
-  const look = cardLook(data.style);
-  return (
-    <Shell
-      card="stamp"
-      shape={{ kind: "flat" }}
-      hover="pop"
-      className={surface.solid}
-    >
-      <TypeTab type={data.typeName} />
-      <div
-        className={cn(
-          "h-full flex gap-5 p-5 pt-11",
-          side ? "flex-row items-stretch" : "flex-col",
-        )}
-      >
-        {/* The date sits on the perforated edge, outside the mask, like a postmark. */}
-        <div
-          className={cn(
-            "relative shrink-0 transition-transform duration-500 ease-out group-hover/card:-rotate-2 motion-reduce:transition-none",
-            side ? "w-2/5" : "aspect-[4/3] w-full",
-          )}
-        >
-          <div className="absolute inset-0 overflow-hidden">
-            {/* biome-ignore lint/performance/noImgElement: covers come from arbitrary hosts; next/image needs a domain allowlist */}
-            <img
-              src={data.coverImageUrl ?? ""}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              style={{
-                ...look.imageStyle,
-                filter: look.filter(`duo-${surface.id}`),
-              }}
-              className="absolute inset-0 size-full object-cover"
-            />
-            <ImageTextures textures={look.textures} />
-          </div>
-          <div
-            aria-hidden
-            style={{
-              mask: STAMP_MASK,
-              WebkitMask: STAMP_MASK,
-              maskComposite: "subtract",
-              WebkitMaskComposite: "source-out",
-            }}
-            className="absolute inset-0 bg-light p-3"
-          />
-          <span
-            aria-hidden
-            className="absolute -bottom-2 -right-2 rotate-3 border-2 border-dark bg-light px-1.5 py-0.5 font-mono text-xs font-bold text-dark"
-          >
-            {formatDate(data.publishedAt)}
-          </span>
-        </div>
-        <div className="flex flex-col min-w-0 flex-1">
-          <CardTitle
-            doc={data}
-            className={cn(
-              "text-xl @xs:text-2xl leading-tight",
-              cardFont(data),
-              side ? "line-clamp-3" : "line-clamp-2",
-            )}
-          />
-          {data.abstract && (
-            <p
-              className={cn(
-                "mt-2 text-sm text-dark",
-                cardFont(data),
-                side ? "line-clamp-3" : "line-clamp-2",
-              )}
-            >
-              {data.abstract}
-            </p>
-          )}
-          <CardMeta doc={data} className="mt-auto pt-3" muted="text-dark" />
-        </div>
-      </div>
-    </Shell>
-  );
-}
-
-/** Newspaper headline: ink surface, very round corners, the title set huge. */
 export function HeadlineCard({ data, size }: CardProps) {
   const surface = surfaceOf(data.id);
   return (
@@ -376,6 +283,7 @@ export function HeadlineCard({ data, size }: CardProps) {
       <div className="h-full flex flex-col p-6 pt-19">
         <CardTitle
           doc={data}
+          fit
           className={cn(
             "font-black tracking-tight leading-[0.95] line-clamp-4",
             cardFont(data),
@@ -384,16 +292,20 @@ export function HeadlineCard({ data, size }: CardProps) {
           )}
         />
         {data.abstract && size !== "1x1" && (
-          <p
+          <FitText
             className={cn(
               "mt-4 text-sm text-light/70 line-clamp-3 max-w-prose",
               cardFont(data),
             )}
           >
             {data.abstract}
-          </p>
+          </FitText>
         )}
-        <CardMeta doc={data} className="mt-auto pt-4" muted="text-light/60" />
+        <CardMeta
+          doc={data}
+          className="mt-auto shrink-0 pt-4"
+          muted="text-light/60"
+        />
       </div>
     </Shell>
   );

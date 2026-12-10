@@ -30,7 +30,7 @@ const style = (paperStyle: unknown, paperTexture: unknown) =>
 
 describe("feed card type", () => {
   it("uses an image model when there is a cover", () => {
-    expect(["cover", "media", "stamp"]).toContain(
+    expect(["cover", "media"]).toContain(
       feedCardType(doc({ coverImageUrl: "https://x/y.jpg" })),
     );
   });
@@ -98,12 +98,12 @@ describe("author-picked card model", () => {
   it("uses the model the author picked", () => {
     expect(feedCardType(picked("headline"))).toBe("headline");
     expect(
-      feedCardType(picked("stamp", { coverImageUrl: "https://x/y.jpg" })),
-    ).toBe("stamp");
+      feedCardType(picked("media", { coverImageUrl: "https://x/y.jpg" })),
+    ).toBe("media");
   });
 
   it("ignores image models without a cover and unknown models", () => {
-    expect(["text", "headline"]).toContain(feedCardType(picked("stamp")));
+    expect(["text", "headline"]).toContain(feedCardType(picked("media")));
     expect(["text", "headline"]).toContain(feedCardType(picked("bogus")));
   });
 

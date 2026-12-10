@@ -5,7 +5,6 @@ import {
   HeadlineCard,
   MediaCard,
   PaperCard,
-  StampCard,
   TextCard,
 } from "../feed-cards";
 import type { CardProps } from "../shell";
@@ -95,13 +94,6 @@ export const LAB_CARDS: LabCard[] = [
     label: "media",
     component: MediaCard,
     sizes: ["1x2", "2x1"],
-    inFeed: true,
-  },
-  {
-    id: "stamp",
-    label: "stamp",
-    component: StampCard,
-    sizes: ["1x1", "2x1", "1x2"],
     inFeed: true,
   },
   {
