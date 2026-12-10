@@ -7,12 +7,13 @@ import { CardCover } from "./allnew-parts";
 
 // Minimum height as a ratio of the card width (cqw: Shell is a container), so
 // the image always gets its own room; content can still grow it. A tall card
-// never asks for more than 70% of the screen height (narrow phones).
+// never asks for more than 70% of the screen height (narrow phones). max(100%)
+// keeps the box filling a cell that a neighbour stretched.
 const POSTER_RATIO: Record<CardProps["size"], string> = {
-  "1x1": "min-h-[125cqw]",
-  "1x2": "min-h-[min(166.67cqw,70svh)]",
-  "2x1": "min-h-[62.5cqw]",
-  "2x2": "min-h-[75cqw]",
+  "1x1": "min-h-[max(100%,125cqw)]",
+  "1x2": "min-h-[max(100%,min(166.67cqw,70svh))]",
+  "2x1": "min-h-[max(100%,62.5cqw)]",
+  "2x2": "min-h-[max(100%,75cqw)]",
 };
 
 /**
@@ -31,7 +32,7 @@ export function CoverCard(props: CardProps) {
       <TypeTab type={data.typeName} inset />
       <div
         className={cn(
-          "relative flex min-h-full w-full flex-col justify-end bg-linear-to-b from-transparent from-40% to-black/90 p-4 pt-14",
+          "relative flex w-full flex-col justify-end bg-linear-to-b from-transparent from-40% to-black/90 p-4 pt-14",
           // Trial: the minimum height follows the width, content can still grow it.
           POSTER_RATIO[size],
         )}
