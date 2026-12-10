@@ -27,7 +27,7 @@ export function MediaCard({ data, size }: CardProps) {
   const side = wide(size);
   const look = cardLook(data.style);
   return (
-    <Shell card="media" shape={shape} hover="pop" className={surface.solid}>
+    <Shell card="media" shape={shape} pop className={surface.solid}>
       <TypeTab type={data.typeName} corners={tabCorners(shape)} inset />
       <div
         className={cn(

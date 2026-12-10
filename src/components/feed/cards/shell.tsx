@@ -38,6 +38,7 @@ export function Shell({
   card,
   shape,
   hover,
+  pop,
   className,
   children,
 }: {
@@ -45,6 +46,8 @@ export function Shell({
   shape?: Shape;
   /** Shared hover effect from globals.css, on top of the model's own. */
   hover?: "pop" | "misreg";
+  /** Fillet only: always-on block shadow that follows the cut (ChamferPop static). */
+  pop?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -65,14 +68,16 @@ export function Shell({
         {children}
       </FilletCard>
     );
-    // box-shadow can't follow the cut, so pop on a fillet is ChamferPop's
-    // extrude: chained drop-shadows that keep the chamfer's silhouette.
-    return hover === "pop" ? (
+    // box-shadow can't follow the cut: ChamferPop's static extrude draws the
+    // same 8 stacked 1px steps as shadow-pop-bl-static along the silhouette.
+    // pt-2 pr-2 keep the lifted face inside the cell.
+    return pop ? (
       <ChamferPop
+        variant="static"
         corners={shape.corners}
         dir="bl"
         offset={8}
-        className="h-full"
+        className="h-full pt-2 pr-2"
       >
         {card_}
       </ChamferPop>
