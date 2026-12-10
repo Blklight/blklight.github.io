@@ -8,7 +8,6 @@ import { normalizeCover } from "@/features/documents/document-read";
 import type { FeedCardType } from "@/features/documents/to-bento-item";
 import type { DocumentCard } from "@/types/api.types";
 import { typeKey } from "./card-theme";
-import { surfaceOf } from "./shell";
 
 const asRecord = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" ? (value as Record<string, unknown>) : {};
@@ -44,8 +43,7 @@ export function modelDuotone(
   model: FeedCardType,
   doc: Pick<DocumentCard, "id" | "typeName">,
 ): string | undefined {
-  if (model === "cover") return `duo-${surfaceOf(doc.id).id}`;
-  if (model === "backdrop" || model === "vertical")
+  if (model === "cover" || model === "vertical")
     return `duo-${typeKey(doc.typeName)}`;
   return undefined;
 }

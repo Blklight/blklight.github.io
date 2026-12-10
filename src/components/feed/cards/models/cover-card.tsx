@@ -1,62 +1,43 @@
 "use client";
 
-import { ImageTextures } from "@/components/image-filters/image-textures";
 import { cn } from "@/lib/utils";
-import { cardLook } from "../card-look";
 import { CARD_TITLE, CardMeta, CardTitle, cardFont, TypeTab } from "../parts";
-import { type CardProps, Shell, surfaceOf } from "../shell";
+import { type CardProps, Shell, tall } from "../shell";
+import { CardCover } from "./allnew-parts";
 
-/** Rounded poster: the cover in a duotone, real colors on hover. */
-export function CoverCard({ data, size }: CardProps) {
-  const surface = surfaceOf(data.id);
-  const cover = data.coverImageUrl ?? "";
-  const look = cardLook(data.style);
+/**
+ * Pôster: the cover fills the card in the type's duotone (or the author's
+ * look); a fade only at the foot keeps the byline legible. The title sits
+ * on uncolored ink markers.
+ */
+export function CoverCard(props: CardProps) {
+  const { data, size } = props;
   return (
-    <Shell card="cover" className="rounded-lg bg-dark text-light">
-      {/* One scaling wrapper: the duotone filter rasterizes once, the GPU scales the layer. */}
-      <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover/card:scale-105 motion-reduce:transition-none">
-        {/* biome-ignore lint/performance/noImgElement: covers come from arbitrary hosts; next/image needs a domain allowlist */}
-        <img
-          src={cover}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          style={look.imageStyle}
-          className="absolute inset-0 size-full object-cover"
-        />
-        {/* biome-ignore lint/performance/noImgElement: same cover, duotone layer */}
-        <img
-          src={cover}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          style={{
-            ...look.imageStyle,
-            filter: look.filter(`duo-${surface.id}`),
-          }}
-          className="absolute inset-0 size-full object-cover transition-opacity duration-700 ease-out group-hover/card:opacity-0 motion-reduce:transition-none"
-        />
-        <ImageTextures textures={look.textures} />
-      </div>
-      <div className="absolute inset-0 bg-gradient-to-t from-dark/95 via-dark/40 to-transparent" />
+    <Shell card="cover" className="rounded-4xl bg-dark text-light shadow-md">
+      <CardCover
+        {...props}
+        className="absolute inset-0 size-full transition-transform duration-500 ease-out group-hover/card:scale-110 motion-reduce:transition-none"
+      />
       <TypeTab type={data.typeName} tone="paper" inset />
-      <div className="relative h-full flex flex-col justify-end p-4 pt-14">
+      <div
+        className={cn(
+          "relative flex h-full flex-col justify-end bg-linear-to-b from-transparent from-40% to-black/90 p-4 pt-14",
+          tall(size) && "min-h-125",
+        )}
+      >
         <CardTitle
           doc={data}
-          className={cn("leading-[1.15]", cardFont(data), CARD_TITLE)}
+          className={cn("leading-[1.15]", CARD_TITLE, cardFont(data))}
         >
           <span className="box-decoration-clone bg-dark px-1.5 py-0.5">
             {data.title}
           </span>
         </CardTitle>
         {data.abstract && size !== "1x1" && (
-          <p
-            className={cn(
-              "mt-3 text-sm text-light/80 line-clamp-2 max-w-prose",
-              cardFont(data),
-            )}
-          >
-            {data.abstract}
+          <p className={cn("mt-3 line-clamp-3 text-sm", cardFont(data))}>
+            <span className="box-decoration-clone bg-dark px-1.5 py-0.5 leading-6">
+              {data.abstract}
+            </span>
           </p>
         )}
         <CardMeta doc={data} className="mt-4" muted="text-light/70" />
@@ -64,8 +45,3 @@ export function CoverCard({ data, size }: CardProps) {
     </Shell>
   );
 }
-
-/**
- * The allnew article card: solid surface, title, a large cover, description.
- * Tall cells stack; wide cells put the cover beside the text.
- */

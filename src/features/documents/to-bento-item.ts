@@ -8,7 +8,6 @@ export type FeedCardType =
   | "media"
   | "headline"
   | "hud"
-  | "backdrop"
   | "vertical"
   | "simple";
 
@@ -37,7 +36,7 @@ export function cardModelsFor(
 ): FeedCardType[] {
   const plain: FeedCardType[] = [...PLAIN, "paper", "simple"];
   return doc.coverImageUrl
-    ? [...WITH_COVER, "hud", "backdrop", "vertical", ...plain]
+    ? [...WITH_COVER, "hud", "vertical", ...plain]
     : plain;
 }
 
@@ -50,7 +49,9 @@ export function defaultCardType(doc: DocumentCard): FeedCardType {
 }
 
 export function feedCardType(doc: DocumentCard): FeedCardType {
-  const model = doc.style?.cardSettings?.model;
+  const picked = doc.style?.cardSettings?.model;
+  // "backdrop" was merged into the poster (cover) on 2026-12-10.
+  const model = picked === "backdrop" ? "cover" : picked;
   return cardModelsFor(doc).find((id) => id === model) ?? defaultCardType(doc);
 }
 

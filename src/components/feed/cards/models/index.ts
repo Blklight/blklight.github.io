@@ -2,7 +2,6 @@ import type { ComponentType } from "react";
 import type { BentoSize } from "@/components/bento/bento-layout";
 import type { CardProps } from "../shell";
 import { TemplateCard } from "./_template";
-import { BackdropCard } from "./backdrop-card";
 import { CoverCard } from "./cover-card";
 import { EnvelopeCard } from "./envelope-card";
 import { FichaCard } from "./ficha-card";
@@ -45,13 +44,6 @@ export const LAB_CARDS: LabCard[] = [
   { id: "pasta", label: "pasta", component: PastaCard, sizes: ALL },
   { id: "linhas", label: "linhas", component: LinhasCard, sizes: ALL },
   { id: "hud", label: "hud", component: HudCard, sizes: ALL, inFeed: true },
-  {
-    id: "backdrop",
-    label: "backdrop (allnew)",
-    component: BackdropCard,
-    sizes: ALL,
-    inFeed: true,
-  },
   {
     id: "vertical",
     label: "vertical (allnew)",

@@ -7,7 +7,7 @@ import { cardLook } from "../card-look";
 import { typeKey, typeTheme } from "../card-theme";
 import type { CardProps } from "../shell";
 
-/** Pieces shared by the allnew replicas (Backdrop, Vertical, Simple). */
+/** Pieces shared by the allnew replicas (Pôster, Vertical, Simple). */
 export function TypeBadge({
   type,
   className,

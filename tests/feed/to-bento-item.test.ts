@@ -102,6 +102,12 @@ describe("author-picked card model", () => {
     ).toBe("media");
   });
 
+  it("reads the old backdrop pick as the poster", () => {
+    expect(
+      feedCardType(picked("backdrop", { coverImageUrl: "https://x/y.jpg" })),
+    ).toBe("cover");
+  });
+
   it("ignores image models without a cover and unknown models", () => {
     expect(["text", "headline"]).toContain(feedCardType(picked("media")));
     expect(["text", "headline"]).toContain(feedCardType(picked("bogus")));
