@@ -380,6 +380,7 @@ export interface DocumentCardStyle {
   paperStyle: Record<string, unknown> | null;
   paperTexture: Record<string, unknown> | null;
   coverSettings?: Record<string, unknown> | null;
+  cardSettings?: Record<string, unknown> | null;
 }
 
 /**

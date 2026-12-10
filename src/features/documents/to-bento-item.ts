@@ -28,12 +28,26 @@ export function hasCustomPaper(style: DocumentCard["style"]): boolean {
   );
 }
 
-/** Model for a single document, by hash of its id: the same everywhere it shows. */
-export function feedCardType(doc: DocumentCard): FeedCardType {
+/** Models the author can pick: image models only when there is a cover. */
+export function cardModelsFor(
+  doc: Pick<DocumentCard, "coverImageUrl">,
+): FeedCardType[] {
+  return doc.coverImageUrl
+    ? [...WITH_COVER, ...PLAIN, "paper"]
+    : [...PLAIN, "paper"];
+}
+
+/** What the feed draws when the author has not picked a model: by hash of the id, the same everywhere it shows. */
+export function defaultCardType(doc: DocumentCard): FeedCardType {
   // The author's own paper always wins: it is their identity, not ours.
   if (!doc.coverImageUrl && hasCustomPaper(doc.style)) return "paper";
   const pool = doc.coverImageUrl ? WITH_COVER : PLAIN;
   return pool[(hash(doc.id) >>> 16) % pool.length];
+}
+
+export function feedCardType(doc: DocumentCard): FeedCardType {
+  const model = doc.style?.cardSettings?.model;
+  return cardModelsFor(doc).find((id) => id === model) ?? defaultCardType(doc);
 }
 
 export const toBentoItem = (

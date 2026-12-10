@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  cardModelsFor,
   feedCardType,
   hasCustomPaper,
   toBentoItem,
@@ -79,5 +80,37 @@ describe("feed card type", () => {
     const item = toBentoItem(doc());
     expect(item.id).toBe("doc-1");
     expect(item.data.title).toBe("Título");
+  });
+});
+
+describe("author-picked card model", () => {
+  const picked = (model: string, over: Partial<DocumentCard> = {}) =>
+    doc({
+      ...over,
+      style: {
+        typography: "sans",
+        paperStyle: null,
+        paperTexture: null,
+        cardSettings: { model },
+      },
+    });
+
+  it("uses the model the author picked", () => {
+    expect(feedCardType(picked("headline"))).toBe("headline");
+    expect(
+      feedCardType(picked("stamp", { coverImageUrl: "https://x/y.jpg" })),
+    ).toBe("stamp");
+  });
+
+  it("ignores image models without a cover and unknown models", () => {
+    expect(["text", "headline"]).toContain(feedCardType(picked("stamp")));
+    expect(["text", "headline"]).toContain(feedCardType(picked("bogus")));
+  });
+
+  it("offers image models only with a cover", () => {
+    expect(cardModelsFor({ coverImageUrl: null })).not.toContain("cover");
+    expect(cardModelsFor({ coverImageUrl: "https://x/y.jpg" })).toContain(
+      "cover",
+    );
   });
 });
