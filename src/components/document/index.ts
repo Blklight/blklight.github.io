@@ -7,8 +7,10 @@ export * from "./constants";
 // Cover image editor
 export {
   type CoverFilter,
+  CoverFramePanel,
   CoverImageEditor,
   type CoverImageSettings,
+  CoverLookPanel,
   DEFAULT_COVER_SETTINGS,
 } from "./cover-image-editor";
 // Cover URL dialog

@@ -3,7 +3,6 @@
 import {
   FileText,
   Grid3X3,
-  Image,
   Palette,
   PenTool,
   Sparkles,
@@ -17,7 +16,6 @@ export type DesignTab =
   | "texture"
   | "grain"
   | "font"
-  | "cover"
   | "letterhead"
   | "signature";
 
@@ -35,7 +33,6 @@ export const DESIGN_TABS: TabItem[] = [
     icon: <Sparkles className="w-4 h-4" />,
   },
   { id: "font", icon: <Type className="w-4 h-4" /> },
-  { id: "cover", icon: <Image className="w-4 h-4" /> },
   {
     id: "letterhead",
     icon: <FileText className="w-4 h-4" />,

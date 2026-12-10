@@ -425,7 +425,9 @@
       "reading": "~{minutes} min de leitura"
     },
     "contractPanel": "Contrato",
-    "contractSaveFirst": "Salve o documento antes de preencher as partes e os valores."
+    "contractSaveFirst": "Salve o documento antes de preencher as partes e os valores.",
+    "coverFrame": "Capa · enquadramento",
+    "coverLook": "Capa · aparência"
   },
   "admin": {
     "crumbOverview": "admin / visão geral",
@@ -760,7 +762,6 @@
       "texture": "Textura",
       "grain": "Granulação",
       "font": "Fonte",
-      "cover": "Capa",
       "letterhead": "Cabeçalho e rodapé",
       "signature": "Assinatura"
     },
@@ -824,7 +825,6 @@
       "background-texture": "Ruído sutil sobre o papel",
       "texture-item": "Ruído com tom uniforme, claro ou escuro conforme o papel"
     },
-    "coverImage": "Imagem de capa",
     "covers": {
       "gradient-dark": "Gradiente escuro",
       "gradient-aurora": "Aurora",
@@ -833,10 +833,6 @@
       "solid-light": "Fundo claro",
       "texture-dots": "Pontilhado"
     },
-    "coverImageHint": "Adicione uma imagem de capa ao documento. Escolha entre imagens padrão ou insira uma URL personalizada.",
-    "pickCover": "Escolha uma capa",
-    "customUrl": "URL personalizada",
-    "swapDefault": "Trocar imagem padrão",
     "typography": "Tipografia",
     "typographyHint": "Escolha a fonte principal do documento. A alteração afeta títulos, parágrafos e elementos de texto.",
     "signature": "Assinatura digital",

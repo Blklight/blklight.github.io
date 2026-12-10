@@ -425,7 +425,9 @@
       "reading": "~{minutes} min read"
     },
     "contractPanel": "Contract",
-    "contractSaveFirst": "Save the document before filling in the parties and values."
+    "contractSaveFirst": "Save the document before filling in the parties and values.",
+    "coverFrame": "Cover · framing",
+    "coverLook": "Cover · look"
   },
   "admin": {
     "crumbOverview": "admin / overview",
@@ -760,7 +762,6 @@
       "texture": "Texture",
       "grain": "Grain",
       "font": "Font",
-      "cover": "Cover",
       "letterhead": "Header and footer",
       "signature": "Signature"
     },
@@ -824,7 +825,6 @@
       "background-texture": "Subtle noise over the paper",
       "texture-item": "Even-toned noise, light or dark to match the paper"
     },
-    "coverImage": "Cover image",
     "covers": {
       "gradient-dark": "Dark gradient",
       "gradient-aurora": "Aurora",
@@ -833,10 +833,6 @@
       "solid-light": "Light background",
       "texture-dots": "Dotted"
     },
-    "coverImageHint": "Add a cover image to the document. Pick a default image or enter a custom URL.",
-    "pickCover": "Pick a cover",
-    "customUrl": "Custom URL",
-    "swapDefault": "Change default image",
     "typography": "Typography",
     "typographyHint": "Pick the document's main font. It affects headings, paragraphs and text elements.",
     "signature": "Digital signature",

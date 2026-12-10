@@ -7,7 +7,6 @@ import type { StoreApi, UseBoundStore } from "zustand";
 import { useDocumentDesign } from "@/components/document/use-document-design";
 import { useSavedPresets } from "@/components/document/use-saved-presets";
 import { ColorsPanel } from "@/components/escrever/design/colors-panel";
-import { CoverPanel } from "@/components/escrever/design/cover-panel";
 import { FontPanel } from "@/components/escrever/design/font-panel";
 import { GrainPanel } from "@/components/escrever/design/grain-panel";
 import type { DesignContext } from "@/components/escrever/design/layout";
@@ -22,9 +21,10 @@ import type { SignatureContext } from "@/features/documents/design/signature";
 import { cn } from "@/lib/utils";
 import type { DocumentDesignStore } from "@/store/create-document-design-store";
 
-export type SidePanel = "themes" | "design" | "contract";
+/** `cover` has no tab: the gear on the cover opens it. */
+export type SidePanel = "themes" | "design" | "contract" | "cover";
 
-const SIDE_TABS: { id: SidePanel; icon: ReactNode }[] = [
+const SIDE_TABS: { id: Exclude<SidePanel, "cover">; icon: ReactNode }[] = [
   { id: "themes", icon: <SwatchBook /> },
   { id: "design", icon: <Palette /> },
   { id: "contract", icon: <FileSignature /> },
@@ -158,8 +158,6 @@ export function DesignPanel({
         return <GrainPanel {...ctx} />;
       case "font":
         return <FontPanel {...ctx} />;
-      case "cover":
-        return <CoverPanel {...ctx} />;
       case "letterhead":
         return <LetterheadLinkPanel design={design} />;
       case "signature":

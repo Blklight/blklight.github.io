@@ -425,7 +425,9 @@
       "reading": "~{minutes} min de lectura"
     },
     "contractPanel": "Contrato",
-    "contractSaveFirst": "Guarda el documento antes de completar las partes y los valores."
+    "contractSaveFirst": "Guarda el documento antes de completar las partes y los valores.",
+    "coverFrame": "Portada · encuadre",
+    "coverLook": "Portada · apariencia"
   },
   "admin": {
     "crumbOverview": "admin / resumen",
@@ -760,7 +762,6 @@
       "texture": "Textura",
       "grain": "Granulado",
       "font": "Fuente",
-      "cover": "Portada",
       "letterhead": "Encabezado y pie",
       "signature": "Firma"
     },
@@ -824,7 +825,6 @@
       "background-texture": "Ruido sutil sobre el papel",
       "texture-item": "Ruido de tono uniforme, claro u oscuro según el papel"
     },
-    "coverImage": "Imagen de portada",
     "covers": {
       "gradient-dark": "Degradado oscuro",
       "gradient-aurora": "Aurora",
@@ -833,10 +833,6 @@
       "solid-light": "Fondo claro",
       "texture-dots": "Punteado"
     },
-    "coverImageHint": "Agrega una imagen de portada al documento. Elige entre imágenes predeterminadas o ingresa una URL personalizada.",
-    "pickCover": "Elige una portada",
-    "customUrl": "URL personalizada",
-    "swapDefault": "Cambiar imagen predeterminada",
     "typography": "Tipografía",
     "typographyHint": "Elige la fuente principal del documento. El cambio afecta títulos, párrafos y elementos de texto.",
     "signature": "Firma digital",
