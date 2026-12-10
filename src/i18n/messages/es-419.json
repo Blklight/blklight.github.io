@@ -801,18 +801,11 @@
     "edit": "Editar",
     "previous": "Atrás",
     "next": "Siguiente",
-    "stepOf": "Paso {current} de {total}",
     "stepHints": {
       "card": "Cómo aparece el documento en el feed. Sin elección, queda el modelo predeterminado.",
       "classify": "Dónde vive el documento y cómo se encuentra.",
       "when": "Ahora o en una fecha fijada.",
       "review": "Revisa todo. Nada se publica antes de que confirmes."
-    },
-    "lookSwitch": "Versión visual",
-    "looks": {
-      "folha": "Planchas de tinta",
-      "mesa": "Mesa de luz",
-      "fluxo": "Flujo"
     }
   },
   "design": {

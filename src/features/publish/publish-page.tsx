@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, Check, Loader2, Send, X } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -36,74 +36,6 @@ import { FeedPreview } from "./feed-preview";
 const MAX_TAGS = 5;
 const STEPS = ["card", "classify", "when", "review"] as const;
 type Step = (typeof STEPS)[number];
-
-const LOOKS = ["folha", "mesa", "fluxo"] as const;
-type Look = (typeof LOOKS)[number];
-
-const LOOK_STYLE: Record<
-  Look,
-  Record<
-    | "root"
-    | "header"
-    | "nav"
-    | "navList"
-    | "navItem"
-    | "navActive"
-    | "navIdle"
-    | "navNumber"
-    | "body"
-    | "footer"
-    | "aside",
-    string
-  >
-> = {
-  // Ink plates: inverted grained chrome like the editor bar, each step a pressed panel.
-  folha: {
-    root: "bg-background",
-    header:
-      "bg-foreground text-background letterhead-grain-noise letterhead-grain-overlay",
-    nav: "border-r-2 border-foreground p-4 pr-5",
-    navList: "flex flex-col gap-3",
-    navItem: "gap-3 border px-3 py-3",
-    navActive:
-      "shadow-pop-bl-static border-foreground bg-light [--shadow-pop-color:var(--foreground)] dark:bg-dark book:bg-sepia",
-    navIdle: "border-foreground/20 hover:border-foreground",
-    navNumber: "font-mono text-xs opacity-60",
-    body: "px-4 py-8 md:px-10",
-    footer: "border-t-2 border-foreground bg-background",
-    aside: "border-l-2 border-foreground",
-  },
-  // Light table: paper with grain, a ruled index with pixel numerals, the card on a cutting mat.
-  mesa: {
-    root: "bg-light background-texture dark:bg-dark book:bg-sepia",
-    header: "border-b-2 border-foreground",
-    nav: "border-r-2 border-foreground",
-    navList:
-      "flex flex-col divide-y divide-foreground border-b border-foreground",
-    navItem: "items-center gap-4 py-4 pr-4 pl-5",
-    navActive: "bg-background",
-    navIdle: "hover:bg-background/60",
-    navNumber: "font-pixel text-3xl leading-none",
-    body: "px-4 py-8 md:px-10",
-    footer: "border-t-2 border-foreground bg-light dark:bg-dark book:bg-sepia",
-    aside:
-      "border-l-2 border-foreground bg-background bg-[linear-gradient(to_right,color-mix(in_oklab,var(--foreground)_9%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklab,var(--foreground)_9%,transparent)_1px,transparent_1px)] bg-size-[24px_24px]",
-  },
-  // Onboarding kin: progress bar on top, one column of work, the card on its type's ink.
-  fluxo: {
-    root: "bg-background",
-    header: "border-b border-foreground/15",
-    nav: "",
-    navList: "",
-    navItem: "",
-    navActive: "",
-    navIdle: "",
-    navNumber: "",
-    body: "px-4 py-8 md:px-10 lg:px-16",
-    footer: "border-t border-foreground/15 bg-background/90 backdrop-blur-sm",
-    aside: "",
-  },
-};
 
 const choice = (active: boolean) =>
   cn(
@@ -158,10 +90,6 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState<Step>("card");
-  const lookParam = useSearchParams().get("look");
-  const look: Look = LOOKS.includes(lookParam as Look)
-    ? (lookParam as Look)
-    : "folha";
   const { data: allCategories } = useCategories();
   const category = allCategories?.find((c) => c.id === categoryId) ?? null;
   const categoryName = useCategoryName();
@@ -255,7 +183,6 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
 
   const preview = <FeedPreview doc={cardDoc} settings={cardSettings} />;
   const ink = typeTheme(document.typeName);
-  const L = LOOK_STYLE[look];
   const goTo = (target: Step | undefined) => target && setStep(target);
 
   const stepBody = (
@@ -471,51 +398,9 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
     </>
   );
 
-  const progress = (
-    <ol
-      className="grid gap-1.5"
-      style={{ gridTemplateColumns: `repeat(${STEPS.length}, minmax(0, 1fr))` }}
-    >
-      {STEPS.map((id, i) => (
-        <li key={id} aria-current={step === id ? "step" : undefined}>
-          <button
-            type="button"
-            onClick={() => setStep(id)}
-            className="group flex w-full cursor-pointer flex-col gap-2 text-left"
-          >
-            <span
-              className={cn(
-                "block h-1 transition-colors duration-500",
-                i <= index ? "bg-foreground" : "bg-foreground/15",
-              )}
-            />
-            <span
-              className={cn(
-                "font-mono text-xs uppercase tracking-wider",
-                step === id
-                  ? "text-foreground"
-                  : "text-foreground/60 group-hover:text-foreground",
-              )}
-            >
-              <span className="hidden md:inline">{t(`stepTitles.${id}`)}</span>
-              <span className="md:hidden">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-            </span>
-          </button>
-        </li>
-      ))}
-    </ol>
-  );
-
   return (
-    <div className={cn("flex h-[calc(100dvh-4.125rem)] flex-col", L.root)}>
-      <header
-        className={cn(
-          "relative flex shrink-0 items-center gap-4 px-4 py-3 md:px-6",
-          L.header,
-        )}
-      >
+    <div className="flex h-[calc(100dvh-4.125rem)] flex-col bg-light background-texture dark:bg-dark book:bg-sepia">
+      <header className="relative flex shrink-0 items-center gap-4 bg-foreground px-4 py-3 text-background letterhead-grain-noise letterhead-grain-overlay md:px-6">
         <Link
           href={`/edit/${document.id}`}
           className="relative z-1 inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider opacity-70 hover:opacity-100"
@@ -527,26 +412,6 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
           {t("title")}
           <span className="opacity-60"> · {document.title}</span>
         </h1>
-        {lookParam && (
-          <fieldset className="relative z-1 hidden shrink-0 gap-1 border border-current/40 p-0.5 md:flex">
-            <legend className="sr-only">{t("lookSwitch")}</legend>
-            {LOOKS.map((id) => (
-              <Link
-                key={id}
-                href={`?look=${id}`}
-                replace
-                scroll={false}
-                aria-current={look === id ? "page" : undefined}
-                className={cn(
-                  "px-2 py-0.5 font-mono text-xs uppercase tracking-wider",
-                  look === id ? "bg-current/15" : "hover:bg-current/10",
-                )}
-              >
-                {t(`looks.${id}`)}
-              </Link>
-            ))}
-          </fieldset>
-        )}
         <span
           className={cn(
             "relative z-1 shrink-0 border px-2 py-0.5 font-mono text-xs uppercase tracking-wider",
@@ -558,107 +423,68 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
         </span>
       </header>
 
-      {look === "fluxo" && (
-        <div className="shrink-0 border-b border-foreground/15 px-4 pt-4 pb-3 md:px-8">
-          {progress}
-        </div>
-      )}
-
-      <div
-        className={cn(
-          "grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]",
-          look === "fluxo"
-            ? "xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
-            : "lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_minmax(0,1fr)]",
-        )}
+      <nav
+        aria-label={t("steps")}
+        className="shrink-0 border-b-2 border-foreground"
       >
-        {look !== "fluxo" && (
-          <nav
-            aria-label={t("steps")}
-            className={cn("relative hidden overflow-y-auto lg:block", L.nav)}
-          >
-            <ol className={L.navList}>
-              {STEPS.map((id, i) => (
-                <li key={id}>
-                  <button
-                    type="button"
-                    aria-current={step === id ? "step" : undefined}
-                    onClick={() => setStep(id)}
-                    className={cn(
-                      "group relative flex w-full cursor-pointer text-left transition-colors",
-                      L.navItem,
-                      step === id ? L.navActive : L.navIdle,
-                    )}
-                  >
-                    <span className={L.navNumber}>
-                      {String(i + 1).padStart(2, "0")}
+        <ol className="grid grid-cols-4 divide-x divide-foreground">
+          {STEPS.map((id, i) => (
+            <li key={id}>
+              <button
+                type="button"
+                aria-current={step === id ? "step" : undefined}
+                onClick={() => setStep(id)}
+                className={cn(
+                  "group flex h-full w-full cursor-pointer flex-col text-left transition-colors",
+                  step === id ? "bg-background" : "hover:bg-background/60",
+                )}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "block h-1 transition-colors duration-500",
+                    i <= index ? "bg-foreground" : "bg-foreground/15",
+                  )}
+                />
+                <span className="flex items-center gap-3 px-3 py-3 md:gap-4 md:px-5">
+                  <span className="font-pixel text-2xl leading-none md:text-3xl">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="hidden min-w-0 flex-col gap-0.5 md:flex">
+                    <span className="flex items-center gap-2 text-sm font-semibold">
+                      {t(`stepTitles.${id}`)}
+                      {step === id && (
+                        <span
+                          aria-hidden
+                          className={cn("size-2 shrink-0", ink.solid)}
+                        />
+                      )}
                     </span>
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                      <span className="text-sm font-semibold">
-                        {t(`stepTitles.${id}`)}
-                      </span>
-                      <span className="truncate text-xs opacity-70">
-                        {summary[id]}
-                      </span>
+                    <span className="truncate text-xs opacity-70">
+                      {summary[id]}
                     </span>
-                    {look === "mesa" && step === id && (
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "absolute inset-y-0 left-0 w-1.5",
-                          ink.solid,
-                        )}
-                      />
-                    )}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
+      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-h-0 flex-col">
-          <div
-            className={cn("relative min-h-0 flex-1 overflow-y-auto", L.body)}
-          >
-            {look !== "fluxo" && (
-              <p className="mb-4 font-mono text-xs uppercase tracking-wider text-foreground/60 lg:hidden">
-                {t("stepOf", { current: index + 1, total: STEPS.length })}
-              </p>
-            )}
+          <div className="scrollbar-thin relative min-h-0 flex-1 overflow-y-auto px-4 py-8 md:px-10">
             <div
               key={step}
               className="animate-in fade-in slide-in-from-right-4 duration-300 motion-reduce:slide-in-from-right-0"
             >
-              {look === "folha" ? (
-                <section className="shadow-pop-bl-static relative mt-3 mr-2 border border-foreground bg-light px-4 pt-8 pb-5 [--shadow-pop-color:var(--foreground)] background-texture dark:bg-dark book:bg-sepia md:px-6">
-                  <h2 className="absolute top-0 left-4 z-10 flex -translate-y-1/2 items-center gap-2 rounded-xs bg-foreground px-2 py-1 font-mono text-xs leading-none uppercase tracking-wider text-background">
-                    <span className="opacity-60">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    {t(`stepTitles.${step}`)}
-                  </h2>
-                  <p className="mb-6 text-sm text-foreground/70">
-                    {t(`stepHints.${step}`)}
-                  </p>
-                  {stepBody}
-                </section>
-              ) : (
-                <>
-                  <StepHeader step={step} index={index} look={look} />
-                  {stepBody}
-                </>
-              )}
+              <StepHeader step={step} index={index} />
+              {stepBody}
             </div>
             <div className="mt-10 xl:hidden">{preview}</div>
           </div>
 
-          <footer
-            className={cn(
-              "flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-8",
-              L.footer,
-            )}
-          >
+          <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t-2 border-foreground bg-light px-4 py-3 dark:bg-dark book:bg-sepia md:px-10">
             <Button
               type="button"
               variant="ghost"
@@ -707,67 +533,32 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
           </footer>
         </div>
 
-        <aside
-          className={cn("relative hidden overflow-y-auto xl:block", L.aside)}
-        >
-          {look === "folha" && (
-            <div className={cn("min-h-full p-6 background-texture", ink.wash)}>
-              {preview}
-            </div>
-          )}
-          {look === "mesa" && (
-            <div className="relative m-6 p-6">
-              <CornerBrackets size="size-4" className="text-foreground" />
-              {preview}
-            </div>
-          )}
-          {look === "fluxo" && (
-            <div className={cn("min-h-full p-6 background-texture", ink.solid)}>
-              <div className="border border-foreground bg-background p-5 text-foreground">
-                {preview}
-              </div>
-            </div>
-          )}
+        <aside className="scrollbar-thin relative hidden overflow-y-auto border-l-2 border-foreground bg-background bg-[linear-gradient(to_right,color-mix(in_oklab,var(--foreground)_9%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklab,var(--foreground)_9%,transparent)_1px,transparent_1px)] bg-size-[24px_24px] xl:block">
+          <div className="relative m-6 p-6">
+            <CornerBrackets size="size-4" className="text-foreground" />
+            {preview}
+          </div>
         </aside>
       </div>
     </div>
   );
 }
 
-function StepHeader({
-  step,
-  index,
-  look,
-}: {
-  step: Step;
-  index: number;
-  look: Look;
-}) {
+function StepHeader({ step, index }: { step: Step; index: number }) {
   const t = useTranslations("publish");
-  if (look === "mesa")
-    return (
-      <header className="mb-8 flex items-end gap-5 border-b-2 border-foreground pb-4">
-        <span className="font-pixel text-7xl leading-[0.8]">
-          {String(index + 1).padStart(2, "0")}
-        </span>
-        <div className="min-w-0">
-          <h2 className="text-balance text-3xl font-bold uppercase leading-[0.95] tracking-tight md:text-4xl">
-            {t(`stepTitles.${step}`)}
-          </h2>
-          <p className="mt-2 text-sm text-foreground/70">
-            {t(`stepHints.${step}`)}
-          </p>
-        </div>
-      </header>
-    );
   return (
-    <header className="mb-8">
-      <h2 className="text-balance text-2xl font-bold tracking-tight md:text-3xl">
-        {t(`stepTitles.${step}`)}
-      </h2>
-      <p className="mt-2 max-w-prose text-sm text-foreground/70">
-        {t(`stepHints.${step}`)}
-      </p>
+    <header className="mb-8 flex items-end gap-5 border-b-2 border-foreground pb-4">
+      <span className="font-pixel text-6xl leading-[0.8] md:text-7xl">
+        {String(index + 1).padStart(2, "0")}
+      </span>
+      <div className="min-w-0">
+        <h2 className="text-balance text-2xl font-bold uppercase leading-[0.95] tracking-tight md:text-4xl">
+          {t(`stepTitles.${step}`)}
+        </h2>
+        <p className="mt-2 text-sm text-foreground/70">
+          {t(`stepHints.${step}`)}
+        </p>
+      </div>
     </header>
   );
 }

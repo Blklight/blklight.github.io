@@ -801,18 +801,11 @@
     "edit": "Edit",
     "previous": "Back",
     "next": "Next",
-    "stepOf": "Step {current} of {total}",
     "stepHints": {
       "card": "How the document shows in the feed. With no choice, the default model stays.",
       "classify": "Where the document lives and how it is found.",
       "when": "Now or on a set date.",
       "review": "Check everything. Nothing is published before you confirm."
-    },
-    "lookSwitch": "Visual version",
-    "looks": {
-      "folha": "Ink plates",
-      "mesa": "Light table",
-      "fluxo": "Flow"
     }
   },
   "design": {
