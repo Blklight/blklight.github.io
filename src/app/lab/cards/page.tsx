@@ -127,7 +127,7 @@ export default function CardsLabPage() {
                   {card.inFeed ? "no feed" : "só no lab"} · {card.sizes.join(" ")}
                 </span>
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 grid-flow-dense auto-rows-[15rem] gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 grid-flow-dense auto-rows-[minmax(12rem,auto)] gap-4">
                 {card.sizes.map((size, i) => (
                   <div key={size} className={SPAN[size]}>
                     <Card data={docs[i % docs.length]} size={size} />

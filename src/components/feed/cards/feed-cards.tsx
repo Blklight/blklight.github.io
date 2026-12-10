@@ -12,8 +12,8 @@ import {
   CardTags,
   CardTitle,
   cardFont,
-  FitText,
   TypeTab,
+  titleSize,
 } from "./parts";
 import {
   type CardProps,
@@ -29,7 +29,7 @@ import {
 export type { CardProps } from "./shell";
 
 /** Flat and plain: a pale surface, a heavy rule, the dither on hover. */
-export function TextCard({ data }: CardProps) {
+export function TextCard({ data, size }: CardProps) {
   const surface = surfaceOf(data.id);
   return (
     <Shell
@@ -45,10 +45,7 @@ export function TextCard({ data }: CardProps) {
       <div className="relative h-full flex flex-col p-5 pt-12 pointer-events-none [&_a]:pointer-events-auto">
         <CardTitle
           doc={data}
-          className={cn(
-            "text-xl @xs:text-2xl leading-tight line-clamp-3",
-            cardFont(data),
-          )}
+          className={cn("leading-tight", titleSize(size), cardFont(data))}
         />
         {data.abstract && (
           <p
@@ -96,12 +93,7 @@ export function PaperCard({ data, size }: CardProps) {
         >
           <CardTitle
             doc={data}
-            className={cn(
-              tall(size)
-                ? "text-2xl @xs:text-3xl leading-[1.1]"
-                : "text-xl @xs:text-2xl leading-[1.15] line-clamp-3",
-              design.fontClass,
-            )}
+            className={cn("leading-[1.1]", titleSize(size), design.fontClass)}
           />
           {data.abstract && (
             <p
@@ -165,13 +157,13 @@ export function CoverCard({ data, size }: CardProps) {
       </div>
       <div className="absolute inset-0 bg-gradient-to-t from-dark/95 via-dark/40 to-transparent" />
       <TypeTab type={data.typeName} tone="paper" inset />
-      <div className="relative h-full flex flex-col justify-end p-6">
+      <div className="relative h-full flex flex-col justify-end p-6 pt-18">
         <CardTitle
           doc={data}
           className={cn(
             "leading-[1.15]",
             cardFont(data),
-            size === "2x2" ? "text-3xl @lg:text-4xl" : "text-2xl",
+            titleSize(size, true),
           )}
         >
           <span className="box-decoration-clone bg-dark px-1.5 py-0.5">
@@ -245,7 +237,7 @@ export function MediaCard({ data, size }: CardProps) {
             className={cn(
               "order-1 leading-tight",
               cardFont(data),
-              side ? "text-xl line-clamp-2" : "text-2xl line-clamp-3",
+              titleSize(side ? "1x1" : size),
             )}
           />
           {data.abstract && (
@@ -283,23 +275,22 @@ export function HeadlineCard({ data, size }: CardProps) {
       <div className="h-full flex flex-col p-6 pt-19">
         <CardTitle
           doc={data}
-          fit
           className={cn(
-            "font-black tracking-tight leading-[0.95] line-clamp-4",
+            "font-black tracking-tight leading-[0.95]",
             cardFont(data),
-            size === "1x1" ? "text-3xl" : "text-4xl @md:text-5xl",
+            titleSize(size, true),
             surface.onDark,
           )}
         />
         {data.abstract && size !== "1x1" && (
-          <FitText
+          <p
             className={cn(
               "mt-4 text-sm text-light/70 line-clamp-3 max-w-prose",
               cardFont(data),
             )}
           >
             {data.abstract}
-          </FitText>
+          </p>
         )}
         <CardMeta
           doc={data}

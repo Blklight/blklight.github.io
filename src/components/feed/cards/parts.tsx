@@ -2,9 +2,9 @@ import { Heart } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { createContext, type ReactNode, useContext } from "react";
+import type { BentoSize } from "@/components/bento/bento-layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Corner } from "@/components/ui/chamfer-utils";
-import { useFitLines } from "@/hooks/use-fit-lines";
 import { cn } from "@/lib/utils";
 import type { DocumentCard } from "@/types/api.types";
 import { typeKey, typeTheme } from "./card-theme";
@@ -97,25 +97,14 @@ export function CardTitle({
   className,
   children,
   as: Heading = "h3",
-  fit = false,
 }: {
   doc: DocumentCard;
   className?: string;
   children?: ReactNode;
   as?: "h2" | "h3";
-  /** Shrink to the whole lines that fit the card (needs a line-clamp class). */
-  fit?: boolean;
 }) {
-  const ref = useFitLines<HTMLHeadingElement>();
   return (
-    <Heading
-      ref={fit ? ref : undefined}
-      className={cn(
-        "font-bold tracking-tight text-balance",
-        fit && "min-h-0 shrink",
-        className,
-      )}
-    >
+    <Heading className={cn("font-bold tracking-tight text-balance", className)}>
       <Link
         href={docHref(doc)}
         data-card-link
@@ -205,18 +194,17 @@ export function CardTags({
   );
 }
 
-/** Abstract that keeps to the whole lines left in a fixed-height card. */
-export function FitText({
-  className,
-  children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
-  const ref = useFitLines<HTMLParagraphElement>();
-  return (
-    <p ref={ref} className={cn("min-h-0 shrink", className)}>
-      {children}
-    </p>
-  );
-}
+const TITLE_SIZE: Record<BentoSize, [string, string]> = {
+  "1x1": ["text-2xl", "text-3xl"],
+  "2x1": ["text-3xl", "text-4xl"],
+  "1x2": ["text-3xl", "text-4xl"],
+  "2x2": ["text-4xl", "text-5xl"],
+};
+
+/**
+ * Default card title size per bento cell: 24px at 1x1 (allnew), 30px at 2x1/1x2,
+ * 36px at 2x2. Impact models (Manchete, Pôster) step up once. Titles are never
+ * clamped: the row grows instead.
+ */
+export const titleSize = (size: BentoSize, impact = false) =>
+  TITLE_SIZE[size][impact ? 1 : 0];

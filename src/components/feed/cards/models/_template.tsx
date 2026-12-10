@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { CardMeta, CardTitle, cardFont, TypeTab } from "../parts";
+import { CardMeta, CardTitle, cardFont, TypeTab, titleSize } from "../parts";
 import { type CardProps, Shell, surfaceOf, tall, wide } from "../shell";
 
 /**
@@ -32,11 +32,7 @@ export function TemplateCard({ data, size }: CardProps) {
         <div className="flex flex-col min-w-0 flex-1">
           <CardTitle
             doc={data}
-            className={cn(
-              "leading-tight",
-              tall(size) ? "text-3xl" : "text-xl line-clamp-3",
-              cardFont(data),
-            )}
+            className={cn("leading-tight", titleSize(size), cardFont(data))}
           />
           {data.abstract && (
             <p

@@ -21,12 +21,12 @@ const NEIGHBORS = 3;
 const MODES = ["feed", "card"] as const;
 type Mode = (typeof MODES)[number];
 
-// Real feed proportions: one bento row is 15rem, a column about 18rem, gap 1rem.
+// Real feed proportions: a bento row is at least 12rem, a column about 18rem, gap 1rem.
 const SIZE_BOX: Record<BentoSize, string> = {
-  "1x1": "w-72 h-60",
-  "2x1": "w-full max-w-[37rem] h-60",
-  "1x2": "w-72 h-[31rem]",
-  "2x2": "w-full max-w-[37rem] h-[31rem]",
+  "1x1": "w-72 min-h-48",
+  "2x1": "w-full max-w-[37rem] min-h-48",
+  "1x2": "w-72 min-h-100",
+  "2x2": "w-full max-w-[37rem] min-h-100",
 };
 const SELF = "self";
 

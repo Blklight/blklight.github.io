@@ -334,7 +334,7 @@ function FeedSkeleton() {
     <div aria-busy="true" aria-live="polite">
       <span className="sr-only">{t("loadingDocs")}</span>
       <Skeleton className="h-[26rem] w-full mb-4 chamfer chamfer-tl chamfer-br chamfer-xl" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 grid-flow-dense auto-rows-[15rem] gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 grid-flow-dense auto-rows-[minmax(12rem,auto)] gap-4">
         {SKELETON_CELLS.map((cell, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list
           <Skeleton key={i} className={cell} />

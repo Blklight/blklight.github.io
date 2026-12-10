@@ -5,8 +5,14 @@ import { useCategoryName } from "@/features/documents/use-category-name";
 import { cn } from "@/lib/utils";
 import { cardLook } from "../card-look";
 import { typeKey } from "../card-theme";
-import { CardMeta, CardTitle, cardFont, useFormatDate } from "../parts";
-import { type CardProps, Shell, tall } from "../shell";
+import {
+  CardMeta,
+  CardTitle,
+  cardFont,
+  titleSize,
+  useFormatDate,
+} from "../parts";
+import { type CardProps, Shell } from "../shell";
 
 const Plus = ({ className }: { className: string }) => (
   <span aria-hidden className={cn("absolute size-3", className)}>
@@ -80,11 +86,7 @@ export function HudCard({ data, size }: CardProps) {
             doc={data}
             className={cn(
               "font-black uppercase leading-[0.9] tracking-tighter",
-              size === "2x2"
-                ? "text-5xl line-clamp-2"
-                : tall(size)
-                  ? "text-3xl line-clamp-3"
-                  : "text-2xl line-clamp-1",
+              titleSize(size, true),
               cardFont(data),
             )}
           />

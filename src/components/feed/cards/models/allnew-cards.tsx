@@ -5,7 +5,7 @@ import { ImageTextures } from "@/components/image-filters/image-textures";
 import { cn } from "@/lib/utils";
 import { cardLook } from "../card-look";
 import { typeKey, typeTheme } from "../card-theme";
-import { CardMeta, CardTags, CardTitle, cardFont, FitText } from "../parts";
+import { CardMeta, CardTags, CardTitle, cardFont, titleSize } from "../parts";
 import { type CardProps, Shell, tall } from "../shell";
 
 function TypeBadge({ type, className }: { type: string; className?: string }) {
@@ -64,11 +64,7 @@ export function BackdropCard(props: CardProps) {
         <div className="mt-auto">
           <CardTitle
             doc={data}
-            className={cn(
-              "text-2xl leading-snug",
-              tall(size) ? "line-clamp-4" : "line-clamp-2",
-              cardFont(data),
-            )}
+            className={cn("leading-snug", titleSize(size), cardFont(data))}
           >
             <span
               className={cn("box-decoration-clone bg-dark px-1", theme.onDark)}
@@ -108,10 +104,7 @@ export function VerticalCard(props: CardProps) {
         <TypeBadge type={data.typeName} className="self-start rounded-sm" />
         <CardTitle
           doc={data}
-          className={cn(
-            "mt-3 text-2xl leading-tight line-clamp-2",
-            cardFont(data),
-          )}
+          className={cn("mt-3 leading-tight", titleSize(size), cardFont(data))}
         />
         {data.abstract && (
           <p
@@ -150,14 +143,10 @@ export function SimpleCard({ data, size }: CardProps) {
         <TypeBadge type={data.typeName} className="self-start" />
         <CardTitle
           doc={data}
-          fit
-          className={cn(
-            "mt-3 text-2xl leading-tight line-clamp-3",
-            cardFont(data),
-          )}
+          className={cn("mt-3 leading-tight", titleSize(size), cardFont(data))}
         />
         {data.abstract && (
-          <FitText
+          <p
             className={cn(
               "mt-2 text-sm text-foreground/75",
               tall(size) ? "line-clamp-6" : "line-clamp-2",
@@ -165,7 +154,7 @@ export function SimpleCard({ data, size }: CardProps) {
             )}
           >
             {data.abstract}
-          </FitText>
+          </p>
         )}
         <CardTags doc={data} className={cn("mt-3 shrink-0", theme.text)} />
         <CardMeta
