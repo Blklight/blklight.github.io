@@ -7,20 +7,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { BentoGrid } from "@/components/bento/bento-grid";
 import { FEED_TYPES, TYPE_THEME } from "@/components/feed/cards/card-theme";
 import { FeaturedCard } from "@/components/feed/cards/featured-card";
-import {
-  CoverCard,
-  HeadlineCard,
-  MediaCard,
-  PaperCard,
-  StampCard,
-  TextCard,
-} from "@/components/feed/cards/feed-cards";
-import {
-  BackdropCard,
-  SimpleCard,
-  VerticalCard,
-} from "@/components/feed/cards/models/allnew-cards";
-import { HudCard } from "@/components/feed/cards/models/hud-card";
+import { FEED_CARDS } from "@/components/feed/cards/feed-card-registry";
 import { TypeInkContext } from "@/components/feed/cards/parts";
 import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
@@ -41,10 +28,7 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCategories, useFeed } from "@/features/documents/queries";
-import {
-  type FeedCardType,
-  toBentoItems,
-} from "@/features/documents/to-bento-item";
+import { toBentoItems } from "@/features/documents/to-bento-item";
 import { cn } from "@/lib/utils";
 import type { DocumentType, FeedQuery } from "@/types/api.types";
 
@@ -52,23 +36,6 @@ import type { DocumentType, FeedQuery } from "@/types/api.types";
 // than one page, so this starts small and can be raised as the corpus grows.
 const PAGE_SIZE = 12;
 const ANY_CATEGORY = "__any__";
-
-const CARDS = {
-  text: { component: TextCard },
-  paper: { component: PaperCard, sizes: { "1x1": 2, "1x2": 1 } },
-  cover: {
-    component: CoverCard,
-    sizes: { "2x1": 1, "1x2": 1 },
-    featuredSize: "2x2",
-  },
-  media: { component: MediaCard, sizes: { "1x2": 2, "2x1": 1 } },
-  stamp: { component: StampCard, sizes: { "2x1": 1, "1x2": 1 } },
-  headline: { component: HeadlineCard, sizes: { "1x1": 1, "2x1": 1 } },
-  hud: { component: HudCard, sizes: { "1x2": 1, "2x2": 1 } },
-  backdrop: { component: BackdropCard, sizes: { "1x2": 1, "2x2": 1 } },
-  vertical: { component: VerticalCard, sizes: { "1x2": 1 } },
-  simple: { component: SimpleCard, sizes: { "1x1": 1, "2x1": 1 } },
-} as const satisfies Record<FeedCardType, unknown>;
 
 const TYPES = FEED_TYPES.map((id) => [id, TYPE_THEME[id]] as const);
 
@@ -321,7 +288,7 @@ export default function FeedPage() {
         ) : (
           <>
             <TypeInkContext value={type !== null}>
-              <BentoGrid items={bentoItems} cards={CARDS} />
+              <BentoGrid items={bentoItems} cards={FEED_CARDS} />
             </TypeInkContext>
 
             <div className="mt-10 flex flex-col items-center gap-2">

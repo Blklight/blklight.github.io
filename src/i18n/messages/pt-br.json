@@ -754,7 +754,33 @@
     "readyToPublish": "Pronto para publicar",
     "pickCategory": "Selecione uma categoria para publicar",
     "saveChanges": "Salvar alterações",
-    "confirmPublish": "Confirmar e publicar"
+    "confirmPublish": "Confirmar e publicar",
+    "cardTitle": "Card no feed",
+    "cardHint": "Como o documento aparece no feed. Sem escolha, fica o modelo padrão.",
+    "cardModel": "Modelo",
+    "cardDefault": "padrão",
+    "cardLook": "Aparência da imagem",
+    "lookInherit": "Igual à capa",
+    "lookOwn": "Própria",
+    "lookNoCover": "Sem capa: o card usa só texto e papel.",
+    "preview": "Prévia",
+    "schedule": "Quando publicar",
+    "scheduleNow": "Agora",
+    "scheduleLater": "Agendar",
+    "scheduleAt": "Data e hora",
+    "scheduleSoon": "O agendamento ainda não está ativo: por enquanto só dá para publicar agora.",
+    "cardModels": {
+      "text": "Texto",
+      "headline": "Manchete",
+      "paper": "Papel",
+      "cover": "Pôster",
+      "media": "Mídia",
+      "stamp": "Selo",
+      "hud": "Painel",
+      "backdrop": "Com fundo",
+      "vertical": "Vertical",
+      "simple": "Simples"
+    }
   },
   "design": {
     "tabs": {

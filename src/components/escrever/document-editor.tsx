@@ -56,6 +56,7 @@ import {
 } from "@/components/escrever/editor-toolbar";
 import { ImageInsertDialog } from "@/components/escrever/image-insert";
 import { JsonPreviewModal, LinkModal } from "@/components/escrever/modals";
+import type { CardSettings } from "@/components/escrever/publish-card";
 import { PublishPanel } from "@/components/escrever/publish-panel";
 import {
   DesignPanel,
@@ -108,6 +109,7 @@ import {
 import { useAuthStore } from "@/store/useAuthStore";
 import { useEditorOverlaysStore } from "@/store/useEditorOverlaysStore";
 import type {
+  DocumentCard,
   DocumentStatus,
   MyDocumentDetail,
   UpdateDocumentRequest,
@@ -255,6 +257,10 @@ export function DocumentEditor({
   // can be changed from an already published document.
   const [organizationId, setOrganizationId] = useState<string | null>(
     initialValues?.organization?.id ?? null,
+  );
+  // Feed card choices (model and look), saved with the document style.
+  const [cardSettings, setCardSettings] = useState<CardSettings>(
+    () => (initialValues?.style.cardSettings ?? {}) as CardSettings,
   );
   // Letterhead markers ({{publicador}}, {{autor}}, {{org}}) and the automatic
   // signature, resolved on display. Author: profile displayName (same
@@ -454,12 +460,13 @@ export function DocumentEditor({
         paperStyle: asRecord(design.paperStyle),
         paperTexture: asRecord(design.paperTexture),
         coverSettings: asRecord(design.coverSettings),
+        cardSettings: { ...cardSettings },
         documentHeader: asRecord(design.documentHeader),
         documentFooter: asRecord(design.documentFooter),
         documentSignature: asRecord(design.documentSignature),
       };
     },
-    [designStore, organizationId, docType],
+    [designStore, organizationId, docType, cardSettings],
   );
 
   const persistDocumentId = useCallback(
@@ -557,6 +564,7 @@ export function DocumentEditor({
             categoryId: metadata.categoryId,
             tags: metadata.tags,
             organizationId,
+            cardSettings: { ...cardSettings },
           });
         }
 
@@ -594,6 +602,7 @@ export function DocumentEditor({
       persistDocumentId,
       publishMutation,
       saveMutation,
+      cardSettings,
     ],
   );
 
@@ -652,6 +661,35 @@ export function DocumentEditor({
       (isWide ? tab === paperTab || tab === partsTab : tab === activeTab),
     onSelect: pickRegion,
   });
+
+  const liveAbstract = form.watch("subtitle");
+  const cardDoc: DocumentCard = {
+    id: documentId ?? "draft",
+    title: title || titlePlaceholder,
+    abstract: liveAbstract || null,
+    coverImageUrl: coverImage || null,
+    slug: initialValues?.slug ?? "",
+    typeName: docType,
+    publishedAt: initialValues?.publishedAt ?? new Date().toISOString(),
+    author: {
+      username: currentAuthor.username ?? "",
+      displayName: currentAuthor.displayName ?? null,
+      avatarUrl: null,
+    },
+    authorship: {
+      publicIdentifier: initialValues?.authorship?.publicIdentifier ?? "",
+    },
+    likesCount: 0,
+    category: initialValues?.category ?? null,
+    tags: initialValues?.tags ?? [],
+    organization: null,
+    style: {
+      typography,
+      paperStyle: paperStyle as unknown as Record<string, unknown>,
+      paperTexture: paperTexture as unknown as Record<string, unknown>,
+      coverSettings: coverSettings as unknown as Record<string, unknown>,
+    },
+  };
 
   const coverPanelProps = (image: string) => ({
     coverImage: image,
@@ -1107,6 +1145,15 @@ export function DocumentEditor({
               organizationId={organizationId}
               onOrganizationChange={setOrganizationId}
               onConfirm={handleConfirmPublish}
+              card={
+                isContract
+                  ? undefined
+                  : {
+                      doc: cardDoc,
+                      settings: cardSettings,
+                      onChange: setCardSettings,
+                    }
+              }
             />
           </ExpandableScreenContent>
         </ExpandableScreen>

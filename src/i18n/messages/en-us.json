@@ -754,7 +754,33 @@
     "readyToPublish": "Ready to publish",
     "pickCategory": "Pick a category to publish",
     "saveChanges": "Save changes",
-    "confirmPublish": "Confirm and publish"
+    "confirmPublish": "Confirm and publish",
+    "cardTitle": "Feed card",
+    "cardHint": "How the document shows in the feed. With no choice, the default model stays.",
+    "cardModel": "Model",
+    "cardDefault": "default",
+    "cardLook": "Image look",
+    "lookInherit": "Same as cover",
+    "lookOwn": "Own",
+    "lookNoCover": "No cover: the card uses only text and paper.",
+    "preview": "Preview",
+    "schedule": "When to publish",
+    "scheduleNow": "Now",
+    "scheduleLater": "Schedule",
+    "scheduleAt": "Date and time",
+    "scheduleSoon": "Scheduling is not active yet: for now you can only publish now.",
+    "cardModels": {
+      "text": "Text",
+      "headline": "Headline",
+      "paper": "Paper",
+      "cover": "Poster",
+      "media": "Media",
+      "stamp": "Stamp",
+      "hud": "Panel",
+      "backdrop": "Backdrop",
+      "vertical": "Vertical",
+      "simple": "Simple"
+    }
   },
   "design": {
     "tabs": {

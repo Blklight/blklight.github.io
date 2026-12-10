@@ -465,6 +465,7 @@ export interface DocumentStyle {
   paperStyle: Record<string, unknown> | null;
   paperTexture: Record<string, unknown> | null;
   coverSettings: Record<string, unknown> | null;
+  cardSettings?: Record<string, unknown> | null;
   documentHeader: Record<string, unknown> | null;
   documentFooter: Record<string, unknown> | null;
   documentSignature: Record<string, unknown> | null;
