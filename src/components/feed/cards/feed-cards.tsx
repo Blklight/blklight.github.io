@@ -1,11 +1,12 @@
 "use client";
 
-import { cardFilter } from "@/components/image-filters/presets";
+import { ImageTextures } from "@/components/image-filters/image-textures";
 import { DitherSpotlight } from "@/components/onboarding/dither-spotlight";
 import type { Corner } from "@/components/ui/chamfer-utils";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import { derivePaperDesign } from "@/features/documents/document-read";
 import { cn } from "@/lib/utils";
+import { cardLook } from "./card-look";
 import {
   CardMeta,
   CardTags,
@@ -130,6 +131,7 @@ export function PaperCard({ data, size }: CardProps) {
 export function CoverCard({ data, size }: CardProps) {
   const surface = surfaceOf(data.id);
   const cover = data.coverImageUrl ?? "";
+  const look = cardLook(data.style);
   return (
     <Shell
       card="cover"
@@ -144,6 +146,7 @@ export function CoverCard({ data, size }: CardProps) {
           alt=""
           loading="lazy"
           decoding="async"
+          style={look.imageStyle}
           className="absolute inset-0 size-full object-cover"
         />
         {/* biome-ignore lint/performance/noImgElement: same cover, duotone layer */}
@@ -153,10 +156,12 @@ export function CoverCard({ data, size }: CardProps) {
           loading="lazy"
           decoding="async"
           style={{
-            filter: cardFilter(data.style?.coverSettings, `duo-${surface.id}`),
+            ...look.imageStyle,
+            filter: look.filter(`duo-${surface.id}`),
           }}
           className="absolute inset-0 size-full object-cover transition-opacity duration-700 ease-out group-hover/card:opacity-0 motion-reduce:transition-none"
         />
+        <ImageTextures textures={look.textures} />
       </div>
       <div className="absolute inset-0 bg-gradient-to-t from-dark/95 via-dark/40 to-transparent" />
       <TypeTab type={data.typeName} tone="paper" inset />
@@ -202,6 +207,7 @@ export function MediaCard({ data, size }: CardProps) {
     bordered: false,
   };
   const side = wide(size);
+  const look = cardLook(data.style);
   return (
     <Shell card="media" shape={shape} className={surface.solid}>
       <TypeTab type={data.typeName} corners={tabCorners(shape)} inset />
@@ -223,8 +229,10 @@ export function MediaCard({ data, size }: CardProps) {
             alt=""
             loading="lazy"
             decoding="async"
+            style={look.imageStyle}
             className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-105 motion-reduce:transition-none"
           />
+          <ImageTextures textures={look.textures} />
         </div>
         <div
           className={cn(
@@ -273,6 +281,7 @@ export function StampCard({ data, size }: CardProps) {
   const formatDate = useFormatDate();
   const surface = surfaceOf(data.id);
   const side = wide(size);
+  const look = cardLook(data.style);
   return (
     <Shell
       card="stamp"
@@ -294,20 +303,21 @@ export function StampCard({ data, size }: CardProps) {
             side ? "w-2/5" : "aspect-[4/3] w-full",
           )}
         >
-          {/* biome-ignore lint/performance/noImgElement: covers come from arbitrary hosts; next/image needs a domain allowlist */}
-          <img
-            src={data.coverImageUrl ?? ""}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            style={{
-              filter: cardFilter(
-                data.style?.coverSettings,
-                `duo-${surface.id}`,
-              ),
-            }}
-            className="absolute inset-0 size-full object-cover"
-          />
+          <div className="absolute inset-0 overflow-hidden">
+            {/* biome-ignore lint/performance/noImgElement: covers come from arbitrary hosts; next/image needs a domain allowlist */}
+            <img
+              src={data.coverImageUrl ?? ""}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              style={{
+                ...look.imageStyle,
+                filter: look.filter(`duo-${surface.id}`),
+              }}
+              className="absolute inset-0 size-full object-cover"
+            />
+            <ImageTextures textures={look.textures} />
+          </div>
           <div
             aria-hidden
             style={{

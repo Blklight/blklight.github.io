@@ -1,8 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { cardFilter } from "@/components/image-filters/presets";
+import { ImageTextures } from "@/components/image-filters/image-textures";
 import { cn } from "@/lib/utils";
+import { cardLook } from "../card-look";
 import { typeKey, typeTheme } from "../card-theme";
 import { CardMeta, CardTags, CardTitle, cardFont } from "../parts";
 import { type CardProps, Shell, tall } from "../shell";
@@ -24,21 +25,23 @@ function TypeBadge({ type, className }: { type: string; className?: string }) {
 
 function CardCover({ data, className }: CardProps & { className?: string }) {
   if (!data.coverImageUrl) return null;
+  const look = cardLook(data.style);
   return (
-    // biome-ignore lint/performance/noImgElement: covers come from arbitrary hosts; next/image needs a domain allowlist
-    <img
-      src={data.coverImageUrl}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      className={cn("object-cover", className)}
-      style={{
-        filter: cardFilter(
-          data.style?.coverSettings,
-          `duo-${typeKey(data.typeName)}`,
-        ),
-      }}
-    />
+    <>
+      {/* biome-ignore lint/performance/noImgElement: covers come from arbitrary hosts; next/image needs a domain allowlist */}
+      <img
+        src={data.coverImageUrl}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className={cn("object-cover", className)}
+        style={{
+          ...look.imageStyle,
+          filter: look.filter(`duo-${typeKey(data.typeName)}`),
+        }}
+      />
+      <ImageTextures textures={look.textures} />
+    </>
   );
 }
 

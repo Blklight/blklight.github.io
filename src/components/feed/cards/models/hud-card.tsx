@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { cardLook } from "../card-look";
 import { typeKey } from "../card-theme";
 import { CardMeta, CardTitle, cardFont, useFormatDate } from "../parts";
 import { type CardProps, Shell, tall } from "../shell";
@@ -18,6 +19,7 @@ export function HudCard({ data, size }: CardProps) {
   const tk = useTranslations("kinds");
   const t = useTranslations("feedCard");
   const formatDate = useFormatDate();
+  const look = cardLook(data.style);
   return (
     <Shell
       card="hud"
@@ -33,6 +35,7 @@ export function HudCard({ data, size }: CardProps) {
               alt=""
               loading="lazy"
               decoding="async"
+              style={{ ...look.imageStyle, filter: look.filter() }}
               className="absolute inset-0 size-full object-cover opacity-80 saturate-150 contrast-125 transition-transform duration-700 ease-out group-hover/card:scale-105 motion-reduce:transition-none"
             />
           )}
