@@ -172,7 +172,8 @@ Falta:
   - Alternativa: configurar `validationLevel: 'manual-warning'`. Ver `node_modules/next/dist/docs/01-app/02-guides/instant-navigation.md`.
 - **Filtros de imagem v1** (front `feat/image-filters`, API `feat/card-cover-settings`, 2026-12-09):
   - Os presets são filtros SVG de mapa de gradiente, guardados como dados em `src/components/image-filters/presets.ts`. Um único `<svg>` com todos eles fica no layout raiz (`ImageFilterDefs`), e isso resolve o "só um filtro carrega".
-  - O autor escolhe entre os 34 de `COVER_FILTERS` no editor da capa do documento; os nomes ficam em `imageFilters.*`, nos 3 idiomas. O id fica salvo em `coverSettings.filter` e não pode mais mudar.
+  - A engrenagem da capa abre dois painéis nas margens do papel: enquadramento à esquerda (`CoverFramePanel`) e aparência à direita (`CoverLookPanel`, onde entram os filtros e, depois, as texturas). Em tela estreita vira uma folha só. A capa saiu do modo design, porque depende da imagem e não de um design reutilizável; com ela saiu a galeria de capas prontas (degradês) do antigo `CoverPanel`.
+  - O autor escolhe entre os 34 de `COVER_FILTERS` no painel da direita; os nomes ficam em `imageFilters.*`, nos 3 idiomas. O id fica salvo em `coverSettings.filter` e não pode mais mudar.
   - Nos cards do feed vale o filtro da capa; sem ele, o card usa o duotone do tipo. O "projeto do dia" (`featured-card`) continua com o duotone da marca.
   - `/lab/filters` compara os presets em imagens escolhidas na hora.
   - Em aberto:
