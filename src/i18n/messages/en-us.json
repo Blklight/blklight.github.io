@@ -807,6 +807,12 @@
       "classify": "Where the document lives and how it is found.",
       "when": "Now or on a set date.",
       "review": "Check everything. Nothing is published before you confirm."
+    },
+    "lookSwitch": "Visual version",
+    "looks": {
+      "folha": "Ink plates",
+      "mesa": "Light table",
+      "fluxo": "Flow"
     }
   },
   "design": {

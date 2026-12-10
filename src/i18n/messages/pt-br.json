@@ -807,6 +807,12 @@
       "classify": "Onde o documento mora e como é encontrado.",
       "when": "Agora ou numa data marcada.",
       "review": "Confira tudo. Nada é publicado antes de você confirmar."
+    },
+    "lookSwitch": "Versão visual",
+    "looks": {
+      "folha": "Chapas de tinta",
+      "mesa": "Mesa de luz",
+      "fluxo": "Fluxo"
     }
   },
   "design": {
