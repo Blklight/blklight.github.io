@@ -747,12 +747,9 @@
     "pickCategory": "Selecione uma categoria para publicar",
     "saveChanges": "Salvar alterações",
     "confirmPublish": "Confirmar e publicar",
-    "cardHint": "Como o documento aparece no feed. Sem escolha, fica o modelo padrão.",
     "cardModel": "Modelo",
     "cardDefault": "padrão",
     "cardLook": "Aparência da imagem",
-    "lookInherit": "Igual à capa",
-    "lookOwn": "Própria",
     "lookNoCover": "Sem capa: o card usa só texto e papel.",
     "preview": "Prévia",
     "schedule": "Quando publicar",
@@ -775,12 +772,12 @@
     "back": "Voltar ao editor",
     "notFound": "Documento não encontrado.",
     "steps": "Etapas",
-    "stepDone": "escolhida",
     "tagLimit": "Limite de {max} tags por documento.",
     "stepTitles": {
       "card": "Card no feed",
       "classify": "Categoria e tags",
-      "when": "Quando publicar"
+      "when": "Quando publicar",
+      "review": "Revisar e publicar"
     },
     "categorySearch": "Buscar categoria",
     "categoryPopular": "Mais usadas",
@@ -788,7 +785,29 @@
     "categoryWholeArea": "Área toda",
     "previewSize": "Tamanho do card",
     "previewHint": "Seu card entre documentos reais do feed. O tamanho final vem do feed.",
-    "categorySelected": "Selecionada"
+    "categorySelected": "Selecionada",
+    "lookInheritHint": "Igual à capa do documento. Mude qualquer coisa abaixo para o card ter visual próprio.",
+    "lookOwnHint": "Visual próprio do card.",
+    "lookReset": "Voltar ao da capa",
+    "previewModes": {
+      "feed": "No feed",
+      "card": "Só o card"
+    },
+    "previewCardHint": "O card no tamanho real de uma coluna do feed.",
+    "draftNotPublished": "rascunho, ainda não publicado",
+    "alreadyPublishedShort": "Já publicado",
+    "reviewReady": "Pronto para confirmar",
+    "reviewLookCover": "Igual à capa",
+    "edit": "Editar",
+    "previous": "Voltar",
+    "next": "Próximo",
+    "stepOf": "Etapa {current} de {total}",
+    "stepHints": {
+      "card": "Como o documento aparece no feed. Sem escolha, fica o modelo padrão.",
+      "classify": "Onde o documento mora e como é encontrado.",
+      "when": "Agora ou numa data marcada.",
+      "review": "Confira tudo. Nada é publicado antes de você confirmar."
+    }
   },
   "design": {
     "tabs": {
@@ -1091,7 +1110,8 @@
     "creditLabel": "Crédito",
     "creditPlaceholder": "Foto: nome, fonte",
     "lookTabs": "Aparência da capa",
-    "hoverNeedsFilter": "Escolha um filtro para usar o hover."
+    "hoverNeedsFilter": "Escolha um filtro para usar o hover.",
+    "modelFilter": "Padrão do modelo"
   },
   "meta": {
     "siteTitle": "Blklight",

@@ -7,8 +7,12 @@ import {
   type CoverImageSettings,
   CoverLookPanel,
 } from "@/components/document/cover-image-editor";
+import { modelDuotone } from "@/components/feed/cards/card-look";
 import type { ImageTexture } from "@/components/image-filters/image-textures";
-import type { CoverFilter } from "@/components/image-filters/presets";
+import {
+  type CoverFilter,
+  filterUrl,
+} from "@/components/image-filters/presets";
 import { normalizeCover } from "@/features/documents/document-read";
 import {
   cardModelsFor,
@@ -21,7 +25,8 @@ import type { DocumentCard } from "@/types/api.types";
 
 export interface CardSettings {
   model?: FeedCardType;
-  filter?: CoverFilter;
+  /** "model" keeps the model's own duotone. */
+  filter?: CoverFilter | "model";
   position?: string;
   zoom?: number;
   textures?: ImageTexture[];
@@ -73,6 +78,11 @@ export function PublishCardSection({
       Object.entries(settings).filter(([, v]) => v !== undefined),
     ),
   }) as CoverImageSettings;
+  const duotone = modelDuotone(selected, doc);
+  // What the card shows now: its own filter, else the cover's, else the model's duotone.
+  if (settings.filter === undefined && look.filter === "none" && duotone)
+    look.filter = "model" as CoverFilter;
+  if (settings.filter === "model") look.filter = "model" as CoverFilter;
   const setLook = (next: CoverImageSettings) =>
     onChange({
       ...settings,
@@ -86,6 +96,7 @@ export function PublishCardSection({
     settings: look,
     onSettingsChange: setLook,
     card: true,
+    modelFilter: duotone && filterUrl(duotone),
   };
 
   return (
@@ -123,30 +134,22 @@ export function PublishCardSection({
         </h3>
         {doc.coverImageUrl ? (
           <>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                aria-pressed={!ownLook}
-                onClick={() => onChange({ model: settings.model })}
-                className={choice(!ownLook)}
-              >
-                {t("lookInherit")}
-              </button>
-              <button
-                type="button"
-                aria-pressed={ownLook}
-                onClick={() => !ownLook && setLook(look)}
-                className={choice(ownLook)}
-              >
-                {t("lookOwn")}
-              </button>
+            <p className="mb-3 flex flex-wrap items-center gap-3 text-xs text-foreground/60">
+              {ownLook ? t("lookOwnHint") : t("lookInheritHint")}
+              {ownLook && (
+                <button
+                  type="button"
+                  onClick={() => onChange({ model: settings.model })}
+                  className="cursor-pointer underline underline-offset-4 hover:text-foreground"
+                >
+                  {t("lookReset")}
+                </button>
+              )}
+            </p>
+            <div className="flex flex-col divide-y divide-border border border-foreground/20">
+              <CoverFramePanel {...panelProps} />
+              <CoverLookPanel {...panelProps} />
             </div>
-            {ownLook && (
-              <div className="mt-3 flex flex-col divide-y divide-border border hairline">
-                <CoverFramePanel {...panelProps} />
-                <CoverLookPanel {...panelProps} />
-              </div>
-            )}
           </>
         ) : (
           <p className="text-xs text-foreground/50">{t("lookNoCover")}</p>

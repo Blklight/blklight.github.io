@@ -231,6 +231,8 @@ interface CoverPanelProps {
   onSettingsChange: (settings: CoverImageSettings) => void;
   /** Feed card mode: only what a card uses (focal point, zoom, filter, textures). */
   card?: boolean;
+  /** Card mode: the model's own duotone (CSS filter), offered as the "model default" choice. */
+  modelFilter?: string;
 }
 
 function Field({
@@ -332,7 +334,10 @@ export function CoverFramePanel({
           onClick={pickFocal}
           aria-label={t("focalHint")}
           title={t("focalHint")}
-          className="relative block w-full cursor-crosshair overflow-hidden rounded border border-border"
+          className={cn(
+            "relative block w-full cursor-crosshair overflow-hidden rounded border border-border",
+            card && "max-w-sm",
+          )}
         >
           {/* biome-ignore lint/performance/noImgElement: arbitrary external URL (user cover) */}
           <img src={coverImage} alt="" className="block h-auto w-full" />
@@ -500,6 +505,7 @@ export function CoverLookPanel({
   settings,
   onSettingsChange,
   card,
+  modelFilter,
 }: CoverPanelProps) {
   const t = useTranslations("coverEditor");
   const tFilter = useTranslations("imageFilters");
@@ -583,7 +589,10 @@ export function CoverLookPanel({
           )}
 
           <div className="grid grid-cols-2 gap-2 @lg:grid-cols-3">
-            {FILTER_OPTIONS.map((id) => (
+            {(modelFilter
+              ? (["model", ...FILTER_OPTIONS] as CoverFilter[])
+              : FILTER_OPTIONS
+            ).map((id) => (
               <button
                 key={id}
                 type="button"
@@ -610,11 +619,16 @@ export function CoverLookPanel({
                   className="w-full h-full object-cover"
                   style={{
                     objectPosition: settings.position,
-                    filter: coverFilterValue(id),
+                    filter:
+                      (id as string) === "model" && modelFilter
+                        ? modelFilter
+                        : coverFilterValue(id),
                   }}
                 />
                 <span className="absolute bottom-0 inset-x-0 bg-background/80 text-[9px] font-mono uppercase tracking-wider py-0.5 text-center">
-                  {filterLabel(id)}
+                  {(id as string) === "model"
+                    ? t("modelFilter")
+                    : filterLabel(id)}
                 </span>
               </button>
             ))}

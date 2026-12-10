@@ -18,7 +18,25 @@ import { cn } from "@/lib/utils";
 import type { DocumentCard } from "@/types/api.types";
 
 const NEIGHBORS = 3;
+const MODES = ["feed", "card"] as const;
+type Mode = (typeof MODES)[number];
+
+// Real feed proportions: one bento row is 15rem, a column about 18rem, gap 1rem.
+const SIZE_BOX: Record<BentoSize, string> = {
+  "1x1": "w-72 h-60",
+  "2x1": "w-full max-w-[37rem] h-60",
+  "1x2": "w-72 h-[31rem]",
+  "2x2": "w-full max-w-[37rem] h-[31rem]",
+};
 const SELF = "self";
+
+const toggle = (active: boolean) =>
+  cn(
+    "border px-2 py-1 font-mono text-[11px] transition-colors cursor-pointer",
+    active
+      ? "border-foreground bg-foreground text-background"
+      : "border-foreground/20 hover:border-foreground/60",
+  );
 
 /** The document's card among real feed cards, at a size the author picks. */
 export function FeedPreview({
@@ -37,6 +55,8 @@ export function FeedPreview({
     "sizes" in def ? def.sizes : { "1x1": 1 },
   ) as BentoSize[];
   const [picked, setPicked] = useState<BentoSize | null>(null);
+  const [mode, setMode] = useState<Mode>("feed");
+  const Card = def.component;
   const size = picked && sizes.includes(picked) ? picked : sizes[0];
   const feed = useFeed({ limit: NEIGHBORS + 1 });
   const neighbors = toBentoItems(
@@ -46,14 +66,13 @@ export function FeedPreview({
   );
   // The author's card gets its own entry, so it can be outlined among the others.
   const cards = useMemo(() => {
-    const Card = def.component;
     const Outlined = (props: ComponentProps<typeof Card>) => (
       <div className="h-full outline-2 outline-offset-4 outline-foreground">
         <Card {...props} />
       </div>
     );
     return { ...FEED_CARDS, [SELF]: { ...def, component: Outlined } };
-  }, [def]);
+  }, [def, Card]);
   const items = [
     ...neighbors.slice(0, 1),
     { ...toBentoItem(data), type: SELF, size },
@@ -63,9 +82,20 @@ export function FeedPreview({
   return (
     <section aria-label={t("preview")} className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xs font-mono uppercase tracking-wider text-foreground/60">
-          {t("preview")}
-        </h2>
+        <fieldset className="flex gap-1">
+          <legend className="sr-only">{t("preview")}</legend>
+          {MODES.map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={mode === id}
+              onClick={() => setMode(id)}
+              className={toggle(mode === id)}
+            >
+              {t(`previewModes.${id}`)}
+            </button>
+          ))}
+        </fieldset>
         {sizes.length > 1 && (
           <fieldset className="flex gap-1">
             <legend className="sr-only">{t("previewSize")}</legend>
@@ -75,12 +105,7 @@ export function FeedPreview({
                 type="button"
                 aria-pressed={size === id}
                 onClick={() => setPicked(id)}
-                className={cn(
-                  "border px-2 py-1 font-mono text-[11px] transition-colors cursor-pointer",
-                  size === id
-                    ? "border-foreground bg-foreground text-background"
-                    : "border-foreground/20 hover:border-foreground/60",
-                )}
+                className={toggle(size === id)}
               >
                 {id.replace("x", "×")}
               </button>
@@ -88,18 +113,31 @@ export function FeedPreview({
           </fieldset>
         )}
       </div>
-      <div
-        inert
-        className="relative rounded-sm border border-dashed border-foreground/20 p-4"
-      >
-        <BentoGrid
-          items={items}
-          cards={cards}
-          columns={isMobile ? 1 : 2}
-          animate={false}
-        />
-      </div>
-      <p className="text-xs text-foreground/50">{t("previewHint")}</p>
+      {mode === "feed" ? (
+        <div
+          inert
+          className="relative rounded-sm border border-dashed border-foreground/20 p-4"
+        >
+          <BentoGrid
+            items={items}
+            cards={cards}
+            columns={isMobile ? 1 : 2}
+            animate={false}
+          />
+        </div>
+      ) : (
+        <div
+          inert
+          className="flex justify-center rounded-sm border border-dashed border-foreground/20 p-6"
+        >
+          <div className={cn("shrink-0", SIZE_BOX[size])}>
+            <Card data={data} size={size} />
+          </div>
+        </div>
+      )}
+      <p className="text-xs text-foreground/50">
+        {t(mode === "feed" ? "previewHint" : "previewCardHint")}
+      </p>
     </section>
   );
 }

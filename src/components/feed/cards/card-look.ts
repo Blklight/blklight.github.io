@@ -5,7 +5,10 @@ import {
   isCoverFilter,
 } from "@/components/image-filters/presets";
 import { normalizeCover } from "@/features/documents/document-read";
+import type { FeedCardType } from "@/features/documents/to-bento-item";
 import type { DocumentCard } from "@/types/api.types";
+import { typeKey } from "./card-theme";
+import { surfaceOf } from "./shell";
 
 const asRecord = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" ? (value as Record<string, unknown>) : {};
@@ -34,4 +37,16 @@ export function cardLook(style: DocumentCard["style"]) {
         ? filterUrl(fallbackId)
         : coverFilterValue(look.filter),
   };
+}
+
+/** The duotone a model paints the image with when nobody picked a filter. */
+export function modelDuotone(
+  model: FeedCardType,
+  doc: Pick<DocumentCard, "id" | "typeName">,
+): string | undefined {
+  if (model === "cover" || model === "stamp")
+    return `duo-${surfaceOf(doc.id).id}`;
+  if (model === "backdrop" || model === "vertical")
+    return `duo-${typeKey(doc.typeName)}`;
+  return undefined;
 }

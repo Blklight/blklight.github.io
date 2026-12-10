@@ -747,12 +747,9 @@
     "pickCategory": "Selecciona una categoría para publicar",
     "saveChanges": "Guardar cambios",
     "confirmPublish": "Confirmar y publicar",
-    "cardHint": "Cómo aparece el documento en el feed. Sin elección, queda el modelo predeterminado.",
     "cardModel": "Modelo",
     "cardDefault": "predeterminado",
     "cardLook": "Aspecto de la imagen",
-    "lookInherit": "Igual a la portada",
-    "lookOwn": "Propio",
     "lookNoCover": "Sin portada: la tarjeta usa solo texto y papel.",
     "preview": "Vista previa",
     "schedule": "Cuándo publicar",
@@ -775,12 +772,12 @@
     "back": "Volver al editor",
     "notFound": "Documento no encontrado.",
     "steps": "Pasos",
-    "stepDone": "elegida",
     "tagLimit": "Hasta {max} etiquetas por documento.",
     "stepTitles": {
       "card": "Tarjeta en el feed",
       "classify": "Categoría y etiquetas",
-      "when": "Cuándo publicar"
+      "when": "Cuándo publicar",
+      "review": "Revisar y publicar"
     },
     "categorySearch": "Buscar categoría",
     "categoryPopular": "Más usadas",
@@ -788,7 +785,29 @@
     "categoryWholeArea": "Toda el área",
     "previewSize": "Tamaño de la tarjeta",
     "previewHint": "Tu tarjeta entre documentos reales del feed. El tamaño final lo decide el feed.",
-    "categorySelected": "Seleccionada"
+    "categorySelected": "Seleccionada",
+    "lookInheritHint": "Igual a la portada del documento. Cambia cualquier cosa abajo para que la tarjeta tenga su propio aspecto.",
+    "lookOwnHint": "Aspecto propio de la tarjeta.",
+    "lookReset": "Volver al de la portada",
+    "previewModes": {
+      "feed": "En el feed",
+      "card": "Solo la tarjeta"
+    },
+    "previewCardHint": "La tarjeta al tamaño real de una columna del feed.",
+    "draftNotPublished": "borrador, aún no publicado",
+    "alreadyPublishedShort": "Ya publicado",
+    "reviewReady": "Listo para confirmar",
+    "reviewLookCover": "Igual a la portada",
+    "edit": "Editar",
+    "previous": "Atrás",
+    "next": "Siguiente",
+    "stepOf": "Paso {current} de {total}",
+    "stepHints": {
+      "card": "Cómo aparece el documento en el feed. Sin elección, queda el modelo predeterminado.",
+      "classify": "Dónde vive el documento y cómo se encuentra.",
+      "when": "Ahora o en una fecha fijada.",
+      "review": "Revisa todo. Nada se publica antes de que confirmes."
+    }
   },
   "design": {
     "tabs": {
@@ -1091,7 +1110,8 @@
     "creditLabel": "Crédito",
     "creditPlaceholder": "Foto: nombre, fuente",
     "lookTabs": "Apariencia de la portada",
-    "hoverNeedsFilter": "Elige un filtro para usar el hover."
+    "hoverNeedsFilter": "Elige un filtro para usar el hover.",
+    "modelFilter": "Predeterminado del modelo"
   },
   "meta": {
     "siteTitle": "Blklight",

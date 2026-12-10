@@ -747,12 +747,9 @@
     "pickCategory": "Pick a category to publish",
     "saveChanges": "Save changes",
     "confirmPublish": "Confirm and publish",
-    "cardHint": "How the document shows in the feed. With no choice, the default model stays.",
     "cardModel": "Model",
     "cardDefault": "default",
     "cardLook": "Image look",
-    "lookInherit": "Same as cover",
-    "lookOwn": "Own",
     "lookNoCover": "No cover: the card uses only text and paper.",
     "preview": "Preview",
     "schedule": "When to publish",
@@ -775,12 +772,12 @@
     "back": "Back to editor",
     "notFound": "Document not found.",
     "steps": "Steps",
-    "stepDone": "picked",
     "tagLimit": "Up to {max} tags per document.",
     "stepTitles": {
       "card": "Feed card",
       "classify": "Category and tags",
-      "when": "When to publish"
+      "when": "When to publish",
+      "review": "Review and publish"
     },
     "categorySearch": "Search categories",
     "categoryPopular": "Most used",
@@ -788,7 +785,29 @@
     "categoryWholeArea": "Whole area",
     "previewSize": "Card size",
     "previewHint": "Your card among real feed documents. The final size comes from the feed.",
-    "categorySelected": "Selected"
+    "categorySelected": "Selected",
+    "lookInheritHint": "Same as the document cover. Change anything below to give the card its own look.",
+    "lookOwnHint": "The card's own look.",
+    "lookReset": "Back to the cover's",
+    "previewModes": {
+      "feed": "In the feed",
+      "card": "Card only"
+    },
+    "previewCardHint": "The card at the real size of a feed column.",
+    "draftNotPublished": "draft, not published yet",
+    "alreadyPublishedShort": "Already published",
+    "reviewReady": "Ready to confirm",
+    "reviewLookCover": "Same as cover",
+    "edit": "Edit",
+    "previous": "Back",
+    "next": "Next",
+    "stepOf": "Step {current} of {total}",
+    "stepHints": {
+      "card": "How the document shows in the feed. With no choice, the default model stays.",
+      "classify": "Where the document lives and how it is found.",
+      "when": "Now or on a set date.",
+      "review": "Check everything. Nothing is published before you confirm."
+    }
   },
   "design": {
     "tabs": {
@@ -1091,7 +1110,8 @@
     "creditLabel": "Credit",
     "creditPlaceholder": "Photo: name, source",
     "lookTabs": "Cover look",
-    "hoverNeedsFilter": "Pick a filter to use hover."
+    "hoverNeedsFilter": "Pick a filter to use hover.",
+    "modelFilter": "Model default"
   },
   "meta": {
     "siteTitle": "Blklight",

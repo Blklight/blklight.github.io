@@ -47,4 +47,9 @@ describe("cardLook", () => {
     expect(look.textures).toEqual(["veil"]);
     expect(look.imageStyle.objectPosition).toBe("center");
   });
+
+  it("keeps the model duotone when the card asks for it", () => {
+    const look = cardLook(style({ filter: "riso" }, { filter: "model" }));
+    expect(look.filter("duo-sky")).toBe("url(#if-duo-sky)");
+  });
 });

@@ -39,30 +39,48 @@ describe("publish card section", () => {
     expect(screen.getByText(/Sem capa/)).toBeInTheDocument();
   });
 
-  it("copies the cover look when the card gets its own", () => {
+  const withCover = doc({
+    coverImageUrl: "/c.jpg",
+    style: {
+      typography: "sans",
+      paperStyle: null,
+      paperTexture: null,
+      coverSettings: { filter: "none", position: "10% 20%" },
+    },
+  });
+
+  it("marks the model duotone when nothing picked a filter, and saves a new one", () => {
     const onChange = vi.fn();
     renderWithIntl(
       <PublishCardSection
-        doc={doc({
-          coverImageUrl: "/c.jpg",
-          style: {
-            typography: "sans",
-            paperStyle: null,
-            paperTexture: null,
-            coverSettings: { filter: "riso", position: "10% 20%" },
-          },
-        })}
-        settings={{ model: "hud" }}
+        doc={withCover}
+        settings={{ model: "cover" }}
         onChange={onChange}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Própria" }));
+    expect(
+      screen.getByRole("button", { name: /Padrão do modelo/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: /Riso/ }));
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({
-        model: "hud",
+        model: "cover",
         filter: "riso",
         position: "10% 20%",
       }),
     );
+  });
+
+  it("goes back to the cover look", () => {
+    const onChange = vi.fn();
+    renderWithIntl(
+      <PublishCardSection
+        doc={withCover}
+        settings={{ model: "cover", filter: "riso" }}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Voltar ao da capa" }));
+    expect(onChange).toHaveBeenCalledWith({ model: "cover" });
   });
 });
