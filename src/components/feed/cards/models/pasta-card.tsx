@@ -34,7 +34,7 @@ export function PastaCard(props: CardProps) {
           className="relative -mt-11 flex flex-col bg-[#1b1b1b] p-4 pt-15 text-light"
           style={{ clipPath: FOLDER }}
         >
-          <TypeTab type={data.typeName} tone="paper" inset />
+          <TypeTab type={data.typeName} inset />
           <CardTitle
             doc={data}
             className={cn(

@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { CARD_TITLE, CardMeta, CardTitle, cardFont, TypeTab } from "../parts";
-import { type CardProps, Shell, tall } from "../shell";
+import { type CardProps, Shell } from "../shell";
 import { CardCover } from "./allnew-parts";
 
 /**
@@ -18,11 +18,10 @@ export function CoverCard(props: CardProps) {
         {...props}
         className="absolute inset-0 size-full transition-transform duration-500 ease-out group-hover/card:scale-110 motion-reduce:transition-none"
       />
-      <TypeTab type={data.typeName} tone="paper" inset />
+      <TypeTab type={data.typeName} inset />
       <div
         className={cn(
-          "relative flex h-full flex-col justify-end bg-linear-to-b from-transparent from-40% to-black/90 p-4 pt-14",
-          tall(size) && "min-h-125",
+          "relative flex h-full min-h-125 flex-col justify-end bg-linear-to-b from-transparent from-40% to-black/90 p-4 pt-14",
         )}
       >
         <CardTitle

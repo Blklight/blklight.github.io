@@ -38,7 +38,7 @@ export function FichaCard({ data, size }: CardProps) {
       card="ficha"
       className="border-2 border-foreground bg-card text-card-foreground"
     >
-      <TypeTab type={data.typeName} tone="auto" />
+      <TypeTab type={data.typeName} />
       <div
         className={cn(
           "h-full flex gap-5 p-5 pt-11",

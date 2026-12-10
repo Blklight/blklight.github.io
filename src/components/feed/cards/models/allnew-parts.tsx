@@ -1,34 +1,12 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import { ImageTextures } from "@/components/image-filters/image-textures";
 import { cn } from "@/lib/utils";
 import { cardLook } from "../card-look";
-import { typeKey, typeTheme } from "../card-theme";
+import { typeKey } from "../card-theme";
 import type { CardProps } from "../shell";
 
 /** Pieces shared by the allnew replicas (Pôster, Vertical, Simple). */
-export function TypeBadge({
-  type,
-  className,
-}: {
-  type: string;
-  className?: string;
-}) {
-  const tk = useTranslations("kinds");
-  return (
-    <span
-      className={cn(
-        "relative z-20 inline-flex h-7 items-center rounded-md px-2 text-sm font-semibold",
-        typeTheme(type).solid,
-        className,
-      )}
-    >
-      {tk(`${typeKey(type)}.label`)}
-    </span>
-  );
-}
-
 export function CardCover({
   data,
   className,

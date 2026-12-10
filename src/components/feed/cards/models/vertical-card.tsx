@@ -2,9 +2,9 @@
 
 import { cn } from "@/lib/utils";
 import { typeTheme } from "../card-theme";
-import { CARD_TITLE, CardMeta, CardTitle, cardFont } from "../parts";
+import { CARD_TITLE, CardMeta, CardTitle, cardFont, TypeTab } from "../parts";
 import { type CardProps, Shell, tall } from "../shell";
-import { CardCover, TypeBadge } from "./allnew-parts";
+import { CardCover } from "./allnew-parts";
 
 /** Type-washed paper with a tab on the top edge, cover framed below the text. */
 export function VerticalCard(props: CardProps) {
@@ -19,7 +19,7 @@ export function VerticalCard(props: CardProps) {
       )}
     >
       <div className="flex h-full flex-col p-4">
-        <TypeBadge type={data.typeName} className="self-start rounded-sm" />
+        <TypeTab type={data.typeName} className="static self-start" />
         <CardTitle
           doc={data}
           className={cn("mt-3 leading-tight", CARD_TITLE, cardFont(data))}

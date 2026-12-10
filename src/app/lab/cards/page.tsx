@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { SPAN } from "@/components/bento/bento-layout";
 import { LAB_CARDS } from "@/components/feed/cards/models";
-import { TypeInkContext } from "@/components/feed/cards/parts";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import type { DocumentCard, Typography } from "@/types/api.types";
@@ -74,7 +73,6 @@ const TYPOGRAPHIES: Typography[] = ["sans", "serif", "mono"];
 /** Lab: every card model in every size it supports, with test documents. */
 export default function CardsLabPage() {
   const [typography, setTypography] = useState<Typography>("sans");
-  const [ink, setInk] = useState(false);
   const docs = FIXTURES.map((doc) => ({
     ...doc,
     style: { ...(doc.style ?? { paperStyle: null, paperTexture: null }), typography },
@@ -110,13 +108,9 @@ export default function CardsLabPage() {
             </Button>
           ))}
         </fieldset>
-        <label className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted-foreground">
-          <Switch checked={ink} onCheckedChange={setInk} />
-          Tinta do tipo
-        </label>
       </div>
 
-      <TypeInkContext value={ink}>
+      <>
         {LAB_CARDS.map((card) => {
           const Card = card.component;
           return (
@@ -137,7 +131,7 @@ export default function CardsLabPage() {
             </section>
           );
         })}
-      </TypeInkContext>
+      </>
     </div>
   );
 }

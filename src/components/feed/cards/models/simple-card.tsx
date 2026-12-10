@@ -2,9 +2,8 @@
 
 import { cn } from "@/lib/utils";
 import { typeTheme } from "../card-theme";
-import { CARD_TITLE, CardMeta, CardTitle, cardFont } from "../parts";
+import { CARD_TITLE, CardMeta, CardTitle, cardFont, TypeTab } from "../parts";
 import { type CardProps, Shell, tall } from "../shell";
-import { TypeBadge } from "./allnew-parts";
 
 /** Text only: a thick type rule on the left edge, rounded on the right. */
 export function SimpleCard({ data, size }: CardProps) {
@@ -19,7 +18,7 @@ export function SimpleCard({ data, size }: CardProps) {
         className={cn("absolute inset-y-0 left-0 w-2", theme.solid)}
       />
       <div className="flex h-full flex-col border border-l-0 border-foreground/20 p-4 pl-6">
-        <TypeBadge type={data.typeName} className="self-start" />
+        <TypeTab type={data.typeName} className="static self-start" />
         <CardTitle
           doc={data}
           className={cn("mt-3 leading-tight", CARD_TITLE, cardFont(data))}

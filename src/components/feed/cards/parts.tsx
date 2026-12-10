@@ -1,7 +1,7 @@
 import { Heart } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import { createContext, type ReactNode, useContext } from "react";
+import type { ReactNode } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Corner } from "@/components/ui/chamfer-utils";
 import { cn } from "@/lib/utils";
@@ -38,38 +38,23 @@ export function useFormatDate() {
 }
 
 /**
- * True while the feed is filtered to one type: only then does the type ink
- * paint the tabs, because every card on screen shares it and color can't mislead.
- */
-export const TypeInkContext = createContext(false);
-
-const NEUTRAL_TAB = {
-  ink: "bg-dark text-light",
-  paper: "bg-light text-dark",
-  auto: "bg-foreground text-background",
-} as const;
-
-/**
- * Type label at a top corner; moves right when the top-left corner is cut.
+ * Type label at a top corner, always in its type ink (a dark inset ring keeps it
+ * apart from a same-colored body); moves right when the top-left corner is cut.
  * Flush with the edge on square cards; `inset` keeps it clear of a radius or
- * chamfer, on the same 24px margin as the card's content so they line up.
+ * chamfer, on the same 16px margin as the card's content so they line up.
  */
 export function TypeTab({
   type,
   corners = [],
-  tone = "ink",
   inset = false,
   className,
 }: {
   type: string;
   corners?: Corner[];
-  /** Neutral tab colors, picked to stand out from the card body. */
-  tone?: keyof typeof NEUTRAL_TAB;
   inset?: boolean;
   className?: string;
 }) {
   const tk = useTranslations("kinds");
-  const lit = useContext(TypeInkContext);
   const theme = typeTheme(type);
   const right = corners.includes("tl");
   return (
@@ -79,9 +64,8 @@ export function TypeTab({
         inset
           ? cn("top-4 rounded-xs", right ? "right-4" : "left-4")
           : cn("top-0 rounded-xs", right ? "right-0" : "left-0"),
-        lit
-          ? cn(theme.solid, "ring-1 ring-inset ring-dark")
-          : NEUTRAL_TAB[tone],
+        theme.solid,
+        "ring-1 ring-inset ring-dark",
         className,
       )}
     >

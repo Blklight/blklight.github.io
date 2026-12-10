@@ -162,7 +162,7 @@ Ink-and-paper neutrals carry the interface; a small set of saturated print inks 
 Each brand ink has a full 50–950 scale in `src/app/globals.css` (`--color-blklight-*`, `--color-bluesky-*`, `--color-cyber-yellow-*`, `--color-orange-*`, `--color-magenta-*`, `--color-crimson-*`). Semantic tokens (`--background`, `--foreground`, `--muted`, `--border`, …) are redefined per theme under `:root`, `.dark` and `.book`.
 
 ### Named Rules
-**The Type Ink Rule.** Article is yellow, tutorial is orange, project is magenta. In the feed the type ink is a filter state, not decoration: the filter buttons always show it as a legend, and card tabs wear it only while the feed is filtered to that type. Unfiltered, the tab is neutral ink or paper with the type's name and symbol, and card bodies may use any surface, yellow, orange and magenta included.
+**The Type Ink Rule.** Article is yellow, tutorial is orange, project is magenta. Card tabs always wear their type ink (decision of 2026-12-10, replacing the 2026-11-18 filter-only rule), with an inset ink ring so a tab never merges with a same-colored body; the filter buttons show the same inks as a legend, and the active filter is shown by the buttons alone. Card bodies may use any surface, yellow, orange and magenta included.
 
 **The Ink-On-Ink Rule.** Saturated solids (yellow, orange, magenta, sky, ultravioleta) take ink text, never white. Yellow as text on light paper uses the 700 step.
 
@@ -228,7 +228,7 @@ Near-square everywhere: the base radius is 2px (`--radius: 0.125rem`), and most 
 - **Focus:** visible ring in `--ring` at 50% (3px); pressed state nudges down 1px.
 
 ### Chips and Type Tabs
-- **Type tab:** a square tab flush with a top corner: type symbol (article Newspaper, tutorial BookOpen, project Hammer) plus uppercase label. Unfiltered it is neutral, ink on light bodies and paper on dark bodies; when the feed is filtered to a type it takes that type's solid ink with an inset ink ring, so it never merges with a same-colored body.
+- **Type tab:** a square tab flush with a top corner: type symbol (article Newspaper, tutorial BookOpen, project Hammer) plus uppercase label. Always the type's solid ink with an inset ink ring, so it never merges with a same-colored body. One label style for every card (the allnew rounded badge was replaced on 2026-12-10).
 - **Badge:** small label (20px tall), neutral fills.
 
 ### Cards / Containers
@@ -304,7 +304,7 @@ The editor and published document render as a sheet of paper: author-chosen font
 
 ### Do:
 - **Do** default to monospace and switch to EB Garamond only for long reading.
-- **Do** identify content type by name and symbol first; light up the type ink (article yellow, tutorial orange, project magenta) only when the feed is filtered to that type.
+- **Do** identify content type by name and symbol first; the type tab always wears its ink (article yellow, tutorial orange, project magenta).
 - **Do** put full-strength ink text on saturated solids (no alpha), and use the 700 yellow step for yellow text on light paper.
 - **Do** run pages full width on 1px ink rules.
 - **Do** vary card models and shapes, deterministically by item id.

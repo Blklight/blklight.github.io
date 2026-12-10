@@ -58,7 +58,7 @@ export function PostalCard({ data, size }: CardProps) {
         className="texture-item flex size-full flex-col"
         style={{ background: PAPER, color: INK }}
       >
-        <TypeTab type={data.typeName} tone="ink" inset />
+        <TypeTab type={data.typeName} inset />
         <div className="px-6 pt-16 pb-4">
           <CardTitle
             doc={data}

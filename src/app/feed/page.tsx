@@ -8,7 +8,6 @@ import { BentoGrid } from "@/components/bento/bento-grid";
 import { FEED_TYPES, TYPE_THEME } from "@/components/feed/cards/card-theme";
 import { FeaturedCard } from "@/components/feed/cards/featured-card";
 import { FEED_CARDS } from "@/components/feed/cards/feed-card-registry";
-import { TypeInkContext } from "@/components/feed/cards/parts";
 import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
 import {
@@ -289,9 +288,7 @@ export default function FeedPage() {
           </Empty>
         ) : (
           <>
-            <TypeInkContext value={type !== null}>
-              <BentoGrid items={bentoItems} cards={FEED_CARDS} />
-            </TypeInkContext>
+            <BentoGrid items={bentoItems} cards={FEED_CARDS} />
 
             <div className="mt-10 flex flex-col items-center gap-2">
               {hasNextPage ? (
