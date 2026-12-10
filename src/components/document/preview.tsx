@@ -1,13 +1,12 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { ImageTextures } from "@/components/image-filters/image-textures";
-import { coverFilterValue } from "@/components/image-filters/presets";
 import type { GrainSettings } from "@/features/documents/design/grains";
 import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import type { SignatureContext } from "@/features/documents/design/signature";
 import { cn } from "@/lib/utils";
+import { CoverImage } from "./cover-image";
 import type { CoverImageSettings } from "./cover-image-editor";
 import {
   DocumentFooterRenderer,
@@ -91,28 +90,7 @@ export function DocumentPreview(props: PreviewDesignProps) {
       </h1>
       {coverImage && (
         <div className="mb-6">
-          <div
-            className="relative overflow-hidden"
-            style={{
-              borderRadius: coverSettings.borderRadius,
-              height: coverSettings.height,
-            }}
-          >
-            {/* biome-ignore lint/performance/noImgElement: arbitrary external URL (user cover/avatar or demo asset); next/image would need remotePatterns for every host */}
-            <img
-              src={coverImage}
-              alt="Capa"
-              className="w-full h-full object-cover"
-              style={{
-                objectPosition: coverSettings.position,
-                filter:
-                  coverSettings.filterHoverBehavior === "apply"
-                    ? "none"
-                    : coverFilterValue(coverSettings.filter),
-              }}
-            />
-            <ImageTextures textures={coverSettings.textures} />
-          </div>
+          <CoverImage src={coverImage} cover={coverSettings} />
         </div>
       )}
       <div

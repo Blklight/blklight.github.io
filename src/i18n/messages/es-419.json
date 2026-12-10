@@ -1042,9 +1042,22 @@
     },
     "textures": "Texturas",
     "textureNames": {
+      "none": "Ninguna",
       "grain": "Grano",
-      "veil": "Velo"
-    }
+      "veil": "Velo",
+      "both": "Grano y velo"
+    },
+    "focalPoint": "Punto focal",
+    "focalHint": "Haz clic en la imagen para elegir el punto que queda en foco",
+    "zoom": "Zoom",
+    "aspectFixed": "Fija (px)",
+    "description": "Descripción",
+    "altLabel": "Texto alternativo",
+    "altPlaceholder": "Qué muestra la imagen",
+    "creditLabel": "Crédito",
+    "creditPlaceholder": "Foto: nombre, fuente",
+    "lookTabs": "Apariencia de la portada",
+    "hoverNeedsFilter": "Elige un filtro para usar el hover."
   },
   "meta": {
     "siteTitle": "Blklight",
