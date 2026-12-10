@@ -20,9 +20,8 @@ export function JornalCard({ data, size }: CardProps) {
   return (
     <Shell
       card="jornal"
-      shape={{ kind: "flat" }}
       hover="misreg"
-      className="bg-[#ece9e2] text-dark"
+      className="border-2 border-foreground bg-[#ece9e2] text-dark"
     >
       <div className="h-full flex flex-col p-5">
         <div className="flex items-center justify-between gap-3 border-y border-dark py-1 font-mono text-[0.65rem] uppercase tracking-wider">

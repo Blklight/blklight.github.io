@@ -20,15 +20,18 @@ export const surfaceOf = (id: string) => surfaceFor(hash(id) >>> 12);
 export const pick = <T,>(id: string, options: T[]) =>
   options[(hash(id) >>> 8) % options.length];
 
-export type Shape =
-  | { kind: "fillet"; corners: Corner[]; big?: boolean; bordered?: boolean }
-  | { kind: "round" }
-  | { kind: "pill" }
-  | { kind: "flat" };
+/** The one shape a class can't draw: corners cut by FilletCard. */
+export type Shape = {
+  kind: "fillet";
+  corners: Corner[];
+  big?: boolean;
+  bordered?: boolean;
+};
 
 /**
- * Card frame. Models pick different shapes on purpose: chamfered (fillet),
- * rounded, very rounded, or flat with a brutalist 2px rule.
+ * Card frame: hover group, container queries, clipping, full cell height.
+ * The look (radius, border, chamfer, background) is the model's own
+ * className; only a fillet needs `shape`.
  */
 export function Shell({
   card,
@@ -38,14 +41,14 @@ export function Shell({
   children,
 }: {
   card: string;
-  shape: Shape;
+  shape?: Shape;
   /** Shared hover effect from globals.css, on top of the model's own. */
   hover?: "pop" | "misreg";
   className?: string;
   children: ReactNode;
 }) {
   const base = "group/card relative h-full overflow-hidden @container";
-  if (shape.kind === "fillet") {
+  if (shape) {
     return (
       <FilletCard
         data-card={card}
@@ -63,22 +66,11 @@ export function Shell({
     );
   }
   return (
-    <div
-      data-card={card}
-      data-hover={hover}
-      className={cn(
-        base,
-        shape.kind === "round" && "rounded-lg",
-        shape.kind === "pill" && "rounded-[1.75rem]",
-        shape.kind === "flat" && "rounded-none border-2 border-foreground",
-        className,
-      )}
-    >
+    <div data-card={card} data-hover={hover} className={cn(base, className)}>
       {children}
     </div>
   );
 }
 
 /** Tab side follows the shape: away from a cut top-left corner. */
-export const tabCorners = (shape: Shape): Corner[] =>
-  shape.kind === "fillet" ? shape.corners : [];
+export const tabCorners = (shape?: Shape): Corner[] => shape?.corners ?? [];

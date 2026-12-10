@@ -42,8 +42,7 @@ export function EnvelopeCard({ data, size }: CardProps) {
   return (
     <Shell
       card="envelope"
-      shape={{ kind: "round" }}
-      className="background-texture bg-[#2b2b2b] text-[#d6d3cf]"
+      className="rounded-lg background-texture bg-[#2b2b2b] text-[#d6d3cf]"
     >
       <div className="texture-item relative size-full">
         <Flap className={tall(size) ? "h-[46%]" : "h-[34%]"} />

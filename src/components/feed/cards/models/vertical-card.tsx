@@ -13,8 +13,8 @@ export function VerticalCard(props: CardProps) {
   return (
     <Shell
       card="vertical"
-      shape={{ kind: "round" }}
       className={cn(
+        "rounded-lg",
         "rounded-md border border-foreground/80 shadow-md background-texture",
         theme.wash,
       )}
@@ -36,7 +36,7 @@ export function VerticalCard(props: CardProps) {
             {data.abstract}
           </p>
         )}
-        <div className="relative mt-3 min-h-0 flex-1 overflow-hidden rounded-md shadow-md">
+        <div className="relative mt-3 min-h-62 max-h-80 flex-1 overflow-hidden rounded-md shadow-md">
           <CardCover {...props} className="absolute inset-0 size-full" />
         </div>
         <CardMeta doc={data} className="mt-3" muted="text-foreground/70" />

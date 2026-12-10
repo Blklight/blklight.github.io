@@ -21,7 +21,10 @@ import { type CardProps, Shell, surfaceOf, tall, wide } from "../shell";
 export function TemplateCard({ data, size }: CardProps) {
   const surface = surfaceOf(data.id);
   return (
-    <Shell card="template" shape={{ kind: "flat" }} className={surface.wash}>
+    <Shell
+      card="template"
+      className={cn("border-2 border-foreground", surface.wash)}
+    >
       <TypeTab type={data.typeName} />
       <div
         className={cn(

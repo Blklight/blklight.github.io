@@ -15,8 +15,11 @@ export function PastaCard({ data, size }: CardProps) {
   return (
     <Shell
       card="pasta"
-      shape={{ kind: "pill" }}
-      className={cn("border-[6px] border-dark bg-dark", surface.solid)}
+      className={cn(
+        "rounded-lg",
+        "border-[4px] border-dark bg-dark",
+        surface.solid,
+      )}
     >
       {data.coverImageUrl && (
         // biome-ignore lint/performance/noImgElement: covers come from arbitrary hosts; next/image needs a domain allowlist

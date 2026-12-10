@@ -11,15 +11,22 @@ export function TextCard({ data }: CardProps) {
   return (
     <Shell
       card="text"
-      shape={{ kind: "flat" }}
-      className={cn(surface.wash, "book:mix-blend-multiply")}
+      className={cn(
+        "border-2 border-foreground",
+        surface.wash,
+        "book:mix-blend-multiply",
+      )}
     >
       <DitherSpotlight
         radius={130}
         className={cn(surface.dot, "opacity-100 dark:opacity-30")}
       />
-      <TypeTab type={data.typeName} tone="auto" />
-      <div className="relative h-full flex flex-col p-4 pt-10 pointer-events-none [&_a]:pointer-events-auto">
+      <TypeTab
+        type={data.typeName}
+        tone="auto"
+        className="rounded-0! rounded-br-3xl"
+      />
+      <div className="relative h-full flex flex-col p-4 pt-8 pointer-events-none [&_a]:pointer-events-auto">
         <CardTitle
           doc={data}
           className={cn("leading-tight", CARD_TITLE, cardFont(data))}

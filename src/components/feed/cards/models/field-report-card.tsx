@@ -22,8 +22,7 @@ export function FieldReportCard({ data, size }: CardProps) {
   return (
     <Shell
       card="field-report"
-      shape={{ kind: "flat" }}
-      className="bg-card text-card-foreground"
+      className="border-2 border-foreground bg-card text-card-foreground"
     >
       <div
         aria-hidden

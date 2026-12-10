@@ -36,8 +36,7 @@ export function FichaCard({ data, size }: CardProps) {
   return (
     <Shell
       card="ficha"
-      shape={{ kind: "flat" }}
-      className="bg-card text-card-foreground"
+      className="border-2 border-foreground bg-card text-card-foreground"
     >
       <TypeTab type={data.typeName} tone="auto" />
       <div

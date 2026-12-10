@@ -53,11 +53,7 @@ export function PostalCard({ data, size }: CardProps) {
   });
   const name = data.author.displayName || data.author.username;
   return (
-    <Shell
-      card="postal"
-      shape={{ kind: "round" }}
-      className="background-texture"
-    >
+    <Shell card="postal" className="rounded-lg background-texture">
       <div
         className="texture-item flex size-full flex-col"
         style={{ background: PAPER, color: INK }}

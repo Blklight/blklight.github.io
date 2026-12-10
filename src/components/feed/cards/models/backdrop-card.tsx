@@ -11,16 +11,12 @@ export function BackdropCard(props: CardProps) {
   const { data, size } = props;
   const theme = typeTheme(data.typeName);
   return (
-    <Shell
-      card="backdrop"
-      shape={{ kind: "round" }}
-      className="rounded-md bg-dark text-light shadow-md"
-    >
+    <Shell card="backdrop" className="rounded-md bg-dark text-light shadow-md">
       <CardCover
         {...props}
         className="absolute inset-0 size-full transition-transform duration-500 ease-out group-hover/card:scale-110 motion-reduce:transition-none"
       />
-      <div className="relative flex h-full flex-col bg-linear-to-b from-transparent from-40% to-black/90 p-4">
+      <div className="relative flex h-full min-h-125 flex-col bg-linear-to-b from-transparent from-40% to-black/90 p-4">
         <TypeBadge type={data.typeName} className="self-start" />
         <div className="mt-auto">
           <CardTitle

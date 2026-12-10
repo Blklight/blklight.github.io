@@ -77,8 +77,7 @@ export function LinhasCard({ data, size }: CardProps) {
   return (
     <Shell
       card="linhas"
-      shape={{ kind: "flat" }}
-      className="bg-dark p-2 text-light"
+      className="border-2 border-foreground bg-dark p-2 text-light"
     >
       <div className={cn("flex h-full gap-2", side ? "flex-row" : "flex-col")}>
         <div

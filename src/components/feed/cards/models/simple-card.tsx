@@ -12,8 +12,7 @@ export function SimpleCard({ data, size }: CardProps) {
   return (
     <Shell
       card="simple"
-      shape={{ kind: "flat" }}
-      className="rounded-none rounded-r-md border-0 bg-card text-card-foreground background-texture"
+      className="rounded-r-md bg-card text-card-foreground background-texture"
     >
       <span
         aria-hidden

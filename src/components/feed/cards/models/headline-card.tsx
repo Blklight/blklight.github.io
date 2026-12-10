@@ -10,11 +10,10 @@ export function HeadlineCard({ data, size }: CardProps) {
     <Shell
       card="headline"
       hover="misreg"
-      shape={{ kind: "pill" }}
-      className="bg-dark text-light dark:bg-card"
+      className="rounded-4xl bg-dark text-light dark:bg-card"
     >
       <TypeTab type={data.typeName} tone="paper" inset />
-      <div className="h-full flex flex-col p-4 pt-14">
+      <div className="h-full flex flex-col p-4 pt-12">
         <CardTitle
           doc={data}
           className={cn(

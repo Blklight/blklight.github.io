@@ -12,11 +12,7 @@ export function CoverCard({ data, size }: CardProps) {
   const cover = data.coverImageUrl ?? "";
   const look = cardLook(data.style);
   return (
-    <Shell
-      card="cover"
-      shape={{ kind: "round" }}
-      className="bg-dark text-light"
-    >
+    <Shell card="cover" className="rounded-lg bg-dark text-light">
       {/* One scaling wrapper: the duotone filter rasterizes once, the GPU scales the layer. */}
       <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover/card:scale-105 motion-reduce:transition-none">
         {/* biome-ignore lint/performance/noImgElement: covers come from arbitrary hosts; next/image needs a domain allowlist */}
