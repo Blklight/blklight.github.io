@@ -1,23 +1,23 @@
 import type { ComponentType } from "react";
 import type { BentoSize } from "@/components/bento/bento-layout";
-import {
-  CoverCard,
-  HeadlineCard,
-  MediaCard,
-  PaperCard,
-  TextCard,
-} from "../feed-cards";
 import type { CardProps } from "../shell";
 import { TemplateCard } from "./_template";
-import { BackdropCard, SimpleCard, VerticalCard } from "./allnew-cards";
+import { BackdropCard } from "./backdrop-card";
+import { CoverCard } from "./cover-card";
 import { EnvelopeCard } from "./envelope-card";
 import { FichaCard } from "./ficha-card";
 import { FieldReportCard } from "./field-report-card";
+import { HeadlineCard } from "./headline-card";
 import { HudCard } from "./hud-card";
 import { JornalCard } from "./jornal-card";
 import { LinhasCard } from "./linhas-card";
+import { MediaCard } from "./media-card";
+import { PaperCard } from "./paper-card";
 import { PastaCard } from "./pasta-card";
 import { PostalCard } from "./postal-card";
+import { SimpleCard } from "./simple-card";
+import { TextCard } from "./text-card";
+import { VerticalCard } from "./vertical-card";
 
 export interface LabCard {
   id: string;

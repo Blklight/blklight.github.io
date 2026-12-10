@@ -1,15 +1,15 @@
 import type { BentoCardDef } from "@/components/bento/bento-layout";
 import type { FeedCardType } from "@/features/documents/to-bento-item";
 import type { DocumentCard } from "@/types/api.types";
-import {
-  CoverCard,
-  HeadlineCard,
-  MediaCard,
-  PaperCard,
-  TextCard,
-} from "./feed-cards";
-import { BackdropCard, SimpleCard, VerticalCard } from "./models/allnew-cards";
+import { BackdropCard } from "./models/backdrop-card";
+import { CoverCard } from "./models/cover-card";
+import { HeadlineCard } from "./models/headline-card";
 import { HudCard } from "./models/hud-card";
+import { MediaCard } from "./models/media-card";
+import { PaperCard } from "./models/paper-card";
+import { SimpleCard } from "./models/simple-card";
+import { TextCard } from "./models/text-card";
+import { VerticalCard } from "./models/vertical-card";
 
 /** Feed card models and the bento sizes each one takes (weights). */
 export const FEED_CARDS = {
