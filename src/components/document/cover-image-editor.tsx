@@ -14,6 +14,11 @@ import { AnimatePresence, motion } from "motion/react";
 import { type Messages, useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import {
+  IMAGE_TEXTURES,
+  type ImageTexture,
+  ImageTextures,
+} from "@/components/image-filters/image-textures";
+import {
   COVER_FILTERS,
   type CoverFilter,
   coverFilterValue,
@@ -29,6 +34,7 @@ export interface CoverImageSettings {
   height: number; // px — min 120, max 600
   filter: CoverFilter;
   filterHoverBehavior: "none" | "apply" | "remove";
+  textures?: ImageTexture[];
 }
 
 export type { CoverFilter };
@@ -184,6 +190,7 @@ export function CoverImageEditor({
             transition: "filter 0.5s ease, object-position 0.3s ease",
           }}
         />
+        <ImageTextures textures={settings.textures} />
       </div>
 
       <AnimatePresence>
@@ -426,6 +433,35 @@ export function CoverLookPanel({
           </p>
         </Field>
       )}
+
+      <Field label={t("textures")}>
+        <div className="flex gap-1">
+          {IMAGE_TEXTURES.map((texture) => {
+            const on = settings.textures?.includes(texture) ?? false;
+            return (
+              <button
+                key={texture}
+                type="button"
+                aria-pressed={on}
+                onClick={() =>
+                  onSettingsChange({
+                    ...settings,
+                    textures: on
+                      ? (settings.textures ?? []).filter((x) => x !== texture)
+                      : [...(settings.textures ?? []), texture],
+                  })
+                }
+                className={cn(
+                  "flex-1 px-2 py-1.5 text-[10px] uppercase tracking-wider",
+                  choice(on),
+                )}
+              >
+                {t(`textureNames.${texture}`)}
+              </button>
+            );
+          })}
+        </div>
+      </Field>
 
       <Field icon={<Sparkles />} label={t("filters")}>
         <div className="grid grid-cols-2 gap-2 @lg:grid-cols-3">

@@ -39,4 +39,23 @@ describe("cover panels", () => {
       expect.objectContaining({ filter: "riso" }),
     );
   });
+
+  it("stacks the grain and veil textures", () => {
+    const onSettingsChange = vi.fn();
+    renderWithIntl(
+      <CoverLookPanel
+        coverImage="/cover.jpg"
+        settings={{ ...DEFAULT_COVER_SETTINGS, textures: ["grain"] }}
+        onSettingsChange={onSettingsChange}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Grão" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Véu" }));
+    expect(onSettingsChange).toHaveBeenCalledWith(
+      expect.objectContaining({ textures: ["grain", "veil"] }),
+    );
+  });
 });

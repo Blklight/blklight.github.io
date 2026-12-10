@@ -1039,6 +1039,11 @@
         "label": "Remover",
         "description": "Remove no hover"
       }
+    },
+    "textures": "Texturas",
+    "textureNames": {
+      "grain": "Grão",
+      "veil": "Véu"
     }
   },
   "meta": {

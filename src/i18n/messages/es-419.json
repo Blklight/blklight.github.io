@@ -1039,6 +1039,11 @@
         "label": "Quitar",
         "description": "Se quita al pasar el mouse"
       }
+    },
+    "textures": "Texturas",
+    "textureNames": {
+      "grain": "Grano",
+      "veil": "Velo"
     }
   },
   "meta": {

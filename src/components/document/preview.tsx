@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { ImageTextures } from "@/components/image-filters/image-textures";
 import { coverFilterValue } from "@/components/image-filters/presets";
 import type { GrainSettings } from "@/features/documents/design/grains";
 import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
@@ -110,6 +111,7 @@ export function DocumentPreview(props: PreviewDesignProps) {
                     : coverFilterValue(coverSettings.filter),
               }}
             />
+            <ImageTextures textures={coverSettings.textures} />
           </div>
         </div>
       )}

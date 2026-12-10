@@ -12,6 +12,7 @@ import {
 } from "@/components/document/signature-block";
 import type { PaperStyle } from "@/components/document/types";
 import { typeHex, typeKey } from "@/components/feed/cards/card-theme";
+import { ImageTextures } from "@/components/image-filters/image-textures";
 import { coverFilterValue } from "@/components/image-filters/presets";
 import { Navbar } from "@/components/navbar";
 import { ArticleReader } from "@/components/notes/article-reader";
@@ -211,6 +212,7 @@ export default async function PublicDocumentPage({
                       filter: coverFilterValue(design.cover.filter),
                     }}
                   />
+                  <ImageTextures textures={design.cover.textures} />
                 </div>
               </div>
             )}

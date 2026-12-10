@@ -19,6 +19,10 @@ import type {
   PaperTexture,
 } from "@/components/document/types";
 import { normalizeLetterheadStyle } from "@/components/document/types";
+import {
+  IMAGE_TEXTURES,
+  type ImageTexture,
+} from "@/components/image-filters/image-textures";
 import { isCoverFilter } from "@/components/image-filters/presets";
 import {
   type SignatureAreaAttrs,
@@ -165,6 +169,7 @@ export interface ReadCoverSettings {
   borderRadius: number;
   height: number;
   filter: string;
+  textures: ImageTexture[];
 }
 
 export interface ReadDesign {
@@ -197,11 +202,15 @@ function asNumber(value: unknown, fallback: number): number {
 function normalizeCover(raw: unknown): ReadCoverSettings {
   const c = asRecord(raw);
   const filter = c.filter;
+  const textures = c.textures;
   return {
     position: typeof c.position === "string" ? c.position : "center",
     borderRadius: asNumber(c.borderRadius, 0),
     height: asNumber(c.height, 280),
     filter: isCoverFilter(filter) ? filter : "none",
+    textures: IMAGE_TEXTURES.filter(
+      (texture) => Array.isArray(textures) && textures.includes(texture),
+    ),
   };
 }
 
