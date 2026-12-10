@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useCategoryName } from "@/features/documents/use-category-name";
 import { cn } from "@/lib/utils";
 import { cardLook } from "../card-look";
 import { typeKey } from "../card-theme";
@@ -16,6 +17,7 @@ const Plus = ({ className }: { className: string }) => (
 
 /** Instrument readout: the cover as a scan with corner telemetry, the title huge beneath. */
 export function HudCard({ data, size }: CardProps) {
+  const categoryName = useCategoryName();
   const tk = useTranslations("kinds");
   const t = useTranslations("feedCard");
   const formatDate = useFormatDate();
@@ -44,7 +46,8 @@ export function HudCard({ data, size }: CardProps) {
               <span>
                 {tk(`${typeKey(data.typeName)}.label`)}
                 <br />
-                {data.category?.name ?? t("noCategory")}
+                {(data.category && categoryName(data.category)) ??
+                  t("noCategory")}
               </span>
               <span className="text-right">
                 {formatDate(data.publishedAt)}

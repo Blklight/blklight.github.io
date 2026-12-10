@@ -9,6 +9,7 @@ import { BookSpine } from "@/components/binding/book-cover";
 import { Shelf, type ShelfItem } from "@/components/binding/shelf";
 import { Navbar } from "@/components/navbar";
 import { getBookShelf } from "@/features/books/api";
+import { useCategoryName } from "@/features/documents/use-category-name";
 
 /** A book's spine on the shelf: one width for every book, as the cover draws it. */
 const SHELF_SPINE_W = 64;
@@ -24,6 +25,7 @@ export default function BookShelfRoute() {
 }
 
 function BookShelfPage() {
+  const categoryName = useCategoryName();
   const t = useTranslations("bookShelf");
   const router = useRouter();
   const { username } = useParams<{ username: string }>();
@@ -77,14 +79,17 @@ function BookShelfPage() {
       author: name,
       imageUrl: book.coverImageUrl,
       style: book.coverStyle,
-      eyebrow: book.category?.name,
+      eyebrow: book.category ? categoryName(book.category) : undefined,
     },
     count: book.chapterCount,
     label: t("spine", { title: book.title, count: book.chapterCount }),
     details: (
       <div className="flex flex-col gap-3">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          {[book.category?.name, t("chapters", { count: book.chapterCount })]
+          {[
+            book.category && categoryName(book.category),
+            t("chapters", { count: book.chapterCount }),
+          ]
             .filter(Boolean)
             .join(" · ")}
         </p>

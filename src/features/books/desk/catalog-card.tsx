@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useCategories } from "@/features/documents/queries";
+import { useCategoryName } from "@/features/documents/use-category-name";
 import { cn } from "@/lib/utils";
 import type { BookFace } from "@/types/api.types";
 import { type BookFull, updateBook } from "../api";
@@ -51,6 +52,7 @@ export function CatalogCard({
   blockers: string[];
   onDelete: () => void;
 }) {
+  const categoryName = useCategoryName();
   const t = useTranslations("bookDesk.catalog");
   const categories = useCategories();
   const [categoryId, setCategoryId] = useState(book.category?.id ?? "");
@@ -117,7 +119,7 @@ export function CatalogCard({
           <span>1.</span>
           <Select
             items={Object.fromEntries(
-              (categories.data ?? []).map((c) => [c.id, c.name]),
+              (categories.data ?? []).map((c) => [c.id, categoryName(c)]),
             )}
             value={categoryId || null}
             onValueChange={(v) => {
@@ -135,7 +137,7 @@ export function CatalogCard({
             <SelectContent alignItemWithTrigger={false}>
               {(categories.data ?? []).map((c) => (
                 <SelectItem key={c.id} value={c.id}>
-                  {c.name}
+                  {categoryName(c)}
                 </SelectItem>
               ))}
             </SelectContent>

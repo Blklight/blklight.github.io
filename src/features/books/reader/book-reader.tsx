@@ -17,6 +17,7 @@ import { BookCover } from "@/components/binding/book-cover";
 import { CoverPart } from "@/components/binding/cover/cover-part";
 import { normalizeCoverStyle } from "@/components/binding/cover/style";
 import { renderDocumentContent } from "@/features/documents/document-read";
+import { useCategoryName } from "@/features/documents/use-category-name";
 import { getDocumentHtml } from "@/features/dossier/api";
 import { cn } from "@/lib/utils";
 import {
@@ -643,6 +644,7 @@ function CoverPage({
   openLabel: string;
   onOpen: () => void;
 }) {
+  const categoryName = useCategoryName();
   const scale = box.pageW / COVER_W;
   return (
     <div
@@ -658,7 +660,7 @@ function CoverPage({
           title: book.title,
           author: book.author.displayName || book.author.username,
           imageUrl: book.coverImageUrl,
-          eyebrow: book.category?.name,
+          eyebrow: book.category ? categoryName(book.category) : undefined,
           style: book.coverStyle,
         }}
         openLabel={openLabel}

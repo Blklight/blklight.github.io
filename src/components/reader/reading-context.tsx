@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Messages } from "next-intl";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { PaperColors } from "@/components/document/types";
 import { typeKey, typeTheme } from "@/components/feed/cards/card-theme";
@@ -90,6 +91,7 @@ export async function ReadingTopics({
 }) {
   if (!document.category && document.tags.length === 0) return null;
   const t = await getTranslations("reader");
+  const tc = await getTranslations("categories");
   const ink = muted(paper);
 
   return (
@@ -110,7 +112,9 @@ export async function ReadingTopics({
                 paper ? { background: paper.text, color: paper.bg } : undefined
               }
             >
-              {document.category.name}
+              {tc.has(document.category.slug as keyof Messages["categories"])
+                ? tc(document.category.slug as keyof Messages["categories"])
+                : document.category.name}
             </Link>
           </li>
         )}

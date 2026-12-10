@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import type {
+  Category,
   CreateDocumentRequest,
   DocumentWithStyle,
   FeedQuery,
@@ -130,7 +131,19 @@ export const usePublishDocument = (id?: string) => {
   });
 };
 
+const flattenCategories = (areas: Category[]): Category[] =>
+  areas.flatMap((area) => [area, ...(area.children ?? [])]);
+
+/** Every category, areas and their subcategories, in one flat list. */
 export const useCategories = () =>
+  useQuery({
+    queryKey: documentKeys.categories(),
+    queryFn: getCategories,
+    select: flattenCategories,
+  });
+
+/** Areas (top-level categories), each with its subcategories. */
+export const useCategoryAreas = () =>
   useQuery({
     queryKey: documentKeys.categories(),
     queryFn: getCategories,

@@ -607,6 +607,8 @@ export interface Category {
   parentId: string | null;
   createdAt: string;
   children?: Category[];
+  /** Documents filed under it (list endpoint only). */
+  documentCount?: number;
 }
 
 /**

@@ -29,6 +29,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCategories, useFeed } from "@/features/documents/queries";
 import { toBentoItems } from "@/features/documents/to-bento-item";
+import { useCategoryName } from "@/features/documents/use-category-name";
 import { cn } from "@/lib/utils";
 import type { DocumentType, FeedQuery } from "@/types/api.types";
 
@@ -40,6 +41,7 @@ const ANY_CATEGORY = "__any__";
 const TYPES = FEED_TYPES.map((id) => [id, TYPE_THEME[id]] as const);
 
 export default function FeedPage() {
+  const categoryName = useCategoryName();
   const t = useTranslations("feed");
   const tk = useTranslations("kinds");
   const tc = useTranslations("common");
@@ -96,10 +98,10 @@ export default function FeedPage() {
       { value: ANY_CATEGORY, label: t("allCategories") },
       ...(categories ?? []).map((item) => ({
         value: item.slug,
-        label: item.name,
+        label: categoryName(item),
       })),
     ],
-    [categories, t],
+    [categories, t, categoryName],
   );
 
   // Defensive dedupe by id. The cursor is a keyset on (sort value, id), but a

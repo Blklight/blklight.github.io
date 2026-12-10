@@ -13,6 +13,7 @@ import {
   normalizeCoverStyle,
 } from "@/components/binding/cover/style";
 import { CoverUrlDialog } from "@/components/document/cover-url-dialog";
+import { useCategoryName } from "@/features/documents/use-category-name";
 import type { CoverStyle } from "@/types/api.types";
 import type { BookFull } from "../api";
 import { CoverControls } from "./cover-controls";
@@ -39,6 +40,7 @@ export function JacketEditor({
   /** Set beside the jacket (the catalogue card); the controls run under both. */
   aside?: ReactNode;
 }) {
+  const categoryName = useCategoryName();
   const frame = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.6);
   useEffect(() => {
@@ -165,7 +167,9 @@ export function JacketEditor({
                   title,
                   author,
                   imageUrl,
-                  eyebrow: book.category?.name,
+                  eyebrow: book.category
+                    ? categoryName(book.category)
+                    : undefined,
                   blurb,
                 }}
                 style={resolved}
