@@ -19,7 +19,7 @@ export function VerticalCard(props: CardProps) {
       )}
     >
       <div className="flex h-full flex-col p-4">
-        <TypeTab type={data.typeName} className="static self-start" />
+        <TypeTab type={data.typeName} inset className="static self-start" />
         <CardTitle
           doc={data}
           className={cn("mt-3 leading-tight", CARD_TITLE, cardFont(data))}

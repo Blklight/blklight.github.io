@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { type BentoCardProps, hash } from "@/components/bento/bento-layout";
+import { ChamferPop } from "@/components/ui/chamfer-pop";
 import type { Corner } from "@/components/ui/chamfer-utils";
 import { FilletCard } from "@/components/ui/fillet-card";
 import { cn } from "@/lib/utils";
@@ -49,7 +50,7 @@ export function Shell({
 }) {
   const base = "group/card relative h-full overflow-hidden @container";
   if (shape) {
-    return (
+    const card_ = (
       <FilletCard
         data-card={card}
         data-hover={hover}
@@ -64,6 +65,20 @@ export function Shell({
         {children}
       </FilletCard>
     );
+    // box-shadow can't follow the cut, so pop on a fillet is ChamferPop's
+    // extrude: chained drop-shadows that keep the chamfer's silhouette.
+    return hover === "pop" ? (
+      <ChamferPop
+        corners={shape.corners}
+        dir="bl"
+        offset={8}
+        className="h-full"
+      >
+        {card_}
+      </ChamferPop>
+    ) : (
+      card_
+    );
   }
   return (
     <div data-card={card} data-hover={hover} className={cn(base, className)}>
@@ -71,6 +86,20 @@ export function Shell({
     </div>
   );
 }
+
+/**
+ * Breathing room at a cut corner: the two sides that meet there get padding
+ * as deep as the cut, so content keeps ~16px off the diagonal. Put it after the
+ * model's base padding and before any deeper one it must keep (e.g. pt-14).
+ */
+const ROOM: Record<Corner, [string, string]> = {
+  tl: ["pt-6 pl-6", "pt-5 pl-5"],
+  tr: ["pt-6 pr-6", "pt-5 pr-5"],
+  bl: ["pb-6 pl-6", "pb-5 pl-5"],
+  br: ["pb-6 pr-6", "pb-5 pr-5"],
+};
+export const chamferRoom = (shape?: Shape) =>
+  (shape?.corners ?? []).map((c) => ROOM[c][shape?.big ? 0 : 1]).join(" ");
 
 /** Tab side follows the shape: away from a cut top-left corner. */
 export const tabCorners = (shape?: Shape): Corner[] => shape?.corners ?? [];

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { CARD_TITLE, CardMeta, CardTitle, TypeTab } from "../parts";
 import {
   type CardProps,
+  chamferRoom,
   pick,
   type Shape,
   Shell,
@@ -35,7 +36,11 @@ export function PaperCard({ data, size }: CardProps) {
       >
         <TypeTab type={data.typeName} corners={tabCorners(shape)} inset />
         <div
-          className="h-full flex flex-col p-4 pt-14"
+          className={cn(
+            "h-full flex flex-col p-4",
+            chamferRoom(shape),
+            "pt-14",
+          )}
           style={{ color: design.paperColors?.text ?? undefined }}
         >
           <CardTitle

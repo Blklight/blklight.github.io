@@ -18,7 +18,7 @@ export function SimpleCard({ data, size }: CardProps) {
         className={cn("absolute inset-y-0 left-0 w-2", theme.solid)}
       />
       <div className="flex h-full flex-col border border-l-0 border-foreground/20 p-4 pl-6">
-        <TypeTab type={data.typeName} className="static self-start" />
+        <TypeTab type={data.typeName} inset className="static self-start" />
         <CardTitle
           doc={data}
           className={cn("mt-3 leading-tight", CARD_TITLE, cardFont(data))}

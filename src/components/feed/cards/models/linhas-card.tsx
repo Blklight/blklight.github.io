@@ -90,7 +90,6 @@ export function LinhasCard(props: CardProps) {
             !side && (tall(size) ? "min-h-56" : "min-h-32"),
           )}
         >
-          <TypeTab type={data.typeName} inset />
           {data.coverImageUrl ? (
             <CardCover
               {...props}
@@ -104,6 +103,11 @@ export function LinhasCard(props: CardProps) {
         </div>
         <div className={cn("flex min-w-0 flex-col gap-2", side && "flex-1")}>
           <div className="flex flex-1 flex-col rounded-md bg-[#262626] p-4">
+            <TypeTab
+              type={data.typeName}
+              inset
+              className="static mb-3 self-start"
+            />
             <CardTitle
               doc={data}
               className={cn(

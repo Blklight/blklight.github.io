@@ -7,6 +7,7 @@ import { cardLook } from "../card-look";
 import { CARD_TITLE, CardMeta, CardTitle, cardFont, TypeTab } from "../parts";
 import {
   type CardProps,
+  chamferRoom,
   pick,
   type Shape,
   Shell,
@@ -26,18 +27,20 @@ export function MediaCard({ data, size }: CardProps) {
   const side = wide(size);
   const look = cardLook(data.style);
   return (
-    <Shell card="media" shape={shape} className={surface.solid}>
+    <Shell card="media" shape={shape} hover="pop" className={surface.solid}>
       <TypeTab type={data.typeName} corners={tabCorners(shape)} inset />
       <div
         className={cn(
-          "h-full flex gap-4 p-4 pt-14",
+          "h-full flex gap-4 p-4",
+          chamferRoom(shape),
+          "pt-14",
           side ? "flex-row" : "flex-col",
         )}
       >
         <div
           className={cn(
             "relative overflow-hidden rounded-md border-2 border-dark",
-            side ? "w-1/2 shrink-0" : "order-2 flex-1 min-h-40",
+            side ? "w-1/2 shrink-0 min-h-56" : "order-2 flex-1 min-h-40",
           )}
         >
           {/* biome-ignore lint/performance/noImgElement: covers come from arbitrary hosts; next/image needs a domain allowlist */}
