@@ -89,26 +89,37 @@ export function fitSize(
 /**
  * Same result as CSS `grid-auto-flow: dense`, computed up front so the caller
  * can render cells in visual order (DOM order = reading and focus order).
+ * `heights` (in grid rows) overrides the size's own height, so a grid with
+ * fine rows can give each card the height of its content (masonry).
  */
-export function packBento(sizes: BentoSize[], cols: number): BentoPlacement[] {
-  const taken: boolean[][] = [];
-  const free = (r: number, c: number, w: number, h: number) => {
-    for (let y = r; y < r + h; y++)
-      for (let x = c; x < c + w; x++) if (taken[y]?.[x]) return false;
-    return true;
-  };
-  return sizes.map((size) => {
-    const [dw, dh] = DIMS[size];
-    const w = Math.min(dw, cols);
-    for (let row = 0; ; row++)
+export function packBento(
+  sizes: BentoSize[],
+  cols: number,
+  heights?: number[],
+): BentoPlacement[] {
+  const placed: BentoPlacement[] = [];
+  // The topmost free spot always starts at row 0 or at some cell's bottom edge.
+  const edges = new Set([0]);
+  const overlaps = (row: number, col: number, w: number, h: number) =>
+    placed.some(
+      (p) =>
+        col < p.col + p.w &&
+        p.col < col + w &&
+        row < p.row + p.h &&
+        p.row < row + h,
+    );
+  return sizes.map((size, i) => {
+    const w = Math.min(DIMS[size][0], cols);
+    const h = heights?.[i] ?? DIMS[size][1];
+    for (const row of [...edges].sort((x, y) => x - y))
       for (let col = 0; col + w <= cols; col++)
-        if (free(row, col, w, dh)) {
-          for (let y = row; y < row + dh; y++) {
-            taken[y] ??= [];
-            for (let x = col; x < col + w; x++) taken[y][x] = true;
-          }
-          return { row, col, w, h: dh };
+        if (!overlaps(row, col, w, h)) {
+          const spot = { row, col, w, h };
+          placed.push(spot);
+          edges.add(row + h);
+          return spot;
         }
+    throw new Error("unreachable: the last edge is always free");
   });
 }
 
