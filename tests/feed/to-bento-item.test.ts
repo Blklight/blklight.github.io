@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  cardModelsFor,
   feedCardType,
   hasCustomPaper,
   toBentoItem,
@@ -29,7 +30,7 @@ const style = (paperStyle: unknown, paperTexture: unknown) =>
 
 describe("feed card type", () => {
   it("uses an image model when there is a cover", () => {
-    expect(["cover", "media", "stamp"]).toContain(
+    expect(["cover", "media"]).toContain(
       feedCardType(doc({ coverImageUrl: "https://x/y.jpg" })),
     );
   });
@@ -79,5 +80,43 @@ describe("feed card type", () => {
     const item = toBentoItem(doc());
     expect(item.id).toBe("doc-1");
     expect(item.data.title).toBe("Título");
+  });
+});
+
+describe("author-picked card model", () => {
+  const picked = (model: string, over: Partial<DocumentCard> = {}) =>
+    doc({
+      ...over,
+      style: {
+        typography: "sans",
+        paperStyle: null,
+        paperTexture: null,
+        cardSettings: { model },
+      },
+    });
+
+  it("uses the model the author picked", () => {
+    expect(feedCardType(picked("headline"))).toBe("headline");
+    expect(
+      feedCardType(picked("media", { coverImageUrl: "https://x/y.jpg" })),
+    ).toBe("media");
+  });
+
+  it("reads the old backdrop pick as the poster", () => {
+    expect(
+      feedCardType(picked("backdrop", { coverImageUrl: "https://x/y.jpg" })),
+    ).toBe("cover");
+  });
+
+  it("ignores image models without a cover and unknown models", () => {
+    expect(["text", "headline"]).toContain(feedCardType(picked("media")));
+    expect(["text", "headline"]).toContain(feedCardType(picked("bogus")));
+  });
+
+  it("offers image models only with a cover", () => {
+    expect(cardModelsFor({ coverImageUrl: null })).not.toContain("cover");
+    expect(cardModelsFor({ coverImageUrl: "https://x/y.jpg" })).toContain(
+      "cover",
+    );
   });
 });

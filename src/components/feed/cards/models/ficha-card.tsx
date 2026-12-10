@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useCategoryName } from "@/features/documents/use-category-name";
 import { cn } from "@/lib/utils";
 import { typeKey } from "../card-theme";
 import {
@@ -14,6 +15,7 @@ import { type CardProps, Shell, tall, wide } from "../shell";
 
 /** Spec sheet: the title beside a numbered table of the document's facts. */
 export function FichaCard({ data, size }: CardProps) {
+  const categoryName = useCategoryName();
   const tk = useTranslations("kinds");
   const t = useTranslations("feedCard");
   const formatDate = useFormatDate();
@@ -27,17 +29,16 @@ export function FichaCard({ data, size }: CardProps) {
       </AuthorLink>,
     ],
     [t("date"), formatDate(data.publishedAt)],
-    [t("category"), data.category?.name ?? "—"],
+    [t("category"), (data.category && categoryName(data.category)) ?? "—"],
     [t("likesTitle"), String(data.likesCount)],
   ] as const;
   const shown = size === "1x1" ? rows.slice(0, 3) : rows;
   return (
     <Shell
       card="ficha"
-      shape={{ kind: "flat" }}
-      className="bg-card text-card-foreground"
+      className="border-2 border-foreground bg-card text-card-foreground"
     >
-      <TypeTab type={data.typeName} tone="auto" />
+      <TypeTab type={data.typeName} />
       <div
         className={cn(
           "h-full flex gap-5 p-5 pt-11",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useCategoryName } from "@/features/documents/use-category-name";
 import { cn } from "@/lib/utils";
 import { typeKey } from "../card-theme";
 import { CardMeta, CardTitle, cardFont, useFormatDate } from "../parts";
@@ -13,20 +14,20 @@ const CHECKER =
 
 /** Newspaper front page: ruled masthead, graph-paper body, title in an ink block. */
 export function JornalCard({ data, size }: CardProps) {
+  const categoryName = useCategoryName();
   const tk = useTranslations("kinds");
   const formatDate = useFormatDate();
   return (
     <Shell
       card="jornal"
-      shape={{ kind: "flat" }}
       hover="misreg"
-      className="bg-[#ece9e2] text-dark"
+      className="border-2 border-foreground bg-[#ece9e2] text-dark"
     >
       <div className="h-full flex flex-col p-5">
         <div className="flex items-center justify-between gap-3 border-y border-dark py-1 font-mono text-[0.65rem] uppercase tracking-wider">
           <span className="truncate">
             {tk(`${typeKey(data.typeName)}.label`)} ·{" "}
-            {data.category?.name ?? "Blklight"}
+            {(data.category && categoryName(data.category)) ?? "Blklight"}
           </span>
           <span className="shrink-0">{formatDate(data.publishedAt)}</span>
         </div>

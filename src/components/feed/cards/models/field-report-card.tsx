@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useCategoryName } from "@/features/documents/use-category-name";
 import { cn } from "@/lib/utils";
 import { typeKey } from "../card-theme";
 import { CardMeta, CardTitle, cardFont, useFormatDate } from "../parts";
@@ -12,6 +13,7 @@ const COLUMNS =
 
 /** Field report: visible columns, a numbered disc, a huge title, a status bar. */
 export function FieldReportCard({ data, size }: CardProps) {
+  const categoryName = useCategoryName();
   const tk = useTranslations("kinds");
   const t = useTranslations("feedCard");
   const formatDate = useFormatDate();
@@ -20,8 +22,7 @@ export function FieldReportCard({ data, size }: CardProps) {
   return (
     <Shell
       card="field-report"
-      shape={{ kind: "flat" }}
-      className="bg-card text-card-foreground"
+      className="border-2 border-foreground bg-card text-card-foreground"
     >
       <div
         aria-hidden
@@ -31,7 +32,9 @@ export function FieldReportCard({ data, size }: CardProps) {
       <div className="relative h-full flex flex-col p-5 pb-0">
         <div className="flex items-start justify-between gap-3 font-mono text-[0.7rem] uppercase tracking-wider">
           <span>Field report</span>
-          <span>[{data.category?.name ?? "Blklight"}]</span>
+          <span>
+            [{(data.category && categoryName(data.category)) ?? "Blklight"}]
+          </span>
         </div>
         <div
           className={cn(

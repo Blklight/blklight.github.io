@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { type OrgStampData, WaxStamp } from "@/components/stamps/org-stamps";
 import { formatSignatureDate } from "@/features/documents/design/signature";
+import { useCategoryName } from "@/features/documents/use-category-name";
 import { cn } from "@/lib/utils";
 import type { DocumentCard } from "@/types/api.types";
 import { typeKey } from "../card-theme";
@@ -43,6 +44,7 @@ const Field = ({ label, children }: { label: string; children: ReactNode }) => (
 
 /** Postal: grey card stock, a perforation under the title, address fields and a wax postmark. */
 export function PostalCard({ data, size }: CardProps) {
+  const categoryName = useCategoryName();
   const t = useTranslations("feedCard");
   const tk = useTranslations("kinds");
   const stamp = documentStamp(data, {
@@ -51,16 +53,12 @@ export function PostalCard({ data, size }: CardProps) {
   });
   const name = data.author.displayName || data.author.username;
   return (
-    <Shell
-      card="postal"
-      shape={{ kind: "round" }}
-      className="background-texture"
-    >
+    <Shell card="postal" className="rounded-lg background-texture">
       <div
         className="texture-item flex size-full flex-col"
         style={{ background: PAPER, color: INK }}
       >
-        <TypeTab type={data.typeName} tone="ink" inset />
+        <TypeTab type={data.typeName} inset />
         <div className="px-6 pt-16 pb-4">
           <CardTitle
             doc={data}
@@ -101,7 +99,10 @@ export function PostalCard({ data, size }: CardProps) {
               <AuthorLink doc={data}>{name}</AuthorLink>
             </Field>
             {(wide(size) || tall(size)) && (
-              <Field label="Re">{data.category?.name ?? stamp.tagline}</Field>
+              <Field label="Re">
+                {(data.category && categoryName(data.category)) ??
+                  stamp.tagline}
+              </Field>
             )}
             <Field label={t("on")}>
               {formatSignatureDate(data.publishedAt)}

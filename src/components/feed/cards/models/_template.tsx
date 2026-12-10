@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { CardMeta, CardTitle, cardFont, TypeTab } from "../parts";
+import { CARD_TITLE, CardMeta, CardTitle, cardFont, TypeTab } from "../parts";
 import { type CardProps, Shell, surfaceOf, tall, wide } from "../shell";
 
 /**
@@ -21,7 +21,10 @@ import { type CardProps, Shell, surfaceOf, tall, wide } from "../shell";
 export function TemplateCard({ data, size }: CardProps) {
   const surface = surfaceOf(data.id);
   return (
-    <Shell card="template" shape={{ kind: "flat" }} className={surface.wash}>
+    <Shell
+      card="template"
+      className={cn("border-2 border-foreground", surface.wash)}
+    >
       <TypeTab type={data.typeName} />
       <div
         className={cn(
@@ -32,11 +35,7 @@ export function TemplateCard({ data, size }: CardProps) {
         <div className="flex flex-col min-w-0 flex-1">
           <CardTitle
             doc={data}
-            className={cn(
-              "leading-tight",
-              tall(size) ? "text-3xl" : "text-xl line-clamp-3",
-              cardFont(data),
-            )}
+            className={cn("leading-tight", CARD_TITLE, cardFont(data))}
           />
           {data.abstract && (
             <p

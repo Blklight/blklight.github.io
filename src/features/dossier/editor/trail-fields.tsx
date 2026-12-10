@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useCategories } from "@/features/documents/queries";
+import { useCategoryName } from "@/features/documents/use-category-name";
 import { Panel } from "@/features/invoices/components/ui";
 import { type TrailFull, updateTrail } from "../api";
 import { ownTrailKey } from "./use-trail-actions";
@@ -28,6 +29,7 @@ export function TrailFields({
   trail: TrailFull;
   onSaveState: (state: SaveState) => void;
 }) {
+  const categoryName = useCategoryName();
   const t = useTranslations("trailEditor");
   const queryClient = useQueryClient();
   const categories = useCategories();
@@ -96,7 +98,7 @@ export function TrailFields({
           <FieldLabel>{t("category")}</FieldLabel>
           <Select
             items={Object.fromEntries(
-              (categories.data ?? []).map((c) => [c.id, c.name]),
+              (categories.data ?? []).map((c) => [c.id, categoryName(c)]),
             )}
             value={values.categoryId || null}
             onValueChange={(v) => set("categoryId")((v as string) ?? "")}
@@ -107,7 +109,7 @@ export function TrailFields({
             <SelectContent alignItemWithTrigger={false}>
               {(categories.data ?? []).map((c) => (
                 <SelectItem key={c.id} value={c.id}>
-                  {c.name}
+                  {categoryName(c)}
                 </SelectItem>
               ))}
             </SelectContent>

@@ -6,11 +6,13 @@ export type FeedCardType =
   | "paper"
   | "cover"
   | "media"
-  | "stamp"
-  | "headline";
+  | "headline"
+  | "hud"
+  | "vertical"
+  | "simple";
 
 // Model pools: a document's model comes from its id (see feedCardType).
-const WITH_COVER: FeedCardType[] = ["cover", "media", "stamp"];
+const WITH_COVER: FeedCardType[] = ["cover", "media"];
 const PLAIN: FeedCardType[] = ["text", "headline"];
 
 const asRecord = (value: unknown): Record<string, unknown> =>
@@ -28,12 +30,29 @@ export function hasCustomPaper(style: DocumentCard["style"]): boolean {
   );
 }
 
-/** Model for a single document, by hash of its id: the same everywhere it shows. */
-export function feedCardType(doc: DocumentCard): FeedCardType {
+/** Models the author can pick: image models only when there is a cover. */
+export function cardModelsFor(
+  doc: Pick<DocumentCard, "coverImageUrl">,
+): FeedCardType[] {
+  const plain: FeedCardType[] = [...PLAIN, "paper", "simple"];
+  return doc.coverImageUrl
+    ? [...WITH_COVER, "hud", "vertical", ...plain]
+    : plain;
+}
+
+/** What the feed draws when the author has not picked a model: by hash of the id, the same everywhere it shows. */
+export function defaultCardType(doc: DocumentCard): FeedCardType {
   // The author's own paper always wins: it is their identity, not ours.
   if (!doc.coverImageUrl && hasCustomPaper(doc.style)) return "paper";
   const pool = doc.coverImageUrl ? WITH_COVER : PLAIN;
   return pool[(hash(doc.id) >>> 16) % pool.length];
+}
+
+export function feedCardType(doc: DocumentCard): FeedCardType {
+  const picked = doc.style?.cardSettings?.model;
+  // "backdrop" was merged into the poster (cover) on 2026-12-10.
+  const model = picked === "backdrop" ? "cover" : picked;
+  return cardModelsFor(doc).find((id) => id === model) ?? defaultCardType(doc);
 }
 
 export const toBentoItem = (

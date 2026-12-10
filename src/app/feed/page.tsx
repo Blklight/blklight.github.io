@@ -7,15 +7,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { BentoGrid } from "@/components/bento/bento-grid";
 import { FEED_TYPES, TYPE_THEME } from "@/components/feed/cards/card-theme";
 import { FeaturedCard } from "@/components/feed/cards/featured-card";
-import {
-  CoverCard,
-  HeadlineCard,
-  MediaCard,
-  PaperCard,
-  StampCard,
-  TextCard,
-} from "@/components/feed/cards/feed-cards";
-import { TypeInkContext } from "@/components/feed/cards/parts";
+import { FEED_CARDS } from "@/components/feed/cards/feed-card-registry";
 import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,10 +27,8 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCategories, useFeed } from "@/features/documents/queries";
-import {
-  type FeedCardType,
-  toBentoItems,
-} from "@/features/documents/to-bento-item";
+import { toBentoItems } from "@/features/documents/to-bento-item";
+import { useCategoryName } from "@/features/documents/use-category-name";
 import { cn } from "@/lib/utils";
 import type { DocumentType, FeedQuery } from "@/types/api.types";
 
@@ -47,22 +37,10 @@ import type { DocumentType, FeedQuery } from "@/types/api.types";
 const PAGE_SIZE = 12;
 const ANY_CATEGORY = "__any__";
 
-const CARDS = {
-  text: { component: TextCard },
-  paper: { component: PaperCard, sizes: { "1x1": 2, "1x2": 1 } },
-  cover: {
-    component: CoverCard,
-    sizes: { "2x1": 1, "1x2": 1 },
-    featuredSize: "2x2",
-  },
-  media: { component: MediaCard, sizes: { "1x2": 2, "2x1": 1 } },
-  stamp: { component: StampCard, sizes: { "2x1": 1, "1x2": 1 } },
-  headline: { component: HeadlineCard, sizes: { "1x1": 1, "2x1": 1 } },
-} as const satisfies Record<FeedCardType, unknown>;
-
 const TYPES = FEED_TYPES.map((id) => [id, TYPE_THEME[id]] as const);
 
 export default function FeedPage() {
+  const categoryName = useCategoryName();
   const t = useTranslations("feed");
   const tk = useTranslations("kinds");
   const tc = useTranslations("common");
@@ -119,10 +97,10 @@ export default function FeedPage() {
       { value: ANY_CATEGORY, label: t("allCategories") },
       ...(categories ?? []).map((item) => ({
         value: item.slug,
-        label: item.name,
+        label: categoryName(item),
       })),
     ],
-    [categories, t],
+    [categories, t, categoryName],
   );
 
   // Defensive dedupe by id. The cursor is a keyset on (sort value, id), but a
@@ -310,9 +288,7 @@ export default function FeedPage() {
           </Empty>
         ) : (
           <>
-            <TypeInkContext value={type !== null}>
-              <BentoGrid items={bentoItems} cards={CARDS} />
-            </TypeInkContext>
+            <BentoGrid items={bentoItems} cards={FEED_CARDS} />
 
             <div className="mt-10 flex flex-col items-center gap-2">
               {hasNextPage ? (
@@ -355,7 +331,7 @@ function FeedSkeleton() {
     <div aria-busy="true" aria-live="polite">
       <span className="sr-only">{t("loadingDocs")}</span>
       <Skeleton className="h-[26rem] w-full mb-4 chamfer chamfer-tl chamfer-br chamfer-xl" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 grid-flow-dense auto-rows-[15rem] gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 grid-flow-dense auto-rows-[minmax(12rem,auto)] gap-4">
         {SKELETON_CELLS.map((cell, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list
           <Skeleton key={i} className={cell} />

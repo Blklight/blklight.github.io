@@ -60,7 +60,6 @@ function CoverBanner({ doc }: { doc: DocumentCard }) {
       <TypeTab
         type={doc.typeName}
         corners={["tl"]}
-        tone="paper"
         inset
         className="md:top-10 md:right-10"
       />

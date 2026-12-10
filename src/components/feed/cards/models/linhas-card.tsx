@@ -2,8 +2,9 @@
 
 import { hash } from "@/components/bento/bento-layout";
 import { cn } from "@/lib/utils";
-import { CardMeta, CardTitle, cardFont } from "../parts";
+import { CARD_TITLE, CardMeta, CardTitle, cardFont, TypeTab } from "../parts";
 import { type CardProps, Shell, surfaceOf, tall, wide } from "../shell";
+import { CardCover } from "./allnew-parts";
 
 const STEPS = [0, 1, 2, 3, 4, 5, 6];
 
@@ -69,36 +70,49 @@ const Star = () => (
   </svg>
 );
 
-/** Brand-system poster: a line-pattern panel, an ink title block, a footer bar. */
-export function LinhasCard({ data, size }: CardProps) {
+/** Brand-system poster: the cover (or a line pattern) in a panel, an ink title block, a footer bar. */
+export function LinhasCard(props: CardProps) {
+  const { data, size } = props;
   const surface = surfaceOf(data.id);
   const Pattern = (hash(data.id) >>> 4) % 2 ? Star : Chevrons;
   const side = wide(size);
   return (
     <Shell
       card="linhas"
-      shape={{ kind: "flat" }}
-      className="bg-dark p-2 text-light"
+      className="border-2 border-foreground bg-dark p-2 text-light"
     >
       <div className={cn("flex h-full gap-2", side ? "flex-row" : "flex-col")}>
         <div
           className={cn(
-            "relative min-h-0 overflow-hidden rounded-md",
+            "relative overflow-hidden rounded-md",
             surface.solid,
             side ? "w-1/2" : "flex-1",
+            !side && (tall(size) ? "min-h-56" : "min-h-32"),
           )}
         >
-          <div className="absolute inset-0 text-dark transition-transform duration-700 ease-out group-hover/card:scale-110 motion-reduce:transition-none">
-            <Pattern />
-          </div>
+          {data.coverImageUrl ? (
+            <CardCover
+              {...props}
+              className="absolute inset-0 size-full transition-transform duration-700 ease-out group-hover/card:scale-110 motion-reduce:transition-none"
+            />
+          ) : (
+            <div className="absolute inset-0 text-dark transition-transform duration-700 ease-out group-hover/card:scale-110 motion-reduce:transition-none">
+              <Pattern />
+            </div>
+          )}
         </div>
         <div className={cn("flex min-w-0 flex-col gap-2", side && "flex-1")}>
           <div className="flex flex-1 flex-col rounded-md bg-[#262626] p-4">
+            <TypeTab
+              type={data.typeName}
+              inset
+              className="static mb-3 self-start"
+            />
             <CardTitle
               doc={data}
               className={cn(
                 "font-medium leading-[1.05] tracking-tight",
-                tall(size) ? "text-2xl line-clamp-3" : "text-lg line-clamp-2",
+                CARD_TITLE,
                 cardFont(data),
               )}
             />

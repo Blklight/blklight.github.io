@@ -162,7 +162,7 @@ Ink-and-paper neutrals carry the interface; a small set of saturated print inks 
 Each brand ink has a full 50–950 scale in `src/app/globals.css` (`--color-blklight-*`, `--color-bluesky-*`, `--color-cyber-yellow-*`, `--color-orange-*`, `--color-magenta-*`, `--color-crimson-*`). Semantic tokens (`--background`, `--foreground`, `--muted`, `--border`, …) are redefined per theme under `:root`, `.dark` and `.book`.
 
 ### Named Rules
-**The Type Ink Rule.** Article is yellow, tutorial is orange, project is magenta. In the feed the type ink is a filter state, not decoration: the filter buttons always show it as a legend, and card tabs wear it only while the feed is filtered to that type. Unfiltered, the tab is neutral ink or paper with the type's name and symbol, and card bodies may use any surface, yellow, orange and magenta included.
+**The Type Ink Rule.** Article is yellow, tutorial is orange, project is magenta. Card tabs always wear their type ink (decision of 2026-12-10, replacing the 2026-11-18 filter-only rule), with an inset ink ring so a tab never merges with a same-colored body; the filter buttons show the same inks as a legend, and the active filter is shown by the buttons alone. Card bodies may use any surface, yellow, orange and magenta included.
 
 **The Ink-On-Ink Rule.** Saturated solids (yellow, orange, magenta, sky, ultravioleta) take ink text, never white. Yellow as text on light paper uses the 700 step.
 
@@ -228,7 +228,7 @@ Near-square everywhere: the base radius is 2px (`--radius: 0.125rem`), and most 
 - **Focus:** visible ring in `--ring` at 50% (3px); pressed state nudges down 1px.
 
 ### Chips and Type Tabs
-- **Type tab:** a square tab flush with a top corner: type symbol (article Newspaper, tutorial BookOpen, project Hammer) plus uppercase label. Unfiltered it is neutral, ink on light bodies and paper on dark bodies; when the feed is filtered to a type it takes that type's solid ink with an inset ink ring, so it never merges with a same-colored body.
+- **Type tab:** a square tab flush with a top corner: type symbol (article Newspaper, tutorial BookOpen, project Hammer) plus uppercase label. Always the type's solid ink. Inset (16px from the edge) it is a chip with an inset ink ring; flush with the corner it hangs from the edge, with ink rules only on its two inner sides and only the inner corner rounded. One label style for every card (the allnew rounded badge was replaced on 2026-12-10).
 - **Badge:** small label (20px tall), neutral fills.
 
 ### Cards / Containers
@@ -238,11 +238,15 @@ Near-square everywhere: the base radius is 2px (`--radius: 0.125rem`), and most 
 - **Border:** 1px ink or none, per model.
 - **Focus:** a 3px foreground outline 4px outside the card's cell, so chamfered and pill silhouettes never clip it.
 - **Themes:** in dark, the ink Manchete gets a 2px foreground border; in book, sepia surfaces step to sepia-medium and pale washes multiply into the page.
-- **Models:** Cover, Media, Selo, Paper, Texto, Manchete, chosen from the item's id; images may take an SVG duotone in the surface ink. The Ficha (library catalog card) was removed on 2026-11-18 for clashing with the rest; models for documents without a cover are still open.
+- **Models:** Cover, Media, Paper, Texto, Manchete, Painel (hud), Vertical, Simples (Selo removed and Com fundo merged into Pôster on 2026-12-10: cover fills the card in the type duotone, a fade only at the foot, uncolored title markers; its minimum height follows its width: 4/5 at 1x1, 3/5 at 1x2 capped at 70svh, 16/10 at 2x1, 4/3 at 2x2), chosen from the item's id; images may take an SVG duotone in the surface ink. The Ficha (library catalog card) was removed on 2026-11-18 for clashing with the rest; models for documents without a cover are still open.
+- **Rows and titles:** the bento is a masonry on 4px rows: each card spans the height of its own content, never less than 12rem per size row, so a tall card never stretches its neighbours; dense packing still fills holes out of order, and the grid may be imperfect on purpose (a hole can stay beside a wide card). Every card title is 24px (`CARD_TITLE` in `parts.tsx`, as in allnew), whatever the model or cell, and never clamped. The byline (author · date · likes, `CardMeta`) always closes the card at the bottom. Feed cards show no tags or category: the type tab classifies, the feed filters by category. Only abstracts are clamped. Lab-only models still use their own sizes and paddings. One card per file under `src/components/feed/cards/models/`.
+- **Shell** (`cards/shell.tsx`): hover group, container queries, clipping and full cell height, nothing more. Radius, border, chamfer and background are the model's own `className`; `shape` exists only for the fillet (cut corners drawn by `FilletCard`).
+- **Content padding:** `p-4` (16px) from content to the card edge is the default. Under a type tab the top is tab + 16px (`pt-14` for an inset tab, `pt-10` for a flush one). A colored edge bar counts as edge: Simples keeps 16px after its 8px bar (`pl-6`). Unclear cases go to the owner. A cut (fillet) corner counts as edge too: the two sides that meet there get padding as deep as the cut (`chamferRoom` in `shell.tsx`: 24px on a big cut, 20px on a normal one), so content keeps about 16px off the diagonal.
+- **Block shadow on a fillet card:** always on, never a hover. `pop` on a Shell with a fillet shape wraps it in `ChamferPop` static extrude: the same 8 stacked 1px steps as `shadow-pop-bl-static`, drawn along the cut (a box-shadow ignores it). The wrapper keeps 8px top and right so the lifted face stays in its cell. Mídia uses it.
 - **Author typeface:** title and abstract use the document's typography (`cardFont` in `parts.tsx`); type tab, meta and decorations keep the brand fonts.
 - **Lab:** `/lab/cards` shows every model in each size it supports, with a typography switch. New models start from `src/components/feed/cards/models/_template.tsx` and are listed in `models/index.ts`. Reading typography is tested at `/lab/typography` (`.doc-prose` in every font at 375, 640 and 720px). Lab-only models today: `ficha` (numbered spec table), `field-report` (visible columns, numbered disc, status bar), `jornal` (ruled masthead, graph paper, title in an ink block), `pasta` (cover under a dark folder with a tab, big like count), `linhas` (chevron or north-star line pattern, ink title block, footer bar) and `hud` (cover as a scan with corner telemetry, huge title beneath).
 - **Type tab shape:** 2px radius on every corner (`rounded-xs`, the global default), flush or inset.
-- **Type tab placement:** no single fixed spot. Each model ships a default: flush on square cards (Texto, Selo); inset on curved and chamfered ones, on the same 24px margin as the content so tab and title share one left edge. A per-document choice of position is planned.
+- **Type tab placement:** no single fixed spot. Each model ships a default: flush on square cards (Texto, Selo); inset on curved and chamfered ones (`top-4 left-4`), on the same 16px margin as the content so tab and title share one left edge. A per-document choice of position is planned.
 
 ### Inputs / Fields
 - **Style:** 1px rule border, transparent background, 36px tall, near-square.
@@ -301,7 +305,7 @@ The editor and published document render as a sheet of paper: author-chosen font
 
 ### Do:
 - **Do** default to monospace and switch to EB Garamond only for long reading.
-- **Do** identify content type by name and symbol first; light up the type ink (article yellow, tutorial orange, project magenta) only when the feed is filtered to that type.
+- **Do** identify content type by name and symbol first; the type tab always wears its ink (article yellow, tutorial orange, project magenta).
 - **Do** put full-strength ink text on saturated solids (no alpha), and use the 700 yellow step for yellow text on light paper.
 - **Do** run pages full width on 1px ink rules.
 - **Do** vary card models and shapes, deterministically by item id.

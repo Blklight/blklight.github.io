@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { TextCard } from "@/components/feed/cards/feed-cards";
+import { TextCard } from "@/components/feed/cards/models/text-card";
 import type { DocumentCard } from "@/types/api.types";
 import { renderWithIntl as render } from "../utils/render";
 

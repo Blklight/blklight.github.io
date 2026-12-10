@@ -81,6 +81,15 @@ describe("packBento", () => {
     }
   });
 
+  it("stacks each card at its own height (masonry)", () => {
+    // A tall first card does not stretch its neighbour: the next card goes under the short one.
+    expect(packBento(["1x1", "1x1", "1x1"], 2, [60, 40, 40])).toEqual([
+      { row: 0, col: 0, w: 1, h: 60 },
+      { row: 0, col: 1, w: 1, h: 40 },
+      { row: 40, col: 1, w: 1, h: 40 },
+    ]);
+  });
+
   it("clamps width to a single column", () => {
     expect(packBento(["1x2", "1x1"], 1)).toEqual([
       { row: 0, col: 0, w: 1, h: 2 },

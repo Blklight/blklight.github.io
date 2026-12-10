@@ -1,23 +1,22 @@
 import type { ComponentType } from "react";
 import type { BentoSize } from "@/components/bento/bento-layout";
-import {
-  CoverCard,
-  HeadlineCard,
-  MediaCard,
-  PaperCard,
-  StampCard,
-  TextCard,
-} from "../feed-cards";
 import type { CardProps } from "../shell";
 import { TemplateCard } from "./_template";
+import { CoverCard } from "./cover-card";
 import { EnvelopeCard } from "./envelope-card";
 import { FichaCard } from "./ficha-card";
 import { FieldReportCard } from "./field-report-card";
+import { HeadlineCard } from "./headline-card";
 import { HudCard } from "./hud-card";
 import { JornalCard } from "./jornal-card";
 import { LinhasCard } from "./linhas-card";
+import { MediaCard } from "./media-card";
+import { PaperCard } from "./paper-card";
 import { PastaCard } from "./pasta-card";
 import { PostalCard } from "./postal-card";
+import { SimpleCard } from "./simple-card";
+import { TextCard } from "./text-card";
+import { VerticalCard } from "./vertical-card";
 
 export interface LabCard {
   id: string;
@@ -44,7 +43,21 @@ export const LAB_CARDS: LabCard[] = [
   { id: "jornal", label: "jornal", component: JornalCard, sizes: ALL },
   { id: "pasta", label: "pasta", component: PastaCard, sizes: ALL },
   { id: "linhas", label: "linhas", component: LinhasCard, sizes: ALL },
-  { id: "hud", label: "hud", component: HudCard, sizes: ALL },
+  { id: "hud", label: "hud", component: HudCard, sizes: ALL, inFeed: true },
+  {
+    id: "vertical",
+    label: "vertical (allnew)",
+    component: VerticalCard,
+    sizes: ALL,
+    inFeed: true,
+  },
+  {
+    id: "simple",
+    label: "simple (allnew)",
+    component: SimpleCard,
+    sizes: ALL,
+    inFeed: true,
+  },
   { id: "postal", label: "postal", component: PostalCard, sizes: ALL },
   { id: "envelope", label: "envelope", component: EnvelopeCard, sizes: ALL },
   {
@@ -73,13 +86,6 @@ export const LAB_CARDS: LabCard[] = [
     label: "media",
     component: MediaCard,
     sizes: ["1x2", "2x1"],
-    inFeed: true,
-  },
-  {
-    id: "stamp",
-    label: "stamp",
-    component: StampCard,
-    sizes: ["1x1", "2x1", "1x2"],
     inFeed: true,
   },
   {

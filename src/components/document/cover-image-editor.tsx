@@ -229,6 +229,10 @@ interface CoverPanelProps {
   coverImage: string;
   settings: CoverImageSettings;
   onSettingsChange: (settings: CoverImageSettings) => void;
+  /** Feed card mode: only what a card uses (focal point, zoom, filter, textures). */
+  card?: boolean;
+  /** Card mode: the model's own duotone (CSS filter), offered as the "model default" choice. */
+  modelFilter?: string;
 }
 
 function Field({
@@ -306,6 +310,7 @@ export function CoverFramePanel({
   coverImage,
   settings,
   onSettingsChange,
+  card,
 }: CoverPanelProps) {
   const t = useTranslations("coverEditor");
   const set = (patch: Partial<CoverImageSettings>) =>
@@ -329,7 +334,10 @@ export function CoverFramePanel({
           onClick={pickFocal}
           aria-label={t("focalHint")}
           title={t("focalHint")}
-          className="relative block w-full cursor-crosshair overflow-hidden rounded border border-border"
+          className={cn(
+            "relative block w-full cursor-crosshair overflow-hidden rounded border border-border",
+            card && "max-w-sm",
+          )}
         >
           {/* biome-ignore lint/performance/noImgElement: arbitrary external URL (user cover) */}
           <img src={coverImage} alt="" className="block h-auto w-full" />
@@ -372,43 +380,78 @@ export function CoverFramePanel({
         />
       </Field>
 
-      <Field icon={<RulerIcon />} label={t("height")}>
-        <div className="flex flex-wrap gap-1">
-          <button
-            type="button"
-            aria-pressed={!settings.aspect}
-            onClick={() => set({ aspect: null })}
-            className={cn("px-2 py-1.5 text-[10px]", choice(!settings.aspect))}
-          >
-            {t("aspectFixed")}
-          </button>
-          {COVER_ASPECTS.map((aspect) => (
-            <button
-              key={aspect}
-              type="button"
-              aria-pressed={settings.aspect === aspect}
-              onClick={() => set({ aspect })}
-              className={cn(
-                "flex-1 px-1 py-1.5 text-[10px]",
-                choice(settings.aspect === aspect),
-              )}
-            >
-              {aspect.replace("/", ":")}
-            </button>
-          ))}
-        </div>
-        {!settings.aspect && (
-          <>
+      {!card && (
+        <>
+          <Field icon={<RulerIcon />} label={t("height")}>
+            <div className="flex flex-wrap gap-1">
+              <button
+                type="button"
+                aria-pressed={!settings.aspect}
+                onClick={() => set({ aspect: null })}
+                className={cn(
+                  "px-2 py-1.5 text-[10px]",
+                  choice(!settings.aspect),
+                )}
+              >
+                {t("aspectFixed")}
+              </button>
+              {COVER_ASPECTS.map((aspect) => (
+                <button
+                  key={aspect}
+                  type="button"
+                  aria-pressed={settings.aspect === aspect}
+                  onClick={() => set({ aspect })}
+                  className={cn(
+                    "flex-1 px-1 py-1.5 text-[10px]",
+                    choice(settings.aspect === aspect),
+                  )}
+                >
+                  {aspect.replace("/", ":")}
+                </button>
+              ))}
+            </div>
+            {!settings.aspect && (
+              <>
+                <div className="flex gap-1">
+                  {HEIGHT_PRESETS.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={settings.height === value}
+                      onClick={() => set({ height: value })}
+                      className={cn(
+                        "flex-1 px-1 py-1.5 text-[10px]",
+                        choice(settings.height === value),
+                      )}
+                    >
+                      {value}
+                    </button>
+                  ))}
+                </div>
+                <Slider
+                  label={t("height")}
+                  min={120}
+                  max={600}
+                  step={4}
+                  value={settings.height}
+                  unit="px"
+                  onChange={(value) => set({ height: value })}
+                />
+              </>
+            )}
+          </Field>
+
+          <Field icon={<SquareIcon />} label={t("radius")}>
             <div className="flex gap-1">
-              {HEIGHT_PRESETS.map((value) => (
+              {RADIUS_PRESETS.map((value) => (
                 <button
                   key={value}
                   type="button"
-                  aria-pressed={settings.height === value}
-                  onClick={() => set({ height: value })}
+                  aria-pressed={settings.borderRadius === value}
+                  onClick={() => set({ borderRadius: value })}
                   className={cn(
                     "flex-1 px-1 py-1.5 text-[10px]",
-                    choice(settings.height === value),
+                    choice(settings.borderRadius === value),
                   )}
                 >
                   {value}
@@ -416,70 +459,42 @@ export function CoverFramePanel({
               ))}
             </div>
             <Slider
-              label={t("height")}
-              min={120}
-              max={600}
-              step={4}
-              value={settings.height}
+              label={t("radius")}
+              min={0}
+              max={48}
+              step={1}
+              value={settings.borderRadius > 48 ? 48 : settings.borderRadius}
               unit="px"
-              onChange={(value) => set({ height: value })}
+              onChange={(value) => set({ borderRadius: value })}
             />
-          </>
-        )}
-      </Field>
+          </Field>
 
-      <Field icon={<SquareIcon />} label={t("radius")}>
-        <div className="flex gap-1">
-          {RADIUS_PRESETS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={settings.borderRadius === value}
-              onClick={() => set({ borderRadius: value })}
-              className={cn(
-                "flex-1 px-1 py-1.5 text-[10px]",
-                choice(settings.borderRadius === value),
-              )}
-            >
-              {value}
-            </button>
-          ))}
-        </div>
-        <Slider
-          label={t("radius")}
-          min={0}
-          max={48}
-          step={1}
-          value={settings.borderRadius > 48 ? 48 : settings.borderRadius}
-          unit="px"
-          onChange={(value) => set({ borderRadius: value })}
-        />
-      </Field>
-
-      <Field icon={<TextIcon />} label={t("description")}>
-        <label className="flex flex-col gap-1 text-[10px] font-mono text-muted-foreground">
-          {t("altLabel")}
-          <input
-            type="text"
-            maxLength={COVER_ALT_MAX}
-            value={settings.alt ?? ""}
-            placeholder={t("altPlaceholder")}
-            onChange={(e) => set({ alt: e.target.value })}
-            className={inputClass}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-[10px] font-mono text-muted-foreground">
-          {t("creditLabel")}
-          <input
-            type="text"
-            maxLength={COVER_CREDIT_MAX}
-            value={settings.credit ?? ""}
-            placeholder={t("creditPlaceholder")}
-            onChange={(e) => set({ credit: e.target.value })}
-            className={inputClass}
-          />
-        </label>
-      </Field>
+          <Field icon={<TextIcon />} label={t("description")}>
+            <label className="flex flex-col gap-1 text-[10px] font-mono text-muted-foreground">
+              {t("altLabel")}
+              <input
+                type="text"
+                maxLength={COVER_ALT_MAX}
+                value={settings.alt ?? ""}
+                placeholder={t("altPlaceholder")}
+                onChange={(e) => set({ alt: e.target.value })}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-[10px] font-mono text-muted-foreground">
+              {t("creditLabel")}
+              <input
+                type="text"
+                maxLength={COVER_CREDIT_MAX}
+                value={settings.credit ?? ""}
+                placeholder={t("creditPlaceholder")}
+                onChange={(e) => set({ credit: e.target.value })}
+                className={inputClass}
+              />
+            </label>
+          </Field>
+        </>
+      )}
     </div>
   );
 }
@@ -489,6 +504,8 @@ export function CoverLookPanel({
   coverImage,
   settings,
   onSettingsChange,
+  card,
+  modelFilter,
 }: CoverPanelProps) {
   const t = useTranslations("coverEditor");
   const tFilter = useTranslations("imageFilters");
@@ -533,42 +550,49 @@ export function CoverLookPanel({
 
       {tab === "filters" ? (
         <div className="flex flex-col gap-5 p-4">
-          <Field label={t("hoverBehavior")}>
-            <div className="flex gap-1">
-              {HOVER_BEHAVIORS.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  disabled={noFilter}
-                  aria-pressed={settings.filterHoverBehavior === id}
-                  onClick={() => set({ filterHoverBehavior: id })}
-                  className={cn(
-                    "flex-1 flex flex-col items-center gap-0.5 px-2 py-2 text-[10px]",
-                    choice(settings.filterHoverBehavior === id),
-                  )}
-                >
-                  <span className="uppercase tracking-wider">
-                    {t(`hover.${id}.label`)}
-                  </span>
-                  <span className="text-[8px] opacity-60 normal-case tracking-normal">
-                    {t(`hover.${id}.description`)}
-                  </span>
-                </button>
-              ))}
-            </div>
-            <p className="text-[9px] font-mono italic text-muted-foreground">
-              {noFilter
-                ? t("hoverNeedsFilter")
-                : settings.filterHoverBehavior === "apply"
-                  ? t("hoverApply", { filter: filterLabel(settings.filter) })
-                  : settings.filterHoverBehavior === "remove"
-                    ? t("hoverRemove", { filter: filterLabel(settings.filter) })
-                    : t("hoverNone")}
-            </p>
-          </Field>
+          {!card && (
+            <Field label={t("hoverBehavior")}>
+              <div className="flex gap-1">
+                {HOVER_BEHAVIORS.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    disabled={noFilter}
+                    aria-pressed={settings.filterHoverBehavior === id}
+                    onClick={() => set({ filterHoverBehavior: id })}
+                    className={cn(
+                      "flex-1 flex flex-col items-center gap-0.5 px-2 py-2 text-[10px]",
+                      choice(settings.filterHoverBehavior === id),
+                    )}
+                  >
+                    <span className="uppercase tracking-wider">
+                      {t(`hover.${id}.label`)}
+                    </span>
+                    <span className="text-[8px] opacity-60 normal-case tracking-normal">
+                      {t(`hover.${id}.description`)}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p className="text-[9px] font-mono italic text-muted-foreground">
+                {noFilter
+                  ? t("hoverNeedsFilter")
+                  : settings.filterHoverBehavior === "apply"
+                    ? t("hoverApply", { filter: filterLabel(settings.filter) })
+                    : settings.filterHoverBehavior === "remove"
+                      ? t("hoverRemove", {
+                          filter: filterLabel(settings.filter),
+                        })
+                      : t("hoverNone")}
+              </p>
+            </Field>
+          )}
 
           <div className="grid grid-cols-2 gap-2 @lg:grid-cols-3">
-            {FILTER_OPTIONS.map((id) => (
+            {(modelFilter
+              ? (["model", ...FILTER_OPTIONS] as CoverFilter[])
+              : FILTER_OPTIONS
+            ).map((id) => (
               <button
                 key={id}
                 type="button"
@@ -595,11 +619,16 @@ export function CoverLookPanel({
                   className="w-full h-full object-cover"
                   style={{
                     objectPosition: settings.position,
-                    filter: coverFilterValue(id),
+                    filter:
+                      (id as string) === "model" && modelFilter
+                        ? modelFilter
+                        : coverFilterValue(id),
                   }}
                 />
                 <span className="absolute bottom-0 inset-x-0 bg-background/80 text-[9px] font-mono uppercase tracking-wider py-0.5 text-center">
-                  {filterLabel(id)}
+                  {(id as string) === "model"
+                    ? t("modelFilter")
+                    : filterLabel(id)}
                 </span>
               </button>
             ))}

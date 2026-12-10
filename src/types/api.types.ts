@@ -380,6 +380,7 @@ export interface DocumentCardStyle {
   paperStyle: Record<string, unknown> | null;
   paperTexture: Record<string, unknown> | null;
   coverSettings?: Record<string, unknown> | null;
+  cardSettings?: Record<string, unknown> | null;
 }
 
 /**
@@ -464,6 +465,7 @@ export interface DocumentStyle {
   paperStyle: Record<string, unknown> | null;
   paperTexture: Record<string, unknown> | null;
   coverSettings: Record<string, unknown> | null;
+  cardSettings?: Record<string, unknown> | null;
   documentHeader: Record<string, unknown> | null;
   documentFooter: Record<string, unknown> | null;
   documentSignature: Record<string, unknown> | null;
@@ -605,6 +607,8 @@ export interface Category {
   parentId: string | null;
   createdAt: string;
   children?: Category[];
+  /** Documents filed under it (list endpoint only). */
+  documentCount?: number;
 }
 
 /**

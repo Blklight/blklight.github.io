@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useCategoryName } from "@/features/documents/use-category-name";
 import type { DocumentCard } from "@/types/api.types";
 import { typeKey } from "./cards/card-theme";
 
@@ -21,6 +22,7 @@ interface DocumentFeedCardProps {
  * shows the total only and never claims the viewer liked it.
  */
 export function DocumentFeedCard({ document }: DocumentFeedCardProps) {
+  const categoryName = useCategoryName();
   const tk = useTranslations("kinds");
   const format = useFormatter();
   const published = new Date(document.publishedAt);
@@ -47,7 +49,7 @@ export function DocumentFeedCard({ document }: DocumentFeedCardProps) {
           </Badge>
           {document.category ? (
             <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-              {document.category.name}
+              {categoryName(document.category)}
             </span>
           ) : null}
           {document.organization ? (

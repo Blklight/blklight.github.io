@@ -1,12 +1,20 @@
 "use client";
 
 import { MotionConfig } from "motion/react";
-import { useSyncExternalStore } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { cn } from "@/lib/utils";
 import { BentoCell } from "./bento-cell";
 import {
   type BentoCardDef,
   type BentoItem,
+  type BentoSize,
   fitSize,
   packBento,
   resolveSize,
@@ -19,6 +27,8 @@ interface Props<T extends string> {
   cards: Record<T, BentoCardDef<any>>;
   className?: string;
   animate?: boolean;
+  /** Fixed column count (a preview in part of the page); the viewport decides otherwise. */
+  columns?: number;
 }
 
 // Must match the grid-cols-* breakpoints below (Tailwind sm, lg, xl, 2xl).
@@ -43,6 +53,39 @@ const columns = () =>
 /** 0 on the server: no placement, CSS dense packing lays the grid out. */
 const useColumns = () => useSyncExternalStore(subscribe, columns, () => 0);
 
+// Masonry on fine rows: a card spans the rows of its own height, never less
+// than ROW per size row, so a tall neighbour no longer stretches it.
+const UNIT = 4;
+const GAP = 16;
+const ROW = 192;
+const baseHeight = (rows: number) => rows * ROW + (rows - 1) * GAP;
+
+function Measured({
+  id,
+  minHeight,
+  onHeight,
+  children,
+}: {
+  id: string;
+  minHeight: number;
+  onHeight: (id: string, height: number) => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => onHeight(id, el.offsetHeight));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [id, onHeight]);
+  return (
+    <div ref={ref} className="grid" style={{ minHeight }}>
+      {children}
+    </div>
+  );
+}
+
 /**
  * Layout only. Sizes come from resolveSize; cells are packed like
  * grid-flow-dense but rendered in visual order, so Tab and screen readers
@@ -53,8 +96,10 @@ export function BentoGrid<T extends string>({
   cards,
   className,
   animate = true,
+  columns,
 }: Props<T>) {
-  const cols = useColumns();
+  const viewportCols = useColumns();
+  const cols = columns ?? viewportCols;
   const cells = items.flatMap((item) => {
     const def = cards[item.type];
     if (!def) {
@@ -64,10 +109,24 @@ export function BentoGrid<T extends string>({
     const size = resolveSize(item, def);
     return [{ item, def, size: cols ? fitSize(size, def, cols) : size }];
   });
+  const [heights, setHeights] = useState<Record<string, number>>({});
+  const onHeight = useCallback(
+    (id: string, height: number) =>
+      setHeights((prev) =>
+        prev[id] === height ? prev : { ...prev, [id]: height },
+      ),
+    [],
+  );
+  const rowsOf = (size: BentoSize) => Number(size[2]);
   const placed = cols
     ? packBento(
         cells.map((cell) => cell.size),
         cols,
+        cells.map(({ item, size }) =>
+          Math.ceil(
+            ((heights[item.id] ?? baseHeight(rowsOf(size))) + GAP) / UNIT,
+          ),
+        ),
       )
     : null;
   const order = cells.map((_, i) => i);
@@ -80,9 +139,19 @@ export function BentoGrid<T extends string>({
     <MotionConfig reducedMotion="user">
       <div
         className={cn(
-          "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 grid-flow-dense auto-rows-[var(--bento-row,15rem)] gap-4",
+          "grid grid-flow-dense",
+          placed
+            ? "auto-rows-[4px] gap-x-4"
+            : "auto-rows-[minmax(12rem,auto)] gap-4",
+          !columns &&
+            "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5",
           className,
         )}
+        style={
+          columns
+            ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }
+            : undefined
+        }
       >
         {order.map((i, index) => {
           const { item, def, size } = cells[i];
@@ -101,7 +170,17 @@ export function BentoGrid<T extends string>({
                 }
               }
             >
-              <Card data={item.data} size={size} />
+              {at ? (
+                <Measured
+                  id={item.id}
+                  minHeight={baseHeight(rowsOf(size))}
+                  onHeight={onHeight}
+                >
+                  <Card data={item.data} size={size} />
+                </Measured>
+              ) : (
+                <Card data={item.data} size={size} />
+              )}
             </BentoCell>
           );
         })}

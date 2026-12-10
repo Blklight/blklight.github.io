@@ -1,27 +1,22 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { TypeInkContext, TypeTab } from "@/components/feed/cards/parts";
+import { TypeTab } from "@/components/feed/cards/parts";
 import { renderWithIntl as render } from "../utils/render";
 
 describe("TypeTab", () => {
-  it("stays neutral when the feed is not filtered", () => {
+  it("always wears its type ink", () => {
     render(<TypeTab type="tutorial" />);
-    const tab = screen.getByText("Tutorial");
-    expect(tab).toHaveClass("bg-dark");
-    expect(tab).not.toHaveClass("bg-orange-400");
-  });
-
-  it("wears the type ink when the feed is filtered to that type", () => {
-    render(
-      <TypeInkContext value={true}>
-        <TypeTab type="tutorial" />
-      </TypeInkContext>,
-    );
     expect(screen.getByText("Tutorial")).toHaveClass("bg-orange-400");
   });
 
-  it("uses the requested neutral tone on dark cards", () => {
-    render(<TypeTab type="project" tone="paper" />);
-    expect(screen.getByText("Projeto")).toHaveClass("bg-light");
+  it("inset is a ringed chip; flush hangs from the corner", () => {
+    render(<TypeTab type="project" inset />);
+    expect(screen.getByText("Projeto")).toHaveClass("ring-dark", "rounded-xs");
+    render(<TypeTab type="article" />);
+    expect(screen.getByText("Artigo")).toHaveClass(
+      "border-r",
+      "border-b",
+      "rounded-br-[0.375rem]",
+    );
   });
 });
