@@ -2,7 +2,7 @@
 
 import { hash } from "@/components/bento/bento-layout";
 import { cn } from "@/lib/utils";
-import { CARD_TITLE, CardMeta, CardTitle, cardFont } from "../parts";
+import { CARD_TITLE, CardMeta, CardTitle, cardFont, TypeTab } from "../parts";
 import { type CardProps, Shell, surfaceOf, tall, wide } from "../shell";
 import { CardCover } from "./allnew-parts";
 
@@ -90,6 +90,7 @@ export function LinhasCard(props: CardProps) {
             !side && (tall(size) ? "min-h-56" : "min-h-32"),
           )}
         >
+          <TypeTab type={data.typeName} inset />
           {data.coverImageUrl ? (
             <CardCover
               {...props}

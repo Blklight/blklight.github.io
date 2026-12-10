@@ -3,12 +3,12 @@
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { cardLook } from "../card-look";
-import { typeKey } from "../card-theme";
 import {
   CARD_TITLE,
   CardMeta,
   CardTitle,
   cardFont,
+  TypeTab,
   useFormatDate,
 } from "../parts";
 import { type CardProps, Shell } from "../shell";
@@ -22,7 +22,6 @@ const Plus = ({ className }: { className: string }) => (
 
 /** Instrument readout: the cover as a scan with corner telemetry, the title huge beneath. */
 export function HudCard({ data }: CardProps) {
-  const tk = useTranslations("kinds");
   const t = useTranslations("feedCard");
   const formatDate = useFormatDate();
   const look = cardLook(data.style);
@@ -46,7 +45,11 @@ export function HudCard({ data }: CardProps) {
           )}
           <div className="relative flex h-full flex-col justify-between p-4 font-mono text-[0.65rem] uppercase tracking-wider [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">
             <div className="flex justify-between gap-3">
-              <span>{tk(`${typeKey(data.typeName)}.label`)}</span>
+              <TypeTab
+                type={data.typeName}
+                inset
+                className="static self-start text-shadow-none"
+              />
               <span className="text-right">
                 {formatDate(data.publishedAt)}
                 <br />

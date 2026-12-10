@@ -61,11 +61,20 @@ export function TypeTab({
     <span
       className={cn(
         "absolute z-20 inline-flex items-center px-2.5 py-1 font-mono text-xs uppercase tracking-wider",
-        inset
-          ? cn("top-4 rounded-xs", right ? "right-4" : "left-4")
-          : cn("top-0 rounded-xs", right ? "right-0" : "left-0"),
         theme.solid,
-        "ring-1 ring-inset ring-dark",
+        // Inset: a chip with an ink ring. Flush: it hangs from the corner, so only
+        // the two inner sides get an ink rule and only the inner corner rounds.
+        inset
+          ? cn(
+              "top-4 rounded-xs ring-1 ring-inset ring-dark",
+              right ? "right-4" : "left-4",
+            )
+          : cn(
+              "top-0 border-b border-dark",
+              right
+                ? "right-0 rounded-bl-[0.375rem] border-l"
+                : "left-0 rounded-br-[0.375rem] border-r",
+            ),
         className,
       )}
     >

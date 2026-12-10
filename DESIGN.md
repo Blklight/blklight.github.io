@@ -228,7 +228,7 @@ Near-square everywhere: the base radius is 2px (`--radius: 0.125rem`), and most 
 - **Focus:** visible ring in `--ring` at 50% (3px); pressed state nudges down 1px.
 
 ### Chips and Type Tabs
-- **Type tab:** a square tab flush with a top corner: type symbol (article Newspaper, tutorial BookOpen, project Hammer) plus uppercase label. Always the type's solid ink with an inset ink ring, so it never merges with a same-colored body. One label style for every card (the allnew rounded badge was replaced on 2026-12-10).
+- **Type tab:** a square tab flush with a top corner: type symbol (article Newspaper, tutorial BookOpen, project Hammer) plus uppercase label. Always the type's solid ink. Inset (16px from the edge) it is a chip with an inset ink ring; flush with the corner it hangs from the edge, with ink rules only on its two inner sides and only the inner corner rounded. One label style for every card (the allnew rounded badge was replaced on 2026-12-10).
 - **Badge:** small label (20px tall), neutral fills.
 
 ### Cards / Containers
