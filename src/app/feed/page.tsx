@@ -15,6 +15,12 @@ import {
   StampCard,
   TextCard,
 } from "@/components/feed/cards/feed-cards";
+import {
+  BackdropCard,
+  SimpleCard,
+  VerticalCard,
+} from "@/components/feed/cards/models/allnew-cards";
+import { HudCard } from "@/components/feed/cards/models/hud-card";
 import { TypeInkContext } from "@/components/feed/cards/parts";
 import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
@@ -58,6 +64,10 @@ const CARDS = {
   media: { component: MediaCard, sizes: { "1x2": 2, "2x1": 1 } },
   stamp: { component: StampCard, sizes: { "2x1": 1, "1x2": 1 } },
   headline: { component: HeadlineCard, sizes: { "1x1": 1, "2x1": 1 } },
+  hud: { component: HudCard, sizes: { "1x2": 1, "2x2": 1 } },
+  backdrop: { component: BackdropCard, sizes: { "1x2": 1, "2x2": 1 } },
+  vertical: { component: VerticalCard, sizes: { "1x2": 1 } },
+  simple: { component: SimpleCard, sizes: { "1x1": 1, "2x1": 1 } },
 } as const satisfies Record<FeedCardType, unknown>;
 
 const TYPES = FEED_TYPES.map((id) => [id, TYPE_THEME[id]] as const);

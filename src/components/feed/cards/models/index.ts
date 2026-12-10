@@ -10,6 +10,7 @@ import {
 } from "../feed-cards";
 import type { CardProps } from "../shell";
 import { TemplateCard } from "./_template";
+import { BackdropCard, SimpleCard, VerticalCard } from "./allnew-cards";
 import { EnvelopeCard } from "./envelope-card";
 import { FichaCard } from "./ficha-card";
 import { FieldReportCard } from "./field-report-card";
@@ -44,7 +45,28 @@ export const LAB_CARDS: LabCard[] = [
   { id: "jornal", label: "jornal", component: JornalCard, sizes: ALL },
   { id: "pasta", label: "pasta", component: PastaCard, sizes: ALL },
   { id: "linhas", label: "linhas", component: LinhasCard, sizes: ALL },
-  { id: "hud", label: "hud", component: HudCard, sizes: ALL },
+  { id: "hud", label: "hud", component: HudCard, sizes: ALL, inFeed: true },
+  {
+    id: "backdrop",
+    label: "backdrop (allnew)",
+    component: BackdropCard,
+    sizes: ALL,
+    inFeed: true,
+  },
+  {
+    id: "vertical",
+    label: "vertical (allnew)",
+    component: VerticalCard,
+    sizes: ALL,
+    inFeed: true,
+  },
+  {
+    id: "simple",
+    label: "simple (allnew)",
+    component: SimpleCard,
+    sizes: ALL,
+    inFeed: true,
+  },
   { id: "postal", label: "postal", component: PostalCard, sizes: ALL },
   { id: "envelope", label: "envelope", component: EnvelopeCard, sizes: ALL },
   {

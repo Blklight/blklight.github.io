@@ -39,14 +39,14 @@ export function HudCard({ data, size }: CardProps) {
           <div className="relative flex h-full flex-col justify-between p-4 font-mono text-[0.65rem] uppercase tracking-wider [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">
             <div className="flex justify-between gap-3">
               <span>
-                Sys: {tk(`${typeKey(data.typeName)}.label`)}
+                {tk(`${typeKey(data.typeName)}.label`)}
                 <br />
                 {data.category?.name ?? t("noCategory")}
               </span>
               <span className="text-right">
                 {formatDate(data.publishedAt)}
                 <br />
-                Ativo
+                {t("statusActive")}
               </span>
             </div>
             <div className="flex items-end justify-between gap-3">
@@ -54,7 +54,7 @@ export function HudCard({ data, size }: CardProps) {
                 {data.likesCount}
               </span>
               <span className="w-1/2">
-                <span className="block text-right">Curtidas</span>
+                <span className="block text-right">{t("likesTitle")}</span>
                 <span className="mt-1 block h-1.5 bg-light/30">
                   <span
                     className="block h-full bg-light"

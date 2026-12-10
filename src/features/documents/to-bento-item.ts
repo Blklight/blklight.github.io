@@ -7,7 +7,11 @@ export type FeedCardType =
   | "cover"
   | "media"
   | "stamp"
-  | "headline";
+  | "headline"
+  | "hud"
+  | "backdrop"
+  | "vertical"
+  | "simple";
 
 // Model pools: a document's model comes from its id (see feedCardType).
 const WITH_COVER: FeedCardType[] = ["cover", "media", "stamp"];
@@ -32,9 +36,10 @@ export function hasCustomPaper(style: DocumentCard["style"]): boolean {
 export function cardModelsFor(
   doc: Pick<DocumentCard, "coverImageUrl">,
 ): FeedCardType[] {
+  const plain: FeedCardType[] = [...PLAIN, "paper", "simple"];
   return doc.coverImageUrl
-    ? [...WITH_COVER, ...PLAIN, "paper"]
-    : [...PLAIN, "paper"];
+    ? [...WITH_COVER, "hud", "backdrop", "vertical", ...plain]
+    : plain;
 }
 
 /** What the feed draws when the author has not picked a model: by hash of the id, the same everywhere it shows. */
