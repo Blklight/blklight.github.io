@@ -19,7 +19,7 @@ export function TextCard({ data }: CardProps) {
         className={cn(surface.dot, "opacity-100 dark:opacity-30")}
       />
       <TypeTab type={data.typeName} tone="auto" />
-      <div className="relative h-full flex flex-col p-5 pt-12 pointer-events-none [&_a]:pointer-events-auto">
+      <div className="relative h-full flex flex-col p-4 pt-10 pointer-events-none [&_a]:pointer-events-auto">
         <CardTitle
           doc={data}
           className={cn("leading-tight", CARD_TITLE, cardFont(data))}

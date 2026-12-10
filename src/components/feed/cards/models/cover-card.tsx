@@ -44,7 +44,7 @@ export function CoverCard({ data, size }: CardProps) {
       </div>
       <div className="absolute inset-0 bg-gradient-to-t from-dark/95 via-dark/40 to-transparent" />
       <TypeTab type={data.typeName} tone="paper" inset />
-      <div className="relative h-full flex flex-col justify-end p-6 pt-18">
+      <div className="relative h-full flex flex-col justify-end p-4 pt-14">
         <CardTitle
           doc={data}
           className={cn("leading-[1.15]", cardFont(data), CARD_TITLE)}

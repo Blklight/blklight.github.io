@@ -77,7 +77,7 @@ export function TypeTab({
       className={cn(
         "absolute z-20 inline-flex items-center px-2.5 py-1 font-mono text-xs uppercase tracking-wider",
         inset
-          ? cn("top-6 rounded-xs", right ? "right-6" : "left-6")
+          ? cn("top-4 rounded-xs", right ? "right-4" : "left-4")
           : cn("top-0 rounded-xs", right ? "right-0" : "left-0"),
         lit
           ? cn(theme.solid, "ring-1 ring-inset ring-dark")

@@ -35,7 +35,7 @@ export function PaperCard({ data, size }: CardProps) {
       >
         <TypeTab type={data.typeName} corners={tabCorners(shape)} inset />
         <div
-          className="h-full flex flex-col p-6 pt-19"
+          className="h-full flex flex-col p-4 pt-14"
           style={{ color: design.paperColors?.text ?? undefined }}
         >
           <CardTitle

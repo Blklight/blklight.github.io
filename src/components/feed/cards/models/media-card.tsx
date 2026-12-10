@@ -30,7 +30,7 @@ export function MediaCard({ data, size }: CardProps) {
       <TypeTab type={data.typeName} corners={tabCorners(shape)} inset />
       <div
         className={cn(
-          "h-full flex gap-4 p-6 pt-19",
+          "h-full flex gap-4 p-4 pt-14",
           side ? "flex-row" : "flex-col",
         )}
       >
