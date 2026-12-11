@@ -13,6 +13,7 @@ import {
   type CoverFilter,
   filterUrl,
 } from "@/components/image-filters/presets";
+import type { PrintTexture } from "@/components/image-filters/print/ids";
 import { normalizeCover } from "@/features/documents/document-read";
 import {
   cardModelsFor,
@@ -30,9 +31,19 @@ export interface CardSettings {
   position?: string;
   zoom?: number;
   textures?: ImageTexture[];
+  /** "none" drops the cover's print on the card. */
+  print?: PrintTexture | "none";
+  printOverlay?: boolean;
 }
 
-const LOOK_KEYS = ["filter", "position", "zoom", "textures"] as const;
+const LOOK_KEYS = [
+  "filter",
+  "position",
+  "zoom",
+  "textures",
+  "print",
+  "printOverlay",
+] as const;
 
 export const hasOwnLook = (settings: CardSettings) =>
   LOOK_KEYS.some((key) => settings[key] !== undefined);
@@ -90,6 +101,8 @@ export function PublishCardSection({
       position: next.position,
       zoom: next.zoom,
       textures: next.textures,
+      print: next.print,
+      printOverlay: next.printOverlay,
     });
   const panelProps = {
     coverImage: doc.coverImageUrl ?? "",
@@ -97,6 +110,7 @@ export function PublishCardSection({
     onSettingsChange: setLook,
     card: true,
     modelFilter: duotone && filterUrl(duotone),
+    modelInk: duotone,
   };
 
   return (

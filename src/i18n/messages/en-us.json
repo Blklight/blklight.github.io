@@ -1108,7 +1108,26 @@
     "creditPlaceholder": "Photo: name, source",
     "lookTabs": "Cover look",
     "hoverNeedsFilter": "Pick a filter to use hover.",
-    "modelFilter": "Model default"
+    "modelFilter": "Model default",
+    "print": "Print",
+    "printOverlay": {
+      "on": "Over the image",
+      "off": "Whole image"
+    },
+    "printNames": {
+      "none": "None",
+      "engraving": "Engraving",
+      "woodcut": "Woodcut",
+      "halftone": "Halftone",
+      "riso": "Risograph",
+      "dither": "Dither",
+      "anaglyph-soft": "3D anaglyph",
+      "anaglyph-glitch": "Glitch anaglyph",
+      "screenprint": "Screen print",
+      "watercolor": "Watercolour",
+      "vhs": "VHS",
+      "ascii": "ASCII"
+    }
   },
   "meta": {
     "siteTitle": "Blklight",

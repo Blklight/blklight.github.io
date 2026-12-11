@@ -27,6 +27,7 @@ import type {
 import { normalizeLetterheadStyle } from "@/components/document/types";
 import { IMAGE_TEXTURES } from "@/components/image-filters/image-textures";
 import { isCoverFilter } from "@/components/image-filters/presets";
+import { isPrintTexture } from "@/components/image-filters/print/ids";
 import {
   type SignatureAreaAttrs,
   SignatureAreaNode,
@@ -212,6 +213,8 @@ export function normalizeCover(raw: unknown): ReadCoverSettings {
     textures: IMAGE_TEXTURES.filter(
       (texture) => Array.isArray(textures) && textures.includes(texture),
     ),
+    print: isPrintTexture(c.print) ? c.print : "none",
+    printOverlay: c.printOverlay !== false,
     zoom: Math.min(3, Math.max(1, asNumber(c.zoom, 1))),
     aspect: COVER_ASPECTS.find((aspect) => aspect === c.aspect) ?? null,
     alt: asString(c.alt)?.slice(0, COVER_ALT_MAX) ?? "",

@@ -1,6 +1,7 @@
 "use client";
 
 import { ImageTextures } from "@/components/image-filters/image-textures";
+import { PrintLayer } from "@/components/image-filters/print";
 import { cn } from "@/lib/utils";
 import { cardLook } from "../card-look";
 import { typeKey } from "../card-theme";
@@ -13,6 +14,8 @@ export function CardCover({
 }: CardProps & { className?: string }) {
   if (!data.coverImageUrl) return null;
   const look = cardLook(data.style);
+  const duotone = `duo-${typeKey(data.typeName)}`;
+  const print = look.print(data.coverImageUrl, duotone);
   return (
     <>
       {/* biome-ignore lint/performance/noImgElement: covers come from arbitrary hosts; next/image needs a domain allowlist */}
@@ -24,9 +27,10 @@ export function CardCover({
         className={cn("object-cover", className)}
         style={{
           ...look.imageStyle,
-          filter: look.filter(`duo-${typeKey(data.typeName)}`),
+          filter: look.filter(duotone),
         }}
       />
+      {print && <PrintLayer {...print} />}
       <ImageTextures textures={look.textures} />
     </>
   );

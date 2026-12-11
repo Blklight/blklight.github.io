@@ -10,7 +10,7 @@ import {
 } from "@/components/image-filters/presets";
 import { cn } from "@/lib/utils";
 
-const IMAGES = [
+export const IMAGES = [
   "https://i.imgur.com/yb5WVlW.jpg",
   "https://i.imgur.com/YU2M76w.jpg",
   "https://ultimatemercer.com/images/Creative-process-v2-low.jpg",

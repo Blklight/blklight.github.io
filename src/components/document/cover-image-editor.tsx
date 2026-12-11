@@ -20,6 +20,12 @@ import {
   type CoverFilter,
   coverFilterValue,
 } from "@/components/image-filters/presets";
+import { PrintLayer } from "@/components/image-filters/print";
+import {
+  PRINT_TEXTURES,
+  type PrintTexture,
+  printInk,
+} from "@/components/image-filters/print/ids";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -29,6 +35,8 @@ import {
   type CoverAspect,
   type CoverHoverBehavior,
   CoverImage,
+  focal,
+  parsePosition,
 } from "./cover-image";
 import type { PaperColors } from "./types";
 
@@ -40,6 +48,9 @@ export interface CoverImageSettings {
   filter: CoverFilter;
   filterHoverBehavior: CoverHoverBehavior;
   textures?: ImageTexture[];
+  print?: PrintTexture | "none";
+  /** Print over the (filtered) image; false prints the whole image in ink. */
+  printOverlay?: boolean;
   zoom?: number;
   aspect?: CoverAspect | null;
   alt?: string;
@@ -93,30 +104,6 @@ const TEXTURE_CHOICES: {
   { id: "veil", textures: ["veil"] },
   { id: "both", textures: ["grain", "veil"] },
 ];
-
-const KEYWORD_PERCENT: Record<string, number> = {
-  left: 0,
-  top: 0,
-  center: 50,
-  right: 100,
-  bottom: 100,
-};
-
-/** "top left", "center" or "37% 22%" as x/y percentages. */
-export function parsePosition(position: string): { x: number; y: number } {
-  const parts = position.trim().split(/\s+/);
-  if (parts.every((part) => part.endsWith("%"))) {
-    const [x, y = x] = parts.map((part) => Number.parseFloat(part));
-    return { x, y };
-  }
-  let x = 50;
-  let y = 50;
-  for (const part of parts) {
-    if (part === "left" || part === "right") x = KEYWORD_PERCENT[part];
-    if (part === "top" || part === "bottom") y = KEYWORD_PERCENT[part];
-  }
-  return { x, y };
-}
 
 // ── Cover on the paper ──
 export function CoverImageEditor({
@@ -233,6 +220,8 @@ interface CoverPanelProps {
   card?: boolean;
   /** Card mode: the model's own duotone (CSS filter), offered as the "model default" choice. */
   modelFilter?: string;
+  /** Card mode: that duotone's preset id, which inks a print. */
+  modelInk?: string;
 }
 
 function Field({
@@ -506,10 +495,11 @@ export function CoverLookPanel({
   onSettingsChange,
   card,
   modelFilter,
+  modelInk,
 }: CoverPanelProps) {
   const t = useTranslations("coverEditor");
   const tFilter = useTranslations("imageFilters");
-  const [tab, setTab] = useState<"filters" | "textures">("filters");
+  const [tab, setTab] = useState<"filters" | "textures" | "print">("filters");
   const set = (patch: Partial<CoverImageSettings>) =>
     onSettingsChange({ ...settings, ...patch });
   const filterLabel = (id: CoverFilter) =>
@@ -530,7 +520,7 @@ export function CoverLookPanel({
         aria-label={t("lookTabs")}
         className="flex gap-1 border-b border-border p-3"
       >
-        {(["filters", "textures"] as const).map((id) => (
+        {(["filters", "textures", "print"] as const).map((id) => (
           <button
             key={id}
             type="button"
@@ -634,6 +624,22 @@ export function CoverLookPanel({
             ))}
           </div>
         </div>
+      ) : tab === "print" ? (
+        <PrintChoices
+          coverImage={coverImage}
+          settings={settings}
+          set={set}
+          imageFilter={
+            (settings.filter as string) === "model"
+              ? modelFilter
+              : coverFilterValue(settings.filter)
+          }
+          ink={printInk(
+            (settings.filter as string) === "model"
+              ? modelInk
+              : settings.filter,
+          )}
+        />
       ) : (
         <div className="grid grid-cols-2 gap-2 p-4">
           {TEXTURE_CHOICES.map((option) => (
@@ -669,6 +675,82 @@ export function CoverLookPanel({
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function PrintChoices({
+  coverImage,
+  settings,
+  set,
+  imageFilter,
+  ink,
+}: {
+  coverImage: string;
+  settings: CoverImageSettings;
+  set: (patch: Partial<CoverImageSettings>) => void;
+  imageFilter?: string;
+  ink: ReturnType<typeof printInk>;
+}) {
+  const t = useTranslations("coverEditor");
+  const current = settings.print ?? "none";
+  const overlay = settings.printOverlay !== false;
+  return (
+    <div className="flex flex-col gap-4 p-4">
+      <div className="flex gap-1">
+        {([true, false] as const).map((on) => (
+          <button
+            key={String(on)}
+            type="button"
+            disabled={current === "none"}
+            aria-pressed={overlay === on}
+            onClick={() => set({ printOverlay: on })}
+            className={cn(
+              "flex-1 px-2 py-2 text-[10px] uppercase tracking-wider",
+              choice(overlay === on),
+            )}
+          >
+            {t(`printOverlay.${on ? "on" : "off"}`)}
+          </button>
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-2 @lg:grid-cols-3">
+        {(["none", ...PRINT_TEXTURES] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={current === id}
+            onClick={() => set({ print: id })}
+            className={cn(
+              "relative aspect-[16/9] overflow-hidden border rounded transition-all",
+              current === id
+                ? "border-foreground ring-1 ring-foreground"
+                : "border-border hover:border-muted-foreground",
+            )}
+          >
+            {/* biome-ignore lint/performance/noImgElement: arbitrary external URL (user cover) */}
+            <img
+              src={coverImage}
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 size-full object-cover"
+              style={{ objectPosition: settings.position, filter: imageFilter }}
+            />
+            {id !== "none" && (
+              <PrintLayer
+                src={coverImage}
+                texture={id}
+                overlay={overlay}
+                {...ink}
+                {...focal(settings.position)}
+              />
+            )}
+            <span className="absolute bottom-0 inset-x-0 bg-background/80 text-[9px] font-mono uppercase tracking-wider py-0.5 text-center">
+              {t(`printNames.${id}`)}
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

@@ -45,6 +45,7 @@ const FIXTURES: DocumentCard[] = [
       typography: "sans",
       paperStyle: { bg: "#f4ecd8" },
       paperTexture: { type: "dots", size: 18, opacity: 0.2 },
+      coverSettings: { print: "halftone" },
     },
   }),
   base("lab-c", {
@@ -65,6 +66,12 @@ const FIXTURES: DocumentCard[] = [
     abstract:
       "Descrição longa de propósito, para conferir os cortes de linha em cada tamanho de célula e garantir que nada vaza da moldura.",
     coverImageUrl: "/avatar.png",
+    style: {
+      typography: "sans",
+      paperStyle: null,
+      paperTexture: null,
+      coverSettings: { print: "engraving", filter: "duo-sepia" },
+    },
   }),
 ];
 

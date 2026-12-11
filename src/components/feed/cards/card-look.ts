@@ -1,9 +1,11 @@
 import type { CSSProperties } from "react";
+import { focal } from "@/components/document/cover-image";
 import {
   coverFilterValue,
   filterUrl,
   isCoverFilter,
 } from "@/components/image-filters/presets";
+import { printInk } from "@/components/image-filters/print/ids";
 import { normalizeCover } from "@/features/documents/document-read";
 import type { FeedCardType } from "@/features/documents/to-bento-item";
 import type { DocumentCard } from "@/types/api.types";
@@ -27,14 +29,28 @@ export function cardLook(style: DocumentCard["style"]) {
     transform: (look.zoom ?? 1) > 1 ? `scale(${look.zoom})` : undefined,
     transformOrigin: look.position,
   };
+  const usesModel = (fallbackId?: string) =>
+    !!fallbackId && look.filter === "none" && !isCoverFilter(card.filter);
   return {
     textures: look.textures,
     imageStyle,
     /** A card filter wins ("none" means real colors); else the cover's; else the model's duotone, if any. */
     filter: (fallbackId?: string) =>
-      fallbackId && look.filter === "none" && !isCoverFilter(card.filter)
-        ? filterUrl(fallbackId)
+      usesModel(fallbackId)
+        ? filterUrl(fallbackId as string)
         : coverFilterValue(look.filter),
+    /** PrintLayer props when a print texture is set, inked like `filter`. */
+    print: (src: string, fallbackId?: string) =>
+      look.print && look.print !== "none"
+        ? {
+            src,
+            texture: look.print,
+            overlay: look.printOverlay !== false,
+            zoom: look.zoom,
+            ...printInk(usesModel(fallbackId) ? fallbackId : look.filter),
+            ...focal(look.position),
+          }
+        : null,
   };
 }
 

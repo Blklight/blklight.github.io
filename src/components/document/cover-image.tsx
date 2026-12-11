@@ -4,7 +4,42 @@ import {
   ImageTextures,
 } from "@/components/image-filters/image-textures";
 import { coverFilterValue } from "@/components/image-filters/presets";
+import { PrintLayer } from "@/components/image-filters/print";
+import {
+  type PrintTexture,
+  printInk,
+} from "@/components/image-filters/print/ids";
 import { cn } from "@/lib/utils";
+
+const KEYWORD_PERCENT: Record<string, number> = {
+  left: 0,
+  top: 0,
+  center: 50,
+  right: 100,
+  bottom: 100,
+};
+
+/** "top left", "center" or "37% 22%" as x/y percentages. */
+export function parsePosition(position: string): { x: number; y: number } {
+  const parts = position.trim().split(/\s+/);
+  if (parts.every((part) => part.endsWith("%"))) {
+    const [x, y = x] = parts.map((part) => Number.parseFloat(part));
+    return { x, y };
+  }
+  let x = 50;
+  let y = 50;
+  for (const part of parts) {
+    if (part === "left" || part === "right") x = KEYWORD_PERCENT[part];
+    if (part === "top" || part === "bottom") y = KEYWORD_PERCENT[part];
+  }
+  return { x, y };
+}
+
+/** Focal point as 0..1, what the print renderer crops around. */
+export function focal(position: string) {
+  const { x, y } = parsePosition(position);
+  return { fx: x / 100, fy: y / 100 };
+}
 
 export type CoverHoverBehavior = "none" | "apply" | "remove";
 
@@ -22,6 +57,8 @@ export interface CoverLook {
   filter: string;
   filterHoverBehavior: CoverHoverBehavior;
   textures?: ImageTexture[];
+  print?: PrintTexture | "none";
+  printOverlay?: boolean;
   /** 1 = no zoom; scales around the focal point. */
   zoom?: number;
   /** Ratio instead of the fixed height, so the cover follows the paper width. */
@@ -59,6 +96,14 @@ export function CoverImage({
   const filter = coverFilterValue(cover.filter);
   const crossfade = filter !== "none" && cover.filterHoverBehavior !== "none";
   const zoom = cover.zoom && cover.zoom > 1 ? cover.zoom : 1;
+  const hasPrint = !!cover.print && cover.print !== "none";
+  const printProps = {
+    src,
+    texture: cover.print as PrintTexture,
+    overlay: cover.printOverlay !== false,
+    zoom,
+    ...focal(cover.position),
+  };
   const imageStyle: CSSProperties = {
     objectPosition: cover.position,
     transform: zoom > 1 ? `scale(${zoom})` : undefined,
@@ -99,6 +144,24 @@ export function CoverImage({
             )}
             style={{ ...imageStyle, filter }}
           />
+        )}
+        {hasPrint && (
+          <PrintLayer
+            {...printProps}
+            {...printInk(crossfade ? "none" : cover.filter)}
+          />
+        )}
+        {hasPrint && crossfade && (
+          // The bitmap bakes the ink in, so the filter's hover swaps in a
+          // second print in the image's colours; the texture itself stays.
+          <div
+            className={cn(
+              "absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none",
+              HOVER_LAYER[cover.filterHoverBehavior],
+            )}
+          >
+            <PrintLayer {...printProps} {...printInk(cover.filter)} />
+          </div>
         )}
         <ImageTextures textures={cover.textures} />
         {children}

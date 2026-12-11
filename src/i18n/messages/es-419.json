@@ -1108,7 +1108,26 @@
     "creditPlaceholder": "Foto: nombre, fuente",
     "lookTabs": "Apariencia de la portada",
     "hoverNeedsFilter": "Elige un filtro para usar el hover.",
-    "modelFilter": "Predeterminado del modelo"
+    "modelFilter": "Predeterminado del modelo",
+    "print": "Impresión",
+    "printOverlay": {
+      "on": "Sobre la imagen",
+      "off": "Imagen completa"
+    },
+    "printNames": {
+      "none": "Ninguna",
+      "engraving": "Grabado",
+      "woodcut": "Xilografía",
+      "halftone": "Semitono",
+      "riso": "Risografía",
+      "dither": "Dither",
+      "anaglyph-soft": "Anaglifo 3D",
+      "anaglyph-glitch": "Anaglifo glitch",
+      "screenprint": "Serigrafía",
+      "watercolor": "Acuarela",
+      "vhs": "VHS",
+      "ascii": "ASCII"
+    }
   },
   "meta": {
     "siteTitle": "Blklight",

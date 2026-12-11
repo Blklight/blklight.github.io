@@ -1,6 +1,7 @@
 "use client";
 
 import { ImageTextures } from "@/components/image-filters/image-textures";
+import { PrintLayer } from "@/components/image-filters/print";
 import type { Corner } from "@/components/ui/chamfer-utils";
 import { cn } from "@/lib/utils";
 import { cardLook } from "../card-look";
@@ -26,6 +27,7 @@ export function MediaCard({ data, size }: CardProps) {
   };
   const side = wide(size);
   const look = cardLook(data.style);
+  const print = data.coverImageUrl && look.print(data.coverImageUrl);
   return (
     <Shell card="media" shape={shape} pop className={surface.solid}>
       <TypeTab type={data.typeName} corners={tabCorners(shape)} inset />
@@ -52,6 +54,7 @@ export function MediaCard({ data, size }: CardProps) {
             style={look.imageStyle}
             className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-105 motion-reduce:transition-none"
           />
+          {print && <PrintLayer {...print} />}
           <ImageTextures textures={look.textures} />
         </div>
         <div

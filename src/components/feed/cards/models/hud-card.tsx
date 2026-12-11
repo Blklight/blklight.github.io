@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { PrintLayer } from "@/components/image-filters/print";
 import { cn } from "@/lib/utils";
 import { cardLook } from "../card-look";
 import {
@@ -25,6 +26,7 @@ export function HudCard({ data }: CardProps) {
   const t = useTranslations("feedCard");
   const formatDate = useFormatDate();
   const look = cardLook(data.style);
+  const print = data.coverImageUrl && look.print(data.coverImageUrl);
   return (
     <Shell
       card="hud"
@@ -43,6 +45,7 @@ export function HudCard({ data }: CardProps) {
               className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-105 motion-reduce:transition-none"
             />
           )}
+          {print && <PrintLayer {...print} />}
           <div className="relative flex h-full flex-col justify-between p-4 font-mono text-[0.65rem] uppercase tracking-wider [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">
             <div className="flex justify-between gap-3">
               <TypeTab
