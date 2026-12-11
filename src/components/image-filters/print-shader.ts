@@ -14,6 +14,7 @@ export const PRINT_TEXTURES = [
   "halftone",
   "riso",
   "dither",
+  "anaglyph",
 ] as const;
 export type PrintTexture = (typeof PRINT_TEXTURES)[number];
 
@@ -79,16 +80,17 @@ void main() {
   float t = 1.0;
 
   if (u_style == 0) {
-    // Engraving: fine lines that swell in the dark, waved and lifted by the form.
+    // Engraving: fine lines of one width, waved and lifted by the form; the
+    // line takes the tone (darker where the image is dark), paper between.
     float period = 4.0;
     float wave = sin(p.x * 0.017 + sin(p.y * 0.009) * 1.8) * 6.0
                + sin(p.x * 0.051 + p.y * 0.017) * 1.6;
     float y = p.y + wave + (Lb - 0.5) * period * 6.0;
-    float ink = stripe(y / period, 0.5 * pow(1.0 - L, 0.85));
-    float deep = clamp((0.38 - L) / 0.38, 0.0, 1.0);
+    float ink = stripe(y / period, 0.24) * smoothstep(0.97, 0.85, L);
     float y2 = dot(p, vec2(0.5, 0.866)) + wave * 0.4;
-    ink = max(ink, stripe(y2 / period, 0.42 * deep));
-    t = 1.0 - ink;
+    float cross = stripe(y2 / period, 0.2) * smoothstep(0.4, 0.25, L);
+    float shade = smoothstep(0.05, 0.95, L) * 0.75;
+    t = mix(mix(1.0, shade, ink), shade * 0.6, cross);
   } else if (u_style == 1) {
     // Woodcut: thick gouged lines, rough edges, clean highlights, solid shadows.
     float period = 7.0;
@@ -114,9 +116,10 @@ void main() {
     ink = max(ink, stripe((p.y + j) / period + 0.25, 0.08 + 0.25 * d3) * step(0.001, d3));
     t = 1.0 - ink;
   } else if (u_style == 3) {
-    // Halftone: 45° dot screen, each dot sized by the tone at its cell centre.
+    // Halftone: dot screen tilted 22.5° (at 45° a square grid reads as level),
+    // each dot sized by the tone at its cell centre.
     float s = 5.0;
-    mat2 r = mat2(0.7071, -0.7071, 0.7071, 0.7071);
+    mat2 r = mat2(0.9239, -0.3827, 0.3827, 0.9239);
     vec2 q = r * p / s;
     vec2 centre = transpose(r) * ((floor(q) + 0.5) * s);
     float Lc = tone(centre, lod + 0.5);
@@ -134,6 +137,22 @@ void main() {
     float g2 = vnoise(p * 0.9 + 31.7) * 0.6 + vnoise(p * 0.21) * 0.4;
     float ink2 = smoothstep(g2 - 0.06, g2 + 0.06, pow(1.0 - L2, 1.4) * 0.95);
     t = mix(mix(1.0, 0.55, ink2), 0.0, ink);
+  } else if (u_style == 6) {
+    // Anaglyph: red and cyan plates pulled apart (more in the dark, read as
+    // nearer), printed over each other on the paper; a few rows glitch sideways.
+    float band = floor(p.y / 7.0);
+    float glitch = step(0.94, hash(vec2(band, 3.1))) * (hash(vec2(band, 9.7)) - 0.5) * 36.0;
+    float off = 3.0 + (1.0 - Lb) * 4.0;
+    vec2 q = p + vec2(glitch, 0.0);
+    float lr = tone(q + vec2(off, 0.0), lod);
+    float lc = tone(q - vec2(off, 0.0), lod);
+    vec3 paper = u_stops[u_count - 1];
+    vec3 red = vec3(0.95, 0.22, 0.26);
+    vec3 cyan = vec3(0.0, 0.69, 0.82);
+    vec3 c = paper * mix(vec3(1.0), red, 1.0 - lr) * mix(vec3(1.0), cyan, 1.0 - lc);
+    c *= 1.0 - 0.06 * step(0.5, fract(p.y / 3.0));
+    o = vec4(c * (1.0 - 0.05 * hash(floor(p * u_scale))), 1.0);
+    return;
   } else {
     // Ordered dither: Bayer 8x8 at 2px, three levels of the ramp.
     vec2 cell = floor(p / 2.0);

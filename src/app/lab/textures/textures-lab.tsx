@@ -16,6 +16,7 @@ const NAMES = {
   halftone: "Meio-tom",
   riso: "Risograph",
   dither: "Dither",
+  anaglyph: "Anaglifo 3D",
 } as const;
 const WIDTHS = { card: "max-w-72", cover: "max-w-none" } as const;
 
