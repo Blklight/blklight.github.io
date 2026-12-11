@@ -94,6 +94,7 @@ export function CoverImage({
   children?: ReactNode;
 }) {
   const filter = coverFilterValue(cover.filter);
+  const hasPrint = !!cover.print && cover.print !== "none";
   const crossfade = filter !== "none" && cover.filterHoverBehavior !== "none";
   const zoom = cover.zoom && cover.zoom > 1 ? cover.zoom : 1;
   const imageStyle: CSSProperties = {
@@ -137,15 +138,23 @@ export function CoverImage({
             style={{ ...imageStyle, filter }}
           />
         )}
-        {cover.print && cover.print !== "none" && (
-          <PrintLayer
-            src={src}
-            texture={cover.print}
-            overlay={cover.printOverlay !== false}
-            zoom={zoom}
-            {...printInk(cover.filter)}
-            {...focal(cover.position)}
-          />
+        {hasPrint && (
+          // The print follows the hover behavior like the filtered copy does.
+          <div
+            className={cn(
+              "absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none",
+              HOVER_LAYER[cover.filterHoverBehavior],
+            )}
+          >
+            <PrintLayer
+              src={src}
+              texture={cover.print as PrintTexture}
+              overlay={cover.printOverlay !== false}
+              zoom={zoom}
+              {...printInk(cover.filter)}
+              {...focal(cover.position)}
+            />
+          </div>
         )}
         <ImageTextures textures={cover.textures} />
         {children}

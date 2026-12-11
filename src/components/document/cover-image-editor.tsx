@@ -512,7 +512,15 @@ export function CoverLookPanel({
         option.textures.length === (settings.textures?.length ?? 0) &&
         option.textures.every((x) => settings.textures?.includes(x)),
     )?.id ?? "none";
-  const noFilter = settings.filter === "none";
+  const noFilter =
+    settings.filter === "none" && (settings.print ?? "none") === "none";
+  const print = settings.print ?? "none";
+  const effectLabel = [
+    settings.filter !== "none" && filterLabel(settings.filter),
+    print !== "none" && t(`printNames.${print}`),
+  ]
+    .filter(Boolean)
+    .join(" + ");
 
   return (
     <div className="@container flex flex-col">
@@ -568,10 +576,10 @@ export function CoverLookPanel({
                 {noFilter
                   ? t("hoverNeedsFilter")
                   : settings.filterHoverBehavior === "apply"
-                    ? t("hoverApply", { filter: filterLabel(settings.filter) })
+                    ? t("hoverApply", { filter: effectLabel })
                     : settings.filterHoverBehavior === "remove"
                       ? t("hoverRemove", {
-                          filter: filterLabel(settings.filter),
+                          filter: effectLabel,
                         })
                       : t("hoverNone")}
               </p>

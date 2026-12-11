@@ -1,4 +1,6 @@
+import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { CoverImage } from "@/components/document/cover-image";
 import { cardLook } from "@/components/feed/cards/card-look";
 import { printInk } from "@/components/image-filters/print/ids";
 import { normalizeCover } from "@/features/documents/document-read";
@@ -38,5 +40,26 @@ describe("print settings", () => {
     expect(cardLook(style({})).print("x.jpg", "duo-article")).toMatchObject({
       ink: "duo-article",
     });
+  });
+});
+
+describe("print on the cover", () => {
+  it("follows the hover behavior like the filter", () => {
+    const { container } = render(
+      <CoverImage
+        src="/c.jpg"
+        cover={{
+          position: "center",
+          borderRadius: 0,
+          height: 200,
+          filter: "duo-sepia",
+          filterHoverBehavior: "remove",
+          print: "halftone",
+        }}
+      />,
+    );
+    expect(
+      container.querySelector("div.group-hover\\/cover\\:opacity-0"),
+    ).not.toBeNull();
   });
 });
