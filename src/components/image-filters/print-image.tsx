@@ -55,6 +55,7 @@ export function PrintImage({
     if (!size || size.w < 2 || size.h < 2) return;
     let live = true;
     setReady(false);
+    const started = performance.now();
     renderPrint({
       src,
       texture,
@@ -69,6 +70,7 @@ export function PrintImage({
       canvas.width = bitmap.width;
       canvas.height = bitmap.height;
       canvas.getContext("bitmaprenderer")?.transferFromImageBitmap(bitmap);
+      canvas.dataset.renderMs = String(Math.round(performance.now() - started));
       setReady(true);
     });
     return () => {
