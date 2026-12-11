@@ -8,7 +8,7 @@ import { PRINT_TEXTURES } from "@/components/image-filters/print-shader";
 import { cn } from "@/lib/utils";
 import { IMAGES } from "../filters/filters-lab";
 
-const INKS = ["none", ...COVER_FILTERS] as const;
+const INKS = ["original", "none", ...COVER_FILTERS] as const;
 const NAMES = {
   engraving: "Gravura",
   woodcut: "Xilogravura",
@@ -25,7 +25,9 @@ export function TexturesLab() {
   const [image, setImage] = useState(IMAGES[0]);
   const [ink, setInk] = useState<(typeof INKS)[number]>("duo-sepia");
   const [width, setWidth] = useState<keyof typeof WIDTHS>("cover");
-  const color = ink === "none" ? "" : ` ${filterUrl(ink)}`;
+  const [overlay, setOverlay] = useState(false);
+  const color =
+    ink === "none" || ink === "original" ? "" : ` ${filterUrl(ink)}`;
 
   return (
     <>
@@ -58,11 +60,31 @@ export function TexturesLab() {
           >
             {INKS.map((id) => (
               <option key={id} value={id}>
-                {id === "none" ? "Preto e branco" : t(id)}
+                {id === "original"
+                  ? "Sem filtro (cores da imagem)"
+                  : id === "none"
+                    ? "Preto e branco"
+                    : t(id)}
               </option>
             ))}
           </select>
         </label>
+        <div className="flex gap-1 font-mono text-xs uppercase">
+          {[false, true].map((value) => (
+            <button
+              key={String(value)}
+              type="button"
+              aria-pressed={overlay === value}
+              onClick={() => setOverlay(value)}
+              className={cn(
+                "h-9 border px-3",
+                overlay === value && "bg-foreground text-background",
+              )}
+            >
+              {value ? "Filtro só na imagem" : "Filtro em tudo"}
+            </button>
+          ))}
+        </div>
         <div className="flex gap-1 font-mono text-xs uppercase">
           {(Object.keys(WIDTHS) as (keyof typeof WIDTHS)[]).map((key) => (
             <button
@@ -104,7 +126,9 @@ export function TexturesLab() {
             <PrintImage
               src={image}
               texture={texture}
-              ink={ink === "none" ? null : ink}
+              ink={ink === "none" || ink === "original" ? null : ink}
+              original={ink === "original"}
+              overlay={overlay}
               className={cn("aspect-[4/3] w-full", WIDTHS[width])}
             />
             <figcaption className="mt-2 font-mono text-xs">

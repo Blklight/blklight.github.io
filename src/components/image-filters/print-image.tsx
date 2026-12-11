@@ -14,12 +14,16 @@ export function PrintImage({
   src,
   texture,
   ink,
+  original = false,
+  overlay = false,
   alt = "",
   className,
 }: {
   src: string;
   texture: PrintTexture;
   ink?: string | null;
+  original?: boolean;
+  overlay?: boolean;
   alt?: string;
   className?: string;
 }) {
@@ -51,20 +55,26 @@ export function PrintImage({
     if (!size || size.w < 2 || size.h < 2) return;
     let live = true;
     setReady(false);
-    renderPrint({ src, texture, ink, width: size.w, height: size.h }).then(
-      (bitmap) => {
-        const canvas = canvasRef.current;
-        if (!live || !bitmap || !canvas) return bitmap?.close();
-        canvas.width = bitmap.width;
-        canvas.height = bitmap.height;
-        canvas.getContext("bitmaprenderer")?.transferFromImageBitmap(bitmap);
-        setReady(true);
-      },
-    );
+    renderPrint({
+      src,
+      texture,
+      ink,
+      original,
+      overlay,
+      width: size.w,
+      height: size.h,
+    }).then((bitmap) => {
+      const canvas = canvasRef.current;
+      if (!live || !bitmap || !canvas) return bitmap?.close();
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      canvas.getContext("bitmaprenderer")?.transferFromImageBitmap(bitmap);
+      setReady(true);
+    });
     return () => {
       live = false;
     };
-  }, [src, texture, ink, size]);
+  }, [src, texture, ink, original, overlay, size]);
 
   return (
     <div ref={boxRef} className={cn("relative overflow-hidden", className)}>
@@ -73,7 +83,7 @@ export function PrintImage({
         src={src}
         alt={alt}
         className="absolute inset-0 size-full object-cover"
-        style={{ filter: ink ? filterUrl(ink) : undefined }}
+        style={{ filter: ink && !original ? filterUrl(ink) : undefined }}
       />
       <canvas
         ref={canvasRef}

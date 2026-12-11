@@ -31,6 +31,8 @@ uniform vec4 u_crop;
 uniform int u_style;
 uniform vec3 u_stops[8];
 uniform int u_count;
+uniform int u_original;
+uniform int u_overlay;
 out vec4 o;
 
 float hash(vec2 p) {
@@ -146,7 +148,7 @@ void main() {
     vec2 q = p + vec2(glitch, 0.0);
     float lr = tone(q + vec2(off, 0.0), lod);
     float lc = tone(q - vec2(off, 0.0), lod);
-    vec3 paper = u_stops[u_count - 1];
+    vec3 paper = u_original == 1 ? vec3(0.96, 0.94, 0.9) : u_stops[u_count - 1];
     vec3 red = vec3(0.95, 0.22, 0.26);
     vec3 cyan = vec3(0.0, 0.69, 0.82);
     vec3 c = paper * mix(vec3(1.0), red, 1.0 - lr) * mix(vec3(1.0), cyan, 1.0 - lc);
@@ -160,7 +162,16 @@ void main() {
     t = floor(Lc * 2.0 + bayer8(cell)) / 2.0;
   }
 
-  vec3 c = ramp(t) * (1.0 - 0.05 * hash(floor(p * u_scale)));
+  // Colour: the ink ramp paints the texture (default); with u_original the
+  // image's own colours do; with u_overlay the filtered image stays whole
+  // underneath and the texture is printed over it in neutral ink.
+  vec3 src = textureLod(u_img, uvAt(p), lod).rgb;
+  vec3 paper = vec3(0.96, 0.94, 0.9);
+  vec3 base = u_original == 1 ? src : ramp(L);
+  vec3 c = u_overlay == 1
+    ? mix(base, vec3(0.07), (1.0 - t) * 0.9)
+    : (u_original == 1 ? mix(src, paper, t) : ramp(t));
+  c *= 1.0 - 0.05 * hash(floor(p * u_scale));
   o = vec4(c, 1.0);
 }`;
 
@@ -206,9 +217,16 @@ function getEngine(): Engine | null {
   gl.enableVertexAttribArray(a);
   gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   const uniforms = Object.fromEntries(
-    ["u_size", "u_scale", "u_crop", "u_style", "u_stops", "u_count"].map(
-      (name) => [name, gl.getUniformLocation(program, name)],
-    ),
+    [
+      "u_size",
+      "u_scale",
+      "u_crop",
+      "u_style",
+      "u_stops",
+      "u_count",
+      "u_original",
+      "u_overlay",
+    ].map((name) => [name, gl.getUniformLocation(program, name)]),
   );
   engine = { gl, canvas, uniforms, textures: new Map() };
   return engine;
@@ -281,7 +299,12 @@ let queue: Promise<unknown> = Promise.resolve();
 export function renderPrint(opts: {
   src: string;
   texture: PrintTexture;
+  /** Cover filter preset id; `null` is black on paper. */
   ink?: string | null;
+  /** Use the image's own colours instead of the ink. */
+  original?: boolean;
+  /** Keep the (filtered) image whole and print the texture over it in ink. */
+  overlay?: boolean;
   width: number;
   height: number;
   dpr?: number;
@@ -314,6 +337,8 @@ export function renderPrint(opts: {
     const stops = inkStops(opts.ink).slice(0, 8);
     gl.uniform3fv(u.u_stops, stops.flat());
     gl.uniform1i(u.u_count, stops.length);
+    gl.uniform1i(u.u_original, opts.original ? 1 : 0);
+    gl.uniform1i(u.u_overlay, opts.overlay ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     return createImageBitmap(canvas);
   });
