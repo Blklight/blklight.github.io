@@ -1,11 +1,10 @@
 "use client";
 
 import { useQueries } from "@tanstack/react-query";
-import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
-  type CSSProperties,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -13,11 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { BookCover } from "@/components/binding/book-cover";
-import { CoverPart } from "@/components/binding/cover/cover-part";
-import { normalizeCoverStyle } from "@/components/binding/cover/style";
 import { renderDocumentContent } from "@/features/documents/document-read";
-import { useCategoryName } from "@/features/documents/use-category-name";
 import { getDocumentHtml } from "@/features/dossier/api";
 import { cn } from "@/lib/utils";
 import {
@@ -26,9 +21,9 @@ import {
   markChapterRead,
   sectionTitle,
 } from "../api";
-import { BookDates } from "../book-dates";
 import { crimsonPro } from "./fonts";
 import { PageTurner } from "./page-turner";
+import { BARE, BackPage, CoverPage, SectionFlow, TocFlow } from "./pages";
 import {
   autoMode,
   type BookPage,
@@ -36,8 +31,6 @@ import {
   fractionOf,
   GAP,
   lastTurn,
-  PAGE_RATIO,
-  type PageBox,
   type PageMode,
   pageAt,
   pageBox,
@@ -45,45 +38,13 @@ import {
   pagesAt,
   turnFor,
 } from "./paging";
-
-interface Place {
-  chapterId: string;
-  fraction: number;
-}
-
-type ModePref = "auto" | PageMode;
-
-const placeKey = (bookId: string) => `book-place:${bookId}`;
-const MODE_KEY = "book-mode";
-const TEXT_KEY = "book-text";
-const TEXT_SCALES = [0.9, 1, 1.15, 1.3, 1.5, 1.75];
-
-function readPlace(bookId: string): Place | null {
-  try {
-    const raw = localStorage.getItem(placeKey(bookId));
-    return raw ? (JSON.parse(raw) as Place) : null;
-  } catch {
-    return null;
-  }
-}
-
-function readTextScale(): number {
-  try {
-    const value = Number(localStorage.getItem(TEXT_KEY));
-    return TEXT_SCALES.includes(value) ? value : 1;
-  } catch {
-    return 1;
-  }
-}
-
-function readModePref(): ModePref {
-  try {
-    const value = localStorage.getItem(MODE_KEY);
-    return value === "single" || value === "spread" ? value : "auto";
-  } catch {
-    return "auto";
-  }
-}
+import {
+  type Place,
+  placeKey,
+  readPlace,
+  TEXT_SCALES,
+  useReaderPrefs,
+} from "./prefs";
 
 /** A chapter that reads a published document fetches its text; other sections carry their own. */
 const linkedBody = (section: BookSection) => {
@@ -96,9 +57,6 @@ const linkedBody = (section: BookSection) => {
   };
 };
 
-/** Front and back matter set on their own, without a running head. */
-const BARE: BookSection["kind"][] = ["dedication", "epigraph"];
-
 const isEditable = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable ||
@@ -106,9 +64,6 @@ const isEditable = (target: EventTarget | null) =>
 
 const pad = (n: number, total: number) =>
   String(n).padStart(String(total).length, "0");
-
-/** COVER_W of the shelf: the cover is drawn at this width and scaled to the page. */
-const COVER_W = 630;
 
 /**
  * A book read as a book: the cover, then its sections in the author's order
@@ -151,12 +106,7 @@ export function BookReader({
 
   const stageRef = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState({ width: 0, height: 0 });
-  const [pref, setPref] = useState<ModePref>("auto");
-  const [textScale, setTextScale] = useState(1);
-  useEffect(() => {
-    setPref(readModePref());
-    setTextScale(readTextScale());
-  }, []);
+  const { pref, setMode, textScale, scaleAt, changeText } = useReaderPrefs();
   // A spread chosen on a wide screen doesn't follow the reader to a phone.
   const narrow = room.width > 0 && room.width < 640;
   const mode: PageMode =
@@ -294,23 +244,6 @@ export function BookReader({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [turn, last, go]);
-
-  const setMode = (next: PageMode) => {
-    setPref(next);
-    try {
-      localStorage.setItem(MODE_KEY, next);
-    } catch {}
-  };
-
-  const scaleAt = TEXT_SCALES.indexOf(textScale);
-  const changeText = (step: number) => {
-    const next = TEXT_SCALES[scaleAt + step];
-    if (next === undefined) return;
-    setTextScale(next);
-    try {
-      localStorage.setItem(TEXT_KEY, String(next));
-    } catch {}
-  };
 
   const savedPage = (() => {
     if (!ready || !saved) return null;
@@ -560,227 +493,6 @@ export function BookReader({
           <ChevronRight className="size-4" aria-hidden />
         </button>
       </footer>
-    </div>
-  );
-}
-
-/** A section's whole text in columns one text area wide; a page shows one column of it. */
-function SectionFlow({
-  section,
-  n,
-  html,
-  end,
-  box,
-}: {
-  section: BookSection;
-  /** The chapter's number; 0 for any other section. */
-  n: number;
-  html: string;
-  end: boolean;
-  box: PageBox;
-}) {
-  const t = useTranslations("book");
-  const { kind } = section;
-  const bare = BARE.includes(kind);
-  const title =
-    sectionTitle(section) || (kind === "chapter" ? "" : t(`kinds.${kind}`));
-  return (
-    <div
-      className="bt-flow doc-prose font-book [&_figure]:break-inside-avoid [&_h1]:break-after-avoid [&_h2]:break-after-avoid [&_h3]:break-after-avoid [&_img]:max-h-[var(--text-h)] [&_img]:break-inside-avoid [&_img]:object-contain [&_pre]:break-inside-avoid [&_pre]:whitespace-pre-wrap"
-      data-kind={kind}
-      style={
-        {
-          width: box.textW,
-          height: box.textH,
-          columnWidth: box.textW,
-          columnGap: GAP,
-          columnFill: "auto",
-          fontSize: box.fontSize,
-          "--text-h": `${box.textH}px`,
-        } as CSSProperties
-      }
-    >
-      {!bare && (
-        <header className="mb-[2em] break-inside-avoid pt-[10%] text-center">
-          {kind === "chapter" && (
-            <p className="text-center font-mono text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
-              {t("chapter", { n })}
-            </p>
-          )}
-          <h2 className="mt-2 text-[1.7em] font-bold leading-tight text-balance">
-            {title}
-          </h2>
-          <hr className="mx-auto mt-[0.9em] w-[5.5em] border-foreground/80" />
-        </header>
-      )}
-      {kind === "chapter" && section.introText && (
-        <p className="italic text-muted-foreground">{section.introText}</p>
-      )}
-      <div
-        className={cn(bare && "bt-bare")}
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: rendered from TipTap JSON by renderDocumentContent
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-      {kind === "chapter" && section.outroText && (
-        <p className="mt-8 italic text-muted-foreground">{section.outroText}</p>
-      )}
-      {end && (
-        <p className="mt-16 text-center font-mono text-xs uppercase tracking-[0.4em] text-muted-foreground">
-          {t("end")}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function CoverPage({
-  book,
-  box,
-  openLabel,
-  onOpen,
-}: {
-  book: BookFull;
-  box: PageBox;
-  openLabel: string;
-  onOpen: () => void;
-}) {
-  const categoryName = useCategoryName();
-  const scale = box.pageW / COVER_W;
-  return (
-    <div
-      className="absolute top-0 left-0 origin-top-left"
-      style={{
-        width: COVER_W,
-        height: COVER_W / PAGE_RATIO,
-        transform: `scale(${scale})`,
-      }}
-    >
-      <BookCover
-        cover={{
-          title: book.title,
-          author: book.author.displayName || book.author.username,
-          imageUrl: book.coverImageUrl,
-          eyebrow: book.category ? categoryName(book.category) : undefined,
-          style: book.coverStyle,
-        }}
-        openLabel={openLabel}
-        onOpen={onOpen}
-      />
-    </div>
-  );
-}
-
-function BackPage({ book, box }: { book: BookFull; box: PageBox }) {
-  return (
-    <div
-      className="absolute top-0 left-0 origin-top-left"
-      style={{
-        width: COVER_W,
-        height: COVER_W / PAGE_RATIO,
-        transform: `scale(${box.pageW / COVER_W})`,
-      }}
-    >
-      <CoverPart
-        part="back"
-        data={{
-          title: book.title,
-          author: book.author.displayName || book.author.username,
-          imageUrl: book.coverImageUrl,
-          blurb: book.description,
-        }}
-        style={normalizeCoverStyle(book.coverStyle, !!book.coverImageUrl)}
-      />
-    </div>
-  );
-}
-
-/** The contents in columns one text area wide, like a chapter, so a long book's contents run over several pages. */
-function TocFlow({
-  book,
-  box,
-  sections,
-  chapterNo,
-  starts,
-  read,
-  continuePage,
-  onGo,
-}: {
-  book: BookFull;
-  box: PageBox;
-  sections: BookSection[];
-  chapterNo: number[];
-  starts: number[];
-  read: Set<string>;
-  continuePage: number | null;
-  onGo: (page: number) => void;
-}) {
-  const t = useTranslations("book");
-  return (
-    <div
-      style={{
-        width: box.textW,
-        height: box.textH,
-        columnWidth: box.textW,
-        columnGap: GAP,
-        columnFill: "auto",
-        fontSize: box.fontSize,
-      }}
-    >
-      <header className="break-inside-avoid">
-        <p className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
-          {t("contents")}
-        </p>
-        <h2 className="mt-3 font-book text-[1.7em] font-semibold leading-tight tracking-tight text-balance hyphens-auto break-words">
-          {book.title}
-        </h2>
-        <p className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground">
-          {book.author.displayName || book.author.username}
-        </p>
-        <BookDates
-          book={book}
-          className="mt-2 font-mono text-[0.6rem] text-muted-foreground"
-        />
-        {continuePage !== null && (
-          <button
-            type="button"
-            onClick={() => onGo(continuePage)}
-            className="mt-4 font-mono text-[0.65rem] uppercase tracking-widest underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
-          >
-            {t("continue", { page: continuePage + 1 })}
-          </button>
-        )}
-      </header>
-      <ol className="mt-[2.5em]">
-        {sections.map((section, i) =>
-          section.kind === "toc" ? null : (
-            <li key={section.id} className="break-inside-avoid">
-              <button
-                type="button"
-                onClick={() => onGo(starts[i])}
-                className="flex w-full items-baseline gap-3 border-b border-foreground/15 py-[0.45em] text-left font-book hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
-              >
-                <span className="w-6 shrink-0 font-mono text-[0.65em] tabular-nums text-muted-foreground">
-                  {chapterNo[i] ? String(chapterNo[i]).padStart(2, "0") : ""}
-                </span>
-                <span
-                  className={cn("min-w-0 flex-1", !chapterNo[i] && "italic")}
-                >
-                  {sectionTitle(section) || t(`kinds.${section.kind}`)}
-                </span>
-                {read.has(section.id) && (
-                  <Check
-                    className="size-[0.8em] shrink-0 self-center"
-                    aria-label={t("read")}
-                  />
-                )}
-                <span className="shrink-0 font-mono text-[0.65em] tabular-nums text-muted-foreground">
-                  {starts[i] + 1}
-                </span>
-              </button>
-            </li>
-          ),
-        )}
-      </ol>
     </div>
   );
 }
