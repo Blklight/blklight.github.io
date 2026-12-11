@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { renderPrint } from "./engine";
-import type { PrintTexture } from "./textures";
+import type { PrintTexture } from "./ids";
 
 type Options = {
   src: string;
@@ -10,17 +10,28 @@ type Options = {
   ink?: string | null;
   original?: boolean;
   overlay?: boolean;
+  fx?: number;
+  fy?: number;
+  zoom?: number;
 };
 
-/** Measures the box (debounced) and paints its print into the canvas. */
-export function usePrint({ src, texture, ink, original, overlay }: Options) {
-  const boxRef = useRef<HTMLDivElement>(null);
+/** Measures the canvas (debounced) and paints the print into it. */
+export function usePrint({
+  src,
+  texture,
+  ink,
+  original,
+  overlay,
+  fx,
+  fy,
+  zoom,
+}: Options) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const box = boxRef.current;
+    const box = canvasRef.current;
     if (!box) return;
     let timer: ReturnType<typeof setTimeout>;
     const observer = new ResizeObserver(([entry]) => {
@@ -49,6 +60,9 @@ export function usePrint({ src, texture, ink, original, overlay }: Options) {
       ink,
       original,
       overlay,
+      fx,
+      fy,
+      zoom,
       width: size.w,
       height: size.h,
     }).then((bitmap) => {
@@ -63,7 +77,7 @@ export function usePrint({ src, texture, ink, original, overlay }: Options) {
     return () => {
       live = false;
     };
-  }, [src, texture, ink, original, overlay, size]);
+  }, [src, texture, ink, original, overlay, fx, fy, zoom, size]);
 
-  return { boxRef, canvasRef, ready };
+  return { canvasRef, ready };
 }

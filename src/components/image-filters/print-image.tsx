@@ -3,14 +3,10 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { filterUrl } from "./presets";
-import type { PrintTexture } from "./print/textures";
-import { usePrint } from "./print/use-print";
+import type { PrintTexture } from "./print/ids";
+import PrintLayer from "./print/print-layer";
 
-/**
- * An image with a print texture. The plain <img> stays for layout, alt and
- * SSR (with the ink as an SVG filter); the textured bitmap fades in on a
- * canvas above it once the shared renderer has drawn it.
- */
+/** An image with a print texture over it (the lab's preview). */
 export function PrintImage({
   src,
   texture,
@@ -31,16 +27,8 @@ export function PrintImage({
   /** Layers over the print, e.g. ImageTextures (grain, veil). */
   children?: ReactNode;
 }) {
-  const { boxRef, canvasRef, ready } = usePrint({
-    src,
-    texture,
-    ink,
-    original,
-    overlay,
-  });
-
   return (
-    <div ref={boxRef} className={cn("relative overflow-hidden", className)}>
+    <div className={cn("relative overflow-hidden", className)}>
       {/* biome-ignore lint/performance/noImgElement: covers come from arbitrary hosts */}
       <img
         src={src}
@@ -48,13 +36,12 @@ export function PrintImage({
         className="absolute inset-0 size-full object-cover"
         style={{ filter: ink && !original ? filterUrl(ink) : undefined }}
       />
-      <canvas
-        ref={canvasRef}
-        aria-hidden
-        className={cn(
-          "absolute inset-0 size-full opacity-0 transition-opacity duration-300",
-          ready && "opacity-100",
-        )}
+      <PrintLayer
+        src={src}
+        texture={texture}
+        ink={ink}
+        original={original}
+        overlay={overlay}
       />
       {children}
     </div>

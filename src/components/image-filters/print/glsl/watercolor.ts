@@ -1,7 +1,6 @@
 import { texture } from "./texture";
 
 export const watercolor = texture(
-  "watercolor",
   `
 // Watercolour: Kuwahara washes (edges kept, nothing moves), colour that
 // bleeds past the drawing while the light stays put, wet edges where the

@@ -1,10 +1,10 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { parsePosition } from "@/components/document/cover-image";
 import {
   CoverImageEditor,
   CoverLookPanel,
   DEFAULT_COVER_SETTINGS,
-  parsePosition,
 } from "@/components/document/cover-image-editor";
 import { renderWithIntl } from "../utils/render";
 
@@ -38,6 +38,30 @@ describe("cover panels", () => {
     fireEvent.click(screen.getByRole("button", { name: "Riso" }));
     expect(onSettingsChange).toHaveBeenCalledWith(
       expect.objectContaining({ filter: "riso" }),
+    );
+  });
+
+  it("picks a print texture and where it prints", () => {
+    const onSettingsChange = vi.fn();
+    renderWithIntl(
+      <CoverLookPanel
+        coverImage="/cover.jpg"
+        settings={{ ...DEFAULT_COVER_SETTINGS, print: "halftone" }}
+        onSettingsChange={onSettingsChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Impressão" }));
+    expect(screen.getByRole("button", { name: "Meio-tom" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Gravura" }));
+    expect(onSettingsChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ print: "engraving" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Imagem toda" }));
+    expect(onSettingsChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ printOverlay: false }),
     );
   });
 

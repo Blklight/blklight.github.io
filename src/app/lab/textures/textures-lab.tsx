@@ -12,7 +12,7 @@ import { PrintImage } from "@/components/image-filters/print-image";
 import {
   PRINT_TEXTURES,
   type PrintTexture,
-} from "@/components/image-filters/print/textures";
+} from "@/components/image-filters/print/ids";
 import { cn } from "@/lib/utils";
 import { IMAGES } from "../filters/filters-lab";
 

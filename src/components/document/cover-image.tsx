@@ -4,7 +4,42 @@ import {
   ImageTextures,
 } from "@/components/image-filters/image-textures";
 import { coverFilterValue } from "@/components/image-filters/presets";
+import { PrintLayer } from "@/components/image-filters/print";
+import {
+  type PrintTexture,
+  printInk,
+} from "@/components/image-filters/print/ids";
 import { cn } from "@/lib/utils";
+
+const KEYWORD_PERCENT: Record<string, number> = {
+  left: 0,
+  top: 0,
+  center: 50,
+  right: 100,
+  bottom: 100,
+};
+
+/** "top left", "center" or "37% 22%" as x/y percentages. */
+export function parsePosition(position: string): { x: number; y: number } {
+  const parts = position.trim().split(/\s+/);
+  if (parts.every((part) => part.endsWith("%"))) {
+    const [x, y = x] = parts.map((part) => Number.parseFloat(part));
+    return { x, y };
+  }
+  let x = 50;
+  let y = 50;
+  for (const part of parts) {
+    if (part === "left" || part === "right") x = KEYWORD_PERCENT[part];
+    if (part === "top" || part === "bottom") y = KEYWORD_PERCENT[part];
+  }
+  return { x, y };
+}
+
+/** Focal point as 0..1, what the print renderer crops around. */
+export function focal(position: string) {
+  const { x, y } = parsePosition(position);
+  return { fx: x / 100, fy: y / 100 };
+}
 
 export type CoverHoverBehavior = "none" | "apply" | "remove";
 
@@ -22,6 +57,8 @@ export interface CoverLook {
   filter: string;
   filterHoverBehavior: CoverHoverBehavior;
   textures?: ImageTexture[];
+  print?: PrintTexture | "none";
+  printOverlay?: boolean;
   /** 1 = no zoom; scales around the focal point. */
   zoom?: number;
   /** Ratio instead of the fixed height, so the cover follows the paper width. */
@@ -98,6 +135,16 @@ export function CoverImage({
               HOVER_LAYER[cover.filterHoverBehavior],
             )}
             style={{ ...imageStyle, filter }}
+          />
+        )}
+        {cover.print && cover.print !== "none" && (
+          <PrintLayer
+            src={src}
+            texture={cover.print}
+            overlay={cover.printOverlay !== false}
+            zoom={zoom}
+            {...printInk(cover.filter)}
+            {...focal(cover.position)}
           />
         )}
         <ImageTextures textures={cover.textures} />

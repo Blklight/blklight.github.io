@@ -7,7 +7,8 @@
  */
 import { IMAGE_FILTERS } from "../presets";
 import { GLYPHS, glyphAtlas } from "./glyphs";
-import { FRAG, PRINT_TEXTURES, type PrintTexture } from "./textures";
+import { PRINT_TEXTURES, type PrintTexture } from "./ids";
+import { FRAG } from "./textures";
 
 const VERT = `#version 300 es
 in vec2 a;
@@ -181,6 +182,8 @@ export function renderPrint(opts: {
   dpr?: number;
   fx?: number;
   fy?: number;
+  /** 1 = none; scales around the focal point, like the cover's zoom. */
+  zoom?: number;
 }): Promise<ImageBitmap | null> {
   const job = queue.then(async () => {
     const e = getEngine();
@@ -193,8 +196,9 @@ export function renderPrint(opts: {
     const { tex, w, h } = textureFor(e, opts.src, img);
     const boxRatio = W / H;
     const imgRatio = w / h;
-    const sx = imgRatio > boxRatio ? boxRatio / imgRatio : 1;
-    const sy = imgRatio > boxRatio ? 1 : imgRatio / boxRatio;
+    const zoom = Math.max(1, opts.zoom ?? 1);
+    const sx = (imgRatio > boxRatio ? boxRatio / imgRatio : 1) / zoom;
+    const sy = (imgRatio > boxRatio ? 1 : imgRatio / boxRatio) / zoom;
     const fx = opts.fx ?? 0.5;
     const fy = opts.fy ?? 0.5;
     canvas.width = W;

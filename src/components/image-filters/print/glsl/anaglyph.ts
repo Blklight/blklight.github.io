@@ -28,13 +28,11 @@ vec3 anaglyph(vec2 p, float lod, float Lb, bool broken) {
 `;
 
 export const anaglyphSoft = texture(
-  "anaglyph-soft",
   "o = vec4(anaglyph(p, lod, Lb, false), 1.0); return;",
   helpers,
 );
 
 export const anaglyphGlitch = texture(
-  "anaglyph-glitch",
   "o = vec4(anaglyph(p, lod, Lb, true), 1.0); return;",
   helpers,
 );

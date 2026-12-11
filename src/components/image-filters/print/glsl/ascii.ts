@@ -1,8 +1,6 @@
 import { texture } from "./texture";
 
-export const ascii = texture(
-  "ascii",
-  `
+export const ascii = texture(`
 // ASCII: glyphs over the image itself. The (filtered) image stays visible
 // underneath, dimmed; light glyphs on top, denser where brighter, with the
 // edges of the form traced in | - / and backslash by the gradient direction.
@@ -32,5 +30,4 @@ vec3 lifted = cellColour * 1.25 + 0.06;
 vec3 ink = min(mix(vec3(dot(lifted, LW)), lifted, 1.25), vec3(1.0));
 o = vec4(mix(ground, ink, cover), 1.0);
 return;
-`,
-);
+`);

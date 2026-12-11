@@ -1,8 +1,6 @@
 import { texture } from "./texture";
 
-export const vhs = texture(
-  "vhs",
-  `
+export const vhs = texture(`
 // VHS: soft luma, colour smeared to the right, rows that jitter, one
 // tracking band with snow, tape dropouts, scanlines, washed-out colour.
 float row = floor(p.y / 2.0);
@@ -30,5 +28,4 @@ v += inBand * hash(floor(p * vec2(0.5, 1.0))) * 0.4;
 v = mix(v, vec3(dot(v, LW)), 0.12) * 0.96 + 0.025;
 o = vec4(clamp(v, 0.0, 1.0), 1.0);
 return;
-`,
-);
+`);

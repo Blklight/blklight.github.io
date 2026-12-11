@@ -1,8 +1,6 @@
 import { texture } from "./texture";
 
-export const woodcut = texture(
-  "woodcut",
-  `
+export const woodcut = texture(`
 // Woodcut (relief print): bold black shapes, light carved out. Shadows and
 // mid-tones are black cut by white gouges on a diagonal, wider and more
 // broken toward the light; highlights are bare paper; edges of the form get
@@ -17,5 +15,4 @@ float cut = stripe(g, width);
 float ink = (1.0 - cut) * smoothstep(0.84, 0.74, Lq);
 ink = max(ink, smoothstep(0.25, 0.6, edge));
 t = 1.0 - ink;
-`,
-);
+`);

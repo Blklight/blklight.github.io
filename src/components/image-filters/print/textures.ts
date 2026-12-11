@@ -9,30 +9,29 @@ import { screenprint } from "./glsl/screenprint";
 import { vhs } from "./glsl/vhs";
 import { watercolor } from "./glsl/watercolor";
 import { woodcut } from "./glsl/woodcut";
+import { PRINT_TEXTURES, type PrintTexture } from "./ids";
 
-/** Adding a texture: a file in ./glsl and one entry here. */
-const TEXTURES = [
+/** Adding a texture: its id in ./ids, a file in ./glsl and one entry here. */
+const TEXTURES: Record<PrintTexture, { glsl: string; helpers: string }> = {
   engraving,
   woodcut,
   halftone,
   riso,
   dither,
-  anaglyphSoft,
-  anaglyphGlitch,
+  "anaglyph-soft": anaglyphSoft,
+  "anaglyph-glitch": anaglyphGlitch,
   screenprint,
   watercolor,
   vhs,
   ascii,
-] as const;
-
-export type PrintTexture = (typeof TEXTURES)[number]["id"];
-export const PRINT_TEXTURES: PrintTexture[] = TEXTURES.map((item) => item.id);
+};
+const ORDERED = PRINT_TEXTURES.map((id) => TEXTURES[id]);
 
 export const FRAG = [
   HEAD,
-  ...new Set(TEXTURES.map((item) => item.helpers)),
+  ...new Set(ORDERED.map((item) => item.helpers)),
   MAIN_START,
-  TEXTURES.map(
+  ORDERED.map(
     (item, i) => `  ${i ? "else " : ""}if (u_style == ${i}) {${item.glsl}}`,
   ).join("\n"),
   MAIN_END,

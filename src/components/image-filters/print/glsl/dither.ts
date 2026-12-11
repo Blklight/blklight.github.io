@@ -1,7 +1,6 @@
 import { texture } from "./texture";
 
 export const dither = texture(
-  "dither",
   `
 // Ordered dither: Bayer 8x8 on 2px cells, four levels of the ramp; the
 // tone is read crisp at each cell and sharpened so detail survives.
