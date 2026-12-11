@@ -37,6 +37,7 @@ uniform vec3 u_stops[8];
 uniform int u_count;
 uniform int u_original;
 uniform int u_overlay;
+uniform float u_seed;
 out vec4 o;
 
 float hash(vec2 p) {
@@ -98,15 +99,19 @@ void main() {
     float shade = smoothstep(0.08, 0.92, L) * 0.6;
     t = mix(mix(1.0, shade, ink), shade * 0.6, cross);
   } else if (u_style == 1) {
-    // Woodcut: a block of ink with the light carved out. Shadows stay solid,
-    // highlights are cut clean, and the mid-tones are gouged along the form
-    // (isolines of the blurred tone), not in parallel rows like engraving.
-    float Lq = smoothstep(0.1, 0.9, L + (L - Lb) * 0.5);
-    float rough = (vnoise(p * 0.25) - 0.5) * 0.08;
-    float c = Lb * 14.0 + (vnoise(p * 0.025) - 0.5) * 1.4;
-    float gouge = clamp((Lq - 0.22 + rough) / 0.58, 0.0, 1.0) * 0.48;
-    float ink = 1.0 - stripe(c, gouge);
-    ink *= smoothstep(0.86, 0.76, Lq + rough);
+    // Woodcut (relief print): bold black shapes, light carved out. Shadows and
+    // mid-tones are black cut by white gouges on a diagonal, wider and more
+    // broken toward the light; highlights are bare paper; edges of the form get
+    // a black contour. Coarse and irregular, unlike engraving's fine rows.
+    float edge = clamp((Lb - L) * 4.0, 0.0, 1.0);
+    float Lq = smoothstep(0.08, 0.92, L);
+    float wob = (vnoise(p * 0.04) - 0.5) * 5.0;
+    float g = (dot(p, vec2(0.5, 0.866)) + wob) / 6.0;
+    float width = clamp((Lq - 0.18) / 0.6, 0.0, 1.0) * 0.5;
+    width *= 0.75 + vnoise(vec2(g * 3.0, dot(p, vec2(-0.866, 0.5)) * 0.05)) * 0.5;
+    float cut = stripe(g, width);
+    float ink = (1.0 - cut) * smoothstep(0.84, 0.74, Lq);
+    ink = max(ink, smoothstep(0.25, 0.6, edge));
     t = 1.0 - ink;
   } else if (u_style == 2) {
     // Pen hatching: up to four constant-width layers as the tone darkens.
@@ -150,12 +155,12 @@ void main() {
     // blocks, plates far apart, heavy scanlines.
     bool soft = u_style == 7;
     bool broken = u_style == 8;
-    float band = floor(p.y / (broken ? 4.0 : 7.0));
+    float band = floor(p.y / (broken ? 4.0 : 7.0)) + u_seed;
     float rows = broken ? 0.82 : 0.94;
     float glitch = soft ? 0.0
       : step(rows, hash(vec2(band, 3.1))) * (hash(vec2(band, 9.7)) - 0.5) * (broken ? 60.0 : 36.0);
     if (broken) {
-      vec2 block = floor(p / vec2(70.0, 18.0));
+      vec2 block = floor(p / vec2(70.0, 18.0)) + u_seed;
       glitch += step(0.93, hash(block + 5.3)) * (hash(block + 1.9) - 0.5) * 40.0;
     }
     float off = soft ? 1.2 + (1.0 - Lb) * 1.8 : (broken ? 5.0 + (1.0 - Lb) * 6.0 : 3.0 + (1.0 - Lb) * 4.0);
@@ -167,7 +172,6 @@ void main() {
     vec3 red = vec3(0.95, 0.22, 0.26);
     vec3 cyan = vec3(0.0, 0.69, 0.82);
     vec3 c = paper * mix(vec3(1.0), red, 1.0 - lr) * mix(vec3(1.0), cyan, 1.0 - lc);
-    if (broken && hash(vec2(band, 21.0)) > 0.985) c = paper - c * 0.6;
     float lines = soft ? 0.0 : (broken ? 0.1 : 0.06);
     c *= 1.0 - lines * step(0.5, fract(p.y / 3.0));
     o = vec4(c * (1.0 - 0.05 * hash(floor(p * u_scale))), 1.0);
@@ -183,19 +187,24 @@ void main() {
     float mottle = (vnoise(p * 0.08) - 0.5) * 0.08;
     t = clamp(mix(mix(1.0, 0.5 + mottle, mid), mottle * 0.5, dark), 0.0, 1.0);
   } else if (u_style == 10) {
-    // Watercolour: soft washes that bleed (noise-warped, blurred, stepped),
-    // pigment pooling darker at the edges of each wash, granulated paper.
-    vec2 bleed = (vec2(vnoise(p * 0.035), vnoise(p * 0.035 + 9.0)) - 0.5) * 8.0;
-    vec2 pw = p + bleed;
-    vec3 soft = textureLod(u_img, uvAt(pw), lod + 1.5).rgb;
-    float Lw = tone(pw, lod + 1.5);
-    float wash = floor(Lw * 4.0 + vnoise(p * 0.05) * 0.8) / 4.0;
-    float pool = clamp(abs(tone(pw, lod + 1.5) - tone(pw, lod + 3.5)) * 3.0, 0.0, 1.0);
-    float grain = 1.0 - (vnoise(p * 0.6) * 0.6 + hash(floor(p)) * 0.4) * 0.12;
+    // Watercolour: the drawing never moves (no warp, so faces stay faces).
+    // Soft colour washes from a blurred copy, a little of the sharp image for
+    // the features, darker pigment where one wash meets the next, uneven
+    // pigment density (blooms), white paper in the lights, granulated paper.
+    vec3 sharp = textureLod(u_img, uvAt(p), lod + 0.5).rgb;
+    vec3 soft = textureLod(u_img, uvAt(p), lod + 2.5).rgb;
+    float Lw = tone(p, lod + 2.5);
+    float steps = Lw * 4.0 + (vnoise(p * 0.03) - 0.5) * 0.6;
+    float wash = floor(steps) / 4.0;
+    float pool = 1.0 - smoothstep(0.0, fwidth(steps) * 2.5 + 0.04, fract(steps));
+    float density = 0.85 + (vnoise(p * 0.018 + u_seed) - 0.5) * 0.35;
+    float grain = 1.0 - (vnoise(p * 0.6) * 0.6 + hash(floor(p)) * 0.4) * 0.1;
     vec3 paperW = u_original == 1 ? vec3(0.97, 0.95, 0.91) : u_stops[u_count - 1];
-    vec3 pigment = u_original == 1 ? soft : ramp(mix(Lw, wash, 0.35) * 0.85 + 0.15);
-    vec3 c = mix(paperW, pigment, 0.7 + (1.0 - wash) * 0.3);
-    c *= (1.0 - pool * 0.25) * grain;
+    vec3 colour = u_original == 1 ? mix(soft, sharp, 0.35)
+      : ramp(mix(Lw, tone(p, lod + 0.5), 0.35));
+    float amount = clamp((1.0 - mix(Lw, wash, 0.5)) * 1.25 * density, 0.0, 1.0);
+    vec3 c = mix(paperW, colour, 0.35 + amount * 0.65);
+    c *= (1.0 - pool * 0.18 * (1.0 - Lw)) * grain;
     o = vec4(c, 1.0);
     return;
   } else {
@@ -274,6 +283,7 @@ function getEngine(): Engine | null {
       "u_count",
       "u_original",
       "u_overlay",
+      "u_seed",
     ].map((name) => [name, gl.getUniformLocation(program, name)]),
   );
   engine = { gl, canvas, uniforms, textures: new Map() };
@@ -337,6 +347,13 @@ export function inkStops(ink: string | null | undefined): number[][] {
   return r.map((_, i) => [r[i], g[i] ?? r[i], b[i] ?? r[i]]);
 }
 
+// Glitch rows and watercolour blooms differ per image, not one fixed pattern.
+const seedOf = (src: string) => {
+  let h = 0;
+  for (let i = 0; i < src.length; i++) h = (h * 31 + src.charCodeAt(i)) | 0;
+  return (h >>> 0) % 997;
+};
+
 let queue: Promise<unknown> = Promise.resolve();
 
 /**
@@ -387,6 +404,7 @@ export function renderPrint(opts: {
     gl.uniform1i(u.u_count, stops.length);
     gl.uniform1i(u.u_original, opts.original ? 1 : 0);
     gl.uniform1i(u.u_overlay, opts.overlay ? 1 : 0);
+    gl.uniform1f(u.u_seed, seedOf(opts.src));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     return createImageBitmap(canvas);
   });
