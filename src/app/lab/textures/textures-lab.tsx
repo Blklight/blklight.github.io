@@ -29,6 +29,8 @@ const NAMES = {
   photocopy: "Fotocópia",
   trichrome: "Tricromia",
   vhs: "VHS",
+  ascii: "ASCII",
+  stipple: "Pontilhismo",
 } as const;
 const WIDTHS = { card: "max-w-72", cover: "max-w-none" } as const;
 

@@ -22,6 +22,8 @@ export const PRINT_TEXTURES = [
   "photocopy",
   "trichrome",
   "vhs",
+  "ascii",
+  "stipple",
 ] as const;
 export type PrintTexture = (typeof PRINT_TEXTURES)[number];
 
@@ -41,6 +43,8 @@ uniform int u_count;
 uniform int u_original;
 uniform int u_overlay;
 uniform float u_seed;
+uniform sampler2D u_glyphs;
+uniform float u_glyphCount;
 out vec4 o;
 
 float hash(vec2 p) {
@@ -261,35 +265,31 @@ void main() {
     float streak = smoothstep(0.62, 0.9, vnoise(vec2(p.x * 0.06 + u_seed, p.y * 0.003))) * 0.35;
     t = clamp(1.0 - max(ink, dust) - streak * (1.0 - ink), 0.0, 1.0);
   } else if (u_style == 12) {
-    // Trichrome: one halftone screen per ink, each at its own angle, printed
-    // over each other. With a filter: its non-paper stops are the plates.
-    // Without: real CMYK separations of the image.
+    // Trichrome: three line screens, one per ink, each at its own angle and
+    // covering its own band of tone, printed over each other (like the
+    // reference's "três matrizes de linhas"). With a filter its non-paper
+    // stops are the inks; without, cyan, magenta and yellow from the image.
     vec3 paperT = u_original == 1 ? vec3(0.97, 0.95, 0.91) : u_stops[u_count - 1];
-    vec3 c = paperT;
-    float sz = 6.0;
+    vec3 safe = max(paperT, vec3(0.05));
+    float period = 4.5;
+    vec2 d0 = vec2(0.966, 0.259), d1 = vec2(-0.259, 0.966), d2 = vec2(0.707, 0.707);
+    vec3 i0, i1, i2;
+    float c0, c1, c2;
     if (u_original == 1) {
       vec3 rgb = textureLod(u_img, uvAt(p), lod + 0.5).rgb;
-      float kk = 1.0 - max(rgb.r, max(rgb.g, rgb.b));
-      vec3 cmy = (1.0 - rgb - kk) / max(1.0 - kk, 0.001);
-      c *= mix(vec3(1.0), vec3(0.0, 0.62, 0.86), dotInk(screenAt(p, 0.2618, sz), cmy.r));
-      c *= mix(vec3(1.0), vec3(0.9, 0.1, 0.5), dotInk(screenAt(p, 1.309, sz), cmy.g));
-      c *= mix(vec3(1.0), vec3(1.0, 0.88, 0.0), dotInk(screenAt(p, 0.0, sz), cmy.b));
-      c *= mix(vec3(1.0), vec3(0.1), dotInk(screenAt(p, 0.7854, sz), kk * 0.9));
+      vec3 cmy = clamp((1.0 - rgb) * 1.15 - 0.05, 0.0, 1.0);
+      i0 = vec3(0.0, 0.62, 0.86); i1 = vec3(0.9, 0.12, 0.5); i2 = vec3(1.0, 0.86, 0.1);
+      c0 = cmy.r; c1 = cmy.g; c2 = cmy.b;
     } else {
       float d = 1.0 - L;
-      vec3 safe = max(paperT, vec3(0.05));
-      int plates = min(u_count - 1, 3);
-      vec3 p0 = min(u_stops[0] / safe, vec3(1.0));
-      c *= mix(vec3(1.0), p0, dotInk(screenAt(p, 0.7854, sz), smoothstep(0.4, 1.0, d)));
-      if (plates >= 2) {
-        vec3 p1 = min(u_stops[1] / safe, vec3(1.0));
-        c *= mix(vec3(1.0), p1, dotInk(screenAt(p, 0.2618, sz), smoothstep(0.1, 0.7, d) * 0.85));
-      }
-      if (plates >= 3) {
-        vec3 p2 = min(u_stops[2] / safe, vec3(1.0));
-        c *= mix(vec3(1.0), p2, dotInk(screenAt(p, 1.309, sz), smoothstep(0.0, 0.45, d) * 0.7));
-      }
+      int n = u_count - 1;
+      i0 = u_stops[0]; i1 = u_stops[min(1, n - 1)]; i2 = u_stops[min(2, n - 1)];
+      c0 = smoothstep(0.45, 1.0, d); c1 = smoothstep(0.15, 0.8, d); c2 = smoothstep(0.0, 0.5, d) * 0.8;
     }
+    vec3 c = paperT;
+    c *= mix(vec3(1.0), min(i2 / safe, vec3(1.0)), stripe(dot(p, d2) / period, 0.5 * c2));
+    c *= mix(vec3(1.0), min(i1 / safe, vec3(1.0)), stripe(dot(p, d1) / period + 0.33, 0.5 * c1));
+    c *= mix(vec3(1.0), min(i0 / safe, vec3(1.0)), stripe(dot(p, d0) / period + 0.66, 0.5 * c0));
     o = vec4(c * (1.0 - 0.04 * hash(floor(p * u_scale))), 1.0);
     return;
   } else if (u_style == 13) {
@@ -298,7 +298,7 @@ void main() {
     float row = floor(p.y / 2.0);
     float jitter = (hash(vec2(row, u_seed)) - 0.5) * 1.2;
     float bandY = fract(u_seed * 0.137 + 0.3) * u_size.y / u_scale;
-    float inBand = smoothstep(14.0, 0.0, abs(p.y - bandY));
+    float inBand = smoothstep(18.0, 0.0, abs(p.y - bandY));
     jitter += inBand * (hash(vec2(row, 3.0)) - 0.5) * 18.0;
     vec2 q = p + vec2(jitter, 0.0);
     vec3 luma = textureLod(u_img, uvAt(q), lod + 0.8).rgb;
@@ -313,11 +313,44 @@ void main() {
       : ramp(clamp((y - 0.5) * 1.2 + 0.52, 0.0, 1.0)) + chroma * 0.4;
     if (u_original == 1) v.r = mix(v.r, textureLod(u_img, uvAt(q + vec2(-2.5, 0.0)), lod + 1.0).r, 0.5);
     v *= 1.0 - 0.12 * step(0.5, fract(p.y / 2.0));
-    v += step(0.996, hash(vec2(floor(p.x / 6.0), row) + u_seed)) * 0.5;
-    v += inBand * hash(floor(p * 0.7)) * 0.25;
+    float streakLen = 20.0 + hash(vec2(row, u_seed + 1.0)) * 60.0;
+    float seg = floor((p.x + hash(vec2(row, u_seed)) * 200.0) / streakLen);
+    v += step(0.985, hash(vec2(seg, row) + u_seed)) * step(0.6, hash(vec2(row, 7.0))) * 0.45;
+    v += inBand * hash(floor(p * vec2(0.5, 1.0))) * 0.4;
     v = mix(v, vec3(dot(v, LW)), 0.12) * 0.96 + 0.025;
     o = vec4(clamp(v, 0.0, 1.0), 1.0);
     return;
+  } else if (u_style == 14) {
+    // ASCII: the image in monospace glyphs on a grid, denser glyph where darker.
+    vec2 cellSize = vec2(8.0, 13.0);
+    vec2 cell = floor(p / cellSize);
+    vec2 local = fract(p / cellSize);
+    float Lc = tone((cell + 0.5) * cellSize, lod + 1.5);
+    Lc = clamp(Lc + (Lc - tone((cell + 0.5) * cellSize, lod + 3.5)) * 0.6, 0.0, 1.0);
+    float index = floor((1.0 - Lc) * (u_glyphCount - 1.0) + 0.5);
+    vec2 g = vec2((index + local.x) / u_glyphCount, local.y);
+    float cover = texture(u_glyphs, g).r;
+    t = 1.0 - cover;
+  } else if (u_style == 15) {
+    // Stipple: one ink dot per jittered cell, sized and kept by the tone;
+    // neighbours are checked so dots can sit across cell edges.
+    float cs = 3.6;
+    float ink = 0.0;
+    vec2 base = floor(p / cs);
+    for (int j = -1; j <= 1; j++) {
+      for (int i = -1; i <= 1; i++) {
+        vec2 id = base + vec2(float(i), float(j));
+        vec2 centre = (id + 0.5 + (vec2(hash(id), hash(id + 13.1)) - 0.5) * 0.8) * cs;
+        float Ld = tone(centre, lod + 1.0);
+        float dark = pow(1.0 - Ld, 1.1);
+        float keep = step(hash(id + 41.7), dark * 1.15);
+        float rad = cs * (0.25 + 0.3 * dark) * (0.85 + hash(id + 7.3) * 0.3);
+        float dist = length(p - centre);
+        float aa = fwidth(dist) * 0.8;
+        ink = max(ink, keep * (1.0 - smoothstep(rad - aa, rad + aa, dist)));
+      }
+    }
+    t = 1.0 - ink;
   } else {
     // Ordered dither: Bayer 8x8 on 2px cells, four levels of the ramp; the
     // tone is read crisp at each cell and sharpened so detail survives.
@@ -342,6 +375,27 @@ void main() {
   c *= 1.0 - 0.05 * hash(floor(p * u_scale));
   o = vec4(c, 1.0);
 }`;
+
+// Light to dark; drawn once into an atlas the ASCII texture samples.
+const GLYPHS = " .,:;-=+*cox%#&@";
+function glyphAtlas() {
+  const w = 32;
+  const h = 52;
+  const atlas = document.createElement("canvas");
+  atlas.width = w * GLYPHS.length;
+  atlas.height = h;
+  const ctx = atlas.getContext("2d") as CanvasRenderingContext2D;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, atlas.width, h);
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 44px ui-monospace, SFMono-Regular, Menlo, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  [...GLYPHS].forEach((glyph, i) => {
+    ctx.fillText(glyph, i * w + w / 2, h / 2 + 2);
+  });
+  return atlas;
+}
 
 type Engine = {
   gl: WebGL2RenderingContext;
@@ -386,6 +440,7 @@ function getEngine(): Engine | null {
   gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   const uniforms = Object.fromEntries(
     [
+      "u_img",
       "u_size",
       "u_scale",
       "u_crop",
@@ -395,8 +450,32 @@ function getEngine(): Engine | null {
       "u_original",
       "u_overlay",
       "u_seed",
+      "u_glyphs",
+      "u_glyphCount",
     ].map((name) => [name, gl.getUniformLocation(program, name)]),
   );
+  gl.uniform1i(uniforms.u_img, 0);
+  gl.uniform1i(uniforms.u_glyphs, 1);
+  gl.uniform1f(uniforms.u_glyphCount, GLYPHS.length);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.RGBA,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    glyphAtlas(),
+  );
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(
+    gl.TEXTURE_2D,
+    gl.TEXTURE_MIN_FILTER,
+    gl.LINEAR_MIPMAP_LINEAR,
+  );
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.activeTexture(gl.TEXTURE0);
   engine = { gl, canvas, uniforms, textures: new Map() };
   return engine;
 }
