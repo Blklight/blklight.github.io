@@ -44,7 +44,7 @@ interface Props {
 
 const HOLD_MS = 1200;
 
-const THEMES = [
+export const THEMES = [
   { value: "light", icon: Sun },
   { value: "dark", icon: Moon },
   { value: "book", icon: BookOpen },

@@ -181,6 +181,21 @@ export type RegisterRequest = JsonBody<"/api/v1/auth/register", "post">;
  */
 export type LoginRequest = JsonBody<"/api/v1/auth/login", "post">;
 
+export type ChangePasswordRequest = JsonBody<
+  "/api/v1/auth/change-password",
+  "post"
+>;
+
+/**
+ * GET /api/v1/auth/account — how the signed-in account can log in.
+ */
+export interface LoginMethods {
+  hasPassword: boolean;
+  providers: OAuthProvider[];
+}
+
+export type OAuthProvider = "github" | "google";
+
 /**
  * Authentication response
  */
@@ -1235,15 +1250,17 @@ export interface ReorderHighlightsRequest {
 // =============================================================================
 
 /**
- * Follow request item
+ * Pending follow request (GET /api/v1/follows/requests).
  */
 export interface FollowRequest {
   id: string;
-  follower: ProfilePublic;
-  following: ProfilePublic;
-  status: "pending" | "accepted" | "rejected";
+  follower: {
+    id: string;
+    username: string;
+    displayName: string | null;
+    avatarUrl: string | null;
+  };
   createdAt: string;
-  updatedAt: string;
 }
 
 /**

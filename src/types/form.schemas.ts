@@ -46,7 +46,7 @@ const NOTE_COLORS = [
   "rose",
 ] as const;
 
-const passwordSchema = z
+export const passwordSchema = z
   .string()
   .min(8, "too_short")
   .refine((pwd) => /[A-Z]/.test(pwd), {
