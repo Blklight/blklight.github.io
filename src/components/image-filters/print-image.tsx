@@ -1,9 +1,10 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { filterUrl } from "./presets";
-import { type PrintTexture, renderPrint } from "./print-shader";
+import type { PrintTexture } from "./print/textures";
+import { usePrint } from "./print/use-print";
 
 /**
  * An image with a print texture. The plain <img> stays for layout, alt and
@@ -30,56 +31,13 @@ export function PrintImage({
   /** Layers over the print, e.g. ImageTextures (grain, veil). */
   children?: ReactNode;
 }) {
-  const boxRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const box = boxRef.current;
-    if (!box) return;
-    let timer: ReturnType<typeof setTimeout>;
-    const observer = new ResizeObserver(([entry]) => {
-      clearTimeout(timer);
-      const { width, height } = entry.contentRect;
-      timer = setTimeout(
-        () => setSize({ w: Math.round(width), h: Math.round(height) }),
-        120,
-      );
-    });
-    observer.observe(box);
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!size || size.w < 2 || size.h < 2) return;
-    let live = true;
-    setReady(false);
-    const started = performance.now();
-    renderPrint({
-      src,
-      texture,
-      ink,
-      original,
-      overlay,
-      width: size.w,
-      height: size.h,
-    }).then((bitmap) => {
-      const canvas = canvasRef.current;
-      if (!live || !bitmap || !canvas) return bitmap?.close();
-      canvas.width = bitmap.width;
-      canvas.height = bitmap.height;
-      canvas.getContext("bitmaprenderer")?.transferFromImageBitmap(bitmap);
-      canvas.dataset.renderMs = String(Math.round(performance.now() - started));
-      setReady(true);
-    });
-    return () => {
-      live = false;
-    };
-  }, [src, texture, ink, original, overlay, size]);
+  const { boxRef, canvasRef, ready } = usePrint({
+    src,
+    texture,
+    ink,
+    original,
+    overlay,
+  });
 
   return (
     <div ref={boxRef} className={cn("relative overflow-hidden", className)}>

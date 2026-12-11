@@ -9,29 +9,27 @@ import {
   ImageTextures,
 } from "@/components/image-filters/image-textures";
 import { PrintImage } from "@/components/image-filters/print-image";
-import { PRINT_TEXTURES } from "@/components/image-filters/print-shader";
+import {
+  PRINT_TEXTURES,
+  type PrintTexture,
+} from "@/components/image-filters/print/textures";
 import { cn } from "@/lib/utils";
 import { IMAGES } from "../filters/filters-lab";
 
 const INKS = ["original", "none", ...COVER_FILTERS] as const;
-const NAMES = {
+const NAMES: Record<PrintTexture, string> = {
   engraving: "Gravura",
   woodcut: "Xilogravura",
-  hatch: "Hachura a pena",
   halftone: "Meio-tom",
   riso: "Risograph",
   dither: "Dither",
-  anaglyph: "Anaglifo 3D",
   "anaglyph-soft": "Anaglifo 3D comedido",
   "anaglyph-glitch": "Anaglifo 3D glitch",
   screenprint: "Serigrafia",
   watercolor: "Aquarela",
-  photocopy: "Fotocópia",
-  trichrome: "Tricromia",
   vhs: "VHS",
   ascii: "ASCII",
-  stipple: "Pontilhismo",
-} as const;
+};
 const WIDTHS = { card: "max-w-72", cover: "max-w-none" } as const;
 
 export function TexturesLab() {
