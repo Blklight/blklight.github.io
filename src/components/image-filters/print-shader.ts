@@ -321,30 +321,48 @@ void main() {
     o = vec4(clamp(v, 0.0, 1.0), 1.0);
     return;
   } else if (u_style == 14) {
-    // ASCII: the image in monospace glyphs on a grid, denser glyph where darker.
-    vec2 cellSize = vec2(8.0, 13.0);
+    // ASCII (classic generator look): light glyphs on a dark ground, denser
+    // where brighter, and the edges of the form traced with | - /  by the
+    // direction of the tone gradient. Glyphs take the image's colours
+    // (or the ink's lighter stops), the ground the ink's darkest.
+    vec2 cellSize = vec2(7.0, 12.0);
     vec2 cell = floor(p / cellSize);
+    vec2 centre = (cell + 0.5) * cellSize;
     vec2 local = fract(p / cellSize);
-    float Lc = tone((cell + 0.5) * cellSize, lod + 1.5);
-    Lc = clamp(Lc + (Lc - tone((cell + 0.5) * cellSize, lod + 3.5)) * 0.6, 0.0, 1.0);
-    float index = floor((1.0 - Lc) * (u_glyphCount - 1.0) + 0.5);
+    float Lc = smoothstep(0.08, 0.85, tone(centre, lod + 1.5));
+    float gx = tone(centre + vec2(cellSize.x, 0.0), lod + 2.0) - tone(centre - vec2(cellSize.x, 0.0), lod + 2.0);
+    float gy = tone(centre + vec2(0.0, cellSize.y), lod + 2.0) - tone(centre - vec2(0.0, cellSize.y), lod + 2.0);
+    float mag = length(vec2(gx, gy));
+    float density = u_glyphCount - 4.0;
+    float index = floor(pow(Lc, 0.8) * (density - 1.0) + 0.5);
+    if (mag > 0.3 && Lc > 0.12) {
+      float a = mod(atan(gy, gx) + 3.1416, 3.1416);
+      // gradient across the edge -> glyph along it
+      index = density + (a < 0.39 || a > 2.75 ? 0.0 : a < 1.18 ? 2.0 : a < 1.96 ? 1.0 : 3.0);
+    }
     vec2 g = vec2((index + local.x) / u_glyphCount, local.y);
-    float cover = texture(u_glyphs, g).r;
-    t = 1.0 - cover;
+    float cover = smoothstep(0.12, 0.55, texture(u_glyphs, g).r);
+    vec3 ground = u_original == 1 ? vec3(0.035) : u_stops[0] * 0.3;
+    vec3 ink = u_original == 1
+      ? min(textureLod(u_img, uvAt(centre), lod + 1.5).rgb * 1.6 + 0.12, vec3(1.0))
+      : min(ramp(0.55 + 0.45 * Lc) * 1.25, vec3(1.0));
+    o = vec4(mix(ground, ink, cover), 1.0);
+    return;
   } else if (u_style == 15) {
-    // Stipple: one ink dot per jittered cell, sized and kept by the tone;
-    // neighbours are checked so dots can sit across cell edges.
-    float cs = 3.6;
+    // Stipple (pen and ink): dots all the same small size; the tone comes only
+    // from how many there are, a little denser along edges. Highlights empty.
+    float cs = 2.3;
     float ink = 0.0;
     vec2 base = floor(p / cs);
     for (int j = -1; j <= 1; j++) {
       for (int i = -1; i <= 1; i++) {
         vec2 id = base + vec2(float(i), float(j));
-        vec2 centre = (id + 0.5 + (vec2(hash(id), hash(id + 13.1)) - 0.5) * 0.8) * cs;
-        float Ld = tone(centre, lod + 1.0);
-        float dark = pow(1.0 - Ld, 1.1);
-        float keep = step(hash(id + 41.7), dark * 1.15);
-        float rad = cs * (0.25 + 0.3 * dark) * (0.85 + hash(id + 7.3) * 0.3);
+        vec2 centre = (id + 0.5 + (vec2(hash(id), hash(id + 13.1)) - 0.5) * 0.9) * cs;
+        float Ld = tone(centre, lod + 0.5);
+        float edge = clamp(abs(Ld - tone(centre, lod + 2.5)) * 2.5, 0.0, 1.0);
+        float dark = clamp(pow(1.0 - Ld, 1.1) * 1.25 + edge * 0.3, 0.0, 1.0);
+        float keep = step(hash(id + 41.7), dark) * step(0.04, dark);
+        float rad = 0.85 * (0.9 + hash(id + 7.3) * 0.2);
         float dist = length(p - centre);
         float aa = fwidth(dist) * 0.8;
         ink = max(ink, keep * (1.0 - smoothstep(rad - aa, rad + aa, dist)));
@@ -367,7 +385,8 @@ void main() {
   vec3 src = textureLod(u_img, uvAt(p), lod).rgb;
   vec3 paper = vec3(0.96, 0.94, 0.9);
   vec3 base = u_original == 1 ? src : ramp(L);
-  vec3 c = u_overlay == 1
+  // Stipple is pen on paper: never laid over the photo.
+  vec3 c = u_overlay == 1 && u_style != 15
     // Gaps between the marks lift toward paper, so the double layer keeps contrast.
     ? mix(mix(base, u_original == 1 ? paper : u_stops[u_count - 1], 0.35 * t),
           u_original == 1 ? vec3(0.07) : u_stops[0] * 0.55, (1.0 - t) * 0.85)
@@ -376,8 +395,9 @@ void main() {
   o = vec4(c, 1.0);
 }`;
 
-// Light to dark; drawn once into an atlas the ASCII texture samples.
-const GLYPHS = " .,:;-=+*cox%#&@";
+// Drawn once into an atlas the ASCII texture samples.
+// Density run (dark to bright), then the four edge glyphs | - / \.
+const GLYPHS = " .`:-=+*%#@" + "|-/\\";
 function glyphAtlas() {
   const w = 32;
   const h = 52;
@@ -388,7 +408,7 @@ function glyphAtlas() {
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, atlas.width, h);
   ctx.fillStyle = "#fff";
-  ctx.font = "bold 44px ui-monospace, SFMono-Regular, Menlo, monospace";
+  ctx.font = "900 48px ui-monospace, SFMono-Regular, Menlo, monospace";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   [...GLYPHS].forEach((glyph, i) => {
