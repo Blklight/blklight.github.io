@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  type ReactNode,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import type {
   DossierBody,
   DossierCoverData,
@@ -37,10 +30,10 @@ import {
   SHEET_BOTTOM,
   SHEET_TOP,
   SHEET_W,
-  SINGLE_BELOW,
   SINGLE_W,
   SPREAD_W,
 } from "./geometry";
+import { useFit } from "./use-fit";
 
 export interface DossierCardContext {
   index: number;
@@ -85,34 +78,6 @@ export interface DossierProps<T> {
 }
 
 const EASE = "ease-[cubic-bezier(.25,.8,.25,1)]";
-
-/** Real size laid out once; scaled as one piece to the stage width, filling its height. */
-function useFit(spineW: number) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState<{
-    scale: number;
-    height: number;
-    single: boolean;
-  }>();
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => {
-      const { width, height } = el.getBoundingClientRect();
-      const single = width < SINGLE_BELOW;
-      const scale = Math.min(
-        1,
-        width / (single ? SINGLE_W : SPREAD_W + spineW),
-      );
-      setFit({ scale, height: height / scale, single });
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [spineW]);
-  return [ref, fit] as const;
-}
 
 export function Dossier<T>({
   cover,
