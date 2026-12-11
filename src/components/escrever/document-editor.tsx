@@ -2,7 +2,6 @@
 
 import type { Content } from "@tiptap/core";
 import { motion } from "motion/react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -72,7 +71,6 @@ export function DocumentEditor({
   kind: newKind,
 }: DocumentEditorProps) {
   const t = useTranslations("editor");
-  const _router = useRouter();
   const tk = useTranslations("kinds");
   const kind = initialValues
     ? kindByType(initialValues.typeName)

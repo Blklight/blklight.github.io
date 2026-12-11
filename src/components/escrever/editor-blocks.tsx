@@ -24,9 +24,6 @@ import type { Messages } from "next-intl";
 import type { ReactNode } from "react";
 import { useImageInsertStore } from "@/components/escrever/image-insert";
 
-const _PANEL =
-  "flex items-center gap-0.5 rounded-md border-2 border-foreground bg-popover text-popover-foreground p-1 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.45)]";
-
 export type BlockId = keyof Messages["blocks"]["items"];
 
 export interface Block {

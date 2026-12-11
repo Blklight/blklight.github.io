@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, Loader2, Send, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Loader2, Send } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -20,7 +20,6 @@ import { ChamferButton } from "@/components/ui/chamfer-button";
 import {
   useCategories,
   useMyDocument,
-  usePopularTags,
   usePublishDocument,
   useSaveDocument,
 } from "@/features/documents/queries";
@@ -32,8 +31,8 @@ import { useAuthStore } from "@/store/useAuthStore";
 import type { DocumentCard, MyDocumentDetail } from "@/types/api.types";
 import { CategoryPicker } from "./category-picker";
 import { FeedPreview } from "./feed-preview";
+import { TagsField } from "./tags-field";
 
-const MAX_TAGS = 5;
 const STEPS = ["card", "classify", "when", "review"] as const;
 type Step = (typeof STEPS)[number];
 
@@ -69,7 +68,6 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
   const author = useCurrentAuthorContext();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const { data: organizations } = useMyOrganizations(isAuthenticated);
-  const { data: popularTags } = usePopularTags(20);
   const save = useSaveDocument(document.id);
   const publish = usePublishDocument(document.id);
   const published = document.status === "published";
@@ -78,7 +76,6 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
     document.category?.id ?? null,
   );
   const [tags, setTags] = useState<string[]>(document.tags.map((t) => t.name));
-  const [tagInput, setTagInput] = useState("");
   const [organizationId, setOrganizationId] = useState<string | null>(
     document.organization?.id ?? null,
   );
@@ -125,21 +122,6 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
       },
     }),
     [document, author, category, tags],
-  );
-
-  const addTag = (raw: string) => {
-    const tag = raw.trim().toLowerCase().replace(/^#/, "");
-    setTagInput("");
-    if (!tag || tag.length > 30 || tags.includes(tag)) return;
-    if (tags.length >= MAX_TAGS) {
-      setError(t("tagLimit", { max: MAX_TAGS }));
-      return;
-    }
-    setError(null);
-    setTags([...tags, tag]);
-  };
-  const suggestions = (popularTags ?? []).filter(
-    (tag) => !tags.includes(tag.name.toLowerCase()),
   );
 
   const confirm = async () => {
@@ -209,65 +191,7 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
               {t("tags")}{" "}
               <span className="text-foreground/40">{t("optional")}</span>
             </h3>
-            <div
-              data-testid="publish-tags"
-              className="flex flex-wrap items-center gap-2 border border-foreground/20 p-3 focus-within:border-foreground"
-            >
-              {tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center gap-1 border border-foreground/20 px-2 py-1 font-mono text-xs"
-                >
-                  {tag}
-                  <button
-                    type="button"
-                    aria-label={t("removeTag", { tag })}
-                    onClick={() => setTags(tags.filter((x) => x !== tag))}
-                    className="cursor-pointer text-foreground/50 hover:text-foreground"
-                  >
-                    <X className="size-3" />
-                  </button>
-                </span>
-              ))}
-              <input
-                type="text"
-                value={tagInput}
-                data-testid="publish-tag-input"
-                aria-label={t("tags")}
-                onChange={(e) => setTagInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addTag(tagInput);
-                  } else if (
-                    e.key === "Backspace" &&
-                    tagInput === "" &&
-                    tags.length > 0
-                  ) {
-                    setTags(tags.slice(0, -1));
-                  }
-                }}
-                placeholder={tags.length === 0 ? t("tagsPlaceholder") : ""}
-                className="min-w-[140px] flex-1 bg-transparent text-sm outline-none"
-              />
-            </div>
-            {suggestions.length > 0 && (
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-foreground/40">
-                  {t("suggestions")}
-                </span>
-                {suggestions.map((tag) => (
-                  <button
-                    key={tag.id}
-                    type="button"
-                    onClick={() => addTag(tag.name)}
-                    className="cursor-pointer border border-foreground/15 px-2 py-1 font-mono text-[11px] text-foreground/60 transition-colors hover:border-foreground/60 hover:text-foreground"
-                  >
-                    #{tag.name}
-                  </button>
-                ))}
-              </div>
-            )}
+            <TagsField tags={tags} onChange={setTags} onError={setError} />
           </div>
 
           {(organizations ?? []).length > 0 && (
