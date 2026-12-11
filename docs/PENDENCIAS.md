@@ -147,6 +147,20 @@ Falta:
 
 ## Leitura e Dossiê
 
+### Conta e perfil (2026-12-11, não mergeado)
+
+- **Branches:** front `feat/account-settings` e depois `feat/profile-page` (empilhada); API `feat/account-security` e depois `feat/profile-page` (empilhada). Mergear na ordem.
+- **Conta (`/account`):** menu lateral com Perfil, Privacidade, Segurança, Preferências e Apps (`src/features/account/`). API nova: `GET /auth/account` (métodos de login) e `POST /auth/change-password` (troca ou cria senha e encerra as outras sessões). O OAuth de vincular volta para `/account/security`.
+- **Perfil (`/[username]`):** largura total, crachá classic, contadores de seguidores e seguindo com as listas, abas `?tab=` (documentos com filtro por tipo, livros, trilhas). As estantes viraram `BookShelfView` e `TrailShelfView`. A API devolve `isSelf`, `followersCount` e `followingCount`. O dono vê o próprio perfil privado. `bioPrivate` só vai para o dono e para seguidores aceitos (fecha o vazamento citado em `[username]/page.tsx`).
+- **Em aberto:**
+  - ajustar o visual com as referências do Mobbin;
+  - não testados no navegador: trocar senha, excluir conta, vincular GitHub/Google (os botões de login social do front ainda estão desligados);
+  - as listas de seguidores não são paginadas (a API devolve tudo);
+  - o filtro de documentos não tem "nota", mas notas aparecem em "Todos";
+  - o grid de documentos tem alturas desiguais;
+  - número de membro no crachá ainda é "—".
+- **Depois:** refatorar arquivos grandes, depois a ferramenta tipo Notion (plano em `~/.claude/plans/tem-alguns-itens-importantes-*`).
+
 ### Retomar aqui (2026-12-09)
 
 **Contratos em `main`:** v1 (front #48, API #19), documento genérico (#49, #20), signatários (#50, #21) e selo com QR e folha de registro (#51, #22). Decisões em `docs/CONTRATOS.md`.
