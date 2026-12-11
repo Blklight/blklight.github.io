@@ -3,6 +3,11 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { COVER_FILTERS, filterUrl } from "@/components/image-filters/presets";
+import {
+  IMAGE_TEXTURES,
+  type ImageTexture,
+  ImageTextures,
+} from "@/components/image-filters/image-textures";
 import { PrintImage } from "@/components/image-filters/print-image";
 import { PRINT_TEXTURES } from "@/components/image-filters/print-shader";
 import { cn } from "@/lib/utils";
@@ -19,6 +24,8 @@ const NAMES = {
   anaglyph: "Anaglifo 3D",
   "anaglyph-soft": "Anaglifo 3D comedido",
   "anaglyph-glitch": "Anaglifo 3D glitch",
+  screenprint: "Serigrafia",
+  watercolor: "Aquarela",
 } as const;
 const WIDTHS = { card: "max-w-72", cover: "max-w-none" } as const;
 
@@ -28,6 +35,7 @@ export function TexturesLab() {
   const [ink, setInk] = useState<(typeof INKS)[number]>("duo-sepia");
   const [width, setWidth] = useState<keyof typeof WIDTHS>("cover");
   const [overlay, setOverlay] = useState(true);
+  const [layers, setLayers] = useState<ImageTexture[]>([]);
   const color =
     ink === "none" || ink === "original" ? "" : ` ${filterUrl(ink)}`;
 
@@ -88,6 +96,28 @@ export function TexturesLab() {
           ))}
         </div>
         <div className="flex gap-1 font-mono text-xs uppercase">
+          {IMAGE_TEXTURES.map((layer) => (
+            <button
+              key={layer}
+              type="button"
+              aria-pressed={layers.includes(layer)}
+              onClick={() =>
+                setLayers((current) =>
+                  current.includes(layer)
+                    ? current.filter((item) => item !== layer)
+                    : [...current, layer],
+                )
+              }
+              className={cn(
+                "h-9 border px-3",
+                layers.includes(layer) && "bg-foreground text-background",
+              )}
+            >
+              {layer === "grain" ? "+ Grão" : "+ Véu"}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-1 font-mono text-xs uppercase">
           {(Object.keys(WIDTHS) as (keyof typeof WIDTHS)[]).map((key) => (
             <button
               key={key}
@@ -132,7 +162,9 @@ export function TexturesLab() {
               original={ink === "original"}
               overlay={overlay}
               className={cn("aspect-[4/3] w-full", WIDTHS[width])}
-            />
+            >
+              <ImageTextures textures={layers} />
+            </PrintImage>
             <figcaption className="mt-2 font-mono text-xs">
               <span className="block font-semibold uppercase">
                 {NAMES[texture]}

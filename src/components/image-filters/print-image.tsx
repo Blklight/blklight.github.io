@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { filterUrl } from "./presets";
 import { type PrintTexture, renderPrint } from "./print-shader";
@@ -18,6 +18,7 @@ export function PrintImage({
   overlay = false,
   alt = "",
   className,
+  children,
 }: {
   src: string;
   texture: PrintTexture;
@@ -26,6 +27,8 @@ export function PrintImage({
   overlay?: boolean;
   alt?: string;
   className?: string;
+  /** Layers over the print, e.g. ImageTextures (grain, veil). */
+  children?: ReactNode;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -95,6 +98,7 @@ export function PrintImage({
           ready && "opacity-100",
         )}
       />
+      {children}
     </div>
   );
 }

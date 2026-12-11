@@ -17,6 +17,8 @@ export const PRINT_TEXTURES = [
   "anaglyph",
   "anaglyph-soft",
   "anaglyph-glitch",
+  "screenprint",
+  "watercolor",
 ] as const;
 export type PrintTexture = (typeof PRINT_TEXTURES)[number];
 
@@ -96,15 +98,15 @@ void main() {
     float shade = smoothstep(0.08, 0.92, L) * 0.6;
     t = mix(mix(1.0, shade, ink), shade * 0.6, cross);
   } else if (u_style == 1) {
-    // Woodcut: thick gouged lines, rough edges, clean highlights, solid shadows.
-    float period = 7.0;
-    float n = vnoise(p * 0.018) * 2.0 - 1.0;
-    float y = p.y + n * 9.0 + sin(p.x * 0.012) * 6.0 + (Lb - 0.5) * period * 7.0;
-    float Lq = smoothstep(0.12, 0.88, L);
-    float w = 0.5 * (1.0 - Lq) + (vnoise(p * 0.22) - 0.5) * 0.14 * (1.0 - Lq);
-    float ink = stripe(y / period, w);
-    ink = max(ink, smoothstep(0.16, 0.08, L));
-    ink *= smoothstep(0.93, 0.83, L);
+    // Woodcut: a block of ink with the light carved out. Shadows stay solid,
+    // highlights are cut clean, and the mid-tones are gouged along the form
+    // (isolines of the blurred tone), not in parallel rows like engraving.
+    float Lq = smoothstep(0.1, 0.9, L + (L - Lb) * 0.5);
+    float rough = (vnoise(p * 0.25) - 0.5) * 0.08;
+    float c = Lb * 14.0 + (vnoise(p * 0.025) - 0.5) * 1.4;
+    float gouge = clamp((Lq - 0.22 + rough) / 0.58, 0.0, 1.0) * 0.48;
+    float ink = 1.0 - stripe(c, gouge);
+    ink *= smoothstep(0.86, 0.76, Lq + rough);
     t = 1.0 - ink;
   } else if (u_style == 2) {
     // Pen hatching: up to four constant-width layers as the tone darkens.
@@ -141,7 +143,7 @@ void main() {
     float g2 = vnoise(p * 0.9 + 31.7) * 0.6 + vnoise(p * 0.21) * 0.4;
     float ink2 = smoothstep(g2 - 0.06, g2 + 0.06, pow(1.0 - L2, 1.4) * 0.95);
     t = mix(mix(1.0, 0.55, ink2), 0.0, ink);
-  } else if (u_style >= 6) {
+  } else if (u_style >= 6 && u_style <= 8) {
     // Anaglyph: red and cyan plates pulled apart (more in the dark, read as
     // nearer), printed over each other on the paper. 6: as is, a few rows slip;
     // 7: soft, plates close, no glitch; 8: broken signal, slipping rows and
@@ -149,14 +151,14 @@ void main() {
     bool soft = u_style == 7;
     bool broken = u_style == 8;
     float band = floor(p.y / (broken ? 4.0 : 7.0));
-    float rows = broken ? 0.72 : 0.94;
+    float rows = broken ? 0.82 : 0.94;
     float glitch = soft ? 0.0
-      : step(rows, hash(vec2(band, 3.1))) * (hash(vec2(band, 9.7)) - 0.5) * (broken ? 90.0 : 36.0);
+      : step(rows, hash(vec2(band, 3.1))) * (hash(vec2(band, 9.7)) - 0.5) * (broken ? 60.0 : 36.0);
     if (broken) {
       vec2 block = floor(p / vec2(70.0, 18.0));
-      glitch += step(0.88, hash(block + 5.3)) * (hash(block + 1.9) - 0.5) * 60.0;
+      glitch += step(0.93, hash(block + 5.3)) * (hash(block + 1.9) - 0.5) * 40.0;
     }
-    float off = soft ? 1.2 + (1.0 - Lb) * 1.8 : (broken ? 6.0 + (1.0 - Lb) * 9.0 : 3.0 + (1.0 - Lb) * 4.0);
+    float off = soft ? 1.2 + (1.0 - Lb) * 1.8 : (broken ? 5.0 + (1.0 - Lb) * 6.0 : 3.0 + (1.0 - Lb) * 4.0);
     vec2 q = p + vec2(glitch, 0.0);
     vec2 lift = broken ? vec2(0.0, 1.5) : vec2(0.0);
     float lr = tone(q + vec2(off, 0.0) + lift, lod);
@@ -165,10 +167,36 @@ void main() {
     vec3 red = vec3(0.95, 0.22, 0.26);
     vec3 cyan = vec3(0.0, 0.69, 0.82);
     vec3 c = paper * mix(vec3(1.0), red, 1.0 - lr) * mix(vec3(1.0), cyan, 1.0 - lc);
-    if (broken && hash(vec2(band, 21.0)) > 0.97) c = paper - c * 0.6;
-    float lines = soft ? 0.0 : (broken ? 0.14 : 0.06);
+    if (broken && hash(vec2(band, 21.0)) > 0.985) c = paper - c * 0.6;
+    float lines = soft ? 0.0 : (broken ? 0.1 : 0.06);
     c *= 1.0 - lines * step(0.5, fract(p.y / 3.0));
     o = vec4(c * (1.0 - 0.05 * hash(floor(p * u_scale))), 1.0);
+    return;
+  } else if (u_style == 9) {
+    // Screenprint: flat stencil layers (dark and mid) with rough edges, the
+    // mid plate pulled a little off register, a faint mottle in the ink.
+    float edge = (vnoise(p * 0.35) - 0.5) * 0.05;
+    float Ls = clamp(L + (L - Lb) * 0.4 + edge, 0.0, 1.0);
+    float Lm = tone(p + vec2(1.5, -1.0), lod + 0.5) + edge;
+    float dark = smoothstep(0.35, 0.31, Ls);
+    float mid = smoothstep(0.68, 0.64, Lm);
+    float mottle = (vnoise(p * 0.08) - 0.5) * 0.08;
+    t = clamp(mix(mix(1.0, 0.5 + mottle, mid), mottle * 0.5, dark), 0.0, 1.0);
+  } else if (u_style == 10) {
+    // Watercolour: soft washes that bleed (noise-warped, blurred, stepped),
+    // pigment pooling darker at the edges of each wash, granulated paper.
+    vec2 bleed = (vec2(vnoise(p * 0.035), vnoise(p * 0.035 + 9.0)) - 0.5) * 8.0;
+    vec2 pw = p + bleed;
+    vec3 soft = textureLod(u_img, uvAt(pw), lod + 1.5).rgb;
+    float Lw = tone(pw, lod + 1.5);
+    float wash = floor(Lw * 4.0 + vnoise(p * 0.05) * 0.8) / 4.0;
+    float pool = clamp(abs(tone(pw, lod + 1.5) - tone(pw, lod + 3.5)) * 3.0, 0.0, 1.0);
+    float grain = 1.0 - (vnoise(p * 0.6) * 0.6 + hash(floor(p)) * 0.4) * 0.12;
+    vec3 paperW = u_original == 1 ? vec3(0.97, 0.95, 0.91) : u_stops[u_count - 1];
+    vec3 pigment = u_original == 1 ? soft : ramp(mix(Lw, wash, 0.35) * 0.85 + 0.15);
+    vec3 c = mix(paperW, pigment, 0.7 + (1.0 - wash) * 0.3);
+    c *= (1.0 - pool * 0.25) * grain;
+    o = vec4(c, 1.0);
     return;
   } else {
     // Ordered dither: Bayer 8x8 on 2px cells, four levels of the ramp; the
