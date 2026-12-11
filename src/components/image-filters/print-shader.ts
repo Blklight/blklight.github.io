@@ -15,6 +15,8 @@ export const PRINT_TEXTURES = [
   "riso",
   "dither",
   "anaglyph",
+  "anaglyph-soft",
+  "anaglyph-glitch",
 ] as const;
 export type PrintTexture = (typeof PRINT_TEXTURES)[number];
 
@@ -118,17 +120,17 @@ void main() {
     ink = max(ink, stripe((p.y + j) / period + 0.25, 0.08 + 0.25 * d3) * step(0.001, d3));
     t = 1.0 - ink;
   } else if (u_style == 3) {
-    // Halftone: dot screen tilted 22.5° (at 45° a square grid reads as level),
-    // each dot sized by the tone at its cell centre.
-    float s = 5.0;
+    // Halftone: a screen tilted 22.5° (at 45° a square grid reads as level).
+    // The cosine screen grows ink dots in the light, meets as a checkerboard at
+    // mid-grey and leaves paper dots in the dark, like a real AM screen; the
+    // tone is read per pixel (slightly sharpened) so edges stay crisp.
+    float s = 4.5;
     mat2 r = mat2(0.9239, -0.3827, 0.3827, 0.9239);
-    vec2 q = r * p / s;
-    vec2 centre = transpose(r) * ((floor(q) + 0.5) * s);
-    float Lc = tone(centre, lod + 0.5);
-    float d = length(fract(q) - 0.5);
-    float rad = sqrt(1.0 - Lc) * 0.64;
-    float aa = fwidth(d) * 0.8;
-    t = smoothstep(rad - aa, rad + aa, d);
+    vec2 q = r * p / s * 6.2832;
+    float screen = 0.5 + 0.25 * (cos(q.x) + cos(q.y));
+    float Ls = clamp(L + (L - tone(p, lod + 2.0)) * 0.6, 0.0, 1.0);
+    float aa = fwidth(screen) * 0.9;
+    t = 1.0 - smoothstep(Ls - aa, Ls + aa, screen);
   } else if (u_style == 4) {
     // Risograph: stencil grain plus a second plate printed off register.
     // Grain is clumped (noise at two scales), not per-pixel static.
@@ -139,27 +141,43 @@ void main() {
     float g2 = vnoise(p * 0.9 + 31.7) * 0.6 + vnoise(p * 0.21) * 0.4;
     float ink2 = smoothstep(g2 - 0.06, g2 + 0.06, pow(1.0 - L2, 1.4) * 0.95);
     t = mix(mix(1.0, 0.55, ink2), 0.0, ink);
-  } else if (u_style == 6) {
+  } else if (u_style >= 6) {
     // Anaglyph: red and cyan plates pulled apart (more in the dark, read as
-    // nearer), printed over each other on the paper; a few rows glitch sideways.
-    float band = floor(p.y / 7.0);
-    float glitch = step(0.94, hash(vec2(band, 3.1))) * (hash(vec2(band, 9.7)) - 0.5) * 36.0;
-    float off = 3.0 + (1.0 - Lb) * 4.0;
+    // nearer), printed over each other on the paper. 6: as is, a few rows slip;
+    // 7: soft, plates close, no glitch; 8: broken signal, slipping rows and
+    // blocks, plates far apart, heavy scanlines.
+    bool soft = u_style == 7;
+    bool broken = u_style == 8;
+    float band = floor(p.y / (broken ? 4.0 : 7.0));
+    float rows = broken ? 0.72 : 0.94;
+    float glitch = soft ? 0.0
+      : step(rows, hash(vec2(band, 3.1))) * (hash(vec2(band, 9.7)) - 0.5) * (broken ? 90.0 : 36.0);
+    if (broken) {
+      vec2 block = floor(p / vec2(70.0, 18.0));
+      glitch += step(0.88, hash(block + 5.3)) * (hash(block + 1.9) - 0.5) * 60.0;
+    }
+    float off = soft ? 1.2 + (1.0 - Lb) * 1.8 : (broken ? 6.0 + (1.0 - Lb) * 9.0 : 3.0 + (1.0 - Lb) * 4.0);
     vec2 q = p + vec2(glitch, 0.0);
-    float lr = tone(q + vec2(off, 0.0), lod);
-    float lc = tone(q - vec2(off, 0.0), lod);
+    vec2 lift = broken ? vec2(0.0, 1.5) : vec2(0.0);
+    float lr = tone(q + vec2(off, 0.0) + lift, lod);
+    float lc = tone(q - vec2(off, 0.0) - lift, lod);
     vec3 paper = u_original == 1 ? vec3(0.96, 0.94, 0.9) : u_stops[u_count - 1];
     vec3 red = vec3(0.95, 0.22, 0.26);
     vec3 cyan = vec3(0.0, 0.69, 0.82);
     vec3 c = paper * mix(vec3(1.0), red, 1.0 - lr) * mix(vec3(1.0), cyan, 1.0 - lc);
-    c *= 1.0 - 0.06 * step(0.5, fract(p.y / 3.0));
+    if (broken && hash(vec2(band, 21.0)) > 0.97) c = paper - c * 0.6;
+    float lines = soft ? 0.0 : (broken ? 0.14 : 0.06);
+    c *= 1.0 - lines * step(0.5, fract(p.y / 3.0));
     o = vec4(c * (1.0 - 0.05 * hash(floor(p * u_scale))), 1.0);
     return;
   } else {
-    // Ordered dither: Bayer 8x8 at 2px, three levels of the ramp.
+    // Ordered dither: Bayer 8x8 on 2px cells, four levels of the ramp; the
+    // tone is read crisp at each cell and sharpened so detail survives.
     vec2 cell = floor(p / 2.0);
-    float Lc = tone((cell + 0.5) * 2.0, lod + 1.0);
-    t = floor(Lc * 2.0 + bayer8(cell)) / 2.0;
+    vec2 cp = (cell + 0.5) * 2.0;
+    float Lc = tone(cp, lod);
+    Lc = clamp(Lc + (Lc - tone(cp, lod + 2.5)) * 0.8, 0.0, 1.0);
+    t = min(floor(Lc * 3.0 + bayer8(cell)) / 3.0, 1.0);
   }
 
   // Colour: the ink ramp paints the texture (default); with u_original the
@@ -169,7 +187,9 @@ void main() {
   vec3 paper = vec3(0.96, 0.94, 0.9);
   vec3 base = u_original == 1 ? src : ramp(L);
   vec3 c = u_overlay == 1
-    ? mix(base, vec3(0.07), (1.0 - t) * 0.9)
+    // Gaps between the marks lift toward paper, so the double layer keeps contrast.
+    ? mix(mix(base, u_original == 1 ? paper : u_stops[u_count - 1], 0.35 * t),
+          u_original == 1 ? vec3(0.07) : u_stops[0] * 0.55, (1.0 - t) * 0.85)
     : (u_original == 1 ? mix(src, paper, t) : ramp(t));
   c *= 1.0 - 0.05 * hash(floor(p * u_scale));
   o = vec4(c, 1.0);

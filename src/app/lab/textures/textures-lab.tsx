@@ -17,6 +17,8 @@ const NAMES = {
   riso: "Risograph",
   dither: "Dither",
   anaglyph: "Anaglifo 3D",
+  "anaglyph-soft": "Anaglifo 3D comedido",
+  "anaglyph-glitch": "Anaglifo 3D glitch",
 } as const;
 const WIDTHS = { card: "max-w-72", cover: "max-w-none" } as const;
 
@@ -25,7 +27,7 @@ export function TexturesLab() {
   const [image, setImage] = useState(IMAGES[0]);
   const [ink, setInk] = useState<(typeof INKS)[number]>("duo-sepia");
   const [width, setWidth] = useState<keyof typeof WIDTHS>("cover");
-  const [overlay, setOverlay] = useState(false);
+  const [overlay, setOverlay] = useState(true);
   const color =
     ink === "none" || ink === "original" ? "" : ` ${filterUrl(ink)}`;
 
