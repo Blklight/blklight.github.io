@@ -159,7 +159,9 @@ Falta:
   - o filtro de documentos não tem "nota", mas notas aparecem em "Todos";
   - o grid de documentos tem alturas desiguais;
   - número de membro no crachá ainda é "—".
-- **Depois:** refatorar arquivos grandes, depois a ferramenta tipo Notion (plano em `~/.claude/plans/tem-alguns-itens-importantes-*`).
+- **Refatoração (branch `refactor/split-large-files`, empilhada em `feat/profile-page`):** nenhum arquivo escrito à mão passa de 500 linhas. `api.types.ts` e `form.schemas.ts` viraram re-exports de `src/types/api/` e `src/types/forms/`; editor, leitor de livro, editor de capa, faturas, toolbar, capa do livro, publicação, selos, quadro de notas, admin de apps e dossiê foram divididos por responsabilidade, sem mudar comportamento. `bun run lint` agora roda `scripts/check-file-size.ts` e falha acima de 500 linhas.
+  - Visto ao dividir, não corrigido: o quadro de notas tem texto fixo em pt ("Filtrar por aba", "Todas", "Soltas"); o admin de apps tem "Convites" e "profile id" fixos.
+- **Depois:** a ferramenta tipo Notion (plano em `~/.claude/plans/tem-alguns-itens-importantes-*`).
 
 ### Retomar aqui (2026-12-09)
 
