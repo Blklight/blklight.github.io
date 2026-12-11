@@ -21,7 +21,7 @@ const NAMES: Record<PrintTexture, string> = {
   engraving: "Gravura",
   woodcut: "Xilogravura",
   halftone: "Meio-tom",
-  riso: "Risograph",
+  riso: "Grão riso",
   dither: "Dither",
   "anaglyph-soft": "Anaglifo 3D comedido",
   "anaglyph-glitch": "Anaglifo 3D glitch",

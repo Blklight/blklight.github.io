@@ -61,7 +61,7 @@ describe("publish card section", () => {
     expect(
       screen.getByRole("button", { name: /Padrão do modelo/ }),
     ).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByRole("button", { name: /Riso/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Cores riso" }));
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({
         model: "cover",

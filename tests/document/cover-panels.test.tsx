@@ -35,7 +35,7 @@ describe("cover panels", () => {
         onSettingsChange={onSettingsChange}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Riso" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cores riso" }));
     expect(onSettingsChange).toHaveBeenCalledWith(
       expect.objectContaining({ filter: "riso" }),
     );
