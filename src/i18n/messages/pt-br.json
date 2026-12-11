@@ -60,8 +60,20 @@
     "private": "Perfil privado",
     "privateText": "Este perfil é privado. Bio e documentos só são visíveis para quem ele aprova como seguidor.",
     "noDocs": "Nenhum documento publicado.",
-    "shelf": "Estante de trilhas →",
-    "bookShelf": "Estante de livros →"
+    "followers": "{count, plural, =1 {seguidor} other {seguidores}}",
+    "followersTitle": "Seguidores de @{username}",
+    "followingTitle": "@{username} segue",
+    "loadingList": "Carregando…",
+    "listHidden": "Esta lista é privada.",
+    "listEmpty": "Ninguém por aqui ainda.",
+    "forFollowers": "Para seguidores",
+    "editProfile": "Editar perfil",
+    "allTypes": "Todos",
+    "tabs": {
+      "documents": "Documentos",
+      "books": "Livros",
+      "trails": "Trilhas"
+    }
   },
   "commandBar": {
     "label": "Buscar ou ir para",

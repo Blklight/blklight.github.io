@@ -1035,6 +1035,9 @@ export interface paths {
                                 isPrivate?: boolean;
                                 isFollowing?: boolean | null;
                                 followStatus?: string | null;
+                                isSelf?: boolean;
+                                followersCount?: number;
+                                followingCount?: number;
                             };
                             /** @enum {object|null} */
                             error?: never | null;

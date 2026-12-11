@@ -4,6 +4,7 @@ import {
   type AuthorDocumentsQuery,
   getAuthorDocuments,
   getCurrentProfile,
+  getFollowList,
   getPublicProfile,
 } from "./api";
 
@@ -68,4 +69,16 @@ export const useAuthorDocuments = (
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: options?.enabled ?? true,
+  });
+
+/** Followers or following of a profile; fetched only while the list is open. */
+export const useFollowList = (
+  username: string,
+  kind: "followers" | "following",
+  enabled: boolean,
+) =>
+  useQuery({
+    queryKey: [...profileKeys.all, kind, username] as const,
+    queryFn: () => getFollowList(username, kind),
+    enabled,
   });

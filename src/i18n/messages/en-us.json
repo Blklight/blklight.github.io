@@ -60,8 +60,20 @@
     "private": "Private profile",
     "privateText": "This profile is private. Bio and documents are only visible to followers they approve.",
     "noDocs": "No published documents.",
-    "shelf": "Shelf of trails →",
-    "bookShelf": "Shelf of books →"
+    "followers": "{count, plural, one {follower} other {followers}}",
+    "followersTitle": "Followers of @{username}",
+    "followingTitle": "@{username} follows",
+    "loadingList": "Loading…",
+    "listHidden": "This list is private.",
+    "listEmpty": "No one here yet.",
+    "forFollowers": "For followers",
+    "editProfile": "Edit profile",
+    "allTypes": "All",
+    "tabs": {
+      "documents": "Documents",
+      "books": "Books",
+      "trails": "Trails"
+    }
   },
   "commandBar": {
     "label": "Search or go to",

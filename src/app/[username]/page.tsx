@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { Navbar } from "@/components/navbar";
 import { ProfileView } from "@/components/profile/profile-view";
 import { getPublicProfile } from "@/features/documents/public-api.server";
@@ -64,17 +65,11 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
   return (
     <>
       <Navbar />
-      <main className="mx-auto w-full max-w-3xl px-4 py-12 md:px-6">
-        {/*
-          The whole ProfilePublic is handed down, and the view deliberately
-          renders neither `bioPrivate` nor `socialLinks`. Note the backend only
-          redacts `bio`/`socialLinks` for a blocked private profile, so
-          `bioPrivate` still travels to the client in the RSC payload and in the
-          browser's own /profiles/:username response — that leak is a backend
-          gap, tracked separately; suppressing the copy here would only hide it
-          from view, not from the network.
-        */}
-        <ProfileView username={username} initialProfile={profile} />
+      <main className="w-full px-4 py-12 md:px-10">
+        {/* The tabs read ?tab= from the URL, which needs a Suspense boundary. */}
+        <Suspense>
+          <ProfileView username={username} initialProfile={profile} />
+        </Suspense>
       </main>
     </>
   );

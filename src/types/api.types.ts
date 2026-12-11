@@ -304,6 +304,10 @@ export interface ProfilePublic {
   isFollowing: boolean | null; // null = no authenticated viewer / self
   followStatus: FollowStatus;
   createdAt: string;
+  /** The viewer is this profile's owner (false without a session). */
+  isSelf: boolean;
+  followersCount: number;
+  followingCount: number;
 }
 
 /**
@@ -1254,12 +1258,7 @@ export interface ReorderHighlightsRequest {
  */
 export interface FollowRequest {
   id: string;
-  follower: {
-    id: string;
-    username: string;
-    displayName: string | null;
-    avatarUrl: string | null;
-  };
+  follower: FollowProfile;
   createdAt: string;
 }
 
@@ -1273,12 +1272,26 @@ export interface ProfileWithFollow extends Profile {
   followingCount: number;
 }
 
+/** A profile in a follower/following list. */
+export interface FollowProfile {
+  id: string;
+  username: string;
+  displayName: string | null;
+  avatarUrl: string | null;
+}
+
 /**
- * Follower/following list item
+ * GET /api/v1/profiles/:username/followers|following. `hidden` when the
+ * profile is private and the viewer may not see it.
  */
-export interface FollowListItem extends ProfilePublic {
-  isFollowing: boolean | null; // null = unauthenticated
-  followStatus: FollowStatus;
+export interface FollowList {
+  hidden?: boolean;
+  count: number;
+  items: Array<{
+    follower?: FollowProfile;
+    following?: FollowProfile;
+    createdAt: string;
+  }>;
 }
 
 // =============================================================================
