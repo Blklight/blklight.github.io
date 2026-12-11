@@ -44,7 +44,7 @@ describe("print settings", () => {
 });
 
 describe("print on the cover", () => {
-  it("follows the hover behavior like the filter", () => {
+  it("puts only the filtered print in the hover layer", () => {
     const { container } = render(
       <CoverImage
         src="/c.jpg"

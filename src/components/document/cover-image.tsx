@@ -94,9 +94,16 @@ export function CoverImage({
   children?: ReactNode;
 }) {
   const filter = coverFilterValue(cover.filter);
-  const hasPrint = !!cover.print && cover.print !== "none";
   const crossfade = filter !== "none" && cover.filterHoverBehavior !== "none";
   const zoom = cover.zoom && cover.zoom > 1 ? cover.zoom : 1;
+  const hasPrint = !!cover.print && cover.print !== "none";
+  const printProps = {
+    src,
+    texture: cover.print as PrintTexture,
+    overlay: cover.printOverlay !== false,
+    zoom,
+    ...focal(cover.position),
+  };
   const imageStyle: CSSProperties = {
     objectPosition: cover.position,
     transform: zoom > 1 ? `scale(${zoom})` : undefined,
@@ -139,21 +146,21 @@ export function CoverImage({
           />
         )}
         {hasPrint && (
-          // The print follows the hover behavior like the filtered copy does.
+          <PrintLayer
+            {...printProps}
+            {...printInk(crossfade ? "none" : cover.filter)}
+          />
+        )}
+        {hasPrint && crossfade && (
+          // The bitmap bakes the ink in, so the filter's hover swaps in a
+          // second print in the image's colours; the texture itself stays.
           <div
             className={cn(
               "absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none",
               HOVER_LAYER[cover.filterHoverBehavior],
             )}
           >
-            <PrintLayer
-              src={src}
-              texture={cover.print as PrintTexture}
-              overlay={cover.printOverlay !== false}
-              zoom={zoom}
-              {...printInk(cover.filter)}
-              {...focal(cover.position)}
-            />
+            <PrintLayer {...printProps} {...printInk(cover.filter)} />
           </div>
         )}
         <ImageTextures textures={cover.textures} />
