@@ -1,0 +1,303 @@
+/**
+ * Print textures rendered by ONE shared WebGL2 context for the whole page.
+ * Each image is drawn once per (texture, ink, size) into an ImageBitmap that a
+ * plain 2D/bitmaprenderer canvas shows; nothing re-runs on hover or scroll.
+ * Browsers cap live WebGL contexts (~16), so a context per card is not an
+ * option. Ink colors come from the cover filter presets (gradient map stops).
+ */
+import { IMAGE_FILTERS } from "./presets";
+
+export const PRINT_TEXTURES = [
+  "engraving",
+  "woodcut",
+  "hatch",
+  "halftone",
+  "riso",
+  "dither",
+] as const;
+export type PrintTexture = (typeof PRINT_TEXTURES)[number];
+
+const VERT = `#version 300 es
+in vec2 a;
+void main() { gl_Position = vec4(a, 0.0, 1.0); }`;
+
+const FRAG = `#version 300 es
+precision highp float;
+uniform sampler2D u_img;
+uniform vec2 u_size;
+uniform float u_scale;
+uniform vec4 u_crop;
+uniform int u_style;
+uniform vec3 u_stops[8];
+uniform int u_count;
+out vec4 o;
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+             mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
+float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
+float bayer8(vec2 a) { return bayer4(0.5 * a) * 0.25 + bayer2(a); }
+
+// p: CSS px from the top-left of the output.
+vec2 uvAt(vec2 p) { return u_crop.xy + (p * u_scale / u_size) * u_crop.zw; }
+float tone(vec2 p, float lod) {
+  vec3 c = textureLod(u_img, uvAt(p), lod).rgb;
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  return clamp((l - 0.5) * 1.25 + 0.52, 0.0, 1.0);
+}
+float baseLod() {
+  vec2 texel = vec2(textureSize(u_img, 0)) * u_crop.zw / u_size;
+  return max(0.0, log2(max(texel.x, texel.y)));
+}
+// Antialiased stripe centred on integer values of coord; w = half-width in periods.
+float stripe(float coord, float w) {
+  float d = abs(fract(coord + 0.5) - 0.5);
+  float aa = fwidth(coord) * 0.8;
+  return (1.0 - smoothstep(w - aa, w + aa, d)) * smoothstep(0.0, aa, w);
+}
+vec3 ramp(float t) {
+  t = clamp(t, 0.0, 1.0) * float(u_count - 1);
+  int i = int(floor(t));
+  int j = min(i + 1, u_count - 1);
+  return mix(u_stops[i], u_stops[j], fract(t));
+}
+
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, u_size.y - gl_FragCoord.y) / u_scale;
+  float lod = baseLod();
+  float L = tone(p, lod);
+  float Lb = tone(p, lod + 4.0);
+  float t = 1.0;
+
+  if (u_style == 0) {
+    // Engraving: fine lines that swell in the dark, waved and lifted by the form.
+    float period = 4.0;
+    float wave = sin(p.x * 0.017 + sin(p.y * 0.009) * 1.8) * 6.0
+               + sin(p.x * 0.051 + p.y * 0.017) * 1.6;
+    float y = p.y + wave + (Lb - 0.5) * period * 6.0;
+    float ink = stripe(y / period, 0.5 * pow(1.0 - L, 0.85));
+    float deep = clamp((0.38 - L) / 0.38, 0.0, 1.0);
+    float y2 = dot(p, vec2(0.5, 0.866)) + wave * 0.4;
+    ink = max(ink, stripe(y2 / period, 0.42 * deep));
+    t = 1.0 - ink;
+  } else if (u_style == 1) {
+    // Woodcut: thick gouged lines, rough edges, clean highlights, solid shadows.
+    float period = 7.0;
+    float n = vnoise(p * 0.018) * 2.0 - 1.0;
+    float y = p.y + n * 9.0 + sin(p.x * 0.012) * 6.0 + (Lb - 0.5) * period * 7.0;
+    float Lq = smoothstep(0.12, 0.88, L);
+    float w = 0.5 * (1.0 - Lq) + (vnoise(p * 0.22) - 0.5) * 0.14 * (1.0 - Lq);
+    float ink = stripe(y / period, w);
+    ink = max(ink, smoothstep(0.16, 0.08, L));
+    ink *= smoothstep(0.93, 0.83, L);
+    t = 1.0 - ink;
+  } else if (u_style == 2) {
+    // Pen hatching: up to four constant-width layers as the tone darkens.
+    // Lines wobble a little, like a hand-held pen; widths grow with the dark.
+    float period = 4.5, ink = 0.0;
+    float Lh = smoothstep(0.08, 0.92, L);
+    float j = (vnoise(p * 0.05) - 0.5) * 1.6;
+    float d1 = clamp((0.88 - Lh) / 0.88, 0.0, 1.0);
+    float d2 = clamp((0.6 - Lh) / 0.6, 0.0, 1.0);
+    float d3 = clamp((0.32 - Lh) / 0.32, 0.0, 1.0);
+    ink = max(ink, stripe((dot(p, vec2(0.707, 0.707)) + j) / period, 0.08 + 0.2 * d1) * step(0.001, d1));
+    ink = max(ink, stripe((dot(p, vec2(-0.707, 0.707)) - j) / period + 0.5, 0.08 + 0.2 * d2) * step(0.001, d2));
+    ink = max(ink, stripe((p.y + j) / period + 0.25, 0.08 + 0.25 * d3) * step(0.001, d3));
+    t = 1.0 - ink;
+  } else if (u_style == 3) {
+    // Halftone: 45° dot screen, each dot sized by the tone at its cell centre.
+    float s = 5.0;
+    mat2 r = mat2(0.7071, -0.7071, 0.7071, 0.7071);
+    vec2 q = r * p / s;
+    vec2 centre = transpose(r) * ((floor(q) + 0.5) * s);
+    float Lc = tone(centre, lod + 0.5);
+    float d = length(fract(q) - 0.5);
+    float rad = sqrt(1.0 - Lc) * 0.64;
+    float aa = fwidth(d) * 0.8;
+    t = smoothstep(rad - aa, rad + aa, d);
+  } else if (u_style == 4) {
+    // Risograph: stencil grain plus a second plate printed off register.
+    // Grain is clumped (noise at two scales), not per-pixel static.
+    float g = vnoise(p * 0.9) * 0.55 + vnoise(p * 0.23 + 7.1) * 0.3 + hash(floor(p)) * 0.15;
+    float Lr = smoothstep(0.1, 0.9, L);
+    float ink = smoothstep(g - 0.06, g + 0.06, pow(1.0 - Lr, 1.2) * 1.05);
+    float L2 = smoothstep(0.1, 0.9, tone(p + vec2(-2.5, 1.5), lod + 1.0));
+    float g2 = vnoise(p * 0.9 + 31.7) * 0.6 + vnoise(p * 0.21) * 0.4;
+    float ink2 = smoothstep(g2 - 0.06, g2 + 0.06, pow(1.0 - L2, 1.4) * 0.95);
+    t = mix(mix(1.0, 0.55, ink2), 0.0, ink);
+  } else {
+    // Ordered dither: Bayer 8x8 at 2px, three levels of the ramp.
+    vec2 cell = floor(p / 2.0);
+    float Lc = tone((cell + 0.5) * 2.0, lod + 1.0);
+    t = floor(Lc * 2.0 + bayer8(cell)) / 2.0;
+  }
+
+  vec3 c = ramp(t) * (1.0 - 0.05 * hash(floor(p * u_scale)));
+  o = vec4(c, 1.0);
+}`;
+
+type Engine = {
+  gl: WebGL2RenderingContext;
+  canvas: HTMLCanvasElement;
+  uniforms: Record<string, WebGLUniformLocation | null>;
+  textures: Map<string, { tex: WebGLTexture; w: number; h: number }>;
+};
+
+let engine: Engine | null | undefined;
+
+function compile(gl: WebGL2RenderingContext, type: number, src: string) {
+  const shader = gl.createShader(type) as WebGLShader;
+  gl.shaderSource(shader, src);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+    throw new Error(gl.getShaderInfoLog(shader) ?? "shader");
+  return shader;
+}
+
+function getEngine(): Engine | null {
+  if (engine !== undefined && !engine?.gl.isContextLost()) return engine;
+  const canvas = document.createElement("canvas");
+  const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true });
+  if (!gl) {
+    engine = null;
+    return null;
+  }
+  const program = gl.createProgram() as WebGLProgram;
+  gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERT));
+  gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(program);
+  // biome-ignore lint/correctness/useHookAtTopLevel: WebGL call, not a React hook
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+    gl.STATIC_DRAW,
+  );
+  const a = gl.getAttribLocation(program, "a");
+  gl.enableVertexAttribArray(a);
+  gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  const uniforms = Object.fromEntries(
+    ["u_size", "u_scale", "u_crop", "u_style", "u_stops", "u_count"].map(
+      (name) => [name, gl.getUniformLocation(program, name)],
+    ),
+  );
+  engine = { gl, canvas, uniforms, textures: new Map() };
+  return engine;
+}
+
+const images = new Map<string, Promise<HTMLImageElement>>();
+function loadImage(src: string) {
+  let pending = images.get(src);
+  if (!pending) {
+    pending = new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.decoding = "async";
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+    images.set(src, pending);
+  }
+  return pending;
+}
+
+function textureFor(e: Engine, src: string, img: HTMLImageElement) {
+  const cached = e.textures.get(src);
+  if (cached) return cached;
+  const { gl } = e;
+  const tex = gl.createTexture() as WebGLTexture;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(
+    gl.TEXTURE_2D,
+    gl.TEXTURE_MIN_FILTER,
+    gl.LINEAR_MIPMAP_LINEAR,
+  );
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const entry = { tex, w: img.naturalWidth, h: img.naturalHeight };
+  // shortcut: keeps the last 12 images on the GPU; raise if a page shows more covers.
+  if (e.textures.size >= 12) {
+    const [oldest] = e.textures.keys();
+    gl.deleteTexture(e.textures.get(oldest)?.tex ?? null);
+    e.textures.delete(oldest);
+  }
+  e.textures.set(src, entry);
+  return entry;
+}
+
+/** Gradient-map stops of a cover filter preset; black to paper when none. */
+export function inkStops(ink: string | null | undefined): number[][] {
+  const filter = IMAGE_FILTERS.find((item) => item.id === ink);
+  if (!filter)
+    return [
+      [0.08, 0.08, 0.08],
+      [0.96, 0.94, 0.9],
+    ];
+  const [r, g, b] = [filter.r, filter.g, filter.b].map((table) =>
+    table.trim().split(/\s+/).map(Number),
+  );
+  return r.map((_, i) => [r[i], g[i] ?? r[i], b[i] ?? r[i]]);
+}
+
+let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Renders `src` with a print texture at width x height CSS px (object-fit:
+ * cover, focal point fx/fy in 0..1). Resolves to null when WebGL2 is missing
+ * or the image host does not allow CORS; callers keep the plain image then.
+ */
+export function renderPrint(opts: {
+  src: string;
+  texture: PrintTexture;
+  ink?: string | null;
+  width: number;
+  height: number;
+  dpr?: number;
+  fx?: number;
+  fy?: number;
+}): Promise<ImageBitmap | null> {
+  const job = queue.then(async () => {
+    const e = getEngine();
+    if (!e) return null;
+    const img = await loadImage(opts.src);
+    const dpr = Math.min(opts.dpr ?? window.devicePixelRatio ?? 1, 2);
+    const W = Math.max(1, Math.round(opts.width * dpr));
+    const H = Math.max(1, Math.round(opts.height * dpr));
+    const { gl, canvas, uniforms: u } = e;
+    const { tex, w, h } = textureFor(e, opts.src, img);
+    const boxRatio = W / H;
+    const imgRatio = w / h;
+    const sx = imgRatio > boxRatio ? boxRatio / imgRatio : 1;
+    const sy = imgRatio > boxRatio ? 1 : imgRatio / boxRatio;
+    const fx = opts.fx ?? 0.5;
+    const fy = opts.fy ?? 0.5;
+    canvas.width = W;
+    canvas.height = H;
+    gl.viewport(0, 0, W, H);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.uniform2f(u.u_size, W, H);
+    gl.uniform1f(u.u_scale, dpr);
+    gl.uniform4f(u.u_crop, (1 - sx) * fx, (1 - sy) * fy, sx, sy);
+    gl.uniform1i(u.u_style, PRINT_TEXTURES.indexOf(opts.texture));
+    const stops = inkStops(opts.ink).slice(0, 8);
+    gl.uniform3fv(u.u_stops, stops.flat());
+    gl.uniform1i(u.u_count, stops.length);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    return createImageBitmap(canvas);
+  });
+  queue = job.catch(() => null);
+  return job.catch(() => null);
+}

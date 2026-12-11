@@ -7,8 +7,8 @@ export default function TexturesLabPage() {
         Texturas de impressão
       </h1>
       <p className="mb-6 text-sm text-muted-foreground">
-        Filtros SVG que transformam a imagem em tinta e papel. A cor vem de um
-        filtro de capa encadeado depois. Sem canvas nem WebGL.
+        Um único renderizador WebGL2 para a página toda desenha cada imagem uma
+        vez; a cor vem dos filtros de capa.
       </p>
       <TexturesLab />
     </div>

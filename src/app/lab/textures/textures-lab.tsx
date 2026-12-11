@@ -3,15 +3,20 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { COVER_FILTERS, filterUrl } from "@/components/image-filters/presets";
-import {
-  PRINT_TEXTURES,
-  PrintTextureDefs,
-  textureUrl,
-} from "@/components/image-filters/print-textures";
+import { PrintImage } from "@/components/image-filters/print-image";
+import { PRINT_TEXTURES } from "@/components/image-filters/print-shader";
 import { cn } from "@/lib/utils";
 import { IMAGES } from "../filters/filters-lab";
 
 const INKS = ["none", ...COVER_FILTERS] as const;
+const NAMES = {
+  engraving: "Gravura",
+  woodcut: "Xilogravura",
+  hatch: "Hachura a pena",
+  halftone: "Meio-tom",
+  riso: "Risograph",
+  dither: "Dither",
+} as const;
 const WIDTHS = { card: "max-w-72", cover: "max-w-none" } as const;
 
 export function TexturesLab() {
@@ -23,7 +28,6 @@ export function TexturesLab() {
 
   return (
     <>
-      <PrintTextureDefs />
       <div className="sticky top-0 z-10 -mx-6 mb-10 flex flex-wrap items-center gap-4 border-b bg-background/95 px-6 py-3 backdrop-blur">
         <div className="flex gap-2">
           {IMAGES.map((src) => (
@@ -95,19 +99,17 @@ export function TexturesLab() {
           </figcaption>
         </figure>
         {PRINT_TEXTURES.map((texture) => (
-          <figure key={texture.id}>
-            {/* biome-ignore lint/performance/noImgElement: arbitrary hosts */}
-            <img
+          <figure key={texture}>
+            <PrintImage
               src={image}
-              alt=""
-              className={cn("aspect-[4/3] w-full object-cover", WIDTHS[width])}
-              style={{ filter: `${textureUrl(texture.id)}${color}` }}
+              texture={texture}
+              ink={ink === "none" ? null : ink}
+              className={cn("aspect-[4/3] w-full", WIDTHS[width])}
             />
             <figcaption className="mt-2 font-mono text-xs">
               <span className="block font-semibold uppercase">
-                {texture.name}
+                {NAMES[texture]}
               </span>
-              <span className="text-muted-foreground">{texture.note}</span>
             </figcaption>
           </figure>
         ))}
