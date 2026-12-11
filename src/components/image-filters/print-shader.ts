@@ -19,6 +19,9 @@ export const PRINT_TEXTURES = [
   "anaglyph-glitch",
   "screenprint",
   "watercolor",
+  "photocopy",
+  "trichrome",
+  "vhs",
 ] as const;
 export type PrintTexture = (typeof PRINT_TEXTURES)[number];
 
@@ -71,6 +74,42 @@ float stripe(float coord, float w) {
   float d = abs(fract(coord + 0.5) - 0.5);
   float aa = fwidth(coord) * 0.8;
   return (1.0 - smoothstep(w - aa, w + aa, d)) * smoothstep(0.0, aa, w);
+}
+const vec3 LW = vec3(0.2126, 0.7152, 0.0722);
+// Kuwahara: mean of the calmest of four quadrants; flattens into washes but
+// keeps edges, so nothing moves.
+vec3 kuwahara(vec2 p, float lod, float r) {
+  vec3 m0 = vec3(0.0), m1 = vec3(0.0), m2 = vec3(0.0), m3 = vec3(0.0);
+  vec3 s0 = vec3(0.0), s1 = vec3(0.0), s2 = vec3(0.0), s3 = vec3(0.0);
+  for (int j = 0; j <= 3; j++) {
+    for (int i = 0; i <= 3; i++) {
+      vec2 o = vec2(float(i), float(j)) * (r / 3.0);
+      vec3 a = textureLod(u_img, uvAt(p - o), lod).rgb;
+      vec3 b = textureLod(u_img, uvAt(p + vec2(o.x, -o.y)), lod).rgb;
+      vec3 c = textureLod(u_img, uvAt(p + vec2(-o.x, o.y)), lod).rgb;
+      vec3 d = textureLod(u_img, uvAt(p + o), lod).rgb;
+      m0 += a; s0 += a * a; m1 += b; s1 += b * b;
+      m2 += c; s2 += c * c; m3 += d; s3 += d * d;
+    }
+  }
+  m0 /= 16.0; m1 /= 16.0; m2 /= 16.0; m3 /= 16.0;
+  vec3 v0 = abs(s0 / 16.0 - m0 * m0), v1 = abs(s1 / 16.0 - m1 * m1);
+  vec3 v2 = abs(s2 / 16.0 - m2 * m2), v3 = abs(s3 / 16.0 - m3 * m3);
+  float e0 = v0.r + v0.g + v0.b, e1 = v1.r + v1.g + v1.b;
+  float e2 = v2.r + v2.g + v2.b, e3 = v3.r + v3.g + v3.b;
+  vec3 best = m0; float lo = e0;
+  if (e1 < lo) { lo = e1; best = m1; }
+  if (e2 < lo) { lo = e2; best = m2; }
+  if (e3 < lo) { best = m3; }
+  return best;
+}
+float screenAt(vec2 p, float angle, float size) {
+  vec2 q = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * p / size * 6.2832;
+  return 0.5 + 0.25 * (cos(q.x) + cos(q.y));
+}
+float dotInk(float screen, float cover) {
+  float aa = fwidth(screen) * 0.9;
+  return smoothstep(1.0 - cover - aa, 1.0 - cover + aa, screen) * step(0.001, cover);
 }
 vec3 ramp(float t) {
   t = clamp(t, 0.0, 1.0) * float(u_count - 1);
@@ -187,25 +226,97 @@ void main() {
     float mottle = (vnoise(p * 0.08) - 0.5) * 0.08;
     t = clamp(mix(mix(1.0, 0.5 + mottle, mid), mottle * 0.5, dark), 0.0, 1.0);
   } else if (u_style == 10) {
-    // Watercolour: the drawing never moves (no warp, so faces stay faces).
-    // Soft colour washes from a blurred copy, a little of the sharp image for
-    // the features, darker pigment where one wash meets the next, uneven
-    // pigment density (blooms), white paper in the lights, granulated paper.
-    vec3 sharp = textureLod(u_img, uvAt(p), lod + 0.5).rgb;
-    vec3 soft = textureLod(u_img, uvAt(p), lod + 2.5).rgb;
-    float Lw = tone(p, lod + 2.5);
-    float steps = Lw * 4.0 + (vnoise(p * 0.03) - 0.5) * 0.6;
-    float wash = floor(steps) / 4.0;
-    float pool = 1.0 - smoothstep(0.0, fwidth(steps) * 2.5 + 0.04, fract(steps));
-    float density = 0.85 + (vnoise(p * 0.018 + u_seed) - 0.5) * 0.35;
-    float grain = 1.0 - (vnoise(p * 0.6) * 0.6 + hash(floor(p)) * 0.4) * 0.1;
+    // Watercolour: Kuwahara washes (edges kept, nothing moves), colour that
+    // bleeds past the drawing while the light stays put, wet edges where the
+    // washes meet, pigment granulating in the darks, cold-press paper tooth.
+    vec3 k = kuwahara(p, lod + 0.5, 5.0);
+    float Lk = clamp((dot(k, LW) - 0.5) * 1.2 + 0.52, 0.0, 1.0);
+    vec3 soft = textureLod(u_img, uvAt(p), lod + 3.0).rgb;
+    vec3 colour = dot(k, LW) + mix(k - dot(k, LW), soft - dot(soft, LW), 0.55);
     vec3 paperW = u_original == 1 ? vec3(0.97, 0.95, 0.91) : u_stops[u_count - 1];
-    vec3 colour = u_original == 1 ? mix(soft, sharp, 0.35)
-      : ramp(mix(Lw, tone(p, lod + 0.5), 0.35));
-    float amount = clamp((1.0 - mix(Lw, wash, 0.5)) * 1.25 * density, 0.0, 1.0);
-    vec3 c = mix(paperW, colour, 0.35 + amount * 0.65);
-    c *= (1.0 - pool * 0.18 * (1.0 - Lw)) * grain;
+    vec3 pigment = u_original == 1 ? colour : ramp(Lk);
+    float wet = clamp(abs(Lk - tone(p, lod + 2.5)) * 3.5, 0.0, 1.0);
+    float h = vnoise(p * 0.35) * 0.6 + vnoise(p * 1.1 + 3.0) * 0.4;
+    float relief = clamp(0.5 + (dFdx(h) - dFdy(h)) * 6.0, 0.0, 1.0);
+    float density = 0.88 + (vnoise(p * 0.018 + u_seed) - 0.5) * 0.3;
+    float amount = clamp((1.0 - Lk) * 1.2 * density, 0.0, 1.0);
+    vec3 c = mix(paperW, pigment, 0.3 + amount * 0.7);
+    c *= 1.0 - wet * 0.22;
+    c *= 1.0 - (1.0 - h) * 0.12 * amount;
+    c *= 0.94 + relief * 0.1;
     o = vec4(c, 1.0);
+    return;
+  } else if (u_style == 11) {
+    // Photocopy: a slightly skewed, hard-contrast copy; mid-tones drop out,
+    // solids have toner gaps, dust specks, grey streaks from the drum.
+    vec2 centre = 0.5 * u_size / u_scale;
+    float a = 0.012;
+    vec2 ps = mat2(cos(a), -sin(a), sin(a), cos(a)) * (p - centre) + centre + vec2(1.5, -1.0);
+    float Lp = tone(ps, lod);
+    float Lc = clamp(Lp + (Lp - tone(ps, lod + 2.5)) * 1.2, 0.0, 1.0);
+    float n = (vnoise(p * 0.5) - 0.5) * 0.12;
+    float ink = 1.0 - smoothstep(0.38 + n, 0.46 + n, Lc);
+    ink *= 1.0 - step(0.965, hash(floor(p / 1.5) + 7.0)) * 0.9;
+    float dust = step(0.993, hash(floor(p / 1.2) + u_seed));
+    float streak = smoothstep(0.62, 0.9, vnoise(vec2(p.x * 0.06 + u_seed, p.y * 0.003))) * 0.35;
+    t = clamp(1.0 - max(ink, dust) - streak * (1.0 - ink), 0.0, 1.0);
+  } else if (u_style == 12) {
+    // Trichrome: one halftone screen per ink, each at its own angle, printed
+    // over each other. With a filter: its non-paper stops are the plates.
+    // Without: real CMYK separations of the image.
+    vec3 paperT = u_original == 1 ? vec3(0.97, 0.95, 0.91) : u_stops[u_count - 1];
+    vec3 c = paperT;
+    float sz = 6.0;
+    if (u_original == 1) {
+      vec3 rgb = textureLod(u_img, uvAt(p), lod + 0.5).rgb;
+      float kk = 1.0 - max(rgb.r, max(rgb.g, rgb.b));
+      vec3 cmy = (1.0 - rgb - kk) / max(1.0 - kk, 0.001);
+      c *= mix(vec3(1.0), vec3(0.0, 0.62, 0.86), dotInk(screenAt(p, 0.2618, sz), cmy.r));
+      c *= mix(vec3(1.0), vec3(0.9, 0.1, 0.5), dotInk(screenAt(p, 1.309, sz), cmy.g));
+      c *= mix(vec3(1.0), vec3(1.0, 0.88, 0.0), dotInk(screenAt(p, 0.0, sz), cmy.b));
+      c *= mix(vec3(1.0), vec3(0.1), dotInk(screenAt(p, 0.7854, sz), kk * 0.9));
+    } else {
+      float d = 1.0 - L;
+      vec3 safe = max(paperT, vec3(0.05));
+      int plates = min(u_count - 1, 3);
+      vec3 p0 = min(u_stops[0] / safe, vec3(1.0));
+      c *= mix(vec3(1.0), p0, dotInk(screenAt(p, 0.7854, sz), smoothstep(0.4, 1.0, d)));
+      if (plates >= 2) {
+        vec3 p1 = min(u_stops[1] / safe, vec3(1.0));
+        c *= mix(vec3(1.0), p1, dotInk(screenAt(p, 0.2618, sz), smoothstep(0.1, 0.7, d) * 0.85));
+      }
+      if (plates >= 3) {
+        vec3 p2 = min(u_stops[2] / safe, vec3(1.0));
+        c *= mix(vec3(1.0), p2, dotInk(screenAt(p, 1.309, sz), smoothstep(0.0, 0.45, d) * 0.7));
+      }
+    }
+    o = vec4(c * (1.0 - 0.04 * hash(floor(p * u_scale))), 1.0);
+    return;
+  } else if (u_style == 13) {
+    // VHS: soft luma, colour smeared to the right, rows that jitter, one
+    // tracking band with snow, tape dropouts, scanlines, washed-out colour.
+    float row = floor(p.y / 2.0);
+    float jitter = (hash(vec2(row, u_seed)) - 0.5) * 1.2;
+    float bandY = fract(u_seed * 0.137 + 0.3) * u_size.y / u_scale;
+    float inBand = smoothstep(14.0, 0.0, abs(p.y - bandY));
+    jitter += inBand * (hash(vec2(row, 3.0)) - 0.5) * 18.0;
+    vec2 q = p + vec2(jitter, 0.0);
+    vec3 luma = textureLod(u_img, uvAt(q), lod + 0.8).rgb;
+    vec3 ch = vec3(0.0);
+    for (int i = 0; i < 6; i++)
+      ch += textureLod(u_img, uvAt(q + vec2(float(i) * 2.0 + 2.0, 0.0)), lod + 1.5).rgb;
+    ch /= 6.0;
+    float y = dot(luma, LW);
+    vec3 chroma = ch - dot(ch, LW);
+    vec3 v = u_original == 1
+      ? y + chroma * 1.1
+      : ramp(clamp((y - 0.5) * 1.2 + 0.52, 0.0, 1.0)) + chroma * 0.4;
+    if (u_original == 1) v.r = mix(v.r, textureLod(u_img, uvAt(q + vec2(-2.5, 0.0)), lod + 1.0).r, 0.5);
+    v *= 1.0 - 0.12 * step(0.5, fract(p.y / 2.0));
+    v += step(0.996, hash(vec2(floor(p.x / 6.0), row) + u_seed)) * 0.5;
+    v += inBand * hash(floor(p * 0.7)) * 0.25;
+    v = mix(v, vec3(dot(v, LW)), 0.12) * 0.96 + 0.025;
+    o = vec4(clamp(v, 0.0, 1.0), 1.0);
     return;
   } else {
     // Ordered dither: Bayer 8x8 on 2px cells, four levels of the ramp; the

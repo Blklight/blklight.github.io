@@ -26,6 +26,9 @@ const NAMES = {
   "anaglyph-glitch": "Anaglifo 3D glitch",
   screenprint: "Serigrafia",
   watercolor: "Aquarela",
+  photocopy: "Fotocópia",
+  trichrome: "Tricromia",
+  vhs: "VHS",
 } as const;
 const WIDTHS = { card: "max-w-72", cover: "max-w-none" } as const;
 
