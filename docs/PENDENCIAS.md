@@ -170,6 +170,12 @@ Falta:
     - Experiência virou a aba `?tab=experience`.
     - Os documentos usam os cards do feed (`BentoGrid` + `FEED_CARDS`, uma coluna a menos por causa do trilho); para isso, `/profiles/:username/documents` agora traz `style`.
   - **Conta:** identidade no topo do menu, grupos Conta e Plataforma, linhas rótulo × controle, tema escolhido por miniaturas. Foto e capa usam `ImageField`, com o link externo escondido em "Colar link".
+  - **Terceira rodada, perfil público separado da conta:**
+    - O perfil público é editado no próprio perfil. O dono clica "Editar perfil" e entra no modo `?edit=1`: o trilho vira o formulário (identidade, sobre, links) e a aba Experiência vira o editor. Capa e foto abrem em diálogos sobre a capa e o crachá.
+    - Visitantes nunca entram nesse modo, mesmo com `?edit=1` na URL.
+    - Os editores saíram de `features/account` para `features/profile`.
+    - `/account` ficou só com o que é sensível: Segurança (onde a conta abre agora), Privacidade, Preferências e Apps. `/account/experience` foi removida. O menu da conta tem o link "Editar perfil público".
+    - As seções da conta viraram painéis com etiqueta em tinta e a sombra em degraus, como os das Faturas. O título é display mono. A partir de `xl`, as seções ficam em duas colunas.
   - **Em aberto:**
     - a migalha da barra de busca mostra o slug em inglês ("Conta / privacy");
     - a faixa pisca tracejada antes da colagem carregar;
