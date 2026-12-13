@@ -42,6 +42,7 @@ const profile: ProfileMe = {
   bio: null,
   bioPrivate: null,
   avatarUrl: null,
+  coverUrl: null,
   socialLinks: null,
   createdAt: "2026-01-01T00:00:00.000Z",
   isPrivate: true,

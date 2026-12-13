@@ -1028,6 +1028,7 @@ export interface paths {
                                 bio?: string | null;
                                 bioPrivate?: string | null;
                                 avatarUrl?: string | null;
+                                coverUrl?: string | null;
                                 socialLinks?: {
                                     [key: string]: unknown;
                                 } | null;
@@ -1136,6 +1137,7 @@ export interface paths {
                                 bio?: string | null;
                                 bioPrivate?: string | null;
                                 avatarUrl?: string | null;
+                                coverUrl?: string | null;
                                 socialLinks?: {
                                     [key: string]: unknown;
                                 } | null;
@@ -1201,6 +1203,8 @@ export interface paths {
                         bioPrivate?: string | null;
                         /** Format: uri */
                         avatarUrl?: string | null;
+                        /** Format: uri */
+                        coverUrl?: string | null;
                         socialLinks?: {
                             twitter?: string;
                             github?: string;
@@ -1226,6 +1230,7 @@ export interface paths {
                                 bio?: string | null;
                                 bioPrivate?: string | null;
                                 avatarUrl?: string | null;
+                                coverUrl?: string | null;
                                 socialLinks?: {
                                     [key: string]: unknown;
                                 } | null;

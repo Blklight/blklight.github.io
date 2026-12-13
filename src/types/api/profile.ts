@@ -25,6 +25,7 @@ export interface Profile {
   bio: string | null;
   bioPrivate: string | null;
   avatarUrl: string | null;
+  coverUrl: string | null;
   socialLinks: SocialLinks | null;
   isPrivate: boolean;
   createdAt: string;
@@ -42,6 +43,7 @@ export interface ProfilePublic {
   bio: string | null;
   bioPrivate: string | null;
   avatarUrl: string | null;
+  coverUrl: string | null;
   socialLinks: SocialLinks | null;
   isPrivate: boolean;
   isFollowing: boolean | null; // null = no authenticated viewer / self
@@ -68,6 +70,7 @@ export interface UpdateProfileRequest {
   bio?: string | null;
   bioPrivate?: string | null;
   avatarUrl?: string | null;
+  coverUrl?: string | null;
   socialLinks?: SocialLinks | null;
   isPrivate?: boolean;
 }
@@ -83,6 +86,7 @@ export interface ProfileMe {
   bio: string | null;
   bioPrivate: string | null;
   avatarUrl: string | null;
+  coverUrl: string | null;
   socialLinks: SocialLinks | null;
   createdAt: string;
   isPrivate: boolean;
@@ -122,6 +126,7 @@ export interface FollowProfile {
   username: string;
   displayName: string | null;
   avatarUrl: string | null;
+  coverUrl: string | null;
 }
 
 /**

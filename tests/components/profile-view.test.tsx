@@ -28,6 +28,7 @@ const base: ProfilePublic = {
   bio: "Oi",
   bioPrivate: null,
   avatarUrl: null,
+  coverUrl: null,
   socialLinks: null,
   isPrivate: false,
   isFollowing: null,
