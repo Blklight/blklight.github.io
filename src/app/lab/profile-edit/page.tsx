@@ -3,24 +3,16 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { AccountVariant } from "./account";
-import { SideVariant, SingleVariant, TabsVariant } from "./variants";
+import { ProfileEditor } from "./variants";
 
 const SCREENS = {
   profile: {
     label: "Editar perfil",
-    variants: [
-      ["A", "Abas + prévia", () => <TabsVariant />],
-      ["B", "Menu lateral", () => <SideVariant />],
-      ["C", "Página única", () => <SingleVariant />],
-    ],
+    variants: [["A", "Abas + crachá", () => <ProfileEditor />]],
   },
   account: {
     label: "Minha conta",
-    variants: [
-      ["A", "Régua em duas colunas", () => <AccountVariant kind="ruled" />],
-      ["B", "Folha única", () => <AccountVariant kind="sheet" />],
-      ["C", "Ficha impressa", () => <AccountVariant kind="form" />],
-    ],
+    variants: [["C", "Ficha impressa", () => <AccountVariant />]],
   },
 } as const;
 

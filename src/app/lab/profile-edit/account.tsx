@@ -21,7 +21,7 @@ const BLOCKS: Block[] = [
     title: "Senha",
     lead: "Ao trocar, as outras sessões são encerradas. Esta continua.",
     body: (
-      <div className="grid max-w-md gap-3">
+      <div className="grid w-full max-w-md gap-3">
         <Input type="password" aria-label="Senha atual" placeholder="Senha atual" />
         <Input type="password" aria-label="Nova senha" placeholder="Nova senha" />
         <Input type="password" aria-label="Repita a nova senha" placeholder="Repita a nova senha" />
@@ -33,7 +33,7 @@ const BLOCKS: Block[] = [
     title: "Logins vinculados",
     lead: "Entre com GitHub ou Google além da senha.",
     body: (
-      <ul className="max-w-md divide-y divide-border border-y border-border">
+      <ul className="w-full max-w-lg divide-y divide-border border-y border-border">
         {["GitHub", "Google"].map((name) => (
           <li key={name} className="flex items-center justify-between py-3">
             <span className="flex items-center gap-2 text-sm">
@@ -62,7 +62,11 @@ const BLOCKS: Block[] = [
     title: "Excluir conta",
     lead: "Seu perfil e seus documentos deixam de aparecer. Não dá para desfazer por aqui.",
     danger: true,
-    body: <Button variant="destructive" className="rounded-xs">Excluir minha conta</Button>,
+    body: (
+      <Button className="rounded-xs border border-white bg-white text-crimson-700 hover:bg-white/90">
+        Excluir minha conta
+      </Button>
+    ),
   },
 ];
 
@@ -114,58 +118,52 @@ function Title() {
   );
 }
 
-/** A: label and lead in a left column, control on the right, 1px ink rules between. */
-function Ruled({ sheet = false }: { sheet?: boolean }) {
-  return (
-    <div className={cn(sheet && "background-texture border border-foreground bg-light px-6 dark:bg-dark book:bg-sepia")}>
-      {BLOCKS.map((b) => (
-        <section
-          key={b.title}
-          className={cn(
-            "grid gap-4 border-t py-7 first:border-t-0 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-10",
-            sheet ? "border-border" : "border-foreground first:border-t",
-          )}
-        >
-          <div>
-            <h2 className={cn("font-mono text-sm font-bold uppercase tracking-wider", b.danger && "text-destructive")}>{b.title}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{b.lead}</p>
-          </div>
-          <div className="md:pt-0.5">{b.body}</div>
-        </section>
-      ))}
-    </div>
-  );
-}
-
 /** B: one printed form; each setting is a row of ruled cells. */
 function Form() {
   return (
-    <div className="background-texture border border-foreground bg-light dark:bg-dark book:bg-sepia">
-      <div className="letterhead-grain-noise flex items-center justify-between bg-foreground px-4 py-2 font-mono text-xs uppercase tracking-widest text-background">
+    <div className="background-texture border-2 border-foreground bg-light dark:bg-dark book:bg-sepia">
+      <div className="letterhead-grain-noise letterhead-grain-overlay flex items-center justify-between bg-foreground px-5 py-2.5 font-mono text-xs uppercase tracking-widest text-background">
         <span>Ficha de conta · segurança</span>
         <span>@{SAMPLE.username}</span>
       </div>
       {BLOCKS.map((b, i) => (
-        <section key={b.title} className="grid border-t border-foreground first-of-type:border-t-0 md:grid-cols-[14rem_minmax(0,1fr)]">
-          <div className={cn("border-foreground p-4 md:border-r", b.danger ? "bg-destructive/10" : "bg-muted/60")}>
-            <p className="font-mono text-xs text-muted-foreground tabular-nums">{String(i + 1).padStart(2, "0")}</p>
-            <h2 className={cn("mt-1 font-mono text-sm font-bold uppercase tracking-wider", b.danger && "text-destructive")}>{b.title}</h2>
-            <p className="mt-1 text-xs text-muted-foreground">{b.lead}</p>
+        <section
+          key={b.title}
+          className={cn(
+            "grid border-t md:grid-cols-[15rem_minmax(0,1fr)]",
+            b.danger
+              ? "border-crimson-700 bg-crimson-700 text-white"
+              : "border-foreground",
+          )}
+        >
+          <div
+            className={cn(
+              "p-5 md:border-r",
+              b.danger ? "border-white/30" : "border-foreground bg-muted/60",
+            )}
+          >
+            <p className={cn("font-mono text-xs tabular-nums", b.danger ? "text-white/80" : "text-muted-foreground")}>
+              {String(i + 1).padStart(2, "0")}
+            </p>
+            <h2 className="mt-1 font-mono text-sm font-bold uppercase tracking-wider">{b.title}</h2>
+            <p className={cn("mt-1.5 text-xs leading-relaxed", b.danger ? "text-white/85" : "text-muted-foreground")}>
+              {b.lead}
+            </p>
           </div>
-          <div className="p-4">{b.body}</div>
+          <div className="flex flex-col justify-center p-5">{b.body}</div>
         </section>
       ))}
     </div>
   );
 }
 
-export function AccountVariant({ kind }: { kind: "ruled" | "sheet" | "form" }) {
+export function AccountVariant() {
   return (
     <div className="grid gap-12 md:grid-cols-[14rem_minmax(0,1fr)]">
       <Nav />
       <div className="max-w-5xl">
         <Title />
-        {kind === "form" ? <Form /> : <Ruled sheet={kind === "sheet"} />}
+        <Form />
       </div>
     </div>
   );

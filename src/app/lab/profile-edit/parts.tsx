@@ -13,16 +13,13 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { CoverImage } from "@/components/document/cover-image";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  type CoverImageSettings,
+  DEFAULT_COVER_SETTINGS,
+} from "@/components/document/cover-image-editor";
+import { CoverLookPanel } from "@/components/document/cover-look-panel";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   InputGroup,
@@ -154,104 +151,160 @@ function Label({ children, htmlFor }: { children: React.ReactNode; htmlFor?: str
 export function ImagesSection() {
   const [source, setSource] = useState<"upload" | "document">("upload");
   const [picked, setPicked] = useState("a");
-  const cover = source === "document" ? DOC_COVERS.find((d) => d.id === picked)?.src : SAMPLE.cover;
+  const [pane, setPane] = useState<"image" | "look">("image");
+  const [look, setLook] = useState<CoverImageSettings>(DEFAULT_COVER_SETTINGS);
+  const cover =
+    (source === "document" ? DOC_COVERS.find((d) => d.id === picked)?.src : null) ?? SAMPLE.cover;
   return (
-    <div className="flex flex-col gap-10">
-      <div>
-        <Label>Foto</Label>
+    <div className="flex flex-col">
+      <Block title="Foto" lead="Aparece no crachá, nos seus textos e nos comentários.">
         <div className="flex items-center gap-5">
           {/* biome-ignore lint/performance/noImgElement: lab */}
           <img src={SAMPLE.avatar} alt="" className="size-24 rounded-xs border border-foreground object-cover" />
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm"><Upload /> Enviar foto</Button>
-              <Button variant="ghost" size="sm"><Link2 /> Colar link</Button>
-              <Button variant="ghost" size="sm" className="text-muted-foreground">Remover</Button>
+              <Button variant="outline" className="rounded-xs"><Upload /> Enviar foto</Button>
+              <Button variant="ghost" className="rounded-xs"><Link2 /> Colar link</Button>
+              <Button variant="ghost" className="rounded-xs text-muted-foreground">Remover</Button>
             </div>
             <p className="text-xs text-muted-foreground">Quadrada, até 5 MB.</p>
           </div>
         </div>
-      </div>
+      </Block>
 
-      <div>
-        <Label>Capa</Label>
-        {/* biome-ignore lint/performance/noImgElement: lab */}
-        <img src={cover} alt="" className="h-40 w-full border border-foreground object-cover md:h-52" />
-        <div role="radiogroup" aria-label="Origem da capa" className="mt-3 inline-flex border border-foreground">
-          {(
-            [
-              ["upload", "Enviar imagem", Upload],
-              ["document", "De um documento", ImageIcon],
-            ] as const
-          ).map(([value, label, Icon]) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={source === value}
-              onClick={() => setSource(value)}
-              className={cn(
-                "flex h-9 items-center gap-2 px-3 font-mono text-xs uppercase tracking-wider",
-                source === value ? "bg-foreground text-background" : "hover:bg-muted",
-              )}
-            >
-              <Icon className="size-4" aria-hidden />
-              {label}
-            </button>
-          ))}
+      <Block title="Capa" lead="A faixa no topo do seu perfil.">
+        <div className="sticky top-16 z-10 bg-background pb-3">
+          <CoverImage
+            src={cover}
+            cover={look}
+            className="h-44 w-full border border-foreground md:h-56"
+            style={{ height: undefined }}
+          />
         </div>
-        {source === "upload" ? (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm"><Upload /> Escolher arquivo</Button>
-            <Button variant="ghost" size="sm"><Link2 /> Colar link</Button>
-            <span className="text-xs text-muted-foreground">Imagem larga, até 10 MB.</span>
-          </div>
-        ) : (
-          <div role="radiogroup" aria-label="Capas dos seus documentos" className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {DOC_COVERS.map((d) => (
+        <div className="border border-foreground">
+          <div role="tablist" aria-label="Capa" className="flex border-b border-foreground">
+            {(
+              [
+                ["image", "Imagem", ImageIcon],
+                ["look", "Aparência", SlidersHorizontal],
+              ] as const
+            ).map(([value, label, Icon]) => (
               <button
-                key={d.id}
+                key={value}
                 type="button"
-                role="radio"
-                aria-checked={picked === d.id}
-                onClick={() => setPicked(d.id)}
+                role="tab"
+                aria-selected={pane === value}
+                onClick={() => setPane(value)}
                 className={cn(
-                  "group relative text-left outline-offset-2",
-                  picked === d.id && "outline-2 outline-solid outline-foreground",
+                  "flex h-10 flex-1 items-center justify-center gap-2 border-r border-foreground font-mono text-xs uppercase tracking-wider last:border-r-0",
+                  pane === value ? "bg-foreground text-background" : "hover:bg-muted",
                 )}
               >
-                {/* biome-ignore lint/performance/noImgElement: lab */}
-                <img src={d.src} alt="" className="aspect-video w-full border border-foreground object-cover" />
-                <span className="mt-1 block truncate text-xs">{d.title}</span>
-                {picked === d.id && (
-                  <Check className="absolute top-1.5 right-1.5 size-5 rounded-xs bg-foreground p-0.5 text-background" aria-hidden />
-                )}
+                <Icon className="size-4" aria-hidden />
+                {label}
               </button>
             ))}
           </div>
-        )}
-        <Button variant="outline" size="sm" className="mt-4"><SlidersHorizontal /> Ajustar aparência</Button>
-      </div>
-
-      <div>
-        <Label>Crachá</Label>
-        <div className="relative flex h-28 items-center justify-between overflow-hidden border border-dashed border-foreground px-5">
-          <span aria-hidden className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_9px,rgb(0_0_0/0.07)_9px_11px)]" />
-          <p className="relative max-w-xs text-sm text-muted-foreground">Escolher o modelo do crachá que aparece no seu perfil.</p>
-          <span className="-rotate-6 relative border-2 border-foreground px-1.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider">Em breve</span>
+          {pane === "image" ? (
+            <div className="flex flex-col gap-4 p-4">
+              <div role="radiogroup" aria-label="Origem da capa" className="flex flex-wrap gap-4">
+                {(
+                  [
+                    ["upload", "Enviar uma imagem"],
+                    ["document", "Usar a capa de um documento"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <label key={value} className="flex cursor-pointer items-center gap-2 text-sm">
+                    <input
+                      type="radio"
+                      name="cover-source"
+                      checked={source === value}
+                      onChange={() => setSource(value)}
+                      className="size-4 accent-foreground"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+              {source === "upload" ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button variant="outline" className="rounded-xs"><Upload /> Escolher arquivo</Button>
+                  <Button variant="ghost" className="rounded-xs"><Link2 /> Colar link</Button>
+                  <span className="text-xs text-muted-foreground">Imagem larga, até 10 MB.</span>
+                </div>
+              ) : (
+                <div role="radiogroup" aria-label="Capas dos seus documentos" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {DOC_COVERS.map((d) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={picked === d.id}
+                      onClick={() => setPicked(d.id)}
+                      className={cn(
+                        "relative text-left outline-offset-2",
+                        picked === d.id && "outline-2 outline-solid outline-foreground",
+                      )}
+                    >
+                      {/* biome-ignore lint/performance/noImgElement: lab */}
+                      <img src={d.src} alt="" className="aspect-video w-full border border-foreground object-cover" />
+                      <span className="mt-1 block truncate text-xs">{d.title}</span>
+                      {picked === d.id && (
+                        <Check className="absolute top-1.5 right-1.5 size-5 rounded-xs bg-foreground p-0.5 text-background" aria-hidden />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <CoverLookPanel coverImage={cover} settings={look} onSettingsChange={setLook} card />
+          )}
         </div>
-      </div>
+      </Block>
     </div>
   );
 }
 
-export function AboutSection({ bio, onBio }: { bio: string; onBio: (v: string) => void }) {
+/** One part of a tab: title and lead on the left, fields on the right, ink rule between. */
+export function Block({
+  title,
+  lead,
+  children,
+}: {
+  title: string;
+  lead?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <section className="grid gap-4 border-t border-foreground py-8 first:border-t-0 first:pt-0 xl:grid-cols-[12rem_minmax(0,1fr)] xl:gap-10">
+      <div>
+        <h3 className="font-mono text-sm font-bold uppercase tracking-wider">{title}</h3>
+        {lead && <p className="mt-1 text-sm text-muted-foreground">{lead}</p>}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
+export function AboutSection({
+  bio,
+  onBio,
+  name,
+  onName,
+}: {
+  bio: string;
+  onBio: (v: string) => void;
+  name: string;
+  onName: (v: string) => void;
+}) {
+  return (
+    <div className="flex flex-col">
+      <Block title="Identidade" lead="Como você aparece no crachá e nos seus textos.">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="lab-name">Nome de exibição</Label>
-          <Input id="lab-name" defaultValue={SAMPLE.name} />
+          <Input id="lab-name" value={name} onChange={(e) => onName(e.target.value)} />
         </div>
         <div>
           <Label htmlFor="lab-user">Usuário</Label>
@@ -261,6 +314,9 @@ export function AboutSection({ bio, onBio }: { bio: string; onBio: (v: string) =
           </InputGroup>
         </div>
       </div>
+      </Block>
+      <Block title="Sobre" lead="A bio pública e uma segunda, só para quem segue você.">
+      <div className="flex flex-col gap-6">
       <div>
         <div className="flex items-baseline justify-between">
           <Label htmlFor="lab-bio">Bio</Label>
@@ -277,67 +333,85 @@ export function AboutSection({ bio, onBio }: { bio: string; onBio: (v: string) =
         <Textarea id="lab-bio2" rows={3} />
         <p className="mt-1.5 text-xs text-muted-foreground">Só quem você aprova vê.</p>
       </div>
+      </div>
+      </Block>
     </div>
   );
 }
 
 export function LinksSection() {
-  const [extra, setExtra] = useState<Network[]>([
-    EXTRA_GROUPS[0].items[0],
-  ]);
+  const [extra, setExtra] = useState<Network[]>([EXTRA_GROUPS[0].items[0]]);
   const taken = new Set(extra.map((n) => n.key));
   const row = (n: Network, removable: boolean) => (
-    <div key={n.key} className="flex items-center gap-2">
-      <InputGroup className="rounded-xs">
-        <InputGroupAddon className="gap-2 border-r border-border pr-2">
-          <NetworkIcon n={n} />
-          <span className="w-20 truncate font-mono text-xs text-foreground">{n.label}</span>
+    <InputGroup key={n.key} className="h-10 rounded-xs">
+      <InputGroupAddon className="h-full w-36 shrink-0 gap-2.5 border-r border-border pr-3">
+        <NetworkIcon n={n} />
+        <span className="truncate font-mono text-xs text-foreground">{n.label}</span>
+      </InputGroupAddon>
+      {n.base && (
+        <InputGroupAddon className="pr-0 pl-3">
+          <InputGroupText className="font-mono text-xs">{n.base}</InputGroupText>
         </InputGroupAddon>
-        {n.base && (
-          <InputGroupAddon className="pr-0 pl-2">
-            <InputGroupText className="font-mono text-xs">{n.base}</InputGroupText>
-          </InputGroupAddon>
-        )}
-        <InputGroupInput
-          aria-label={n.label}
-          placeholder={n.base ? "usuario" : "https://"}
-          defaultValue={n.key === "github" ? "ultimatemercer" : n.key === "website" ? "https://ultimatemercer.com" : ""}
-          className={n.base ? "pl-0" : undefined}
-        />
-        {removable && (
-          <InputGroupAddon align="inline-end">
-            <InputGroupButton aria-label={`Remover ${n.label}`} size="icon-xs" onClick={() => setExtra((xs) => xs.filter((x) => x.key !== n.key))}>
-              <X />
-            </InputGroupButton>
-          </InputGroupAddon>
-        )}
-      </InputGroup>
-    </div>
+      )}
+      <InputGroupInput
+        aria-label={n.label}
+        placeholder={n.base ? "usuario" : "https://"}
+        defaultValue={n.key === "github" ? "ultimatemercer" : n.key === "website" ? "https://ultimatemercer.com" : ""}
+        className={cn("font-mono text-sm", n.base && "pl-0.5")}
+      />
+      {removable && (
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton aria-label={`Remover ${n.label}`} size="icon-xs" onClick={() => setExtra((xs) => xs.filter((x) => x.key !== n.key))}>
+            <X />
+          </InputGroupButton>
+        </InputGroupAddon>
+      )}
+    </InputGroup>
   );
   return (
-    <div className="flex max-w-2xl flex-col gap-3">
-      {MAIN_NETWORKS.map((n) => row(n, false))}
-      {extra.map((n) => row(n, true))}
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="outline" className="mt-1 w-fit rounded-xs" />}>
-          <Plus /> Adicionar rede
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="max-h-80 w-56">
-          {EXTRA_GROUPS.map((g, i) => (
-            <DropdownMenuGroup key={g.label}>
-              {i > 0 && <DropdownMenuSeparator />}
-              <DropdownMenuLabel>{g.label}</DropdownMenuLabel>
-              {g.items.map((n) => (
-                <DropdownMenuItem key={n.key} disabled={taken.has(n.key)} onClick={() => setExtra((xs) => [...xs, n])}>
-                  <NetworkIcon n={n} />
-                  {n.label}
-                  {taken.has(n.key) && <Check className="ml-auto" />}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuGroup>
+    <div className="flex flex-col">
+      <Block title="Principais" lead="Aparecem no seu perfil e no verso do crachá. Deixe vazio o que não usa.">
+        <div className="flex flex-col gap-2.5">{MAIN_NETWORKS.map((n) => row(n, false))}</div>
+      </Block>
+      <Block title="Outras redes" lead="Escolha abaixo para adicionar um campo.">
+        {extra.length > 0 && <div className="mb-6 flex flex-col gap-2.5">{extra.map((n) => row(n, true))}</div>}
+        <dl className="border border-foreground">
+          {EXTRA_GROUPS.map((g) => (
+            <div key={g.label} className="grid border-t border-foreground first:border-t-0 sm:grid-cols-[10rem_minmax(0,1fr)]">
+              <dt className="border-foreground bg-muted/60 px-3 py-2.5 font-mono text-xs uppercase tracking-wider text-muted-foreground sm:border-r">
+                {g.label}
+              </dt>
+              <dd className="flex flex-wrap gap-2 p-2.5">
+                {g.items.map((n) => {
+                  const on = taken.has(n.key);
+                  return (
+                    <button
+                      key={n.key}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() =>
+                        setExtra((xs) => (on ? xs.filter((x) => x.key !== n.key) : [...xs, n]))
+                      }
+                      className={cn(
+                        "flex h-8 items-center gap-2 rounded-xs border px-2.5 text-sm transition-colors",
+                        on
+                          ? "border-foreground bg-foreground text-background"
+                          : "border-border hover:border-foreground",
+                      )}
+                    >
+                      <span className={cn("grid size-5 place-items-center rounded-xs", on && "bg-background")}>
+                        <NetworkIcon n={n} />
+                      </span>
+                      {n.label}
+                      {on ? <Check className="size-3.5" aria-hidden /> : <Plus className="size-3.5 text-muted-foreground" aria-hidden />}
+                    </button>
+                  );
+                })}
+              </dd>
+            </div>
           ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+        </dl>
+      </Block>
     </div>
   );
 }
@@ -349,7 +423,7 @@ const JOBS = [
 
 export function ExperienceSection() {
   return (
-    <div className="max-w-3xl">
+    <Block title="Trabalhos" lead="Do mais recente ao mais antigo.">
       <ul>
         {JOBS.map((j) => (
           <li key={j.title} className="flex items-start gap-4 border-b border-border py-4 first:pt-0">
@@ -367,30 +441,7 @@ export function ExperienceSection() {
         ))}
       </ul>
       <Button variant="outline" className="mt-4 rounded-xs"><Plus /> Adicionar experiência</Button>
-    </div>
-  );
-}
-
-/** Live preview of the public header, the reason the edit page exists. */
-export function Preview({ bio }: { bio: string }) {
-  return (
-    <div className="border border-foreground bg-background">
-      <p className="border-b border-foreground px-3 py-1.5 font-mono text-[0.7rem] uppercase tracking-widest text-muted-foreground">Prévia do perfil</p>
-      {/* biome-ignore lint/performance/noImgElement: lab */}
-      <img src={SAMPLE.cover} alt="" className="h-24 w-full object-cover" />
-      <div className="px-4 pb-4">
-        {/* biome-ignore lint/performance/noImgElement: lab */}
-        <img src={SAMPLE.avatar} alt="" className="-mt-8 size-16 rounded-xs border-2 border-background object-cover" />
-        <p className="mt-2 font-sans text-lg font-bold leading-tight">{SAMPLE.name}</p>
-        <p className="font-mono text-xs text-muted-foreground">@{SAMPLE.username}</p>
-        <p className="mt-3 text-sm">{bio || <span className="text-muted-foreground">Sem bio.</span>}</p>
-        <div className="mt-3 flex gap-2">
-          {MAIN_NETWORKS.slice(0, 3).map((n) => (
-            <span key={n.key} className="grid size-7 place-items-center rounded-xs border border-border"><NetworkIcon n={n} /></span>
-          ))}
-        </div>
-      </div>
-    </div>
+    </Block>
   );
 }
 
@@ -402,9 +453,18 @@ export const SECTIONS = [
 ] as const;
 export type SectionId = (typeof SECTIONS)[number]["id"];
 
-export function SectionBody({ id, bio, onBio }: { id: SectionId; bio: string; onBio: (v: string) => void }) {
+export function SectionBody({
+  id,
+  ...about
+}: {
+  id: SectionId;
+  bio: string;
+  onBio: (v: string) => void;
+  name: string;
+  onName: (v: string) => void;
+}) {
   if (id === "images") return <ImagesSection />;
-  if (id === "about") return <AboutSection bio={bio} onBio={onBio} />;
+  if (id === "about") return <AboutSection {...about} />;
   if (id === "links") return <LinksSection />;
   return <ExperienceSection />;
 }

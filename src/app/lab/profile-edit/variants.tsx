@@ -1,35 +1,46 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
+import { Badge } from "@/components/badge";
+import { BadgeStage } from "@/components/onboarding/badge-stage";
 import { Button } from "@/components/ui/button";
+import { ChamferButton } from "@/components/ui/chamfer-button";
 import { cn } from "@/lib/utils";
-import { Heading, Preview, SECTIONS, SAMPLE, type SectionId, SectionBody } from "./parts";
+import { SAMPLE, SECTIONS, type SectionId, SectionBody } from "./parts";
 
-function PageHead() {
-  return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b-2 border-foreground pb-4">
-      <div>
-        <p className="font-mono text-xs text-muted-foreground">blklight.dev/@{SAMPLE.username}</p>
-        <h1 className="font-mono text-4xl font-bold uppercase leading-[0.95] tracking-tight md:text-5xl">Editar perfil</h1>
-      </div>
-      <div className="flex gap-2">
-        <Button variant="ghost" className="rounded-xs">Ver perfil <ArrowUpRight /></Button>
-        <Button className="rounded-xs">Salvar</Button>
-      </div>
-    </header>
-  );
-}
-
-/** A: tabs on top, form left, live preview right. */
-export function TabsVariant() {
+/** Chosen layout: tabs on top, the tab's blocks on the left, the live badge on the right. */
+export function ProfileEditor() {
   const [tab, setTab] = useState<SectionId>("images");
   const [bio, setBio] = useState(SAMPLE.bio);
+  const [name, setName] = useState(SAMPLE.name);
   return (
     <div>
-      <PageHead />
-      <div role="tablist" className="mb-8 flex gap-6 border-b border-border">
-        {SECTIONS.map((s) => (
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-xs text-muted-foreground">blklight.dev/{SAMPLE.username}</p>
+          <h1 className="mt-1 font-mono text-4xl font-bold uppercase leading-[0.95] tracking-tight md:text-5xl">
+            Editar perfil
+          </h1>
+        </div>
+        <div className="flex items-center gap-3">
+          <p aria-live="polite" className="font-mono text-xs text-muted-foreground">Alterações não salvas</p>
+          <Button variant="ghost" className="rounded-xs">
+            Ver perfil <ArrowUpRight />
+          </Button>
+          <ChamferButton
+            size="md"
+            corner="br"
+            className="group bg-foreground font-mono text-xs uppercase tracking-wider text-background hover:bg-foreground/85"
+          >
+            Salvar
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+          </ChamferButton>
+        </div>
+      </header>
+
+      <div role="tablist" aria-label="Partes do perfil" className="mb-10 flex border-y-2 border-foreground">
+        {SECTIONS.map((s, i) => (
           <button
             key={s.id}
             type="button"
@@ -37,93 +48,37 @@ export function TabsVariant() {
             aria-selected={tab === s.id}
             onClick={() => setTab(s.id)}
             className={cn(
-              "-mb-px border-b-2 pb-2 font-mono text-xs uppercase tracking-widest",
-              tab === s.id ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              "flex h-11 flex-1 items-center justify-center gap-2 border-r border-foreground font-mono text-xs uppercase tracking-widest last:border-r-0 sm:flex-none sm:px-6",
+              tab === s.id ? "bg-foreground text-background" : "hover:bg-muted",
             )}
           >
+            <span className={cn("tabular-nums", tab === s.id ? "text-background/60" : "text-muted-foreground")}>
+              {String(i + 1).padStart(2, "0")}
+            </span>
             {s.label}
           </button>
         ))}
       </div>
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <SectionBody id={tab} bio={bio} onBio={setBio} />
-        <aside className="lg:sticky lg:top-20 lg:self-start">
-          <Preview bio={bio} />
-        </aside>
-      </div>
-    </div>
-  );
-}
 
-/** B: side menu like the account, one section at a time. */
-export function SideVariant() {
-  const [tab, setTab] = useState<SectionId>("images");
-  const [bio, setBio] = useState(SAMPLE.bio);
-  const current = SECTIONS.find((s) => s.id === tab);
-  return (
-    <div>
-      <PageHead />
-      <div className="grid gap-10 md:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_20rem]">
-        <nav aria-label="Seções" className="md:sticky md:top-20 md:self-start">
-          <ul className="flex gap-1 overflow-x-auto md:flex-col">
-            {SECTIONS.map((s) => (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  aria-current={tab === s.id ? "page" : undefined}
-                  onClick={() => setTab(s.id)}
-                  className={cn(
-                    "w-full rounded-xs px-3 py-1.5 text-left text-sm",
-                    tab === s.id ? "bg-foreground font-medium text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  {s.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <section>
-          <Heading title={current?.label ?? ""} />
-          <SectionBody id={tab} bio={bio} onBio={setBio} />
-        </section>
-        <aside className="hidden xl:sticky xl:top-20 xl:block xl:self-start">
-          <Preview bio={bio} />
-        </aside>
-      </div>
-    </div>
-  );
-}
-
-/** C: everything on one page, index left, preview right. */
-export function SingleVariant() {
-  const [bio, setBio] = useState(SAMPLE.bio);
-  return (
-    <div>
-      <PageHead />
-      <div className="grid gap-10 lg:grid-cols-[11rem_minmax(0,1fr)] xl:grid-cols-[11rem_minmax(0,1fr)_20rem]">
-        <nav aria-label="Índice" className="hidden lg:sticky lg:top-20 lg:block lg:self-start">
-          <ul className="flex flex-col gap-1 border-l border-border">
-            {SECTIONS.map((s) => (
-              <li key={s.id}>
-                <a href={`#v-${s.id}`} className="-ml-px block border-l border-transparent py-1 pl-3 font-mono text-xs uppercase tracking-wider text-muted-foreground hover:border-foreground hover:text-foreground">
-                  {s.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="flex flex-col gap-14">
-          {SECTIONS.map((s) => (
-            <section key={s.id} id={`v-${s.id}`} className="scroll-mt-20 border-t-2 border-foreground pt-4">
-              <Heading title={s.label} />
-              <SectionBody id={s.id} bio={bio} onBio={setBio} />
-            </section>
-          ))}
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_25rem]">
+        <SectionBody id={tab} bio={bio} onBio={setBio} name={name} onName={setName} />
+        <div className="lg:sticky lg:top-20 lg:self-start">
+          <BadgeStage>
+            <Badge
+              data={{
+                name: name || SAMPLE.username,
+                handle: SAMPLE.username,
+                avatarUrl: SAMPLE.avatar,
+                memberSince: "2026-10-01T00:00:00.000Z",
+                memberId: "—",
+              }}
+            />
+          </BadgeStage>
+          <p className="mt-2 flex items-center justify-between font-mono text-xs text-muted-foreground">
+            Seu crachá, como os outros veem.
+            <span className="-rotate-3 border border-foreground px-1.5 py-0.5 text-[0.7rem] uppercase tracking-wider text-foreground">Modelos em breve</span>
+          </p>
         </div>
-        <aside className="hidden xl:sticky xl:top-20 xl:block xl:self-start">
-          <Preview bio={bio} />
-        </aside>
       </div>
     </div>
   );
