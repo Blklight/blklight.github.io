@@ -11,7 +11,11 @@ import {
   LANGUAGES,
   useLanguageStore,
 } from "@/store/useLanguageStore";
-import { AccountHeading, SettingsSection } from "./account-shell";
+import {
+  AccountHeading,
+  SettingsSection,
+  SettingsSheet,
+} from "./account-shell";
 
 const OPTION =
   "flex cursor-pointer items-center gap-2 rounded-xs border px-3 py-2 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-foreground";
@@ -30,39 +34,39 @@ export function PreferencesPanel() {
         title={t("preferencesTitle")}
         lead={t("preferencesLead")}
       />
-      <SettingsSection title={tTheme("label")}>
-        <fieldset className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <legend className="sr-only">{tTheme("label")}</legend>
-          {THEMES.map(({ value, icon: Icon }) => (
-            <label
-              key={value}
-              className="group flex cursor-pointer flex-col gap-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-foreground"
-            >
-              <input
-                type="radio"
-                name="theme"
-                value={value}
-                checked={theme === value}
-                onChange={() => setTheme(value)}
-                className="sr-only"
-              />
-              <ThemeThumb value={value} active={theme === value} />
-              <span
-                className={cn(
-                  "flex items-center gap-1.5 text-sm",
-                  theme === value
-                    ? "font-medium text-foreground"
-                    : "text-muted-foreground group-hover:text-foreground",
-                )}
+      <SettingsSheet label={t("preferencesTitle")}>
+        <SettingsSection title={tTheme("label")}>
+          <fieldset className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <legend className="sr-only">{tTheme("label")}</legend>
+            {THEMES.map(({ value, icon: Icon }) => (
+              <label
+                key={value}
+                className="group flex cursor-pointer flex-col gap-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-foreground"
               >
-                <Icon className="size-3.5" aria-hidden />
-                {tTheme(value)}
-              </span>
-            </label>
-          ))}
-        </fieldset>
-      </SettingsSection>
-      <div className="grid items-start gap-x-10 xl:grid-cols-2">
+                <input
+                  type="radio"
+                  name="theme"
+                  value={value}
+                  checked={theme === value}
+                  onChange={() => setTheme(value)}
+                  className="sr-only"
+                />
+                <ThemeThumb value={value} active={theme === value} />
+                <span
+                  className={cn(
+                    "flex items-center gap-1.5 text-sm",
+                    theme === value
+                      ? "font-medium text-foreground"
+                      : "text-muted-foreground group-hover:text-foreground",
+                  )}
+                >
+                  <Icon className="size-3.5" aria-hidden />
+                  {tTheme(value)}
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        </SettingsSection>
         <SettingsSection title={tLanguage("label")}>
           <fieldset className="flex flex-wrap gap-2">
             <legend className="sr-only">{tLanguage("label")}</legend>
@@ -99,7 +103,7 @@ export function PreferencesPanel() {
             <ArrowRight className="size-4" />
           </Link>
         </SettingsSection>
-      </div>
+      </SettingsSheet>
     </>
   );
 }

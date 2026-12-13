@@ -46,7 +46,7 @@ export function DeleteAccount() {
     <AlertDialog onOpenChange={(open) => !open && setTyped("")}>
       <AlertDialogTrigger
         render={
-          <Button variant="destructive" className="rounded-xs">
+          <Button className="rounded-xs bg-white text-crimson-600 hover:bg-white/90">
             {t("deleteAccount")}
           </Button>
         }

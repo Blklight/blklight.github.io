@@ -13,7 +13,12 @@ import { profileKeys, useCurrentProfile } from "@/features/profile/queries";
 import type { FollowRequest } from "@/types/api.types";
 import { acceptFollowRequest, rejectFollowRequest } from "../api";
 import { accountKeys, useFollowRequests } from "../queries";
-import { AccountHeading, SettingRow, SettingsSection } from "./account-shell";
+import {
+  AccountHeading,
+  SettingRow,
+  SettingsSection,
+  SettingsSheet,
+} from "./account-shell";
 
 export function PrivacyPanel() {
   const t = useTranslations("account");
@@ -37,7 +42,7 @@ export function PrivacyPanel() {
   return (
     <>
       <AccountHeading title={t("privacyTitle")} lead={t("privacyLead")} />
-      <div className="grid items-start gap-x-10 xl:grid-cols-2">
+      <SettingsSheet label={t("privacyTitle")}>
         <SettingsSection title={t("visibility")}>
           <SettingRow
             label={t("privateProfile")}
@@ -54,7 +59,7 @@ export function PrivacyPanel() {
         <SettingsSection title={t("requests")} lead={t("requestsLead")}>
           <FollowRequests />
         </SettingsSection>
-      </div>
+      </SettingsSheet>
     </>
   );
 }

@@ -297,7 +297,8 @@
     "required": "Required.",
     "coverLook": "Adjust look",
     "coverLookSaved": "Cover look saved",
-    "editPublicProfile": "Edit public profile"
+    "editPublicProfile": "Edit public profile",
+    "sheet": "Account sheet"
   },
   "kinds": {
     "article": {

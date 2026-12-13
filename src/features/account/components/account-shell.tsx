@@ -147,9 +147,32 @@ export function SettingRow({
 }
 
 /**
- * One settings block, drawn like the Faturas form panels: an ink tag on the
- * top edge and the static stepped block shadow. Danger blocks use crimson.
+ * The page's settings as one printed form: an ink strip on top, then one
+ * numbered row per setting (CSS counter), title and lead left, control right.
  */
+export function SettingsSheet({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  const t = useTranslations("account");
+  const user = useAuthStore((s) => s.user);
+  return (
+    <div className="background-texture mb-12 border-2 border-foreground bg-light [counter-reset:row] dark:bg-dark book:bg-sepia">
+      <div className="letterhead-grain-noise letterhead-grain-overlay flex items-center justify-between gap-4 bg-foreground px-5 py-2.5 font-mono text-xs uppercase tracking-widest text-background">
+        <span>
+          {t("sheet")} · {label}
+        </span>
+        {user && <span className="truncate">@{user.username}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** One row of the sheet. Danger rows are solid crimson from edge to edge. */
 export function SettingsSection({
   title,
   lead,
@@ -165,24 +188,42 @@ export function SettingsSection({
   return (
     <section
       className={cn(
-        "shadow-pop-bl-static background-texture relative mt-3 mr-2 mb-12 border bg-light px-4 pt-8 pb-5 dark:bg-dark book:bg-sepia md:px-6",
+        "grid border-t [counter-increment:row] md:grid-cols-[15rem_minmax(0,1fr)]",
         danger
-          ? "border-destructive [--shadow-pop-color:var(--destructive)]"
-          : "border-foreground [--shadow-pop-color:var(--foreground)]",
+          ? "border-crimson-500 bg-crimson-500 text-white"
+          : "border-foreground",
       )}
     >
-      <h2
+      <div
         className={cn(
-          "absolute top-0 left-4 z-10 -translate-y-1/2 rounded-xs px-2 py-1 font-mono text-xs leading-none uppercase tracking-wider",
-          danger
-            ? "bg-destructive text-white"
-            : "bg-foreground text-background",
+          "p-5 md:border-r",
+          danger ? "border-white/40" : "border-foreground bg-muted/60",
         )}
       >
-        {title}
-      </h2>
-      {lead && <p className="mb-5 text-sm text-muted-foreground">{lead}</p>}
-      {children}
+        <p
+          aria-hidden
+          className={cn(
+            "font-mono text-xs tabular-nums before:content-[counter(row,decimal-leading-zero)]",
+            danger ? "text-white" : "text-muted-foreground",
+          )}
+        />
+        <h2 className="mt-1 font-mono text-sm font-bold uppercase tracking-wider">
+          {title}
+        </h2>
+        {lead && (
+          <p
+            className={cn(
+              "mt-1.5 text-xs leading-relaxed",
+              danger ? "text-white" : "text-muted-foreground",
+            )}
+          >
+            {lead}
+          </p>
+        )}
+      </div>
+      <div className="flex min-w-0 flex-col items-start justify-center gap-3 p-5 [&>*]:w-full">
+        {children}
+      </div>
     </section>
   );
 }
@@ -195,7 +236,7 @@ export function AccountHeading({
   lead: string;
 }) {
   return (
-    <header className="mb-12">
+    <header className="mb-8">
       <h1 className="font-mono text-4xl font-bold uppercase leading-[0.95] tracking-tight text-balance md:text-5xl">
         {title}
       </h1>

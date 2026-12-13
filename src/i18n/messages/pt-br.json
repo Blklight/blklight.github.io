@@ -297,7 +297,8 @@
     "required": "Obrigatório.",
     "coverLook": "Ajustar aparência",
     "coverLookSaved": "Aparência da capa salva",
-    "editPublicProfile": "Editar perfil público"
+    "editPublicProfile": "Editar perfil público",
+    "sheet": "Ficha de conta"
   },
   "kinds": {
     "article": {

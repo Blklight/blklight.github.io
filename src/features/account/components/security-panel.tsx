@@ -23,7 +23,11 @@ import type { LoginMethods, OAuthProvider } from "@/types/api.types";
 import { changePassword, startProviderLink, unlinkProvider } from "../api";
 import { accountKeys, useLoginMethods } from "../queries";
 import { type PasswordFormData, passwordFormSchema } from "../schema";
-import { AccountHeading, SettingsSection } from "./account-shell";
+import {
+  AccountHeading,
+  SettingsSection,
+  SettingsSheet,
+} from "./account-shell";
 import { DeleteAccount } from "./delete-account";
 
 const PROVIDERS: Array<{ id: OAuthProvider; label: string }> = [
@@ -40,7 +44,7 @@ export function SecurityPanel() {
   return (
     <>
       <AccountHeading title={t("securityTitle")} lead={t("securityLead")} />
-      <div className="grid items-start gap-x-10 xl:grid-cols-2">
+      <SettingsSheet label={t("securityTitle")}>
         <SettingsSection
           title={
             methods?.hasPassword === false ? t("setPassword") : t("password")
@@ -80,7 +84,7 @@ export function SecurityPanel() {
         >
           <DeleteAccount />
         </SettingsSection>
-      </div>
+      </SettingsSheet>
     </>
   );
 }
