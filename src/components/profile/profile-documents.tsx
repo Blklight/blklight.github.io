@@ -3,9 +3,11 @@
 import { FileText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { DocumentFeedCard } from "@/components/feed/document-feed-card";
+import { BentoGrid, useColumns } from "@/components/bento/bento-grid";
+import { FEED_CARDS } from "@/components/feed/cards/feed-card-registry";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toBentoItems } from "@/features/documents/to-bento-item";
 import {
   PROFILE_DOCS_PARAMS,
   useAuthorDocuments,
@@ -33,6 +35,11 @@ export function ProfileDocuments({ username }: { username: string }) {
     });
   }, [data]);
   const total = data?.pages[0]?.total ?? 0;
+  const bentoItems = useMemo(() => toBentoItems(items), [items]);
+  const viewportCols = useColumns();
+  // The side rail takes about one column of the viewport from lg up.
+  const columns =
+    viewportCols >= 3 ? viewportCols - 1 : viewportCols || undefined;
 
   const filter = (value: DocumentType | undefined, label: string) => (
     <button
@@ -87,13 +94,7 @@ export function ProfileDocuments({ username }: { username: string }) {
         </p>
       ) : (
         <>
-          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {items.map((document) => (
-              <li key={document.id}>
-                <DocumentFeedCard document={document} />
-              </li>
-            ))}
-          </ul>
+          <BentoGrid items={bentoItems} cards={FEED_CARDS} columns={columns} />
           <div className="flex justify-center">
             {hasNextPage ? (
               <Button

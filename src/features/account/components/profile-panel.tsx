@@ -24,7 +24,8 @@ import { useAuthStore } from "@/store/useAuthStore";
 import type { ApiResponse, ProfileMe } from "@/types/api.types";
 import { type ProfileFormData, profileFormSchema } from "../schema";
 import { AccountHeading, SettingsSection } from "./account-shell";
-import { AvatarSection, CoverSection } from "./avatar-section";
+import { AvatarSection } from "./avatar-section";
+import { CoverSection } from "./cover-section";
 
 const toForm = (p: ProfileMe): ProfileFormData => ({
   displayName: p.displayName ?? "",

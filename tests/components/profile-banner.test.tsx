@@ -36,10 +36,9 @@ describe("ProfileBanner", () => {
     renderBanner({ coverUrl: "https://x.test/c.webp", showWork: true }, [
       "https://x.test/a.webp",
     ]);
-    expect(screen.getByTestId("profile-cover")).toHaveAttribute(
-      "src",
-      "https://x.test/c.webp",
-    );
+    expect(
+      screen.getByTestId("profile-cover").querySelector("img"),
+    ).toHaveAttribute("src", "https://x.test/c.webp");
   });
 
   it("falls back to a collage of document covers, skipping documents without one", () => {

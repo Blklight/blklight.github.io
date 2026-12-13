@@ -73,14 +73,16 @@
     "tabs": {
       "documents": "Documents",
       "books": "Books",
-      "trails": "Trails"
+      "trails": "Trails",
+      "experience": "Experience"
     },
     "about": "About",
     "links": "Links",
     "addLinks": "Add your links",
     "experience": "Experience",
     "addExperience": "Add your experience",
-    "present": "present"
+    "present": "present",
+    "noExperience": "No experience listed."
   },
   "commandBar": {
     "label": "Search or go to",
@@ -289,7 +291,9 @@
     "noJobs": "No experience yet.",
     "saveJob": "Save",
     "endBeforeStart": "The end comes before the start.",
-    "required": "Required."
+    "required": "Required.",
+    "coverLook": "Adjust look",
+    "coverLookSaved": "Cover look saved"
   },
   "kinds": {
     "article": {

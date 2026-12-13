@@ -27,16 +27,19 @@ export function ProfileHeader({
   const name = profile.displayName || profile.username;
 
   return (
-    <header className="flex flex-col border-b border-foreground pb-8">
+    <header className="flex flex-col pb-4">
       <ProfileBanner
         username={profile.username}
         coverUrl={profile.coverUrl}
+        coverSettings={profile.coverSettings}
         showWork={showWork}
+        // Bleed through the page padding (main: px-4 py-4, md: px-10 py-6).
+        className="-mx-4 -mt-4 w-auto border-x-0 border-t-0 md:-mx-10 md:-mt-6"
       />
       <div className="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:items-end md:px-6 lg:gap-10">
         {joined && (
           // zoom (not scale) so the smaller badge also takes less room in the grid.
-          <div className="relative z-10 mx-auto -mt-20 w-fit max-w-full [zoom:0.8] md:mx-0 md:-mt-44">
+          <div className="relative z-10 mx-auto -mt-28 w-fit max-w-full [zoom:0.8] md:mx-0 md:-mt-60">
             <Badge
               data={{
                 name,
@@ -63,7 +66,7 @@ export function ProfileHeader({
             <h1 className="mt-1 font-sans text-4xl font-bold tracking-tight break-words md:text-6xl">
               {name}
             </h1>
-            <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
+            <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
               <FollowListDialog
                 username={profile.username}
                 kind="followers"

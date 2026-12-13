@@ -21,9 +21,11 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("@/features/account/components/cover-section", () => ({
+  CoverSection: () => null,
+}));
 vi.mock("@/features/account/components/avatar-section", () => ({
   AvatarSection: () => null,
-  CoverSection: () => null,
 }));
 vi.mock("@/features/profile/api", () => ({
   updateMyProfile: api.updateMyProfile,
@@ -44,6 +46,7 @@ const profile: ProfileMe = {
   bioPrivate: null,
   avatarUrl: null,
   coverUrl: null,
+  coverSettings: null,
   experiences: [],
   socialLinks: null,
   createdAt: "2026-01-01T00:00:00.000Z",

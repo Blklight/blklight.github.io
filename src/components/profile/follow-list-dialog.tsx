@@ -33,8 +33,8 @@ export function FollowListDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className="cursor-pointer text-left underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground">
-        <span className="font-sans text-lg font-bold tabular-nums">
+      <DialogTrigger className="group flex cursor-pointer flex-col text-left outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground">
+        <span className="font-sans text-3xl font-bold leading-none tabular-nums group-hover:underline underline-offset-4">
           {count}
         </span>{" "}
         <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">

@@ -4,13 +4,13 @@ import { Globe } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { ON_DARK } from "@/components/badge/social-row";
-import type { Experience, ProfilePublic } from "@/types/api.types";
+import type { ProfilePublic } from "@/types/api.types";
 import { SOCIAL_ICON, SOCIAL_LABELS, socialHrefs } from "./social-links";
 
 const HEADING =
   "mb-3 font-mono text-[0.65rem] uppercase tracking-widest text-muted-foreground";
 
-/** Side rail of the profile: about, links, experience and join date. */
+/** Side rail of the profile: about, links and join date. */
 export function ProfileAbout({
   profile,
   joined,
@@ -21,15 +21,12 @@ export function ProfileAbout({
   const t = useTranslations("profile");
   const format = useFormatter();
   const links = socialHrefs(profile.socialLinks);
-  const jobs = [...(profile.experiences ?? [])].sort((a, b) =>
-    b.start.localeCompare(a.start),
-  );
   const self = profile.isSelf;
 
   return (
-    <aside className="flex flex-col gap-8 lg:sticky lg:top-24 lg:self-start">
+    <aside className="flex flex-col gap-10 lg:sticky lg:top-24 lg:self-start">
       {(profile.bio || profile.bioPrivate || self) && (
-        <section>
+        <section className="border-t-2 border-foreground pt-3">
           <h2 className={HEADING}>{t("about")}</h2>
           {profile.bio ? (
             <p className="whitespace-pre-line text-sm leading-relaxed">
@@ -50,7 +47,7 @@ export function ProfileAbout({
       )}
 
       {(links.length > 0 || self) && (
-        <section>
+        <section className="border-t-2 border-foreground pt-3">
           <h2 className={HEADING}>{t("links")}</h2>
           {links.length > 0 ? (
             <ul className="flex flex-col gap-1">
@@ -77,24 +74,6 @@ export function ProfileAbout({
         </section>
       )}
 
-      {(jobs.length > 0 || self) && (
-        <section>
-          <h2 className={HEADING}>{t("experience")}</h2>
-          {jobs.length > 0 ? (
-            <ol className="flex flex-col gap-5 border-l border-border pl-4">
-              {jobs.map((job) => (
-                <Job
-                  key={`${job.company}-${job.start}-${job.title}`}
-                  job={job}
-                />
-              ))}
-            </ol>
-          ) : (
-            <AddLink href="/account/experience">{t("addExperience")}</AddLink>
-          )}
-        </section>
-      )}
-
       {joined && (
         <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
           {t("memberSince", {
@@ -107,41 +86,6 @@ export function ProfileAbout({
         </p>
       )}
     </aside>
-  );
-}
-
-function Job({ job }: { job: Experience }) {
-  const t = useTranslations("profile");
-  const format = useFormatter();
-  const month = (value: string) =>
-    format.dateTime(new Date(`${value}-01T00:00:00Z`), {
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC",
-    });
-
-  return (
-    <li className="relative">
-      <span
-        aria-hidden
-        className="absolute top-1.5 -left-[1.3rem] size-2 border border-foreground bg-background"
-      />
-      <p className="text-sm font-semibold">{job.title}</p>
-      <p className="text-sm">
-        {job.company}
-        {job.location && (
-          <span className="text-muted-foreground"> · {job.location}</span>
-        )}
-      </p>
-      <p className="font-mono text-xs text-muted-foreground">
-        {month(job.start)} – {job.end ? month(job.end) : t("present")}
-      </p>
-      {job.description && (
-        <p className="mt-1.5 whitespace-pre-line text-sm text-muted-foreground">
-          {job.description}
-        </p>
-      )}
-    </li>
   );
 }
 
@@ -169,7 +113,7 @@ function NetworkIcon({ network }: { network: string }) {
   );
 }
 
-function AddLink({
+export function AddLink({
   href,
   children,
 }: {

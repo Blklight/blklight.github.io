@@ -1,12 +1,17 @@
 "use client";
 
+import { CoverImage } from "@/components/document/cover-image";
+import {
+  type CoverImageSettings,
+  DEFAULT_COVER_SETTINGS,
+} from "@/components/document/cover-image-editor";
 import {
   PROFILE_DOCS_PARAMS,
   useAuthorDocuments,
 } from "@/features/profile/queries";
 import { cn } from "@/lib/utils";
 
-const BAND = "h-44 w-full border border-foreground md:h-80";
+const BAND = "h-52 w-full border border-foreground md:h-96";
 const MAX_TILES = 4;
 
 /**
@@ -16,11 +21,14 @@ const MAX_TILES = 4;
 export function ProfileBanner({
   username,
   coverUrl,
+  coverSettings,
   showWork,
   className,
 }: {
   username: string;
   coverUrl: string | null;
+  /** The document cover look (focal point, zoom, filter, textures, print). */
+  coverSettings?: Partial<CoverImageSettings> | null;
   /** False while access is unresolved or the viewer may not see the work. */
   showWork: boolean;
   className?: string;
@@ -31,13 +39,15 @@ export function ProfileBanner({
 
   if (coverUrl)
     return (
-      // biome-ignore lint/performance/noImgElement: the cover can point at an arbitrary API host; next/image would need a domain allowlist
-      <img
-        src={coverUrl}
-        alt=""
-        data-testid="profile-cover"
-        className={cn(BAND, "object-cover", className)}
-      />
+      <div data-testid="profile-cover">
+        <CoverImage
+          src={coverUrl}
+          cover={{ ...DEFAULT_COVER_SETTINGS, ...coverSettings }}
+          className={cn(BAND, className)}
+          // The band sets its own height; the stored one is for documents.
+          style={{ height: undefined }}
+        />
+      </div>
     );
 
   const covers = showWork

@@ -38,6 +38,8 @@ export interface Profile {
   bioPrivate: string | null;
   avatarUrl: string | null;
   coverUrl: string | null;
+  /** Document cover look (CoverImageSettings), partial. */
+  coverSettings: Record<string, unknown> | null;
   socialLinks: SocialLinks | null;
   experiences: Experience[];
   isPrivate: boolean;
@@ -57,6 +59,8 @@ export interface ProfilePublic {
   bioPrivate: string | null;
   avatarUrl: string | null;
   coverUrl: string | null;
+  /** Document cover look (CoverImageSettings), partial. */
+  coverSettings: Record<string, unknown> | null;
   socialLinks: SocialLinks | null;
   experiences: Experience[];
   isPrivate: boolean;
@@ -85,6 +89,7 @@ export interface UpdateProfileRequest {
   bioPrivate?: string | null;
   avatarUrl?: string | null;
   coverUrl?: string | null;
+  coverSettings?: Record<string, unknown> | null;
   socialLinks?: SocialLinks | null;
   experiences?: Experience[];
   isPrivate?: boolean;
@@ -102,6 +107,8 @@ export interface ProfileMe {
   bioPrivate: string | null;
   avatarUrl: string | null;
   coverUrl: string | null;
+  /** Document cover look (CoverImageSettings), partial. */
+  coverSettings: Record<string, unknown> | null;
   socialLinks: SocialLinks | null;
   experiences: Experience[];
   createdAt: string;
@@ -143,6 +150,8 @@ export interface FollowProfile {
   displayName: string | null;
   avatarUrl: string | null;
   coverUrl: string | null;
+  /** Document cover look (CoverImageSettings), partial. */
+  coverSettings: Record<string, unknown> | null;
 }
 
 /**

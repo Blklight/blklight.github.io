@@ -11,9 +11,10 @@ import { useProfile } from "@/features/profile/queries";
 import type { ProfilePublic } from "@/types/api.types";
 import { ProfileAbout } from "./profile-about";
 import { ProfileDocuments } from "./profile-documents";
+import { ProfileExperience } from "./profile-experience";
 import { ProfileHeader } from "./profile-header";
 
-const TABS = ["documents", "books", "trails"] as const;
+const TABS = ["documents", "books", "trails", "experience"] as const;
 type Tab = (typeof TABS)[number];
 
 /**
@@ -123,6 +124,12 @@ export function ProfileView({ username, initialProfile }: ProfileViewProps) {
               </TabsContent>
               <TabsContent value="trails">
                 <TrailShelfView username={username} embedded />
+              </TabsContent>
+              <TabsContent value="experience">
+                <ProfileExperience
+                  experiences={profile.experiences ?? []}
+                  isSelf={profile.isSelf}
+                />
               </TabsContent>
             </Tabs>
           )}

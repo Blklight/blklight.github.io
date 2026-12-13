@@ -73,14 +73,16 @@
     "tabs": {
       "documents": "Documentos",
       "books": "Libros",
-      "trails": "Rutas"
+      "trails": "Rutas",
+      "experience": "Experiencia"
     },
     "about": "Sobre mí",
     "links": "Enlaces",
     "addLinks": "Agrega tus redes",
     "experience": "Experiencia",
     "addExperience": "Agrega tu experiencia",
-    "present": "actual"
+    "present": "actual",
+    "noExperience": "No hay experiencia registrada."
   },
   "commandBar": {
     "label": "Buscar o ir a",
@@ -289,7 +291,9 @@
     "noJobs": "Aún no hay experiencia.",
     "saveJob": "Guardar",
     "endBeforeStart": "El fin es anterior al inicio.",
-    "required": "Obligatorio."
+    "required": "Obligatorio.",
+    "coverLook": "Ajustar apariencia",
+    "coverLookSaved": "Apariencia de la portada guardada"
   },
   "kinds": {
     "article": {

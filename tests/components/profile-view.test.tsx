@@ -29,6 +29,7 @@ const base: ProfilePublic = {
   bioPrivate: null,
   avatarUrl: null,
   coverUrl: null,
+  coverSettings: null,
   experiences: [],
   socialLinks: null,
   isPrivate: false,
