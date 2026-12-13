@@ -45,7 +45,7 @@ describe("ProfileAbout", () => {
     );
     expect(
       screen.getByRole("link", { name: "Adicione suas redes" }),
-    ).toHaveAttribute("href", "/account");
+    ).toHaveAttribute("href", "/ana?edit=1");
     unmount();
     renderWithIntl(<ProfileAbout profile={empty} joined={null} />);
     expect(screen.queryByText("Links")).toBeNull();
@@ -55,7 +55,11 @@ describe("ProfileAbout", () => {
 describe("ProfileExperience", () => {
   it("lists jobs newest first and marks the current one", () => {
     renderWithIntl(
-      <ProfileExperience experiences={base.experiences} isSelf={false} />,
+      <ProfileExperience
+        username="ana"
+        experiences={base.experiences}
+        isSelf={false}
+      />,
     );
     const titles = screen
       .getAllByRole("heading", { level: 3 })
@@ -65,9 +69,11 @@ describe("ProfileExperience", () => {
   });
 
   it("points the owner to the editor when empty", () => {
-    renderWithIntl(<ProfileExperience experiences={[]} isSelf />);
+    renderWithIntl(
+      <ProfileExperience username="ana" experiences={[]} isSelf />,
+    );
     expect(
       screen.getByRole("link", { name: "Adicione sua experiência" }),
-    ).toHaveAttribute("href", "/account/experience");
+    ).toHaveAttribute("href", "/ana?tab=experience&edit=1");
   });
 });

@@ -82,7 +82,10 @@
     "experience": "Experience",
     "addExperience": "Add your experience",
     "present": "present",
-    "noExperience": "No experience listed."
+    "noExperience": "No experience listed.",
+    "editCover": "Edit cover",
+    "editPhoto": "Change photo",
+    "doneEditing": "Done"
   },
   "commandBar": {
     "label": "Search or go to",
@@ -293,7 +296,8 @@
     "endBeforeStart": "The end comes before the start.",
     "required": "Required.",
     "coverLook": "Adjust look",
-    "coverLookSaved": "Cover look saved"
+    "coverLookSaved": "Cover look saved",
+    "editPublicProfile": "Edit public profile"
   },
   "kinds": {
     "article": {

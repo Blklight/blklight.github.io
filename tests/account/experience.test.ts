@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { jobErrors } from "@/features/account/components/experience-panel";
+import { jobErrors } from "@/features/profile/components/experience-panel";
 
 const job = {
   title: "Editora",

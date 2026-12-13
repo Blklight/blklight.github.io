@@ -82,7 +82,10 @@
     "experience": "Experiencia",
     "addExperience": "Agrega tu experiencia",
     "present": "actual",
-    "noExperience": "No hay experiencia registrada."
+    "noExperience": "No hay experiencia registrada.",
+    "editCover": "Editar portada",
+    "editPhoto": "Cambiar foto",
+    "doneEditing": "Listo"
   },
   "commandBar": {
     "label": "Buscar o ir a",
@@ -293,7 +296,8 @@
     "endBeforeStart": "El fin es anterior al inicio.",
     "required": "Obligatorio.",
     "coverLook": "Ajustar apariencia",
-    "coverLookSaved": "Apariencia de la portada guardada"
+    "coverLookSaved": "Apariencia de la portada guardada",
+    "editPublicProfile": "Editar perfil público"
   },
   "kinds": {
     "article": {

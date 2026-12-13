@@ -3,10 +3,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FieldError as RhfFieldError, useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -23,9 +22,6 @@ import { useValidationMessage } from "@/i18n/use-validation-message";
 import { useAuthStore } from "@/store/useAuthStore";
 import type { ApiResponse, ProfileMe } from "@/types/api.types";
 import { type ProfileFormData, profileFormSchema } from "../schema";
-import { AccountHeading, SettingsSection } from "./account-shell";
-import { AvatarSection } from "./avatar-section";
-import { CoverSection } from "./cover-section";
 
 const toForm = (p: ProfileMe): ProfileFormData => ({
   displayName: p.displayName ?? "",
@@ -43,41 +39,32 @@ const toForm = (p: ProfileMe): ProfileFormData => ({
 const orNull = (v: string) => v.trim() || null;
 const orUndefined = (v: string) => v.trim() || undefined;
 
-export function ProfilePanel() {
+const GROUP =
+  "flex flex-col gap-4 border-t-2 border-foreground pt-3 [&>h2]:font-mono [&>h2]:text-xs [&>h2]:uppercase [&>h2]:tracking-widest [&>h2]:text-muted-foreground";
+
+/** The public profile's text, edited where it shows: in the profile's side rail. */
+export function ProfileEditor() {
   const t = useTranslations("account");
   const user = useAuthStore((s) => s.user);
   const { data: profile } = useCurrentProfile(Boolean(user));
-  if (!user) return null;
-
-  return (
-    <>
-      <AccountHeading title={t("profileTitle")} lead={t("profileLead")} />
-      <SettingsSection title={t("photo")}>
-        <AvatarSection username={user.username} />
-      </SettingsSection>
-      <SettingsSection title={t("cover")} lead={t("coverLead")}>
-        <CoverSection username={user.username} />
-      </SettingsSection>
-      {profile ? (
-        <ProfileForm key={profile.username} profile={profile} />
-      ) : (
-        <p className="text-sm text-muted-foreground">{t("loading")}</p>
-      )}
-    </>
-  );
+  if (!profile)
+    return <p className="text-sm text-muted-foreground">{t("loading")}</p>;
+  return <ProfileForm key={profile.username} profile={profile} />;
 }
 
 function ProfileForm({ profile }: { profile: ProfileMe }) {
   const t = useTranslations("account");
+  const tp = useTranslations("profile");
   const message = useValidationMessage();
   const queryClient = useQueryClient();
+  const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const form = useForm<ProfileFormData>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: toForm(profile),
   });
-  const { errors, isDirty, isSubmitting } = form.formState;
+  const { errors, isDirty, isSubmitting, isSubmitSuccessful } = form.formState;
 
   const submit = form.handleSubmit(async (values) => {
     try {
@@ -98,10 +85,12 @@ function ProfileForm({ profile }: { profile: ProfileMe }) {
           : {}),
       });
       queryClient.setQueryData(profileKeys.me(), saved);
-      if (user && saved.username !== user.username)
+      await queryClient.invalidateQueries({ queryKey: profileKeys.all });
+      if (user && saved.username !== user.username) {
         setUser({ ...user, username: saved.username });
+        router.replace(`/${saved.username}?edit=1`);
+      }
       form.reset(toForm(saved));
-      toast.success(t("profileSaved"));
     } catch (error) {
       if (isAxiosError(error) && error.response?.status === 409) {
         form.setError("username", { message: t("usernameTaken") });
@@ -110,7 +99,9 @@ function ProfileForm({ profile }: { profile: ProfileMe }) {
       const body = isAxiosError(error)
         ? (error.response?.data as ApiResponse<null> | undefined)
         : undefined;
-      toast.error(body?.error?.message ?? t("profileSaveError"));
+      form.setError("root", {
+        message: body?.error?.message ?? t("profileSaveError"),
+      });
     }
   });
 
@@ -126,7 +117,7 @@ function ProfileForm({ profile }: { profile: ProfileMe }) {
     <Field>
       <FieldLabel htmlFor={`profile-${name}`}>{label}</FieldLabel>
       {multiline ? (
-        <Textarea id={`profile-${name}`} rows={3} {...form.register(name)} />
+        <Textarea id={`profile-${name}`} rows={4} {...form.register(name)} />
       ) : (
         <Input id={`profile-${name}`} {...form.register(name)} />
       )}
@@ -136,18 +127,24 @@ function ProfileForm({ profile }: { profile: ProfileMe }) {
   );
 
   return (
-    <form onSubmit={submit} noValidate className="pb-6">
-      <SettingsSection title={t("identity")} lead={t("identityLead")}>
-        <FieldGroup>
+    <form onSubmit={submit} noValidate className="flex flex-col gap-8">
+      <section className={GROUP}>
+        <h2>{t("identity")}</h2>
+        <FieldGroup className="gap-4">
           {text("displayName", t("displayName"))}
           {text("username", t("username"), t("usernameHint"))}
+        </FieldGroup>
+      </section>
+      <section className={GROUP}>
+        <h2>{tp("about")}</h2>
+        <FieldGroup className="gap-4">
           {text("bio", t("bio"), t("bioHint"), true)}
           {text("bioPrivate", t("bioPrivate"), t("bioPrivateHint"), true)}
         </FieldGroup>
-      </SettingsSection>
-
-      <SettingsSection title={t("links")} lead={t("linksLead")}>
-        <FieldGroup className="grid gap-4 sm:grid-cols-2">
+      </section>
+      <section className={GROUP}>
+        <h2>{tp("links")}</h2>
+        <FieldGroup className="gap-4">
           {text("website", t("website"))}
           {text("github", "GitHub")}
           {text("twitter", "X / Twitter")}
@@ -155,16 +152,27 @@ function ProfileForm({ profile }: { profile: ProfileMe }) {
           {text("instagram", "Instagram")}
           {text("bluesky", "Bluesky")}
         </FieldGroup>
-      </SettingsSection>
+      </section>
 
-      <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-4 border-t border-border bg-background/90 px-4 py-3 backdrop-blur">
-        <Link
-          href={`/${profile.username}`}
-          className="text-sm underline-offset-4 hover:underline"
-        >
-          {t("viewProfile")}
-        </Link>
+      <div className="sticky bottom-0 -mx-2 flex flex-col gap-2 border-t-2 border-foreground bg-background px-2 py-3">
+        <p aria-live="polite" className="min-h-4 font-mono text-xs">
+          {errors.root ? (
+            <span className="text-destructive">{errors.root.message}</span>
+          ) : (
+            isSubmitSuccessful &&
+            !isDirty && (
+              <span className="text-muted-foreground">{t("profileSaved")}</span>
+            )
+          )}
+        </p>
         <div className="flex gap-2">
+          <Button
+            type="submit"
+            className="flex-1 rounded-xs"
+            disabled={!isDirty || isSubmitting}
+          >
+            {isSubmitting ? t("saving") : t("save")}
+          </Button>
           <Button
             type="button"
             variant="ghost"
@@ -173,13 +181,6 @@ function ProfileForm({ profile }: { profile: ProfileMe }) {
             onClick={() => form.reset()}
           >
             {t("discard")}
-          </Button>
-          <Button
-            type="submit"
-            className="rounded-xs"
-            disabled={!isDirty || isSubmitting}
-          >
-            {isSubmitting ? t("saving") : t("save")}
           </Button>
         </div>
       </div>

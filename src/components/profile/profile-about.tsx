@@ -33,7 +33,11 @@ export function ProfileAbout({
               {profile.bio}
             </p>
           ) : (
-            self && <AddLink href="/account">{t("addBio")}</AddLink>
+            self && (
+              <AddLink href={`/${profile.username}?edit=1`}>
+                {t("addBio")}
+              </AddLink>
+            )
           )}
           {profile.bioPrivate && (
             <p className="mt-4 border-l-2 border-foreground pl-3 text-sm text-muted-foreground">
@@ -69,7 +73,9 @@ export function ProfileAbout({
               ))}
             </ul>
           ) : (
-            <AddLink href="/account">{t("addLinks")}</AddLink>
+            <AddLink href={`/${profile.username}?edit=1`}>
+              {t("addLinks")}
+            </AddLink>
           )}
         </section>
       )}

@@ -62,42 +62,44 @@ export function PreferencesPanel() {
           ))}
         </fieldset>
       </SettingsSection>
-      <SettingsSection title={tLanguage("label")}>
-        <fieldset className="flex flex-wrap gap-2">
-          <legend className="sr-only">{tLanguage("label")}</legend>
-          {LANGUAGES.map((lang) => (
-            <label
-              key={lang}
-              lang={lang}
-              className={cn(
-                OPTION,
-                language === lang
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border hover:border-foreground",
-              )}
-            >
-              <input
-                type="radio"
-                name="language"
-                value={lang}
-                checked={language === lang}
-                onChange={() => setLanguage(lang)}
-                className="sr-only"
-              />
-              {LANGUAGE_NAMES[lang]}
-            </label>
-          ))}
-        </fieldset>
-      </SettingsSection>
-      <SettingsSection title={t("appsTitle")} lead={t("appsLead")}>
-        <Link
-          href="/account/apps"
-          className="flex items-center justify-between border border-border px-4 py-3 text-sm hover:border-foreground"
-        >
-          {t("manageApps")}
-          <ArrowRight className="size-4" />
-        </Link>
-      </SettingsSection>
+      <div className="grid items-start gap-x-10 xl:grid-cols-2">
+        <SettingsSection title={tLanguage("label")}>
+          <fieldset className="flex flex-wrap gap-2">
+            <legend className="sr-only">{tLanguage("label")}</legend>
+            {LANGUAGES.map((lang) => (
+              <label
+                key={lang}
+                lang={lang}
+                className={cn(
+                  OPTION,
+                  language === lang
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border hover:border-foreground",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="language"
+                  value={lang}
+                  checked={language === lang}
+                  onChange={() => setLanguage(lang)}
+                  className="sr-only"
+                />
+                {LANGUAGE_NAMES[lang]}
+              </label>
+            ))}
+          </fieldset>
+        </SettingsSection>
+        <SettingsSection title={t("appsTitle")} lead={t("appsLead")}>
+          <Link
+            href="/account/apps"
+            className="flex items-center justify-between border border-border px-4 py-3 text-sm hover:border-foreground"
+          >
+            {t("manageApps")}
+            <ArrowRight className="size-4" />
+          </Link>
+        </SettingsSection>
+      </div>
     </>
   );
 }

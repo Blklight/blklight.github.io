@@ -13,7 +13,6 @@ import { updateMyProfile } from "@/features/profile/api";
 import { profileKeys, useCurrentProfile } from "@/features/profile/queries";
 import { useAuthStore } from "@/store/useAuthStore";
 import type { Experience } from "@/types/api.types";
-import { AccountHeading } from "./account-shell";
 
 const EMPTY: Experience = {
   title: "",
@@ -79,8 +78,10 @@ export function ExperiencePanel() {
 
   return (
     <>
-      <AccountHeading title={t("experienceTitle")} lead={t("experienceLead")} />
-      <div className="border-t border-border pt-2">
+      <div className="max-w-4xl">
+        <p className="mb-2 text-sm text-muted-foreground">
+          {t("experienceLead")}
+        </p>
         {jobs.length === 0 && editing === null && (
           <p className="mb-4 text-sm text-muted-foreground">{t("noJobs")}</p>
         )}

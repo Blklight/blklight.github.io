@@ -82,7 +82,10 @@
     "experience": "Experiência",
     "addExperience": "Adicione sua experiência",
     "present": "atual",
-    "noExperience": "Nenhuma experiência informada."
+    "noExperience": "Nenhuma experiência informada.",
+    "editCover": "Editar capa",
+    "editPhoto": "Trocar foto",
+    "doneEditing": "Concluir"
   },
   "commandBar": {
     "label": "Buscar ou ir para",
@@ -293,7 +296,8 @@
     "endBeforeStart": "O fim vem antes do início.",
     "required": "Obrigatório.",
     "coverLook": "Ajustar aparência",
-    "coverLookSaved": "Aparência da capa salva"
+    "coverLookSaved": "Aparência da capa salva",
+    "editPublicProfile": "Editar perfil público"
   },
   "kinds": {
     "article": {

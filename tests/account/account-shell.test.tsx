@@ -23,7 +23,7 @@ describe("AccountShell", () => {
       "aria-current",
       "page",
     );
-    expect(screen.getByRole("link", { name: "Perfil" })).not.toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Segurança" })).not.toHaveAttribute(
       "aria-current",
     );
   });

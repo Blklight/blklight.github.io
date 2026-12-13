@@ -40,45 +40,47 @@ export function SecurityPanel() {
   return (
     <>
       <AccountHeading title={t("securityTitle")} lead={t("securityLead")} />
-      <SettingsSection
-        title={
-          methods?.hasPassword === false ? t("setPassword") : t("password")
-        }
-        lead={
-          methods?.hasPassword === false
-            ? t("setPasswordLead")
-            : t("passwordLead")
-        }
-      >
-        {methods ? (
-          <PasswordForm hasPassword={methods.hasPassword} />
-        ) : (
-          <p className="text-sm text-muted-foreground">{t("loading")}</p>
-        )}
-      </SettingsSection>
-      <SettingsSection title={t("logins")} lead={t("loginsLead")}>
-        {methods && <Providers methods={methods} />}
-      </SettingsSection>
-      <SettingsSection title={t("session")} lead={t("sessionLead")}>
-        <Button
-          variant="outline"
-          className="rounded-xs"
-          onClick={async () => {
-            await logout();
-            router.replace("/");
-          }}
+      <div className="grid items-start gap-x-10 xl:grid-cols-2">
+        <SettingsSection
+          title={
+            methods?.hasPassword === false ? t("setPassword") : t("password")
+          }
+          lead={
+            methods?.hasPassword === false
+              ? t("setPasswordLead")
+              : t("passwordLead")
+          }
         >
-          <LogOut className="size-4" />
-          {t("signOut")}
-        </Button>
-      </SettingsSection>
-      <SettingsSection
-        title={t("dangerTitle")}
-        lead={t("dangerLead")}
-        tone="danger"
-      >
-        <DeleteAccount />
-      </SettingsSection>
+          {methods ? (
+            <PasswordForm hasPassword={methods.hasPassword} />
+          ) : (
+            <p className="text-sm text-muted-foreground">{t("loading")}</p>
+          )}
+        </SettingsSection>
+        <SettingsSection title={t("logins")} lead={t("loginsLead")}>
+          {methods && <Providers methods={methods} />}
+        </SettingsSection>
+        <SettingsSection title={t("session")} lead={t("sessionLead")}>
+          <Button
+            variant="outline"
+            className="rounded-xs"
+            onClick={async () => {
+              await logout();
+              router.replace("/");
+            }}
+          >
+            <LogOut className="size-4" />
+            {t("signOut")}
+          </Button>
+        </SettingsSection>
+        <SettingsSection
+          title={t("dangerTitle")}
+          lead={t("dangerLead")}
+          tone="danger"
+        >
+          <DeleteAccount />
+        </SettingsSection>
+      </div>
     </>
   );
 }

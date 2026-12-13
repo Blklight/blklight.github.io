@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -12,10 +13,8 @@ const GROUPS = [
   {
     key: "groupAccount",
     items: [
-      { href: "/account", key: "profile" },
-      { href: "/account/experience", key: "experience" },
-      { href: "/account/privacy", key: "privacy" },
       { href: "/account/security", key: "security" },
+      { href: "/account/privacy", key: "privacy" },
     ],
   },
   {
@@ -54,10 +53,10 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
                         href={href}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "block rounded-xs border-l-2 px-3 py-1.5 text-sm outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground",
+                          "block rounded-xs px-3 py-1.5 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground",
                           active
-                            ? "border-foreground bg-foreground/5 font-medium text-foreground"
-                            : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+                            ? "bg-foreground font-medium text-background"
+                            : "text-muted-foreground hover:bg-muted hover:text-foreground",
                         )}
                       >
                         {t(key)}
@@ -70,7 +69,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           ))}
         </div>
       </nav>
-      <div className="min-w-0 max-w-4xl animate-fade-in">{children}</div>
+      <div className="min-w-0 max-w-6xl animate-fade-in">{children}</div>
     </div>
   );
 }
@@ -83,26 +82,35 @@ function Identity() {
   const name = profile?.displayName || user.username;
 
   return (
-    <div className="hidden items-center gap-3 border-b border-border pb-5 md:flex">
-      <Avatar className="size-11 rounded-xs">
-        <AvatarImage
-          src={profile?.avatarUrl ?? undefined}
-          alt=""
-          className="rounded-xs"
-        />
-        <AvatarFallback className="rounded-xs">
-          {name.slice(0, 1).toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
-      <div className="min-w-0">
-        <p className="truncate text-sm font-semibold">{name}</p>
-        <Link
-          href={`/${user.username}`}
-          className="block truncate font-mono text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-        >
-          @{user.username} · {t("viewProfileShort")}
-        </Link>
+    <div className="hidden flex-col gap-3 border-b-2 border-foreground pb-5 md:flex">
+      <div className="flex items-center gap-3">
+        <Avatar className="size-11 rounded-xs">
+          <AvatarImage
+            src={profile?.avatarUrl ?? undefined}
+            alt=""
+            className="rounded-xs"
+          />
+          <AvatarFallback className="rounded-xs">
+            {name.slice(0, 1).toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">{name}</p>
+          <Link
+            href={`/${user.username}`}
+            className="block truncate font-mono text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          >
+            @{user.username} · {t("viewProfileShort")}
+          </Link>
+        </div>
       </div>
+      <Link
+        href={`/${user.username}?edit=1`}
+        className="flex h-9 items-center justify-between gap-2 rounded-xs border border-foreground px-3 font-mono text-xs uppercase tracking-wider outline-none hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+      >
+        {t("editPublicProfile")}
+        <ArrowUpRight className="size-4" aria-hidden />
+      </Link>
     </div>
   );
 }
@@ -138,7 +146,10 @@ export function SettingRow({
   );
 }
 
-/** One settings block: title, lead line and its content under a rule. */
+/**
+ * One settings block, drawn like the Faturas form panels: an ink tag on the
+ * top edge and the static stepped block shadow. Danger blocks use crimson.
+ */
 export function SettingsSection({
   title,
   lead,
@@ -150,25 +161,27 @@ export function SettingsSection({
   tone?: "danger";
   children: React.ReactNode;
 }) {
+  const danger = tone === "danger";
   return (
     <section
       className={cn(
-        "mb-12 border-t pt-6",
-        tone === "danger" ? "border-destructive" : "border-border",
+        "shadow-pop-bl-static background-texture relative mt-3 mr-2 mb-12 border bg-light px-4 pt-8 pb-5 dark:bg-dark book:bg-sepia md:px-6",
+        danger
+          ? "border-destructive [--shadow-pop-color:var(--destructive)]"
+          : "border-foreground [--shadow-pop-color:var(--foreground)]",
       )}
     >
       <h2
         className={cn(
-          "font-sans text-xl font-bold tracking-tight",
-          tone === "danger" && "text-destructive",
+          "absolute top-0 left-4 z-10 -translate-y-1/2 rounded-xs px-2 py-1 font-mono text-xs leading-none uppercase tracking-wider",
+          danger
+            ? "bg-destructive text-white"
+            : "bg-foreground text-background",
         )}
       >
         {title}
       </h2>
-      {lead && (
-        <p className="mt-1 mb-6 text-sm text-muted-foreground">{lead}</p>
-      )}
-      {!lead && <div className="mb-6" />}
+      {lead && <p className="mb-5 text-sm text-muted-foreground">{lead}</p>}
       {children}
     </section>
   );
@@ -182,9 +195,11 @@ export function AccountHeading({
   lead: string;
 }) {
   return (
-    <header className="mb-10">
-      <h1 className="font-sans text-4xl font-bold tracking-tight">{title}</h1>
-      <p className="mt-2 text-muted-foreground">{lead}</p>
+    <header className="mb-12">
+      <h1 className="font-mono text-4xl font-bold uppercase leading-[0.95] tracking-tight text-balance md:text-5xl">
+        {title}
+      </h1>
+      <p className="mt-3 max-w-prose text-sm text-muted-foreground">{lead}</p>
     </header>
   );
 }

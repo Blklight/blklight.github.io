@@ -37,22 +37,24 @@ export function PrivacyPanel() {
   return (
     <>
       <AccountHeading title={t("privacyTitle")} lead={t("privacyLead")} />
-      <SettingsSection title={t("visibility")}>
-        <SettingRow
-          label={t("privateProfile")}
-          description={t("privateProfileHint")}
-        >
-          <Switch
-            checked={profile?.isPrivate ?? false}
-            disabled={!profile || busy}
-            onCheckedChange={(checked) => void setPrivate(checked)}
-            aria-label={t("privateProfile")}
-          />
-        </SettingRow>
-      </SettingsSection>
-      <SettingsSection title={t("requests")} lead={t("requestsLead")}>
-        <FollowRequests />
-      </SettingsSection>
+      <div className="grid items-start gap-x-10 xl:grid-cols-2">
+        <SettingsSection title={t("visibility")}>
+          <SettingRow
+            label={t("privateProfile")}
+            description={t("privateProfileHint")}
+          >
+            <Switch
+              checked={profile?.isPrivate ?? false}
+              disabled={!profile || busy}
+              onCheckedChange={(checked) => void setPrivate(checked)}
+              aria-label={t("privateProfile")}
+            />
+          </SettingRow>
+        </SettingsSection>
+        <SettingsSection title={t("requests")} lead={t("requestsLead")}>
+          <FollowRequests />
+        </SettingsSection>
+      </div>
     </>
   );
 }

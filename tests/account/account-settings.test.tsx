@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DeleteAccount } from "@/features/account/components/delete-account";
 import { PrivacyPanel } from "@/features/account/components/privacy-panel";
-import { ProfilePanel } from "@/features/account/components/profile-panel";
+import { ProfileEditor } from "@/features/profile/components/profile-editor";
 import { useAuthStore } from "@/store/useAuthStore";
 import type { ProfileMe, User } from "@/types/api.types";
 import { renderWithIntl } from "../utils/render";
@@ -21,12 +21,6 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-vi.mock("@/features/account/components/cover-section", () => ({
-  CoverSection: () => null,
-}));
-vi.mock("@/features/account/components/avatar-section", () => ({
-  AvatarSection: () => null,
-}));
 vi.mock("@/features/profile/api", () => ({
   updateMyProfile: api.updateMyProfile,
   getCurrentProfile: () => Promise.resolve(profile),
@@ -83,7 +77,7 @@ beforeEach(() => {
 describe("account settings", () => {
   it("saves the profile with empty fields as null and keeps an unchanged username out", async () => {
     api.updateMyProfile.mockResolvedValue({ ...profile, bio: "Oi" });
-    renderWithQuery(<ProfilePanel />);
+    renderWithQuery(<ProfileEditor />);
 
     const bio = await screen.findByLabelText("Bio");
     fireEvent.change(bio, { target: { value: "Oi" } });
