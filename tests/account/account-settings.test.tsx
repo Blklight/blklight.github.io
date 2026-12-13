@@ -23,6 +23,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/features/account/components/avatar-section", () => ({
   AvatarSection: () => null,
+  CoverSection: () => null,
 }));
 vi.mock("@/features/profile/api", () => ({
   updateMyProfile: api.updateMyProfile,

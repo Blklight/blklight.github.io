@@ -31,17 +31,12 @@ export function PreferencesPanel() {
         lead={t("preferencesLead")}
       />
       <SettingsSection title={tTheme("label")}>
-        <fieldset className="flex flex-wrap gap-2">
+        <fieldset className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <legend className="sr-only">{tTheme("label")}</legend>
           {THEMES.map(({ value, icon: Icon }) => (
             <label
               key={value}
-              className={cn(
-                OPTION,
-                theme === value
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border hover:border-foreground",
-              )}
+              className="group flex cursor-pointer flex-col gap-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-foreground"
             >
               <input
                 type="radio"
@@ -51,8 +46,18 @@ export function PreferencesPanel() {
                 onChange={() => setTheme(value)}
                 className="sr-only"
               />
-              <Icon className="size-4" aria-hidden />
-              {tTheme(value)}
+              <ThemeThumb value={value} active={theme === value} />
+              <span
+                className={cn(
+                  "flex items-center gap-1.5 text-sm",
+                  theme === value
+                    ? "font-medium text-foreground"
+                    : "text-muted-foreground group-hover:text-foreground",
+                )}
+              >
+                <Icon className="size-3.5" aria-hidden />
+                {tTheme(value)}
+              </span>
             </label>
           ))}
         </fieldset>
@@ -94,5 +99,44 @@ export function PreferencesPanel() {
         </Link>
       </SettingsSection>
     </>
+  );
+}
+
+const PAGE: Record<string, string> = {
+  light: "bg-light text-neutral-900",
+  dark: "bg-dark text-neutral-100",
+  book: "bg-sepia text-amber-950",
+};
+
+/** A tiny page in the theme's own paper and ink; "system" is half light, half dark. */
+function ThemeThumb({ value, active }: { value: string; active: boolean }) {
+  const page = (tone: string, className?: string) => (
+    <div className={cn("flex flex-col gap-1.5 p-3", PAGE[tone], className)}>
+      <span className="h-1.5 w-1/2 bg-current" />
+      <span className="h-1 w-full bg-current opacity-40" />
+      <span className="h-1 w-4/5 bg-current opacity-40" />
+      <span className="h-1 w-3/5 bg-current opacity-40" />
+    </div>
+  );
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "grid h-20 overflow-hidden rounded-xs border-2",
+        active
+          ? "border-foreground"
+          : "border-border group-hover:border-foreground/50",
+        value === "system" && "grid-cols-2",
+      )}
+    >
+      {value === "system" ? (
+        <>
+          {page("light")}
+          {page("dark")}
+        </>
+      ) : (
+        page(value)
+      )}
+    </div>
   );
 }

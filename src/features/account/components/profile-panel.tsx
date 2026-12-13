@@ -24,7 +24,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import type { ApiResponse, ProfileMe } from "@/types/api.types";
 import { type ProfileFormData, profileFormSchema } from "../schema";
 import { AccountHeading, SettingsSection } from "./account-shell";
-import { AvatarSection } from "./avatar-section";
+import { AvatarSection, CoverSection } from "./avatar-section";
 
 const toForm = (p: ProfileMe): ProfileFormData => ({
   displayName: p.displayName ?? "",
@@ -51,6 +51,9 @@ export function ProfilePanel() {
       <AccountHeading title={t("profileTitle")} lead={t("profileLead")} />
       <SettingsSection title={t("photo")}>
         <AvatarSection username={user.username} />
+      </SettingsSection>
+      <SettingsSection title={t("cover")} lead={t("coverLead")}>
+        <CoverSection username={user.username} />
       </SettingsSection>
       {profile ? (
         <ProfileForm key={profile.username} profile={profile} />
@@ -128,7 +131,7 @@ function ProfileForm({ profile }: { profile: ProfileMe }) {
   );
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form onSubmit={submit} noValidate className="pb-6">
       <SettingsSection title={t("identity")} lead={t("identityLead")}>
         <FieldGroup>
           {text("displayName", t("displayName"))}

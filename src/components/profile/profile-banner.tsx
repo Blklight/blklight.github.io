@@ -17,11 +17,13 @@ export function ProfileBanner({
   username,
   coverUrl,
   showWork,
+  className,
 }: {
   username: string;
   coverUrl: string | null;
   /** False while access is unresolved or the viewer may not see the work. */
   showWork: boolean;
+  className?: string;
 }) {
   const { data } = useAuthorDocuments(username, PROFILE_DOCS_PARAMS, {
     enabled: showWork && !coverUrl,
@@ -34,7 +36,7 @@ export function ProfileBanner({
         src={coverUrl}
         alt=""
         data-testid="profile-cover"
-        className={cn(BAND, "object-cover")}
+        className={cn(BAND, "object-cover", className)}
       />
     );
 
@@ -52,6 +54,7 @@ export function ProfileBanner({
         className={cn(
           BAND,
           "bg-muted bg-[repeating-linear-gradient(135deg,var(--border)_0_1px,transparent_1px_14px)]",
+          className,
         )}
       />
     );
@@ -59,7 +62,11 @@ export function ProfileBanner({
   return (
     <div
       data-testid="profile-showcase"
-      className={cn(BAND, "grid gap-px overflow-hidden bg-foreground")}
+      className={cn(
+        BAND,
+        "grid gap-px overflow-hidden bg-foreground",
+        className,
+      )}
       style={{
         gridTemplateColumns: `repeat(${covers.length}, minmax(0, 1fr))`,
       }}

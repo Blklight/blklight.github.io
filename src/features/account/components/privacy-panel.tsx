@@ -13,7 +13,7 @@ import { profileKeys, useCurrentProfile } from "@/features/profile/queries";
 import type { FollowRequest } from "@/types/api.types";
 import { acceptFollowRequest, rejectFollowRequest } from "../api";
 import { accountKeys, useFollowRequests } from "../queries";
-import { AccountHeading, SettingsSection } from "./account-shell";
+import { AccountHeading, SettingRow, SettingsSection } from "./account-shell";
 
 export function PrivacyPanel() {
   const t = useTranslations("account");
@@ -38,20 +38,17 @@ export function PrivacyPanel() {
     <>
       <AccountHeading title={t("privacyTitle")} lead={t("privacyLead")} />
       <SettingsSection title={t("visibility")}>
-        <div className="flex items-start justify-between gap-6">
-          <span>
-            <span className="block font-medium">{t("privateProfile")}</span>
-            <span className="block text-sm text-muted-foreground">
-              {t("privateProfileHint")}
-            </span>
-          </span>
+        <SettingRow
+          label={t("privateProfile")}
+          description={t("privateProfileHint")}
+        >
           <Switch
             checked={profile?.isPrivate ?? false}
             disabled={!profile || busy}
             onCheckedChange={(checked) => void setPrivate(checked)}
             aria-label={t("privateProfile")}
           />
-        </div>
+        </SettingRow>
       </SettingsSection>
       <SettingsSection title={t("requests")} lead={t("requestsLead")}>
         <FollowRequests />
