@@ -163,6 +163,7 @@ Falta:
   - Visto ao dividir, não corrigido: o quadro de notas tem texto fixo em pt ("Filtrar por aba", "Todas", "Soltas"); o admin de apps tem "Convites" e "profile id" fixos.
 - **UI do perfil e da conta (2026-12-13, não mergeado):** front `feat/profile-account-ui` (empilhada em `refactor/split-large-files`), API `feat/profile-cover` (empilhada em `feat/profile-page`, migração `0047_profile_cover`). Design em `docs/superpowers/specs/2026-12-13-profile-account-ui-design.md`.
   - **Perfil:** faixa de capa no topo, com o crachá sobreposto. Sem capa, a faixa mostra as capas dos últimos documentos; sem nenhuma, fica tracejada. O dono sem bio vê "Adicione uma bio".
+  - **Ajustes (mesmo dia):** menos espaço em volta do topo, capa mais alta. Abaixo do topo, o perfil tem duas colunas: à esquerda um trilho com Sobre (bio), Links (ícones do svgl, que agora aceita Instagram e Bluesky), Experiência e "membro desde"; à direita as abas. Experiências profissionais no estilo LinkedIn ficam num `jsonb` em `profiles` (migração `0048`), salvas pelo `PATCH /me` e editadas em `/account/experience`.
   - **Conta:** identidade no topo do menu, grupos Conta e Plataforma, linhas rótulo × controle, tema escolhido por miniaturas. Foto e capa usam `ImageField`, com o link externo escondido em "Colar link".
   - **Em aberto:**
     - a migalha da barra de busca mostra o slug em inglês ("Conta / privacy");

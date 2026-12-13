@@ -9,6 +9,7 @@ import { BookShelfView } from "@/features/books/book-shelf-view";
 import { TrailShelfView } from "@/features/dossier/trail-shelf-view";
 import { useProfile } from "@/features/profile/queries";
 import type { ProfilePublic } from "@/types/api.types";
+import { ProfileAbout } from "./profile-about";
 import { ProfileDocuments } from "./profile-documents";
 import { ProfileHeader } from "./profile-header";
 
@@ -66,52 +67,67 @@ export function ProfileView({ username, initialProfile }: ProfileViewProps) {
   // decision until the revalidation (which carries the Bearer token) lands,
   // otherwise an accepted follower or the owner would see the private state flash.
   const isResolvingAccess = profile.isPrivate && isFetching;
+  const joined = joinedDate(profile.createdAt);
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8">
       <ProfileHeader
         profile={profile}
-        joined={joinedDate(profile.createdAt)}
+        joined={joined}
         showWork={!isResolvingAccess && !isBlocked}
       />
 
-      {isResolvingAccess ? (
-        <AccessSkeleton />
-      ) : isBlocked ? (
-        <section className="flex flex-col items-start gap-2 border border-border p-6">
-          <span className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            <Lock className="h-4 w-4" aria-hidden />
-            {t("private")}
-          </span>
-          <p className="text-sm text-muted-foreground">{t("privateText")}</p>
-        </section>
-      ) : (
-        <Tabs value={tab} onValueChange={(value) => selectTab(value as Tab)}>
-          <TabsList
-            variant="line"
-            className="mb-8 h-auto w-full justify-start gap-6 border-b border-border"
-          >
-            {TABS.map((value) => (
-              <TabsTrigger
-                key={value}
-                value={value}
-                className="flex-none px-0 pb-2 font-mono text-xs uppercase tracking-widest"
+      <div className="grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)]">
+        {isResolvingAccess ? (
+          <AccessSkeleton />
+        ) : (
+          <ProfileAbout profile={profile} joined={joined} />
+        )}
+        <div className="min-w-0">
+          {isResolvingAccess ? (
+            <AccessSkeleton />
+          ) : isBlocked ? (
+            <section className="flex flex-col items-start gap-2 border border-border p-6">
+              <span className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+                <Lock className="h-4 w-4" aria-hidden />
+                {t("private")}
+              </span>
+              <p className="text-sm text-muted-foreground">
+                {t("privateText")}
+              </p>
+            </section>
+          ) : (
+            <Tabs
+              value={tab}
+              onValueChange={(value) => selectTab(value as Tab)}
+            >
+              <TabsList
+                variant="line"
+                className="mb-8 h-auto w-full justify-start gap-6 border-b border-border"
               >
-                {t(`tabs.${value}`)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          <TabsContent value="documents">
-            <ProfileDocuments username={username} />
-          </TabsContent>
-          <TabsContent value="books">
-            <BookShelfView username={username} embedded />
-          </TabsContent>
-          <TabsContent value="trails">
-            <TrailShelfView username={username} embedded />
-          </TabsContent>
-        </Tabs>
-      )}
+                {TABS.map((value) => (
+                  <TabsTrigger
+                    key={value}
+                    value={value}
+                    className="flex-none px-0 pb-2 font-mono text-xs uppercase tracking-widest"
+                  >
+                    {t(`tabs.${value}`)}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+              <TabsContent value="documents">
+                <ProfileDocuments username={username} />
+              </TabsContent>
+              <TabsContent value="books">
+                <BookShelfView username={username} embedded />
+              </TabsContent>
+              <TabsContent value="trails">
+                <TrailShelfView username={username} embedded />
+              </TabsContent>
+            </Tabs>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

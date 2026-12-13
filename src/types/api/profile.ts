@@ -11,7 +11,19 @@ export interface SocialLinks {
   twitter?: string;
   github?: string;
   linkedin?: string;
+  instagram?: string;
+  bluesky?: string;
   website?: string;
+}
+
+/** A job on the profile. Months as "YYYY-MM"; end null while current. */
+export interface Experience {
+  title: string;
+  company: string;
+  location?: string | null;
+  start: string;
+  end: string | null;
+  description?: string | null;
 }
 
 /**
@@ -27,6 +39,7 @@ export interface Profile {
   avatarUrl: string | null;
   coverUrl: string | null;
   socialLinks: SocialLinks | null;
+  experiences: Experience[];
   isPrivate: boolean;
   createdAt: string;
   updatedAt: string;
@@ -45,6 +58,7 @@ export interface ProfilePublic {
   avatarUrl: string | null;
   coverUrl: string | null;
   socialLinks: SocialLinks | null;
+  experiences: Experience[];
   isPrivate: boolean;
   isFollowing: boolean | null; // null = no authenticated viewer / self
   followStatus: FollowStatus;
@@ -72,6 +86,7 @@ export interface UpdateProfileRequest {
   avatarUrl?: string | null;
   coverUrl?: string | null;
   socialLinks?: SocialLinks | null;
+  experiences?: Experience[];
   isPrivate?: boolean;
 }
 
@@ -88,6 +103,7 @@ export interface ProfileMe {
   avatarUrl: string | null;
   coverUrl: string | null;
   socialLinks: SocialLinks | null;
+  experiences: Experience[];
   createdAt: string;
   isPrivate: boolean;
   isFollowing: boolean | null;

@@ -34,6 +34,8 @@ const toForm = (p: ProfileMe): ProfileFormData => ({
   twitter: p.socialLinks?.twitter ?? "",
   github: p.socialLinks?.github ?? "",
   linkedin: p.socialLinks?.linkedin ?? "",
+  instagram: p.socialLinks?.instagram ?? "",
+  bluesky: p.socialLinks?.bluesky ?? "",
   website: p.socialLinks?.website ?? "",
 });
 
@@ -86,6 +88,8 @@ function ProfileForm({ profile }: { profile: ProfileMe }) {
           twitter: orUndefined(values.twitter),
           github: orUndefined(values.github),
           linkedin: orUndefined(values.linkedin),
+          instagram: orUndefined(values.instagram),
+          bluesky: orUndefined(values.bluesky),
           website: orUndefined(values.website),
         },
         ...(values.username !== profile.username
@@ -147,6 +151,8 @@ function ProfileForm({ profile }: { profile: ProfileMe }) {
           {text("github", "GitHub")}
           {text("twitter", "X / Twitter")}
           {text("linkedin", "LinkedIn")}
+          {text("instagram", "Instagram")}
+          {text("bluesky", "Bluesky")}
         </FieldGroup>
       </SettingsSection>
 

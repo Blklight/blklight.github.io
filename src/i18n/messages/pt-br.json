@@ -74,7 +74,13 @@
       "documents": "Documentos",
       "books": "Livros",
       "trails": "Trilhas"
-    }
+    },
+    "about": "Sobre",
+    "links": "Links",
+    "addLinks": "Adicione suas redes",
+    "experience": "Experiência",
+    "addExperience": "Adicione sua experiência",
+    "present": "atual"
   },
   "commandBar": {
     "label": "Buscar ou ir para",
@@ -173,7 +179,8 @@
       "privacy": "Privacidade",
       "security": "Segurança",
       "preferences": "Preferências",
-      "apps": "Apps"
+      "apps": "Apps",
+      "experience": "Experiência"
     },
     "viewProfileShort": "ver perfil",
     "pasteLink": "Colar link",
@@ -265,7 +272,24 @@
     "deleteError": "Não foi possível excluir a conta.",
     "preferencesTitle": "Preferências",
     "preferencesLead": "Tema, idioma e apps.",
-    "manageApps": "Gerenciar apps"
+    "manageApps": "Gerenciar apps",
+    "experienceTitle": "Experiência profissional",
+    "experienceLead": "Seus trabalhos aparecem no perfil, do mais recente ao mais antigo.",
+    "addJob": "Adicionar experiência",
+    "jobTitle": "Cargo",
+    "company": "Empresa ou organização",
+    "location": "Local",
+    "start": "Início",
+    "end": "Fim",
+    "current": "Trabalho aqui atualmente",
+    "description": "Descrição",
+    "editJob": "Editar",
+    "jobsSaved": "Experiências salvas",
+    "jobsSaveError": "Não foi possível salvar as experiências.",
+    "noJobs": "Nenhuma experiência ainda.",
+    "saveJob": "Salvar",
+    "endBeforeStart": "O fim vem antes do início.",
+    "required": "Obrigatório."
   },
   "kinds": {
     "article": {

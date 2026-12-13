@@ -19,6 +19,8 @@ export const profileFormSchema = z.object({
   twitter: z.string().trim().max(100, "too_long"),
   github: z.string().trim().max(100, "too_long"),
   linkedin: z.string().trim().max(100, "too_long"),
+  instagram: z.string().trim().max(100, "too_long"),
+  bluesky: z.string().trim().max(100, "too_long"),
   website: optionalUrl,
 });
 

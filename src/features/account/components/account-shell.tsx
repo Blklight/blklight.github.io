@@ -13,6 +13,7 @@ const GROUPS = [
     key: "groupAccount",
     items: [
       { href: "/account", key: "profile" },
+      { href: "/account/experience", key: "experience" },
       { href: "/account/privacy", key: "privacy" },
       { href: "/account/security", key: "security" },
     ],

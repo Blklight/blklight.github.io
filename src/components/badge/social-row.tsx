@@ -10,7 +10,7 @@ const LABEL: Record<SocialNetwork, string> = {
 };
 
 // Brand marks from svgl.app, saved in public/social. Black marks get a light variant on dark cards.
-const ON_DARK: Partial<Record<SocialNetwork, string>> = {
+export const ON_DARK: Partial<Record<SocialNetwork, string>> = {
   github: "/social/github-on-dark.svg",
   x: "/social/x-on-dark.svg",
 };

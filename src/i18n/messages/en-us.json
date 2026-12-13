@@ -74,7 +74,13 @@
       "documents": "Documents",
       "books": "Books",
       "trails": "Trails"
-    }
+    },
+    "about": "About",
+    "links": "Links",
+    "addLinks": "Add your links",
+    "experience": "Experience",
+    "addExperience": "Add your experience",
+    "present": "present"
   },
   "commandBar": {
     "label": "Search or go to",
@@ -173,7 +179,8 @@
       "privacy": "Privacy",
       "security": "Security",
       "preferences": "Preferences",
-      "apps": "Apps"
+      "apps": "Apps",
+      "experience": "Experience"
     },
     "viewProfileShort": "view profile",
     "pasteLink": "Paste link",
@@ -265,7 +272,24 @@
     "deleteError": "Could not delete the account.",
     "preferencesTitle": "Preferences",
     "preferencesLead": "Theme, language and apps.",
-    "manageApps": "Manage apps"
+    "manageApps": "Manage apps",
+    "experienceTitle": "Work experience",
+    "experienceLead": "Your jobs show on your profile, newest first.",
+    "addJob": "Add experience",
+    "jobTitle": "Title",
+    "company": "Company or organization",
+    "location": "Location",
+    "start": "Start",
+    "end": "End",
+    "current": "I currently work here",
+    "description": "Description",
+    "editJob": "Edit",
+    "jobsSaved": "Experience saved",
+    "jobsSaveError": "Could not save your experience.",
+    "noJobs": "No experience yet.",
+    "saveJob": "Save",
+    "endBeforeStart": "The end comes before the start.",
+    "required": "Required."
   },
   "kinds": {
     "article": {

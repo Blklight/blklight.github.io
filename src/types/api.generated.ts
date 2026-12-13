@@ -1032,6 +1032,9 @@ export interface paths {
                                 socialLinks?: {
                                     [key: string]: unknown;
                                 } | null;
+                                experiences?: {
+                                    [key: string]: unknown;
+                                }[];
                                 createdAt?: string;
                                 isPrivate?: boolean;
                                 isFollowing?: boolean | null;
@@ -1141,6 +1144,9 @@ export interface paths {
                                 socialLinks?: {
                                     [key: string]: unknown;
                                 } | null;
+                                experiences?: {
+                                    [key: string]: unknown;
+                                }[];
                                 createdAt?: string;
                                 isPrivate?: boolean;
                                 email?: string;
@@ -1209,9 +1215,19 @@ export interface paths {
                             twitter?: string;
                             github?: string;
                             linkedin?: string;
+                            instagram?: string;
+                            bluesky?: string;
                             /** Format: uri */
                             website?: string;
                         } | null;
+                        experiences?: {
+                            title: string;
+                            company: string;
+                            location?: string | null;
+                            start: string;
+                            end: string | null;
+                            description?: string | null;
+                        }[];
                         isPrivate?: boolean;
                     };
                 };
@@ -1234,6 +1250,9 @@ export interface paths {
                                 socialLinks?: {
                                     [key: string]: unknown;
                                 } | null;
+                                experiences?: {
+                                    [key: string]: unknown;
+                                }[];
                                 createdAt?: string;
                                 isPrivate?: boolean;
                                 email?: string;

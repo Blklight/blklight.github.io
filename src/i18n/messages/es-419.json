@@ -74,7 +74,13 @@
       "documents": "Documentos",
       "books": "Libros",
       "trails": "Rutas"
-    }
+    },
+    "about": "Sobre mí",
+    "links": "Enlaces",
+    "addLinks": "Agrega tus redes",
+    "experience": "Experiencia",
+    "addExperience": "Agrega tu experiencia",
+    "present": "actual"
   },
   "commandBar": {
     "label": "Buscar o ir a",
@@ -173,7 +179,8 @@
       "privacy": "Privacidad",
       "security": "Seguridad",
       "preferences": "Preferencias",
-      "apps": "Apps"
+      "apps": "Apps",
+      "experience": "Experiencia"
     },
     "viewProfileShort": "ver perfil",
     "pasteLink": "Pegar enlace",
@@ -265,7 +272,24 @@
     "deleteError": "No se pudo eliminar la cuenta.",
     "preferencesTitle": "Preferencias",
     "preferencesLead": "Tema, idioma y apps.",
-    "manageApps": "Gestionar apps"
+    "manageApps": "Gestionar apps",
+    "experienceTitle": "Experiencia profesional",
+    "experienceLead": "Tus trabajos aparecen en tu perfil, del más reciente al más antiguo.",
+    "addJob": "Agregar experiencia",
+    "jobTitle": "Cargo",
+    "company": "Empresa u organización",
+    "location": "Lugar",
+    "start": "Inicio",
+    "end": "Fin",
+    "current": "Trabajo aquí actualmente",
+    "description": "Descripción",
+    "editJob": "Editar",
+    "jobsSaved": "Experiencia guardada",
+    "jobsSaveError": "No se pudo guardar la experiencia.",
+    "noJobs": "Aún no hay experiencia.",
+    "saveJob": "Guardar",
+    "endBeforeStart": "El fin es anterior al inicio.",
+    "required": "Obligatorio."
   },
   "kinds": {
     "article": {

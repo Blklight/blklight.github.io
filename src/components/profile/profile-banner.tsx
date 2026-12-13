@@ -6,7 +6,7 @@ import {
 } from "@/features/profile/queries";
 import { cn } from "@/lib/utils";
 
-const BAND = "h-40 w-full border border-foreground md:h-64";
+const BAND = "h-44 w-full border border-foreground md:h-80";
 const MAX_TILES = 4;
 
 /**
