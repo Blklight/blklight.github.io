@@ -153,7 +153,7 @@ Falta:
 - **Conta (`/account`):** menu lateral com Perfil, Privacidade, Segurança, Preferências e Apps (`src/features/account/`). API nova: `GET /auth/account` (métodos de login) e `POST /auth/change-password` (troca ou cria senha e encerra as outras sessões). O OAuth de vincular volta para `/account/security`.
 - **Perfil (`/[username]`):** largura total, crachá classic, contadores de seguidores e seguindo com as listas, abas `?tab=` (documentos com filtro por tipo, livros, trilhas). As estantes viraram `BookShelfView` e `TrailShelfView`. A API devolve `isSelf`, `followersCount` e `followingCount`. O dono vê o próprio perfil privado. `bioPrivate` só vai para o dono e para seguidores aceitos (fecha o vazamento citado em `[username]/page.tsx`).
 - **Em aberto:**
-  - ajustar o visual com as referências do Mobbin;
+  - ~~ajustar o visual com as referências do Mobbin~~ (feito em 2026-12-13, ver "UI do perfil e da conta" abaixo);
   - não testados no navegador: trocar senha, excluir conta, vincular GitHub/Google (os botões de login social do front ainda estão desligados);
   - as listas de seguidores não são paginadas (a API devolve tudo);
   - o filtro de documentos não tem "nota", mas notas aparecem em "Todos";
@@ -161,8 +161,15 @@ Falta:
   - número de membro no crachá ainda é "—".
 - **Refatoração (branch `refactor/split-large-files`, empilhada em `feat/profile-page`):** nenhum arquivo escrito à mão passa de 500 linhas. `api.types.ts` e `form.schemas.ts` viraram re-exports de `src/types/api/` e `src/types/forms/`; editor, leitor de livro, editor de capa, faturas, toolbar, capa do livro, publicação, selos, quadro de notas, admin de apps e dossiê foram divididos por responsabilidade, sem mudar comportamento. `bun run lint` agora roda `scripts/check-file-size.ts` e falha acima de 500 linhas.
   - Visto ao dividir, não corrigido: o quadro de notas tem texto fixo em pt ("Filtrar por aba", "Todas", "Soltas"); o admin de apps tem "Convites" e "profile id" fixos.
-- **Próximo item (2026-12-13): UI do perfil e de Minha conta.** Ajustar o visual de `/[username]` e `/account/*` criados acima (referências do Mobbin), junto com os itens em aberto desta seção.
-- **Depois:** o Caderno, ferramenta pessoal de estudo que junta Notion, Obsidian, Jupyter e un.ms/research. Plano aprovado em 2026-12-13 (`~/.claude/plans/tem-alguns-itens-importantes-*`). Começa depois do ajuste de UI.
+- **UI do perfil e da conta (2026-12-13, não mergeado):** front `feat/profile-account-ui` (empilhada em `refactor/split-large-files`), API `feat/profile-cover` (empilhada em `feat/profile-page`, migração `0047_profile_cover`). Design em `docs/superpowers/specs/2026-12-13-profile-account-ui-design.md`.
+  - **Perfil:** faixa de capa no topo, com o crachá sobreposto. Sem capa, a faixa mostra as capas dos últimos documentos; sem nenhuma, fica tracejada. O dono sem bio vê "Adicione uma bio".
+  - **Conta:** identidade no topo do menu, grupos Conta e Plataforma, linhas rótulo × controle, tema escolhido por miniaturas. Foto e capa usam `ImageField`, com o link externo escondido em "Colar link".
+  - **Em aberto:**
+    - a migalha da barra de busca mostra o slug em inglês ("Conta / privacy");
+    - a faixa pisca tracejada antes da colagem carregar;
+    - livros fora da colagem;
+    - não há trabalhos fixados.
+- **Depois:** o Caderno, ferramenta pessoal de estudo que junta Notion, Obsidian, Jupyter e un.ms/research. Plano aprovado em 2026-12-13 (`~/.claude/plans/tem-alguns-itens-importantes-*`). Próximo item, agora que o ajuste de UI foi feito.
 
 ### Retomar aqui (2026-12-09)
 
