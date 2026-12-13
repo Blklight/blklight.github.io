@@ -422,26 +422,78 @@ const JOBS = [
 ];
 
 export function ExperienceSection() {
+  const [adding, setAdding] = useState(false);
+  const [current, setCurrent] = useState(false);
   return (
-    <Block title="Trabalhos" lead="Do mais recente ao mais antigo.">
-      <ul>
-        {JOBS.map((j) => (
-          <li key={j.title} className="flex items-start gap-4 border-b border-border py-4 first:pt-0">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xs border border-foreground">
-              <Briefcase className="size-4" aria-hidden />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">{j.title}</p>
-              <p className="text-sm">{j.company} · {j.place}</p>
-              <p className="font-mono text-xs text-muted-foreground">{j.period}</p>
+    <div className="flex flex-col">
+      <Block title="Trabalhos" lead="Do mais recente ao mais antigo, como no seu perfil.">
+        <ul className="border-y border-foreground">
+          {JOBS.map((j) => (
+            <li key={j.title} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 border-b border-border py-4 last:border-b-0 sm:grid-cols-[9rem_minmax(0,1fr)_auto]">
+              <p className="hidden font-mono text-xs text-muted-foreground sm:block">{j.period}</p>
+              <div className="min-w-0">
+                <p className="font-semibold">{j.title}</p>
+                <p className="text-sm">{j.company} · {j.place}</p>
+                <p className="font-mono text-xs text-muted-foreground sm:hidden">{j.period}</p>
+              </div>
+              <div className="flex">
+                <Button variant="ghost" size="sm" className="rounded-xs">Editar</Button>
+                <Button variant="ghost" size="icon-sm" aria-label={`Remover ${j.title}`}><Trash2 /></Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {!adding && (
+          <Button variant="outline" className="mt-4 rounded-xs" onClick={() => setAdding(true)}>
+            <Plus /> Adicionar experiência
+          </Button>
+        )}
+      </Block>
+      {adding && (
+        <Block title="Nova experiência" lead="Entra na lista pela data de início.">
+          <div className="border-2 border-foreground">
+            <div className="flex items-center justify-between bg-foreground px-4 py-2 font-mono text-xs uppercase tracking-widest text-background">
+              <span className="flex items-center gap-2"><Briefcase className="size-4" aria-hidden /> Trabalho</span>
+              <button type="button" aria-label="Cancelar" onClick={() => setAdding(false)}><X className="size-4" /></button>
             </div>
-            <Button variant="ghost" size="sm">Editar</Button>
-            <Button variant="ghost" size="icon-sm" aria-label="Remover"><Trash2 /></Button>
-          </li>
-        ))}
-      </ul>
-      <Button variant="outline" className="mt-4 rounded-xs"><Plus /> Adicionar experiência</Button>
-    </Block>
+            <div className="grid gap-4 p-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <Label htmlFor="job-title">Cargo</Label>
+                <Input id="job-title" placeholder="Desenvolvedora front-end" />
+              </div>
+              <div>
+                <Label htmlFor="job-company">Empresa</Label>
+                <Input id="job-company" placeholder="Blklight" />
+              </div>
+              <div>
+                <Label htmlFor="job-place">Local</Label>
+                <Input id="job-place" placeholder="Remoto" />
+              </div>
+              <div>
+                <Label htmlFor="job-start">Início</Label>
+                <Input id="job-start" type="month" />
+              </div>
+              <div>
+                <Label htmlFor="job-end">Fim</Label>
+                <Input id="job-end" type="month" disabled={current} />
+              </div>
+              <label className="flex items-center gap-2 text-sm sm:col-span-2">
+                <input type="checkbox" checked={current} onChange={(e) => setCurrent(e.target.checked)} className="size-4 accent-foreground" />
+                Trabalho aqui atualmente
+              </label>
+              <div className="sm:col-span-2">
+                <Label htmlFor="job-desc">Descrição</Label>
+                <Textarea id="job-desc" rows={3} placeholder="O que você fez, em poucas linhas." />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 border-t border-foreground p-3">
+              <Button variant="ghost" className="rounded-xs" onClick={() => setAdding(false)}>Cancelar</Button>
+              <Button className="rounded-xs">Adicionar à lista</Button>
+            </div>
+          </div>
+        </Block>
+      )}
+    </div>
   );
 }
 

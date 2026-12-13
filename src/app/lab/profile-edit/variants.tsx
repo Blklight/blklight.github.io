@@ -39,7 +39,7 @@ export function ProfileEditor() {
         </div>
       </header>
 
-      <div role="tablist" aria-label="Partes do perfil" className="mb-10 flex border-y-2 border-foreground">
+      <div role="tablist" aria-label="Partes do perfil" className="mb-10 flex border-2 border-foreground">
         {SECTIONS.map((s, i) => (
           <button
             key={s.id}
@@ -48,7 +48,7 @@ export function ProfileEditor() {
             aria-selected={tab === s.id}
             onClick={() => setTab(s.id)}
             className={cn(
-              "flex h-11 flex-1 items-center justify-center gap-2 border-r border-foreground font-mono text-xs uppercase tracking-widest last:border-r-0 sm:flex-none sm:px-6",
+              "flex h-11 flex-1 items-center justify-center gap-2 border-r border-foreground font-mono text-xs uppercase tracking-widest last:border-r-0 sm:flex-none sm:px-6 sm:last:border-r",
               tab === s.id ? "bg-foreground text-background" : "hover:bg-muted",
             )}
           >

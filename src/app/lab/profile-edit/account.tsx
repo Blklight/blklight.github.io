@@ -63,7 +63,7 @@ const BLOCKS: Block[] = [
     lead: "Seu perfil e seus documentos deixam de aparecer. Não dá para desfazer por aqui.",
     danger: true,
     body: (
-      <Button className="rounded-xs border border-white bg-white text-crimson-700 hover:bg-white/90">
+      <Button className="rounded-xs border border-white bg-white text-crimson-600 hover:bg-white/90">
         Excluir minha conta
       </Button>
     ),
@@ -132,7 +132,7 @@ function Form() {
           className={cn(
             "grid border-t md:grid-cols-[15rem_minmax(0,1fr)]",
             b.danger
-              ? "border-crimson-700 bg-crimson-700 text-white"
+              ? "border-crimson-600 bg-crimson-600 text-white"
               : "border-foreground",
           )}
         >
@@ -150,7 +150,7 @@ function Form() {
               {b.lead}
             </p>
           </div>
-          <div className="flex flex-col justify-center p-5">{b.body}</div>
+          <div className="flex flex-col items-start justify-center p-5">{b.body}</div>
         </section>
       ))}
     </div>
