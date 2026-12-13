@@ -8,6 +8,9 @@ import {
   getPublicProfile,
 } from "./api";
 
+/** The profile tab and the banner share this, so the first page is one cache entry. */
+export const PROFILE_DOCS_PARAMS = { limit: 9 };
+
 export const profileKeys = {
   all: ["profile"] as const,
   me: () => [...profileKeys.all, "me"] as const,

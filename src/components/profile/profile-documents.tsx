@@ -6,11 +6,13 @@ import { useMemo, useState } from "react";
 import { DocumentFeedCard } from "@/components/feed/document-feed-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAuthorDocuments } from "@/features/profile/queries";
+import {
+  PROFILE_DOCS_PARAMS,
+  useAuthorDocuments,
+} from "@/features/profile/queries";
 import { cn } from "@/lib/utils";
 import type { DocumentType } from "@/types/api.types";
 
-const PAGE_SIZE = 9;
 const TYPES = ["article", "tutorial", "project"] as const;
 
 /** The author's published documents, filterable by type. */
@@ -20,7 +22,7 @@ export function ProfileDocuments({ username }: { username: string }) {
   const tk = useTranslations("kinds");
   const [type, setType] = useState<DocumentType | undefined>();
   const { data, isPending, hasNextPage, isFetchingNextPage, fetchNextPage } =
-    useAuthorDocuments(username, { limit: PAGE_SIZE, type });
+    useAuthorDocuments(username, { ...PROFILE_DOCS_PARAMS, type });
 
   const items = useMemo(() => {
     const seen = new Set<string>();

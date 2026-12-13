@@ -69,7 +69,11 @@ export function ProfileView({ username, initialProfile }: ProfileViewProps) {
 
   return (
     <div className="flex flex-col gap-10">
-      <ProfileHeader profile={profile} joined={joinedDate(profile.createdAt)} />
+      <ProfileHeader
+        profile={profile}
+        joined={joinedDate(profile.createdAt)}
+        showWork={!isResolvingAccess && !isBlocked}
+      />
 
       {isResolvingAccess ? (
         <AccessSkeleton />
