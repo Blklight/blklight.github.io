@@ -161,7 +161,8 @@ Falta:
   - número de membro no crachá ainda é "—".
 - **Refatoração (branch `refactor/split-large-files`, empilhada em `feat/profile-page`):** nenhum arquivo escrito à mão passa de 500 linhas. `api.types.ts` e `form.schemas.ts` viraram re-exports de `src/types/api/` e `src/types/forms/`; editor, leitor de livro, editor de capa, faturas, toolbar, capa do livro, publicação, selos, quadro de notas, admin de apps e dossiê foram divididos por responsabilidade, sem mudar comportamento. `bun run lint` agora roda `scripts/check-file-size.ts` e falha acima de 500 linhas.
   - Visto ao dividir, não corrigido: o quadro de notas tem texto fixo em pt ("Filtrar por aba", "Todas", "Soltas"); o admin de apps tem "Convites" e "profile id" fixos.
-- **Depois:** a ferramenta tipo Notion (plano em `~/.claude/plans/tem-alguns-itens-importantes-*`).
+- **Próximo item (2026-12-13): UI do perfil e de Minha conta.** Ajustar o visual de `/[username]` e `/account/*` criados acima (referências do Mobbin), junto com os itens em aberto desta seção.
+- **Depois:** o Caderno, ferramenta pessoal de estudo que junta Notion, Obsidian, Jupyter e un.ms/research. Plano aprovado em 2026-12-13 (`~/.claude/plans/tem-alguns-itens-importantes-*`). Começa depois do ajuste de UI.
 
 ### Retomar aqui (2026-12-09)
 
