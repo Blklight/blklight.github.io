@@ -53,10 +53,9 @@ export function ProfileAbout({
 
   return (
     <aside className="background-texture self-start border-2 border-foreground bg-light [counter-reset:row] lg:sticky lg:top-16 dark:bg-dark book:bg-sepia">
-      <div className="flex justify-between gap-3 border-b-2 border-foreground px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest">
-        <span>{t("sheet")}</span>
-        <span className="truncate">@{profile.username}</span>
-      </div>
+      <p className="border-b-2 border-foreground px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest">
+        {t("sheet")}
+      </p>
 
       {(profile.bio || profile.bioPrivate || self) && (
         <Row title={t("about")}>

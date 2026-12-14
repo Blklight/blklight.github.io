@@ -83,7 +83,7 @@ export function FolderTabs<T extends string>({
           aria-label={label}
           onKeyDown={onKeyDown}
           // Padding: the first tab's curve starts past the body's rounded corner.
-          className="flex items-end gap-4.5 overflow-x-auto pr-7 pl-9 [scrollbar-width:none] sm:gap-12 sm:px-[4.5rem]"
+          className="flex items-end gap-4 overflow-x-auto px-8 [scrollbar-width:none] sm:gap-12 sm:px-[4.5rem]"
         >
           {tabs.map((tab, i) => {
             const on = tab.value === value;
@@ -141,7 +141,7 @@ export function FolderTabs<T extends string>({
             );
           })}
         </div>
-        <div className={cn("relative h-2.5 rounded-t-[10px]", INK)} />
+        <div className={cn("relative h-2.5 sm:rounded-t-[10px]", INK)} />
       </div>
       <div
         id={`${id}-panel`}
