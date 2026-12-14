@@ -184,8 +184,15 @@ Falta:
     - Topo mais curto (capa `md:h-80`, nome `md:text-5xl`), fundo de papel na página; `/account` perdeu a grade que acinzentava tudo.
     - A estante puxa a capa para o lado quando o texto ao lado não cabe (`Shelf`), em vez de abrir por cima da coluna vizinha.
     - Segurança mostra as regras da nova senha (`components/forms/password-rules.tsx`, o mesmo do cadastro).
+  - **Não testado no navegador ao mergear (2026-12-14, front #60 e API #29):**
+    - trocar senha e excluir conta;
+    - vincular GitHub/Google (os botões de login social do front seguem desligados);
+    - perfil privado visto por visitante (ficha, abas escondidas, cadeado);
+    - Livros e Trilhas com conteúdo no perfil real (contagens, estante dentro da pasta, capa puxada);
+    - tema livro no perfil, na conta e em `/profile/edit`;
+    - envio de capa e avatar em `/profile/edit`; trocar o username por lá;
+    - as migrações `0047`–`0049` num banco que não seja o de dev.
   - **Em aberto:**
-    - não vistos: tema livro; Livros e Trilhas com conteúdo no perfil real; perfil privado como visitante; trocar senha de verdade;
     - contagens de livros e trilhas disparam as duas consultas ao abrir o perfil (antes só ao abrir a aba);
     - a duração da experiência usa abreviações em inglês ("yr", "mo") e não foi revista;
     - `/lab/profile-edit` já cumpriu o papel e pode sair;
