@@ -16,9 +16,10 @@ import { cellKind, NotebookCells } from "@/features/notebook/cells";
 import { useCreatePage } from "@/features/notebook/queries";
 import { cn } from "@/lib/utils";
 import { CellLayer } from "./cell-layer";
+import { NoteWithView } from "./note-view";
 import { SubpageWithView } from "./subpage-view";
 
-const NOTEBOOK_EXTENSIONS = [SubpageWithView, NotebookCells];
+const NOTEBOOK_EXTENSIONS = [SubpageWithView, NoteWithView, NotebookCells];
 const isCell = (node: PMNode) => !!cellKind(node);
 
 import type { MyDocumentDetail } from "@/types/api.types";
@@ -161,7 +162,10 @@ function PageBody({
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
-              editor?.commands.focus("start");
+              if (!editor) return;
+              // TipTap's focus waits a frame; focus now so the next key lands in the text.
+              editor.commands.setTextSelection(1);
+              editor.view.focus();
             }
           }}
           aria-label={t("titleLabel")}

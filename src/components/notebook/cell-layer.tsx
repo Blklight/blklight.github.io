@@ -12,6 +12,7 @@ import {
   Minus,
   MoreHorizontal,
   Quote,
+  StickyNote,
   Trash2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -20,7 +21,11 @@ import { CornerMarkers } from "@/components/ui/corner-frame";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
@@ -33,6 +38,7 @@ import {
   topBlockPos,
 } from "@/features/notebook/cells";
 import { cn } from "@/lib/utils";
+import { NOTE_COLORS, NOTE_PAPER } from "./filed";
 
 type CellBox = {
   pos: number;
@@ -49,6 +55,7 @@ const ICON: Record<Exclude<CellKind, "code">, ReactNode> = {
   image: <ImageIcon />,
   rule: <Minus />,
   subpage: <FileText />,
+  note: <StickyNote />,
 };
 const TOOL =
   "grid size-6 place-items-center rounded-xs text-muted-foreground outline-none hover:bg-foreground/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground";
@@ -155,7 +162,19 @@ export function CellLayer({ editor }: { editor: Editor }) {
       : "";
   useEffect(() => setSaid(announce), [announce]);
 
-  const act = (cell: CellBox, what: "up" | "down" | "copy" | "delete") => {
+  const paint = (cell: CellBox, color: string) =>
+    editor
+      .chain()
+      .command(({ tr }) => {
+        tr.setNodeAttribute(cell.pos, "color", color);
+        return true;
+      })
+      .run();
+
+  const act = (
+    cell: CellBox,
+    what: "up" | "down" | "copy" | "delete" | "note",
+  ) => {
     const node = editor.state.doc.nodeAt(cell.pos);
     if (!node) return;
     selectCell(editor, cell.pos);
@@ -165,6 +184,16 @@ export function CellLayer({ editor }: { editor: Editor }) {
       editor
         .chain()
         .insertContentAt(cell.pos + node.nodeSize, node.toJSON())
+        .focus()
+        .run();
+    if (what === "note")
+      editor
+        .chain()
+        .insertContentAt(cell.pos + node.nodeSize, {
+          type: "note",
+          attrs: { color: "amarelo" },
+          content: [{ type: "paragraph" }],
+        })
         .focus()
         .run();
     if (what === "delete")
@@ -200,6 +229,8 @@ export function CellLayer({ editor }: { editor: Editor }) {
         const on = current === cell.pos;
         const tools = on || hovered === cell.pos || menu === cell.pos;
         const kind = t(`kinds.${cell.kind}`);
+        // A note's menu sits beside its own tab; other cells get a strip above.
+        const strip = cell.kind === "note" ? 0 : STRIP;
         return (
           <div key={cell.pos}>
             <div
@@ -237,10 +268,10 @@ export function CellLayer({ editor }: { editor: Editor }) {
                 aria-hidden
                 className="pointer-events-none absolute z-10"
                 style={{
-                  top: cell.top - PAD - STRIP,
+                  top: cell.top - PAD - strip,
                   left: cell.left - PAD,
                   width: cell.width + PAD * 2,
-                  height: cell.height + PAD * 2 + STRIP,
+                  height: cell.height + PAD * 2 + strip,
                 }}
               >
                 <CornerMarkers
@@ -256,7 +287,7 @@ export function CellLayer({ editor }: { editor: Editor }) {
                 tools ? "opacity-100" : "pointer-events-none opacity-0",
               )}
               style={{
-                top: cell.top - STRIP - 4,
+                top: strip ? cell.top - strip - 4 : cell.top + 4,
                 left: cell.left + cell.width - 24,
               }}
             >
@@ -289,6 +320,34 @@ export function CellLayer({ editor }: { editor: Editor }) {
                   <DropdownMenuItem onClick={() => act(cell, "copy")}>
                     <CopyPlus /> {t("duplicate")}
                   </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => act(cell, "note")}>
+                    <StickyNote /> {t("noteBelow")}
+                  </DropdownMenuItem>
+                  {cell.kind === "note" && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuGroup>
+                        <DropdownMenuLabel>{t("color")}</DropdownMenuLabel>
+                        <DropdownMenuRadioGroup
+                          value={editor.state.doc.nodeAt(cell.pos)?.attrs.color}
+                          onValueChange={(color) => paint(cell, color)}
+                        >
+                          {NOTE_COLORS.map((color) => (
+                            <DropdownMenuRadioItem key={color} value={color}>
+                              <span
+                                aria-hidden
+                                className={cn(
+                                  NOTE_PAPER[color].tab,
+                                  "size-3.5 rounded-xs border border-foreground/30",
+                                )}
+                              />
+                              {t(`colors.${color}`)}
+                            </DropdownMenuRadioItem>
+                          ))}
+                        </DropdownMenuRadioGroup>
+                      </DropdownMenuGroup>
+                    </>
+                  )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     variant="destructive"

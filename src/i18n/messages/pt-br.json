@@ -842,7 +842,8 @@
       "signPlatform": "Assinatura na plataforma",
       "signExternal": "Assinatura externa (gov.br)",
       "signHandwritten": "Assinatura à mão",
-      "subpage": "Página"
+      "subpage": "Página",
+      "note": "Nota"
     },
     "groups": {
       "text": "Texto",
@@ -2710,7 +2711,8 @@
         "quote": "Citação",
         "image": "Imagem",
         "rule": "Linha",
-        "subpage": "Subpágina"
+        "subpage": "Subpágina",
+        "note": "Nota"
       },
       "announce": "{kind}, célula {index} de {total}",
       "grip": "Arrastar {kind}",
@@ -2719,7 +2721,20 @@
       "moveUp": "Mover para cima",
       "moveDown": "Mover para baixo",
       "duplicate": "Duplicar",
-      "delete": "Apagar"
+      "delete": "Apagar",
+      "noteBelow": "Nota abaixo",
+      "color": "Cor",
+      "colors": {
+        "amarelo": "Amarelo",
+        "laranja": "Laranja",
+        "magenta": "Magenta",
+        "azul": "Azul",
+        "violeta": "Violeta"
+      }
+    },
+    "note": {
+      "placeholder": "Nota",
+      "title": "Título da nota"
     }
   }
 }

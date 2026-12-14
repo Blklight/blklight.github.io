@@ -20,6 +20,7 @@ import {
   Quote,
   Signature,
   Stamp,
+  StickyNote,
 } from "lucide-react";
 import type { Messages } from "next-intl";
 import type { ReactNode } from "react";
@@ -273,10 +274,26 @@ const SUBPAGE_BLOCK: Block = {
   },
 };
 
-/** A notebook page's blocks: the document's, plus a subpage. */
+/** A note of one's own, in yellow paper; the color changes in the cell menu. */
+const NOTE_BLOCK: Block = {
+  id: "note",
+  icon: <StickyNote />,
+  run: (e) =>
+    e
+      .chain()
+      .focus()
+      .insertContent({
+        type: "note",
+        attrs: { color: "amarelo" },
+        content: [{ type: "paragraph" }],
+      })
+      .run(),
+};
+
+/** A notebook page's blocks: the document's, plus a note and a subpage. */
 export const NOTEBOOK_INSERT_GROUPS: BlockGroup[] = INSERT_GROUPS.map(
   (group) =>
     group.id === "blocks"
-      ? { ...group, blocks: [...group.blocks, SUBPAGE_BLOCK] }
+      ? { ...group, blocks: [...group.blocks, NOTE_BLOCK, SUBPAGE_BLOCK] }
       : group,
 );

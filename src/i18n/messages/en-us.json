@@ -842,7 +842,8 @@
       "signPlatform": "Platform signature",
       "signExternal": "External signature (gov.br)",
       "signHandwritten": "Handwritten signature",
-      "subpage": "Page"
+      "subpage": "Page",
+      "note": "Note"
     },
     "groups": {
       "text": "Text",
@@ -2710,7 +2711,8 @@
         "quote": "Quote",
         "image": "Image",
         "rule": "Rule",
-        "subpage": "Subpage"
+        "subpage": "Subpage",
+        "note": "Note"
       },
       "announce": "{kind}, cell {index} of {total}",
       "grip": "Drag {kind}",
@@ -2719,7 +2721,20 @@
       "moveUp": "Move up",
       "moveDown": "Move down",
       "duplicate": "Duplicate",
-      "delete": "Delete"
+      "delete": "Delete",
+      "noteBelow": "Note below",
+      "color": "Color",
+      "colors": {
+        "amarelo": "Yellow",
+        "laranja": "Orange",
+        "magenta": "Magenta",
+        "azul": "Blue",
+        "violeta": "Violet"
+      }
+    },
+    "note": {
+      "placeholder": "Note",
+      "title": "Note title"
     }
   }
 }

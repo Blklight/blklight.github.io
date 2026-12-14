@@ -8,6 +8,7 @@ import {
   NotebookCells,
   selectCell,
 } from "@/features/notebook/cells";
+import { NoteNode } from "@/features/notebook/note-node";
 import { SubpageNode } from "@/features/notebook/subpage-node";
 
 const p = (text: string) => ({
@@ -106,5 +107,35 @@ describe("notebook cells", () => {
     key(editor, "Enter");
     expect(opened).toEqual(["child"]);
     expect(kinds(editor)).toHaveLength(6);
+  });
+
+  it("a note is a cell: Esc inside it selects it whole, Enter goes back in", () => {
+    const editor = new Editor({
+      extensions: [StarterKit, NoteNode, NotebookCells],
+      content: {
+        type: "doc",
+        content: [
+          p("a"),
+          {
+            type: "note",
+            attrs: { title: "Lembrete", color: "azul" },
+            content: [p("dentro")],
+          },
+          p("b"),
+        ],
+      },
+    });
+    const [pos] = cellPositions(editor.state.doc);
+    expect(editor.state.doc.nodeAt(pos)?.attrs).toEqual({
+      title: "Lembrete",
+      color: "azul",
+    });
+    editor.commands.setTextSelection(pos + 3);
+    key(editor, "Escape");
+    expect((editor.state.selection as NodeSelection).node.type.name).toBe(
+      "note",
+    );
+    key(editor, "Enter");
+    expect(editor.state.selection.$from.parent.textContent).toBe("dentro");
   });
 });
