@@ -3,10 +3,10 @@
 import { useMemo } from "react";
 import { BentoGrid, useColumns } from "@/components/bento/bento-grid";
 import { FEED_CARDS } from "@/components/feed/cards/feed-card-registry";
-import { ProfileExperience } from "@/components/profile/profile-experience";
 import { toBentoItems } from "@/features/documents/to-bento-item";
 import { cn } from "@/lib/utils";
 import { DOCS, PROFILE } from "./fixtures";
+import { LabExperience, LabShelf, SHELF_COUNTS } from "./shelves";
 
 export const JOINED = new Date(PROFILE.createdAt);
 export const TABS = ["Documentos", "Livros", "Trilhas", "Experiência"] as const;
@@ -63,8 +63,9 @@ export function Docs({ minus = 0 }: { minus?: number }) {
 }
 
 export function Body({ tab, minus }: { tab: Tab; minus?: number }) {
-  if (tab === "Experiência") return <ProfileExperience experiences={PROFILE.experiences} isSelf={false} />;
-  if (tab !== "Documentos") return <p className="text-sm text-muted-foreground">Nada publicado em {tab.toLowerCase()} ainda.</p>;
+  if (tab === "Experiência") return <LabExperience />;
+  if (tab === "Livros") return <LabShelf kind="books" />;
+  if (tab === "Trilhas") return <LabShelf kind="trails" />;
   return <Docs minus={minus} />;
 }
 
@@ -73,7 +74,7 @@ export const period = (start: string, end: string | null) => `${start.slice(0, 4
 
 export const COUNTS: Record<Tab, number> = {
   Documentos: DOCS.length,
-  Livros: 0,
-  Trilhas: 0,
+  Livros: SHELF_COUNTS.books,
+  Trilhas: SHELF_COUNTS.trails,
   Experiência: PROFILE.experiences.length,
 };

@@ -8,36 +8,32 @@ import { PROFILE } from "./fixtures";
 import { Body, COUNTS, TABS, type Tab } from "./shared";
 
 const LINKS = socialHrefs(PROFILE.socialLinks);
-const NAME = PROFILE.displayName ?? PROFILE.username;
 const JOB = PROFILE.experiences[0];
 const pad = (i: number) => String(i + 1).padStart(2, "0");
 
 type TabProps = { tab: Tab; setTab: (t: Tab) => void };
 
 const INK = "bg-foreground text-background letterhead-grain-noise letterhead-grain-overlay";
-// Same S-curve as the article editor's paper header: low on the left, rising into the tab.
-const SHOULDER = `url("data:image/svg+xml,${encodeURIComponent(
-  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 40' preserveAspectRatio='none'><path d='M0 40C10 40 10 0 20 0V40Z'/></svg>",
-)}")`;
-
-const Shoulder = ({ side }: { side: "left" | "right" }) => (
-  <span
-    aria-hidden
-    className={cn("absolute bottom-0 h-full w-5", INK, side === "left" ? "-left-5" : "-right-5 -scale-x-100")}
-    style={{ maskImage: SHOULDER, WebkitMaskImage: SHOULDER, maskSize: "100% 100%", WebkitMaskSize: "100% 100%" }}
-  />
-);
-
-/** From H, as a folder: the open tab rises out of an ink edge, like the article editor's paper header. */
-function StickyTabs({ tab, setTab }: TabProps) {
+// Concave flare where the tab meets the edge; with the tab's rounded top it reads as one S.
+const FLARE = 12;
+const Flare = ({ side }: { side: "left" | "right" }) => {
+  const mask = `radial-gradient(circle at ${side === "left" ? "0 0" : "100% 0"}, transparent ${FLARE}px, #000 ${FLARE + 0.5}px)`;
   return (
-    <div className="sticky top-[3.75rem] z-20 mb-8 bg-background pt-2">
-      <div className="flex items-end gap-4">
-        {/* biome-ignore lint/performance/noImgElement: lab */}
-        <img src={PROFILE.avatarUrl ?? ""} alt="" className="mb-2 size-7 rounded-xs object-cover" />
-        <span className="mb-2.5 hidden truncate text-sm font-semibold md:block">{NAME}</span>
-        <div role="tablist" className="ml-auto flex items-end gap-6 overflow-x-auto px-5">
-          {TABS.map((t) => {
+    <span
+      aria-hidden
+      className={cn("absolute bottom-0", INK)}
+      style={{ width: FLARE, height: FLARE, [side]: -FLARE, maskImage: mask, WebkitMaskImage: mask }}
+    />
+  );
+};
+
+/** Folder tabs after the article editor's header: the open tab rises out of an ink edge into the folder's body. */
+function FolderTabs({ tab, setTab, children }: TabProps & { children: React.ReactNode }) {
+  return (
+    <div>
+      <div className="sticky top-[3.75rem] z-20 bg-background pt-2">
+        <div role="tablist" className="flex items-end gap-2 overflow-x-auto px-3">
+          {TABS.map((t, i) => {
             const on = tab === t;
             return (
               <button
@@ -47,27 +43,35 @@ function StickyTabs({ tab, setTab }: TabProps) {
                 aria-selected={on}
                 onClick={() => setTab(t)}
                 className={cn(
-                  "relative flex h-10 shrink-0 items-center gap-2 rounded-t-lg px-4 font-mono text-xs uppercase tracking-widest",
-                  on ? INK : "text-muted-foreground hover:text-foreground",
+                  "relative flex shrink-0 items-center gap-2 rounded-t-xl px-4 font-mono text-xs uppercase tracking-widest transition-[height,color]",
+                  on ? cn("h-11", INK) : "h-9 rounded-b-none bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground",
                 )}
               >
-                {on && <Shoulder side="left" />}
+                {on && <Flare side="left" />}
+                <span className={cn("relative tabular-nums", on ? "text-background/60" : "opacity-60")}>{pad(i)}</span>
                 <span className="relative">{t}</span>
                 <span
                   className={cn(
                     "relative grid h-4 min-w-4 place-items-center rounded-full px-1 text-[0.625rem] tabular-nums",
-                    on ? "bg-background text-foreground" : "bg-muted",
+                    on ? "bg-background text-foreground" : "bg-background/70",
                   )}
                 >
                   {COUNTS[t]}
                 </span>
-                {on && <Shoulder side="right" />}
+                {on && <Flare side="right" />}
               </button>
             );
           })}
         </div>
+        <div className={cn("h-2 rounded-t-sm", INK)} />
       </div>
-      <div className={cn("h-2 rounded-t-xs", INK)} />
+      <div
+        role="tabpanel"
+        aria-label={tab}
+        className="relative border-2 border-t-0 border-foreground bg-light bg-[radial-gradient(color-mix(in_oklch,var(--foreground)_16%,transparent)_1px,transparent_1.5px)] bg-size-[18px_18px] p-5 shadow-[inset_0_14px_14px_-12px_rgb(0_0_0/0.3)] md:p-7 dark:bg-dark book:bg-sepia"
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -217,8 +221,9 @@ function SheetBar() {
     <div className={RAIL}>
       <SheetRail />
       <div className="min-w-0">
-        <StickyTabs tab={tab} setTab={setTab} />
-        <Body tab={tab} minus={1} />
+        <FolderTabs tab={tab} setTab={setTab}>
+          <Body tab={tab} minus={1} />
+        </FolderTabs>
       </div>
     </div>
   );
@@ -242,8 +247,9 @@ function LedeBar() {
   return (
     <div>
       <Lede />
-      <StickyTabs tab={tab} setTab={setTab} />
-      <Body tab={tab} />
+      <FolderTabs tab={tab} setTab={setTab}>
+        <Body tab={tab} />
+      </FolderTabs>
     </div>
   );
 }
