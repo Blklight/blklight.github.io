@@ -58,13 +58,13 @@ function CellRow({ row, active, gutter, hit, dragging, onSelect, onKey, onAct, d
       onDragOver={drag.over}
       onDrop={drag.drop}
       className={cn(
-        "group/cell relative my-8 outline-none md:-ml-14 md:grid md:grid-cols-[3.5rem_minmax(0,1fr)]",
+        "group/cell relative mb-8 outline-none md:-ml-14 md:grid md:grid-cols-[3.5rem_minmax(0,1fr)]",
         dragging && "opacity-40",
         hit === "before" && "before:absolute before:-top-4 before:right-0 before:left-0 before:h-0.5 before:bg-foreground md:before:left-14",
         hit === "after" && "after:absolute after:right-0 after:-bottom-4 after:left-0 after:h-0.5 after:bg-foreground md:after:left-14",
       )}
     >
-      <span className="hidden flex-col items-end gap-1 pr-3 md:flex">
+      <span className={cn("hidden flex-col items-end gap-1 pr-3 md:flex", row.tabbed ? "mt-8" : "pt-8")}>
         <span
           aria-hidden
           className={cn(
@@ -81,8 +81,9 @@ function CellRow({ row, active, gutter, hit, dragging, onSelect, onKey, onAct, d
           </button>
         </span>
       </span>
-      <div className="relative min-w-0">
-        <div className={cn("absolute right-0 z-10 transition-opacity", row.tabbed ? "top-1" : "bottom-full mb-1.5", tools)}>
+      {/* Untabbed blocks get a strip on top for the menu, so it stays inside the corner frame without covering their own actions. */}
+      <div className={cn("relative min-w-0", row.tabbed ? "mt-8" : "pt-8")}>
+        <div className={cn("absolute top-1 right-0 z-10 transition-opacity", tools)}>
           <DropdownMenu>
             <DropdownMenuTrigger aria-label={`Ações de ${row.label}`} className={cn(GUTTER_BTN, "data-popup-open:bg-foreground data-popup-open:text-background")}>
               <MoreHorizontal className="size-4" />
