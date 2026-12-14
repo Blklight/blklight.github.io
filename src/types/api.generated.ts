@@ -1029,6 +1029,9 @@ export interface paths {
                                 bioPrivate?: string | null;
                                 avatarUrl?: string | null;
                                 coverUrl?: string | null;
+                                coverSettings?: {
+                                    [key: string]: unknown;
+                                } | null;
                                 socialLinks?: {
                                     [key: string]: unknown;
                                 } | null;
@@ -1141,6 +1144,9 @@ export interface paths {
                                 bioPrivate?: string | null;
                                 avatarUrl?: string | null;
                                 coverUrl?: string | null;
+                                coverSettings?: {
+                                    [key: string]: unknown;
+                                } | null;
                                 socialLinks?: {
                                     [key: string]: unknown;
                                 } | null;
@@ -1211,6 +1217,9 @@ export interface paths {
                         avatarUrl?: string | null;
                         /** Format: uri */
                         coverUrl?: string | null;
+                        coverSettings?: {
+                            [key: string]: unknown;
+                        } | null;
                         socialLinks?: {
                             twitter?: string;
                             github?: string;
@@ -1219,6 +1228,21 @@ export interface paths {
                             bluesky?: string;
                             /** Format: uri */
                             website?: string;
+                            youtube?: string;
+                            twitch?: string;
+                            tiktok?: string;
+                            gitlab?: string;
+                            codepen?: string;
+                            devto?: string;
+                            stackoverflow?: string;
+                            dribbble?: string;
+                            behance?: string;
+                            figma?: string;
+                            medium?: string;
+                            substack?: string;
+                            mastodon?: string;
+                            threads?: string;
+                            discord?: string;
                         } | null;
                         experiences?: {
                             title: string;
@@ -1247,6 +1271,9 @@ export interface paths {
                                 bioPrivate?: string | null;
                                 avatarUrl?: string | null;
                                 coverUrl?: string | null;
+                                coverSettings?: {
+                                    [key: string]: unknown;
+                                } | null;
                                 socialLinks?: {
                                     [key: string]: unknown;
                                 } | null;
@@ -9788,6 +9815,196 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notebook/tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The notebook page tree */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data?: {
+                                [key: string]: unknown;
+                            }[];
+                            /** @enum {object|null} */
+                            error?: never | null;
+                            message?: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notebook/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a page (optionally inside another) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title: string;
+                        parentId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data?: {
+                                [key: string]: unknown;
+                            } | null;
+                            /** @enum {object|null} */
+                            error?: never | null;
+                            message?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notebook/pages/{id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Move a page to a parent and position */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        parentId: string | null;
+                        position: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data?: {
+                                [key: string]: unknown;
+                            } | null;
+                            /** @enum {object|null} */
+                            error?: never | null;
+                            message?: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/notebook/pages/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Archive a page and its children */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data?: {
+                                [key: string]: unknown;
+                            } | null;
+                            /** @enum {object|null} */
+                            error?: never | null;
+                            message?: string;
+                        };
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/health": {

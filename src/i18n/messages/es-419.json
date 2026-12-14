@@ -15,7 +15,9 @@
     "feed": "Feed",
     "feedHint": "Lo que se publicó",
     "write": "Escribir",
-    "writeHint": "Empezar un texto"
+    "writeHint": "Empezar un texto",
+    "notebook": "Cuaderno",
+    "notebookHint": "Tus páginas privadas"
   },
   "auth": {
     "signIn": "Iniciar sesión",
@@ -1290,7 +1292,8 @@
     "bookNotFound": "Libro no encontrado",
     "bookDescription": "Libro de {author} en Blklight.",
     "contractsTitle": "Contratos · Blklight",
-    "invoiceCalculatorTitle": "Calculadora · Facturas · Blklight"
+    "invoiceCalculatorTitle": "Calculadora · Facturas · Blklight",
+    "notebookTitle": "Cuaderno · Blklight"
   },
   "invoices": {
     "doc": {
@@ -2634,5 +2637,65 @@
     "jobKind": "Trabajo",
     "badgeCaption": "Tu credencial, como la ven los demás.",
     "badgeSoon": "Modelos pronto"
+  },
+  "notebook": {
+    "untitled": "Sin título",
+    "loading": "Cargando el cuaderno",
+    "loadError": "No se pudo cargar el cuaderno.",
+    "retry": "Intentar de nuevo",
+    "empty": {
+      "title": "Cuaderno vacío",
+      "body": "Crea la primera página. Dentro caben otras páginas, texto y código. Todo aquí es privado.",
+      "action": "Nueva página"
+    },
+    "missing": {
+      "title": "Página no encontrada",
+      "body": "Puede haber sido archivada o no ser tuya.",
+      "action": "Volver al cuaderno"
+    },
+    "drawers": {
+      "pages": "Páginas",
+      "outline": "Sumario"
+    },
+    "tabs": {
+      "label": "Documentos abiertos",
+      "private": "Privado",
+      "untitled": "Sin título",
+      "close": "Cerrar {title}"
+    },
+    "tree": {
+      "label": "Páginas del cuaderno",
+      "title": "Cuaderno",
+      "private": "Privado",
+      "count": "{count, plural, one {# página} other {# páginas}}",
+      "add": "Nueva página",
+      "addInside": "Nueva página dentro de {title}",
+      "archive": "Archivar {title}",
+      "expand": "Expandir",
+      "collapse": "Contraer",
+      "titleLabel": "Título de la página",
+      "untitled": "Sin título",
+      "archiveTitle": "¿Archivar “{title}”?",
+      "archiveBody": "La página y las que están dentro salen del cuaderno.",
+      "archiveAction": "Archivar",
+      "cancel": "Cancelar"
+    },
+    "page": {
+      "placeholder": "Escribe, o teclea / para insertar un bloque",
+      "titleLabel": "Título de la página",
+      "untitled": "Sin título",
+      "saving": "Guardando…",
+      "saveError": "No se guardó",
+      "retry": "Intentar de nuevo",
+      "edited": "Editada {when}",
+      "loading": "Cargando la página",
+      "loadError": "No se pudo abrir la página."
+    },
+    "outline": {
+      "label": "Sumario de la página",
+      "title": "Sumario",
+      "count": "{count, plural, =0 {Ningún título} one {# título} other {# títulos}}",
+      "empty": "Los títulos de la página aparecen aquí."
+    }
   }
 }

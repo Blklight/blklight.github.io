@@ -15,7 +15,9 @@
     "feed": "Feed",
     "feedHint": "What was published",
     "write": "Write",
-    "writeHint": "Start a text"
+    "writeHint": "Start a text",
+    "notebook": "Notebook",
+    "notebookHint": "Your private pages"
   },
   "auth": {
     "signIn": "Sign in",
@@ -1290,7 +1292,8 @@
     "bookNotFound": "Book not found",
     "bookDescription": "A book by {author} on Blklight.",
     "contractsTitle": "Contracts · Blklight",
-    "invoiceCalculatorTitle": "Calculator · Invoices · Blklight"
+    "invoiceCalculatorTitle": "Calculator · Invoices · Blklight",
+    "notebookTitle": "Notebook · Blklight"
   },
   "invoices": {
     "doc": {
@@ -2634,5 +2637,65 @@
     "jobKind": "Job",
     "badgeCaption": "Your badge, as others see it.",
     "badgeSoon": "More models soon"
+  },
+  "notebook": {
+    "untitled": "Untitled",
+    "loading": "Loading the notebook",
+    "loadError": "Couldn't load the notebook.",
+    "retry": "Try again",
+    "empty": {
+      "title": "Empty notebook",
+      "body": "Create the first page. Other pages, text and code fit inside it. Everything here is private.",
+      "action": "New page"
+    },
+    "missing": {
+      "title": "Page not found",
+      "body": "It may have been archived, or it isn't yours.",
+      "action": "Back to the notebook"
+    },
+    "drawers": {
+      "pages": "Pages",
+      "outline": "Outline"
+    },
+    "tabs": {
+      "label": "Open documents",
+      "private": "Private",
+      "untitled": "Untitled",
+      "close": "Close {title}"
+    },
+    "tree": {
+      "label": "Notebook pages",
+      "title": "Notebook",
+      "private": "Private",
+      "count": "{count, plural, one {# page} other {# pages}}",
+      "add": "New page",
+      "addInside": "New page inside {title}",
+      "archive": "Archive {title}",
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "titleLabel": "Page title",
+      "untitled": "Untitled",
+      "archiveTitle": "Archive “{title}”?",
+      "archiveBody": "The page and the pages inside it leave the notebook.",
+      "archiveAction": "Archive",
+      "cancel": "Cancel"
+    },
+    "page": {
+      "placeholder": "Write, or type / to insert a block",
+      "titleLabel": "Page title",
+      "untitled": "Untitled",
+      "saving": "Saving…",
+      "saveError": "Not saved",
+      "retry": "Try again",
+      "edited": "Edited {when}",
+      "loading": "Loading the page",
+      "loadError": "Couldn't open the page."
+    },
+    "outline": {
+      "label": "Page outline",
+      "title": "Outline",
+      "count": "{count, plural, =0 {No headings} one {# heading} other {# headings}}",
+      "empty": "The page's headings show up here."
+    }
   }
 }

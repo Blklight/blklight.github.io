@@ -1,5 +1,5 @@
 "use client";
-import { LayoutGrid, PenLine, Rss } from "lucide-react";
+import { LayoutGrid, NotebookPen, PenLine, Rss } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -53,6 +53,13 @@ export const Navbar = () => {
       label: t("write"),
       hint: t("writeHint"),
       icon: PenLine,
+      show: isAuthenticated,
+    },
+    {
+      href: "/notebook",
+      label: t("notebook"),
+      hint: t("notebookHint"),
+      icon: NotebookPen,
       show: isAuthenticated,
     },
   ].filter((l) => l.show);

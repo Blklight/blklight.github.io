@@ -1,0 +1,31 @@
+import { apiClient, unwrap } from "@/lib/api-client";
+import type { paths } from "@/types/api.generated";
+import type { ApiResponse } from "@/types/api.types";
+import type { NotebookPage } from "./types";
+
+type CreatePageBody =
+  paths["/api/v1/notebook/pages"]["post"]["requestBody"]["content"]["application/json"];
+type MovePageBody =
+  paths["/api/v1/notebook/pages/{id}/move"]["patch"]["requestBody"]["content"]["application/json"];
+
+/** Pages ordered by position; siblings keep that order. */
+export const getTree = (): Promise<NotebookPage[]> =>
+  apiClient
+    .get<ApiResponse<NotebookPage[]>>("/api/v1/notebook/tree")
+    .then(unwrap);
+
+export const createPage = (body: CreatePageBody): Promise<NotebookPage> =>
+  apiClient
+    .post<ApiResponse<NotebookPage>>("/api/v1/notebook/pages", body)
+    .then(unwrap);
+
+export const movePage = (id: string, body: MovePageBody): Promise<void> =>
+  apiClient
+    .patch<ApiResponse<null>>(`/api/v1/notebook/pages/${id}/move`, body)
+    .then(() => undefined);
+
+/** Archives the page and everything inside it. */
+export const archivePage = (id: string): Promise<void> =>
+  apiClient
+    .patch<ApiResponse<null>>(`/api/v1/notebook/pages/${id}/archive`)
+    .then(() => undefined);
