@@ -7,6 +7,7 @@ import { ProfileHeader } from "@/components/profile/profile-header";
 import { networkOf, socialHrefs } from "@/components/profile/social-links";
 import { cn } from "@/lib/utils";
 import { PROFILE } from "./fixtures";
+import { COMBO_VARIANTS } from "./combos";
 import { MORE_VARIANTS } from "./more";
 import { Body, JOINED, period, TABS, type Tab, Tabs } from "./shared";
 
@@ -158,6 +159,7 @@ const VARIANTS = [
   ["C · Bio em destaque", Lede],
   ["D · Três colunas", ThreeCols],
   ...MORE_VARIANTS,
+  ...COMBO_VARIANTS,
 ] as const;
 
 /** Lab: ways to lay out the public profile under the cover and badge, which stay as they are. */
@@ -167,9 +169,9 @@ export default function ProfileLab() {
   return (
     <>
       <div className="sticky top-0 z-40 flex flex-wrap gap-0 border-b border-foreground bg-background px-4 py-3 md:px-10">
-        <div role="radiogroup" aria-label="Variante" className="inline-flex border border-foreground">
+        <div role="radiogroup" aria-label="Variante" className="inline-flex max-w-full overflow-x-auto border border-foreground">
           {VARIANTS.map(([label], i) => (
-            <button key={label} type="button" role="radio" aria-checked={v === i} onClick={() => setV(i)} className={cn("h-9 px-3 font-mono text-xs uppercase tracking-wider", v === i ? "bg-foreground text-background" : "hover:bg-muted")}>
+            <button key={label} type="button" role="radio" aria-checked={v === i} onClick={() => setV(i)} className={cn("h-9 shrink-0 whitespace-nowrap px-3 font-mono text-xs uppercase tracking-wider", v === i ? "bg-foreground text-background" : "hover:bg-muted")}>
               {label}
             </button>
           ))}
