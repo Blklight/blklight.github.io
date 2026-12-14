@@ -29,7 +29,7 @@ const LABEL = "font-mono text-xs uppercase tracking-widest";
 function Filed({ id, tab, color, children }: { id?: string; tab: ReactNode; color: NotePaperColor; children: ReactNode }) {
   const { tab: tabClass, body } = NOTE_PAPER[color];
   return (
-    <section id={id} className="my-8 scroll-mt-24 text-dark">
+    <section id={id} className="scroll-mt-24 text-dark">
       <div className="flex items-end">
         <div className={cn(LABEL, tabClass, "background-texture relative flex h-8 min-w-0 items-center gap-1.5 rounded-t-lg pr-1 pl-3")}>{tab}</div>
         <span aria-hidden className={cn(tabClass, "background-texture -ml-px h-8 w-8 shrink-0")} style={{ maskImage: DIP, WebkitMaskImage: DIP, maskSize: "100% 100%", WebkitMaskSize: "100% 100%" }} />

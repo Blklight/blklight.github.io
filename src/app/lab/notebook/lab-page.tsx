@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Clock, Lock, X } from "lucide-react";
+import { ArrowUpRight, Clock, Files, Lock, Quote, StickyNote, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { CodeFrame, FRAME } from "@/components/reader/code-frame";
 import { CodeLines } from "@/components/reader/code-lines";
@@ -13,7 +13,7 @@ import { CELLS, type LabPage, NOTES, SOURCES } from "./fixtures";
 import { NoteBlock, SourceBlock } from "./lab-blocks";
 
 export type SubpageLook = "line" | "card";
-export type BodyLook = "text" | "cells";
+export type GutterLook = "icons" | "hover";
 
 const LABEL = "font-mono text-xs uppercase tracking-widest";
 
@@ -23,7 +23,7 @@ function Subpages({ pages, parent, look, onOpen }: { pages: LabPage[]; parent: s
   const inside = (id: string) => childrenOf(pages, id).length;
   if (look === "line")
     return (
-      <ul className="my-8 flex flex-col border-y border-foreground/20">
+      <ul className="flex flex-col border-y border-foreground/20">
         {kids.map((p) => (
           <li key={p.id} className="border-b border-foreground/10 last:border-b-0">
             <button type="button" onClick={() => onOpen(p.id)} className="group flex w-full items-baseline gap-3 py-2.5 text-left">
@@ -36,7 +36,7 @@ function Subpages({ pages, parent, look, onOpen }: { pages: LabPage[]; parent: s
       </ul>
     );
   return (
-    <ul className="my-8 grid gap-4 sm:grid-cols-2">
+    <ul className="grid gap-4 sm:grid-cols-2">
       {kids.map((p) => (
         <li key={p.id}>
           <button
@@ -77,11 +77,11 @@ const CODE_OPTIONS = { filename: null, highlight: null, start: null, lineNumbers
 function Code({ body, lang, output }: { body: string; lang: string; output: string }) {
   const lines = useHighlighted(body, lang);
   return (
-    <div className="min-w-0">
+    <div className="min-w-0 [&>[data-slot=code-block]]:my-0">
       <CodeFrame code={body} language={lang} options={CODE_OPTIONS}>
         <CodeLines code={body} language={lang} highlighted={lines} />
       </CodeFrame>
-      <div className={cn(FRAME.shell, "-mt-[0.9em]")}>
+      <div className={cn(FRAME.shell, "mt-2 mb-0")}>
         <div className={FRAME.header}>
           <span className={FRAME.label}>Saída</span>
         </div>
@@ -91,41 +91,61 @@ function Code({ body, lang, output }: { body: string; lang: string; output: stri
   );
 }
 
-function Cells({ on }: { on: boolean }) {
-  const [active, setActive] = useState(1);
-  let run = 0;
+type Cell = { id: string; label: string; mark: ReactNode; body: ReactNode };
+type Item = { kind: "text" | "h2"; body: string } | ({ kind: "cell" } & Cell);
+
+/**
+ * A block that isn't running text: selectable as a whole, framed by corner marks when active.
+ * From md the gutter hangs in the paper's margin, so text and blocks share one left edge.
+ */
+function CellRow({ cell, active, gutter, onSelect }: { cell: Cell; active: boolean; gutter: GutterLook; onSelect: () => void }) {
   return (
-    <div className={cn("my-6 flex flex-col", on ? "gap-1" : "gap-5")}>
-      {CELLS.map((cell, i) => {
-        const n = cell.kind === "code" ? ++run : undefined;
-        const body = cell.kind === "code" ? <Code body={cell.body} lang={cell.lang} output={cell.output} /> : <p className="doc-prose font-serif">{cell.body}</p>;
-        // biome-ignore lint/suspicious/noArrayIndexKey: fixed fixture list
-        if (!on) return <div key={i}>{body}</div>;
-        return (
-          <div
-            // biome-ignore lint/suspicious/noArrayIndexKey: fixed fixture list
-            key={i}
-            role="group"
-            aria-label={`Célula ${i + 1}`}
-            tabIndex={0}
-            onFocus={() => setActive(i)}
-            onClick={() => setActive(i)}
-            className={cn(
-              "grid grid-cols-[2.25rem_minmax(0,1fr)] gap-2 p-3 outline-none focus-visible:bg-foreground/5 md:grid-cols-[3rem_minmax(0,1fr)] md:gap-3",
-              "relative",
-            )}
-          >
-            {active === i && <CornerMarkers cornerSize="sm" color="var(--foreground)" cornerOpacity={1} />}
-            <span className="flex items-start justify-end pt-2.5">
-              {n !== undefined && (
-                <span className={cn("rounded-xs px-1 font-mono text-xs tabular-nums", active === i ? "bg-foreground text-background" : "text-muted-foreground")}>[{n}]</span>
-              )}
-            </span>
-            {body}
-          </div>
-        );
-      })}
+    <div
+      role="group"
+      aria-label={cell.label}
+      tabIndex={0}
+      onFocus={onSelect}
+      onClick={onSelect}
+      className="group/cell my-8 outline-none md:-ml-14 md:grid md:grid-cols-[3.5rem_minmax(0,1fr)]"
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "hidden justify-end pt-1.5 pr-3 font-mono text-xs tabular-nums transition-opacity md:flex [&_svg]:size-4",
+          active ? "text-foreground" : "text-muted-foreground",
+          gutter === "hover" && !active && "opacity-0 group-hover/cell:opacity-100",
+        )}
+      >
+        {cell.mark}
+      </span>
+      <div className="relative min-w-0">
+        {active && <CornerMarkers cornerSize="sm" color="var(--foreground)" cornerOpacity={1} cornerOffset={-10} />}
+        {cell.body}
+      </div>
     </div>
+  );
+}
+
+function Body({ items, gutter }: { items: Item[]; gutter: GutterLook }) {
+  const [active, setActive] = useState<string>();
+  return (
+    <>
+      {items.map((it, i) =>
+        it.kind === "cell" ? (
+          <CellRow key={it.id} cell={it} active={active === it.id} gutter={gutter} onSelect={() => setActive(it.id)} />
+        ) : it.kind === "h2" ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: fixed fixture list
+          <h2 key={i} className="mt-12 mb-4 font-serif text-2xl md:text-3xl">
+            {it.body}
+          </h2>
+        ) : (
+          // biome-ignore lint/suspicious/noArrayIndexKey: fixed fixture list
+          <p key={i} className="doc-prose my-4 max-w-prose font-serif">
+            {it.body}
+          </p>
+        ),
+      )}
+    </>
   );
 }
 
@@ -134,7 +154,7 @@ type ViewProps = {
   page: LabPage;
   open: string[];
   subLook: SubpageLook;
-  bodyLook: BodyLook;
+  gutter: GutterLook;
   onOpen: (id: string) => void;
   onClose: (id: string) => void;
 };
@@ -183,7 +203,26 @@ function DocTabs({ pages, page, open, onOpen, onClose }: Pick<ViewProps, "pages"
   );
 }
 
-export function LabPageView({ pages, page, open, subLook, bodyLook, onOpen, onClose }: ViewProps) {
+export function LabPageView({ pages, page, open, subLook, gutter, onOpen, onClose }: ViewProps) {
+  let run = 0;
+  const code = CELLS.filter((c) => c.kind === "code");
+  const items: Item[] = [
+    { kind: "text", body: page.excerpt },
+    { kind: "cell", id: "fonte-0", label: "Fonte", mark: <Quote />, body: <SourceBlock source={SOURCES[0]} id="fonte-0" /> },
+    { kind: "text", body: "Isso conversa com a escala SUS: a identidade não pode custar a tarefa. O teste com cinco pessoas basta para achar os problemas graves." },
+    ...NOTES.slice(0, 1).map((n) => ({ kind: "cell" as const, id: n.id, label: "Nota", mark: <StickyNote />, body: <NoteBlock id={n.id} title={n.title} color={n.color}>{n.body}</NoteBlock> })),
+    ...SOURCES.slice(1).map((s, i) => ({ kind: "cell" as const, id: `fonte-${i + 1}`, label: "Fonte", mark: <Quote />, body: <SourceBlock source={s} id={`fonte-${i + 1}`} /> })),
+    ...NOTES.slice(1).map((n) => ({ kind: "cell" as const, id: n.id, label: "Nota", mark: <StickyNote />, body: <NoteBlock id={n.id} title={n.title} color={n.color}>{n.body}</NoteBlock> })),
+    ...(childrenOf(pages, page.id).length
+      ? [{ kind: "cell" as const, id: "subpaginas", label: "Subpáginas", mark: <Files />, body: <Subpages pages={pages} parent={page.id} look={subLook} onOpen={onOpen} /> }]
+      : []),
+    { kind: "h2", body: "Exemplo em código" },
+    ...CELLS.flatMap((c, i): Item[] =>
+      c.kind === "code"
+        ? [{ kind: "cell", id: `codigo-${i}`, label: `Código ${++run} de ${code.length}`, mark: `[${run}]`, body: <Code body={c.body} lang={c.lang} output={c.output} /> }]
+        : [{ kind: "text", body: c.body }],
+    ),
+  ];
   return (
     <article className="mx-auto w-full max-w-[56rem]">
       <DocTabs pages={pages} page={page} open={open} onOpen={onOpen} onClose={onClose} />
@@ -199,20 +238,9 @@ export function LabPageView({ pages, page, open, subLook, bodyLook, onOpen, onCl
           <Clock className="size-3" />
           Editada {page.edited}
         </p>
-        <p className="doc-prose mt-5 max-w-prose font-serif">{page.excerpt}</p>
-        <SourceBlock source={SOURCES[0]} id="fonte-0" />
-        <p className="doc-prose max-w-prose font-serif">Isso conversa com a escala SUS: a identidade não pode custar a tarefa. O teste com cinco pessoas basta para achar os problemas graves.</p>
-        <NoteBlock id={NOTES[0].id} title={NOTES[0].title} color={NOTES[0].color}>
-          {NOTES[0].body}
-        </NoteBlock>
-        <SourceBlock source={SOURCES[1]} id="fonte-1" />
-        <SourceBlock source={SOURCES[2]} id="fonte-2" />
-        <NoteBlock id={NOTES[1].id} title={NOTES[1].title} color={NOTES[1].color}>
-          {NOTES[1].body}
-        </NoteBlock>
-        <Subpages pages={pages} parent={page.id} look={subLook} onOpen={onOpen} />
-        <h2 className="mt-12 font-serif text-2xl md:text-3xl">Exemplo em código</h2>
-        <Cells on={bodyLook === "cells"} />
+        <div className="mt-5">
+          <Body items={items} gutter={gutter} />
+        </div>
       </div>
     </article>
   );

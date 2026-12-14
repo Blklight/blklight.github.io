@@ -8,7 +8,7 @@ import { moveNode, removeBranch } from "@/features/notebook/tree-model";
 import { cn } from "@/lib/utils";
 import { type LabPage, PAGES } from "./fixtures";
 import { LabContext, LabPostits } from "./lab-context";
-import { type BodyLook, LabPageView, type SubpageLook } from "./lab-page";
+import { type GutterLook, LabPageView, type SubpageLook } from "./lab-page";
 import { LabTree, type TreeLook } from "./lab-tree";
 
 function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
@@ -32,7 +32,7 @@ export default function NotebookLab() {
   const [selected, setSelected] = useState("tcc-ref");
   const [treeLook, setTreeLook] = useState<TreeLook>("notion");
   const [subLook, setSubLook] = useState<SubpageLook>("card");
-  const [bodyLook, setBodyLook] = useState<BodyLook>("cells");
+  const [gutter, setGutter] = useState<GutterLook>("icons");
   const [panel, setPanel] = useState<"tabs" | "postits">("tabs");
   const [sheet, setSheet] = useState(false);
   const [open, setOpen] = useState(["tcc-ref", "rust-own"]);
@@ -71,7 +71,7 @@ export default function NotebookLab() {
       <div className="sticky top-0 z-40 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-foreground bg-background px-4 py-3 md:px-10">
         <Choice label="Árvore" value={treeLook} onChange={setTreeLook} options={[["notion", "Lista"], ["folders", "Pastas"]]} />
         <Choice label="Subpágina" value={subLook} onChange={setSubLook} options={[["line", "Linha"], ["card", "Cartão"]]} />
-        <Choice label="Corpo" value={bodyLook} onChange={setBodyLook} options={[["text", "Texto"], ["cells", "Células"]]} />
+        <Choice label="Gutter" value={gutter} onChange={setGutter} options={[["icons", "Ícones"], ["hover", "Ao passar"]]} />
         <Choice label="Painel" value={panel} onChange={setPanel} options={[["tabs", "Abas"], ["postits", "Post-its"]]} />
       </div>
       <main className="grid w-full gap-6 px-4 py-6 md:px-10 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_20rem] 2xl:grid-cols-[18rem_minmax(0,1fr)_22rem]">
@@ -88,7 +88,7 @@ export default function NotebookLab() {
             </SheetContent>
           </Sheet>
           {page ? (
-            <LabPageView pages={pages} page={page} open={open} onClose={close} subLook={subLook} bodyLook={bodyLook} onOpen={select} />
+            <LabPageView pages={pages} page={page} open={open} onClose={close} subLook={subLook} gutter={gutter} onOpen={select} />
           ) : (
             <div className="background-texture flex min-h-[60svh] flex-col items-start justify-center gap-4 border-2 border-dashed border-foreground/40 bg-light px-8 dark:bg-dark md:px-12">
               <h1 className="font-serif text-3xl">Caderno vazio</h1>
