@@ -69,7 +69,7 @@ function Sheet() {
     <div className="grid gap-10 lg:grid-cols-[19rem_minmax(0,1fr)] xl:grid-cols-[21rem_minmax(0,1fr)]">
       <aside className="background-texture self-start border-2 border-foreground bg-light dark:bg-dark book:bg-sepia lg:sticky lg:top-16">
         <div className="letterhead-grain-noise letterhead-grain-overlay flex justify-between bg-foreground px-4 py-2 font-mono text-xs uppercase tracking-widest text-background">
-          <span>Ficha do autor</span>
+          <span>Ficha do usuário</span>
           <span>@{PROFILE.username}</span>
         </div>
         {rows.map(([title, body], i) => (
@@ -155,7 +155,7 @@ function ThreeCols() {
 
 const VARIANTS = [
   ["A · Atual", Current],
-  ["B · Ficha do autor", Sheet],
+  ["B · Ficha do usuário", Sheet],
   ["C · Bio em destaque", Lede],
   ["D · Três colunas", ThreeCols],
   ...MORE_VARIANTS,

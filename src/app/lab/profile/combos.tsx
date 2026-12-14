@@ -18,10 +18,11 @@ const INK = "bg-foreground text-background letterhead-grain-noise letterhead-gra
 const DIP = `url("data:image/svg+xml,${encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 40' preserveAspectRatio='none'><path d='M0 0C28 0 28 40 56 40H0Z'/></svg>",
 )}")`;
-const Dip = ({ side }: { side: "left" | "right" }) => (
+const SHUT = "bg-muted text-muted-foreground";
+const Dip = ({ side, on }: { side: "left" | "right"; on: boolean }) => (
   <span
     aria-hidden
-    className={cn("absolute inset-y-0 w-14", INK, side === "left" ? "right-full -scale-x-100" : "left-full")}
+    className={cn("absolute inset-y-0", on ? cn("w-14", INK) : cn("w-12", SHUT), side === "left" ? "right-full -scale-x-100" : "left-full")}
     style={{ maskImage: DIP, WebkitMaskImage: DIP, maskSize: "100% 100%", WebkitMaskSize: "100% 100%" }}
   />
 );
@@ -31,7 +32,7 @@ function FolderTabs({ tab, setTab, children }: TabProps & { children: React.Reac
   return (
     <div>
       <div className="sticky top-[3.75rem] z-20 bg-background pt-2">
-        <div role="tablist" className="flex items-end gap-10 overflow-x-auto px-14">
+        <div role="tablist" className="flex items-end gap-12 overflow-x-auto px-14">
           {TABS.map((t, i) => {
             const on = tab === t;
             return (
@@ -42,32 +43,39 @@ function FolderTabs({ tab, setTab, children }: TabProps & { children: React.Reac
                 aria-selected={on}
                 onClick={() => setTab(t)}
                 className={cn(
-                  "relative flex h-10 shrink-0 items-center gap-2 px-1 font-mono text-xs uppercase tracking-widest",
-                  on ? cn("z-1", INK) : "text-muted-foreground hover:text-foreground",
+                  "group relative flex shrink-0 items-center gap-2.5 px-1 font-mono text-xs uppercase tracking-widest",
+                  on ? cn("z-1 h-10", INK) : cn("h-8 hover:text-foreground", SHUT),
                 )}
               >
-                {on && <Dip side="left" />}
-                <span className={cn("relative tabular-nums", on ? "text-background/60" : "opacity-60")}>{pad(i)}</span>
-                <span className="relative">{t}</span>
+                <Dip side="left" on={on} />
                 <span
                   className={cn(
-                    "relative grid h-4 min-w-4 place-items-center rounded-full px-1 text-[0.625rem] tabular-nums",
-                    on ? "bg-background text-foreground" : "bg-background/70",
+                    "relative grid h-5 min-w-5 place-items-center rounded-xs px-1 font-pixel text-sm leading-none tabular-nums",
+                    on ? "bg-background/15 text-background" : "bg-foreground/10 text-foreground",
+                  )}
+                >
+                  {pad(i)}
+                </span>
+                <span className={cn("relative", on && "font-bold")}>{t}</span>
+                <span
+                  className={cn(
+                    "relative grid h-5 min-w-5 place-items-center rounded-xs border px-1 text-[0.6875rem] font-bold tabular-nums",
+                    on ? "border-background bg-background text-foreground" : "border-foreground/40 bg-background text-foreground",
                   )}
                 >
                   {COUNTS[t]}
                 </span>
-                {on && <Dip side="right" />}
+                <Dip side="right" on={on} />
               </button>
             );
           })}
         </div>
-        <div className={cn("h-2 rounded-t-lg", INK)} />
+        <div className={cn("h-2.5 rounded-t-[10px]", INK)} />
       </div>
       <div
         role="tabpanel"
         aria-label={tab}
-        className="relative border-2 border-t-0 border-foreground bg-light bg-[radial-gradient(color-mix(in_oklch,var(--foreground)_16%,transparent)_1px,transparent_1.5px)] bg-size-[18px_18px] p-5 shadow-[inset_0_14px_14px_-12px_rgb(0_0_0/0.3)] md:p-7 dark:bg-dark book:bg-sepia"
+        className="relative rounded-b-2xl border-2 border-t-0 border-foreground bg-light bg-[radial-gradient(color-mix(in_oklch,var(--foreground)_16%,transparent)_1px,transparent_1.5px)] bg-size-[18px_18px] p-5 shadow-[inset_0_14px_14px_-12px_rgb(0_0_0/0.3)] md:p-7 dark:bg-dark book:bg-sepia"
       >
         {children}
       </div>
@@ -181,7 +189,7 @@ function SheetRail({ extra }: { extra?: [string, React.ReactNode] }) {
   return (
     <aside className="background-texture self-start border-2 border-foreground bg-light dark:bg-dark book:bg-sepia lg:sticky lg:top-16">
       <div className="letterhead-grain-noise letterhead-grain-overlay flex justify-between bg-foreground px-4 py-2 font-mono text-xs uppercase tracking-widest text-background">
-        <span>Ficha do autor</span>
+        <span>Ficha do usuário</span>
         <span>@{PROFILE.username}</span>
       </div>
       {rows.map(([title, body], i) => (

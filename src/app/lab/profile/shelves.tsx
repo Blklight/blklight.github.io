@@ -82,7 +82,6 @@ export function LabShelf({ kind }: { kind: "books" | "trails" }) {
   );
 }
 
-const year = (v: string) => v.slice(0, 4);
 const months = (start: string, end: string | null) => {
   const [sy, sm] = start.split("-").map(Number);
   const now = end ? end.split("-").map(Number) : [2026, 12];
@@ -94,70 +93,52 @@ const span = (m: number) => {
   return [y && `${y} ${y > 1 ? "anos" : "ano"}`, r && `${r} ${r > 1 ? "meses" : "mês"}`].filter(Boolean).join(" e ");
 };
 
-/** Experience as a career line: years on a ruled column, each job a framed card beside its node. */
+const MONTHS = ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."];
+const month = (v: string) => `${MONTHS[Number(v.slice(5, 7)) - 1]} ${v.slice(0, 4)}`;
+
+/** Experience: the period on the left (month and year, "atual" for the open job), each job a framed card. */
 export function LabExperience() {
   const jobs = [...PROFILE.experiences].sort((a, b) => b.start.localeCompare(a.start));
-  const total = jobs.reduce((sum, j) => sum + months(j.start, j.end), 0);
   return (
-    <div className="max-w-4xl">
-      <p className="mb-6 font-mono text-xs uppercase tracking-wider text-muted-foreground">
-        {jobs.length} trabalhos · {span(total)} de estrada
-      </p>
-      <ol>
-        {jobs.map((job, i) => {
-          const current = !job.end;
-          return (
-            <li key={`${job.company}-${job.start}`} className="grid grid-cols-[5.5rem_minmax(0,1fr)] sm:grid-cols-[7rem_minmax(0,1fr)]">
-              <div
-                className={cn(
-                  "relative border-r-2 border-foreground pt-3 pr-5 text-right",
-                  
-                  i === jobs.length - 1 && "pb-6",
-                )}
-              >
+    <ol className="flex max-w-4xl flex-col gap-4">
+      {jobs.map((job) => {
+        const current = !job.end;
+        return (
+          <li key={`${job.company}-${job.start}`} className="grid gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
+            <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground sm:whitespace-nowrap sm:pt-6">
+              {month(job.start)}
+              <span aria-hidden> — </span>
+              {current ? <span className="font-bold text-foreground">atual</span> : month(job.end as string)}
+            </p>
+            <CornerFrame
+              cornerSize="sm"
+              color={current ? "var(--foreground)" : undefined}
+              cornerOpacity={current ? 1 : undefined}
+              withBackground={false}
+              className="rounded-md bg-light p-5 dark:bg-dark book:bg-sepia"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h3 className="text-xl font-bold tracking-tight">{job.title}</h3>
+                  <p className="mt-0.5 text-sm">
+                    {job.company}
+                    {job.location && <span className="text-muted-foreground"> · {job.location}</span>}
+                  </p>
+                </div>
                 <span
-                  aria-hidden
                   className={cn(
-                    "absolute -right-[9px] size-4 border-2 border-foreground",
-                    "top-4",
-                    current ? "bg-foreground" : "bg-light dark:bg-dark book:bg-sepia",
+                    "shrink-0 px-2 py-1 font-mono text-[0.6875rem] uppercase tracking-wider",
+                    current ? "bg-foreground text-background" : "border border-border text-muted-foreground",
                   )}
-                />
-                <p className="font-pixel text-2xl leading-none sm:text-3xl">{year(job.start)}</p>
-                <p className="mt-1 font-mono text-xs text-muted-foreground">{job.end ? `até ${year(job.end)}` : "até hoje"}</p>
-              </div>
-              <div className="pb-4 pl-6">
-                <CornerFrame
-                  cornerSize="sm"
-                  color={current ? "var(--foreground)" : undefined}
-                  cornerOpacity={current ? 1 : undefined}
-                  withBackground={false}
-                  className="bg-light p-5 dark:bg-dark book:bg-sepia"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="text-xl font-bold tracking-tight">{job.title}</h3>
-                      <p className="mt-0.5 text-sm">
-                        {job.company}
-                        {job.location && <span className="text-muted-foreground"> · {job.location}</span>}
-                      </p>
-                    </div>
-                    <span
-                      className={cn(
-                        "shrink-0 px-2 py-1 font-mono text-[0.6875rem] uppercase tracking-wider",
-                        current ? "bg-foreground text-background" : "border border-border text-muted-foreground",
-                      )}
-                    >
-                      {current ? "Atual" : span(months(job.start, job.end))}
-                    </span>
-                  </div>
-                  {job.description && <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted-foreground">{job.description}</p>}
-                </CornerFrame>
+                  {current ? "Atual" : span(months(job.start, job.end))}
+                </span>
               </div>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
+              {job.description && <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted-foreground">{job.description}</p>}
+            </CornerFrame>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
