@@ -14,7 +14,7 @@ import {
   useNotebookTree,
   useRenamePage,
 } from "@/features/notebook/queries";
-import { isDescendant } from "@/features/notebook/tree-model";
+import { childrenOf, isDescendant } from "@/features/notebook/tree-model";
 import type { NotebookPage } from "@/features/notebook/types";
 import { cn } from "@/lib/utils";
 import { DocTabs } from "./doc-tabs";
@@ -85,7 +85,9 @@ export function NotebookShell() {
   useEffect(() => {
     if (id || !pages?.length) return;
     const last = [...open].reverse().find((o) => pages.some((p) => p.id === o));
-    router.replace(`/notebook/${last ?? pages[0].id}`);
+    router.replace(
+      `/notebook/${last ?? childrenOf(pages, null)[0]?.id ?? pages[0].id}`,
+    );
   }, [id, pages, open, router]);
 
   useEffect(() => {

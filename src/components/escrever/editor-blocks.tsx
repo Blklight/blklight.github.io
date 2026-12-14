@@ -4,6 +4,7 @@ import {
   CalendarDays,
   CalendarRange,
   FileCode2,
+  FileText,
   Heading1,
   Heading2,
   Heading3,
@@ -254,3 +255,28 @@ export const BOOK_INSERT_GROUPS: BlockGroup[] = [
 export const BOOK_TEXT_BLOCKS: Block[] = (
   ["paragraph", "heading2", "heading3", "blockquote"] as const
 ).map(byId);
+
+/** A child page of the open notebook page, as a card. The notebook page sets how it is created. */
+const SUBPAGE_BLOCK: Block = {
+  id: "subpage",
+  icon: <FileText />,
+  run: (e) => {
+    const create = e.storage.subpage?.create;
+    if (!create) return;
+    void create().then((pageId) => {
+      if (pageId)
+        e.chain()
+          .focus()
+          .insertContent({ type: "subpage", attrs: { pageId } })
+          .run();
+    });
+  },
+};
+
+/** A notebook page's blocks: the document's, plus a subpage. */
+export const NOTEBOOK_INSERT_GROUPS: BlockGroup[] = INSERT_GROUPS.map(
+  (group) =>
+    group.id === "blocks"
+      ? { ...group, blocks: [...group.blocks, SUBPAGE_BLOCK] }
+      : group,
+);

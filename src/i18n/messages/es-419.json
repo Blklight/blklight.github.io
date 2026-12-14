@@ -841,7 +841,8 @@
       "dateLong": "Fecha de hoy completa",
       "signPlatform": "Firma en la plataforma",
       "signExternal": "Firma externa (gov.br)",
-      "signHandwritten": "Firma a mano"
+      "signHandwritten": "Firma a mano",
+      "subpage": "Página"
     },
     "groups": {
       "text": "Texto",
@@ -2696,6 +2697,29 @@
       "title": "Sumario",
       "count": "{count, plural, =0 {Ningún título} one {# título} other {# títulos}}",
       "empty": "Los títulos de la página aparecen aquí."
+    },
+    "subpage": {
+      "gone": "Página archivada o eliminada",
+      "untitled": "Sin título",
+      "inside": "{count, plural, one {# página dentro} other {# páginas dentro}}",
+      "edited": "editada {when}"
+    },
+    "cells": {
+      "kinds": {
+        "code": "Código",
+        "quote": "Cita",
+        "image": "Imagen",
+        "rule": "Línea",
+        "subpage": "Subpágina"
+      },
+      "announce": "{kind}, celda {index} de {total}",
+      "grip": "Arrastrar {kind}",
+      "gripHint": "Arrastra para mover · Alt+↑/↓",
+      "menu": "Acciones de {kind}",
+      "moveUp": "Mover arriba",
+      "moveDown": "Mover abajo",
+      "duplicate": "Duplicar",
+      "delete": "Eliminar"
     }
   }
 }

@@ -1,0 +1,110 @@
+import { Editor } from "@tiptap/core";
+import { NodeSelection } from "@tiptap/pm/state";
+import StarterKit from "@tiptap/starter-kit";
+import { describe, expect, it } from "vitest";
+import {
+  cellPositions,
+  moveBlock,
+  NotebookCells,
+  selectCell,
+} from "@/features/notebook/cells";
+import { SubpageNode } from "@/features/notebook/subpage-node";
+
+const p = (text: string) => ({
+  type: "paragraph",
+  content: [{ type: "text", text }],
+});
+const code = (text: string) => ({
+  type: "codeBlock",
+  content: [{ type: "text", text }],
+});
+
+function setup() {
+  return new Editor({
+    extensions: [StarterKit, SubpageNode, NotebookCells],
+    content: {
+      type: "doc",
+      content: [
+        p("a"),
+        code("x = 1"),
+        p("b"),
+        { type: "subpage", attrs: { pageId: "child" } },
+        code("y = 2"),
+        p("c"),
+      ],
+    },
+  });
+}
+
+const kinds = (editor: Editor) => editor.getJSON().content?.map((n) => n.type);
+const key = (editor: Editor, k: string, alt = false) =>
+  editor.view.someProp("handleKeyDown", (f) =>
+    f(editor.view, new KeyboardEvent("keydown", { key: k, altKey: alt })),
+  );
+
+describe("notebook cells", () => {
+  it("finds the cells, leaving text out", () => {
+    const editor = setup();
+    expect(
+      cellPositions(editor.state.doc).map(
+        (pos) => editor.state.doc.nodeAt(pos)?.type.name,
+      ),
+    ).toEqual(["codeBlock", "subpage", "codeBlock"]);
+  });
+
+  it("walks cells with the arrows once one is selected whole", () => {
+    const editor = setup();
+    const [first, second] = cellPositions(editor.state.doc);
+    selectCell(editor, first);
+    key(editor, "ArrowDown");
+    expect(editor.state.selection).toBeInstanceOf(NodeSelection);
+    expect(editor.state.selection.from).toBe(second);
+  });
+
+  it("moves a block and keeps it selected", () => {
+    const editor = setup();
+    selectCell(editor, cellPositions(editor.state.doc)[0]);
+    moveBlock(editor, -1);
+    expect(kinds(editor)).toEqual([
+      "codeBlock",
+      "paragraph",
+      "paragraph",
+      "subpage",
+      "codeBlock",
+      "paragraph",
+    ]);
+    expect((editor.state.selection as NodeSelection).node.type.name).toBe(
+      "codeBlock",
+    );
+    moveBlock(editor, 1);
+    moveBlock(editor, 1);
+    expect(kinds(editor)).toEqual([
+      "paragraph",
+      "paragraph",
+      "codeBlock",
+      "subpage",
+      "codeBlock",
+      "paragraph",
+    ]);
+  });
+
+  it("Esc selects the cell holding the cursor; Enter goes back in", () => {
+    const editor = setup();
+    editor.commands.setTextSelection(cellPositions(editor.state.doc)[0] + 2);
+    key(editor, "Escape");
+    expect(editor.state.selection).toBeInstanceOf(NodeSelection);
+    key(editor, "Enter");
+    expect(editor.state.selection).not.toBeInstanceOf(NodeSelection);
+    expect(editor.state.selection.$from.parent.type.name).toBe("codeBlock");
+  });
+
+  it("Enter on a subpage opens it instead of splitting the page", () => {
+    const editor = setup();
+    const opened: string[] = [];
+    editor.storage.subpage.open = (id) => opened.push(id);
+    selectCell(editor, cellPositions(editor.state.doc)[1]);
+    key(editor, "Enter");
+    expect(opened).toEqual(["child"]);
+    expect(kinds(editor)).toHaveLength(6);
+  });
+});

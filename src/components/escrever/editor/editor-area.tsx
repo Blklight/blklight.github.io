@@ -1,7 +1,9 @@
 "use client";
 
+import type { Node as PMNode } from "@tiptap/pm/model";
 import { type Editor, EditorContent } from "@tiptap/react";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import type { PaperColors } from "@/components/document/types";
 import { BlockHandle } from "@/components/escrever/block-handle";
 import {
@@ -24,6 +26,8 @@ export function EditorArea({
   paperColors,
   contractParties,
   onShowLinkModal,
+  handleSkip,
+  children,
 }: {
   editor: Editor;
   isDesignMode: boolean;
@@ -32,6 +36,10 @@ export function EditorArea({
   paperColors: PaperColors | null;
   contractParties: Party[];
   onShowLinkModal: () => void;
+  /** Blocks the grip leaves to another layer (a notebook's cells). */
+  handleSkip?: (node: PMNode) => boolean;
+  /** Layers drawn over the editor while writing (a notebook's cells). */
+  children?: ReactNode;
 }) {
   return (
     <div
@@ -60,7 +68,9 @@ export function EditorArea({
           <BlockHandle
             editor={editor}
             blocks={isContract ? CONTRACT_TEXT_BLOCKS : undefined}
+            skip={handleSkip}
           />
+          {children}
           <SlashMenu />
           <ImageInsertDialog />
         </>

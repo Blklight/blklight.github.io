@@ -1,5 +1,6 @@
 "use client";
 
+import { TextSelection } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
 import { useEditorState } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
+  type ComponentProps,
   type ReactNode,
   useEffect,
   useLayoutEffect,
@@ -35,6 +37,7 @@ export {
   DATE_BLOCKS,
   INSERT_GROUPS,
   MEDIA_BLOCKS,
+  NOTEBOOK_INSERT_GROUPS,
   SIGNATURE_BLOCKS,
   TEXT_BLOCKS,
 } from "./editor-blocks";
@@ -79,6 +82,16 @@ const Divider = () => (
 );
 
 /** Appears over selected text: inline formatting, link, and alignment. */
+type ShouldShow = NonNullable<ComponentProps<typeof BubbleMenu>["shouldShow"]>;
+
+/** Only over selected text: a whole block selected (image, code cell) has nothing to format. */
+const showOnText: ShouldShow = ({ editor, element, view, state, from, to }) =>
+  state.selection instanceof TextSelection &&
+  !state.selection.empty &&
+  state.doc.textBetween(from, to).length > 0 &&
+  editor.isEditable &&
+  (view.hasFocus() || element.contains(document.activeElement));
+
 export function EditorBubbleMenu({
   editor,
   onShowLinkModal,
@@ -112,6 +125,7 @@ export function EditorBubbleMenu({
       editor={editor}
       appendTo={() => document.body}
       options={{ strategy: "fixed" }}
+      shouldShow={showOnText}
       className={cn(PANEL, "z-[60]")}
     >
       <MenuButton

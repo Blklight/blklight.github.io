@@ -488,6 +488,10 @@
     background: var(--ink);
     color: var(--background);
   }
+  /* A whole block selected in the editor: ProseMirror clears the highlight, so the text keeps its own color. */
+  .ProseMirror-hideselection *::selection {
+    color: currentColor;
+  }
 }
 
 .prose {
@@ -1600,5 +1604,13 @@
   .animate-marquee-pingpong {
     display: inline;
     animation: none;
+  }
+}
+
+/* Notebook cells: room above for the corner frame and its menu, room below to breathe. */
+@layer components {
+  .doc-prose .nb-cell {
+    margin-top: 2.75rem;
+    margin-bottom: 1.75rem;
   }
 }

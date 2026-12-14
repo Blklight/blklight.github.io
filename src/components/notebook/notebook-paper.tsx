@@ -1,8 +1,10 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import type { Node as PMNode } from "@tiptap/pm/model";
 import type { Editor } from "@tiptap/react";
 import { Clock } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EditorArea } from "@/components/escrever/editor/editor-area";
@@ -10,7 +12,15 @@ import { LinkModal } from "@/components/escrever/modals";
 import { useDocumentTiptap } from "@/components/escrever/use-document-tiptap";
 import { updateDocument } from "@/features/documents/api";
 import { documentKeys, useMyDocument } from "@/features/documents/queries";
+import { cellKind, NotebookCells } from "@/features/notebook/cells";
+import { useCreatePage } from "@/features/notebook/queries";
 import { cn } from "@/lib/utils";
+import { CellLayer } from "./cell-layer";
+import { SubpageWithView } from "./subpage-view";
+
+const NOTEBOOK_EXTENSIONS = [SubpageWithView, NotebookCells];
+const isCell = (node: PMNode) => !!cellKind(node);
+
 import type { MyDocumentDetail } from "@/types/api.types";
 
 const LABEL = "font-mono text-xs uppercase tracking-widest";
@@ -80,7 +90,26 @@ function PageBody({
     placeholder: t("placeholder"),
     onUpdate: queue,
     className: "focus:outline-none min-h-[40vh] text-foreground",
+    variant: "notebook",
+    extensions: NOTEBOOK_EXTENSIONS,
   });
+  const router = useRouter();
+  const createPage = useCreatePage();
+  const untitled = t("untitled");
+
+  // The "Página" block and Enter on a subpage reach the app through the node's storage.
+  useEffect(() => {
+    if (!editor) return;
+    editor.storage.subpage.create = async () => {
+      const page = await createPage.mutateAsync({
+        title: untitled,
+        parentId: doc.id,
+      });
+      return page.id;
+    };
+    editor.storage.subpage.open = (pageId) =>
+      router.push(`/notebook/${pageId}`);
+  }, [editor, createPage.mutateAsync, untitled, doc.id, router]);
 
   const commitTitle = () => {
     const next = title.trim();
@@ -157,7 +186,10 @@ function PageBody({
             paperColors={null}
             contractParties={[]}
             onShowLinkModal={() => setLinkOpen(true)}
-          />
+            handleSkip={isCell}
+          >
+            <CellLayer editor={editor} />
+          </EditorArea>
         )}
       </div>
       {editor && (

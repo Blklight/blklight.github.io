@@ -1,5 +1,6 @@
 "use client";
 
+import type { Node as PMNode } from "@tiptap/pm/model";
 import { NodeSelection } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
 import { Copy, CopyPlus, GripVertical, Trash2 } from "lucide-react";
@@ -25,10 +26,13 @@ const ITEM =
 export function BlockHandle({
   editor,
   blocks = TEXT_BLOCKS,
+  skip,
 }: {
   editor: Editor;
   /** The "turn into" choices. */
   blocks?: Block[];
+  /** Blocks that bring their own handle (a notebook's cells). */
+  skip?: (node: PMNode) => boolean;
 }) {
   const t = useTranslations("blocks");
   const [hovered, setHovered] = useState<Hovered | null>(null);
@@ -53,7 +57,12 @@ export function BlockHandle({
       const node = editor.state.doc.nodeAt(pos);
       const el = editor.view.nodeDOM(pos);
       // Empty lines belong to the "+".
-      if (!node || node.content.size === 0 || !(el instanceof HTMLElement)) {
+      if (
+        !node ||
+        node.content.size === 0 ||
+        skip?.(node) ||
+        !(el instanceof HTMLElement)
+      ) {
         setHovered(null);
         return;
       }
@@ -77,7 +86,7 @@ export function BlockHandle({
       wrapper.removeEventListener("mousemove", onMove);
       wrapper.removeEventListener("mouseleave", onLeave);
     };
-  }, [editor, menu]);
+  }, [editor, menu, skip]);
 
   useEffect(() => {
     if (!menu) return;

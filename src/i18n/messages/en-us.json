@@ -841,7 +841,8 @@
       "dateLong": "Today's date in full",
       "signPlatform": "Platform signature",
       "signExternal": "External signature (gov.br)",
-      "signHandwritten": "Handwritten signature"
+      "signHandwritten": "Handwritten signature",
+      "subpage": "Page"
     },
     "groups": {
       "text": "Text",
@@ -2696,6 +2697,29 @@
       "title": "Outline",
       "count": "{count, plural, =0 {No headings} one {# heading} other {# headings}}",
       "empty": "The page's headings show up here."
+    },
+    "subpage": {
+      "gone": "Page archived or removed",
+      "untitled": "Untitled",
+      "inside": "{count, plural, one {# page inside} other {# pages inside}}",
+      "edited": "edited {when}"
+    },
+    "cells": {
+      "kinds": {
+        "code": "Code",
+        "quote": "Quote",
+        "image": "Image",
+        "rule": "Rule",
+        "subpage": "Subpage"
+      },
+      "announce": "{kind}, cell {index} of {total}",
+      "grip": "Drag {kind}",
+      "gripHint": "Drag to move · Alt+↑/↓",
+      "menu": "{kind} actions",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "duplicate": "Duplicate",
+      "delete": "Delete"
     }
   }
 }
