@@ -173,16 +173,26 @@ export function Shelf({
     const span = coverWPulled + EAR_W * ((height * scale) / COVER_H);
     if (ul && li) {
       const center = li.offsetLeft + li.offsetWidth / 2;
-      const left = Math.min(
+      const width = ul.clientWidth;
+      const fitsRight = (l: number) =>
+        l + span + DETAILS_GAP + DETAILS_W <= width - SIDE;
+      const fitsLeft = (l: number) => l - DETAILS_GAP - DETAILS_W >= SIDE;
+      let left = Math.min(
         Math.max(center - coverWPulled / 2, SIDE),
-        Math.max(SIDE, ul.clientWidth - SIDE - span),
+        Math.max(SIDE, width - SIDE - span),
       );
+      // Neither side has room for the details: slide the cover over until one does.
+      if (!fitsRight(left) && !fitsLeft(left)) {
+        const toLeft = Math.max(
+          SIDE,
+          width - SIDE - span - DETAILS_GAP - DETAILS_W,
+        );
+        const toRight = SIDE + DETAILS_W + DETAILS_GAP;
+        if (fitsRight(toLeft)) left = toLeft;
+        else if (fitsLeft(toRight)) left = toRight;
+      }
       setTx(left + coverWPulled / 2 - center);
-      setDetailsSide(
-        left + span + DETAILS_GAP + DETAILS_W <= ul.clientWidth - SIDE
-          ? "right"
-          : "left",
-      );
+      setDetailsSide(fitsRight(left) || !fitsLeft(left) ? "right" : "left");
     }
     setCurrent(id);
     setSettled(false);

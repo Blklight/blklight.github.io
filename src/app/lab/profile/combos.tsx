@@ -22,7 +22,7 @@ const SHUT = "bg-muted text-muted-foreground";
 const Dip = ({ side, on }: { side: "left" | "right"; on: boolean }) => (
   <span
     aria-hidden
-    className={cn("absolute inset-y-0", on ? cn("w-14", INK) : cn("w-12", SHUT), side === "left" ? "right-full -scale-x-100" : "left-full")}
+    className={cn("absolute inset-y-0", on ? cn("w-8 sm:w-14", INK) : cn("w-6 sm:w-12", SHUT), side === "left" ? "right-full -scale-x-100" : "left-full")}
     style={{ maskImage: DIP, WebkitMaskImage: DIP, maskSize: "100% 100%", WebkitMaskSize: "100% 100%" }}
   />
 );
@@ -32,7 +32,7 @@ function FolderTabs({ tab, setTab, children }: TabProps & { children: React.Reac
   return (
     <div>
       <div className="sticky top-[3.75rem] z-20 bg-background pt-2">
-        <div role="tablist" className="flex items-end gap-12 overflow-x-auto px-14">
+        <div role="tablist" className="flex items-end gap-6 overflow-x-auto [scrollbar-width:none] px-6 sm:gap-12 sm:px-14">
           {TABS.map((t, i) => {
             const on = tab === t;
             return (
@@ -56,10 +56,11 @@ function FolderTabs({ tab, setTab, children }: TabProps & { children: React.Reac
                 >
                   {pad(i)}
                 </span>
-                <span className={cn("relative", on && "font-bold")}>{t}</span>
+                <span className={cn("relative", on ? "font-bold" : "sr-only sm:not-sr-only")}>{t}</span>
                 <span
                   className={cn(
-                    "relative grid h-5 min-w-5 place-items-center rounded-xs border px-1 text-[0.6875rem] font-bold tabular-nums",
+                    "relative h-5 min-w-5 place-items-center rounded-xs border px-1 text-[0.6875rem] font-bold tabular-nums",
+                    on ? "grid" : "hidden sm:grid",
                     on ? "border-background bg-background text-foreground" : "border-foreground/40 bg-background text-foreground",
                   )}
                 >
