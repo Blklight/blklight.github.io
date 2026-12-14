@@ -2,13 +2,14 @@
 
 import { ArrowUpRight, Clock, Lock, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle } from "@/components/ui/code-block";
+import { CodeFrame, FRAME } from "@/components/reader/code-frame";
 import { CodeLines } from "@/components/reader/code-lines";
 import { Dip, INK, SHUT } from "@/components/profile/folder-tabs";
 import { childrenOf } from "@/features/notebook/tree-model";
 import { highlightCode } from "@/lib/highlighter";
 import { cn } from "@/lib/utils";
-import { CELLS, type LabPage } from "./fixtures";
+import { CELLS, type LabPage, SOURCES } from "./fixtures";
+import { NoteBlock, SourceBlock } from "./lab-blocks";
 
 export type SubpageLook = "line" | "card";
 export type BodyLook = "text" | "cells";
@@ -69,24 +70,23 @@ function useHighlighted(code: string, language: string) {
   return lines;
 }
 
+const CODE_OPTIONS = { filename: null, highlight: null, start: null, lineNumbers: true, caption: null, error: false };
+
+/** The article's code block, then the result in the same frame, as a notebook output. */
 function Code({ body, lang, output }: { body: string; lang: string; output: string }) {
   const lines = useHighlighted(body, lang);
   return (
-    <CodeBlock className="bg-background">
-      <CodeBlockHeader>
-        <CodeBlockTitle className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{lang}</CodeBlockTitle>
-      </CodeBlockHeader>
-      <CodeBlockActions>
-        <CodeBlockCopyButton value={body} />
-      </CodeBlockActions>
-      <CodeBlockContent>
+    <div className="min-w-0">
+      <CodeFrame code={body} language={lang} options={CODE_OPTIONS}>
         <CodeLines code={body} language={lang} highlighted={lines} />
-      </CodeBlockContent>
-      <div className="flex min-w-0 items-baseline gap-3 border-t border-input px-4 py-3 font-mono text-sm">
-        <span className="shrink-0 text-xs uppercase tracking-widest text-muted-foreground">Saída</span>
-        <pre className="min-w-0 overflow-x-auto">{output}</pre>
+      </CodeFrame>
+      <div className={cn(FRAME.shell, "-mt-[0.9em]")}>
+        <div className={FRAME.header}>
+          <span className={FRAME.label}>Saída</span>
+        </div>
+        <pre className={cn(FRAME.panel, "overflow-x-auto font-mono")}>{output}</pre>
       </div>
-    </CodeBlock>
+    </div>
   );
 }
 
@@ -137,7 +137,7 @@ type ViewProps = {
   onClose: (id: string) => void;
 };
 
-/** Open documents as folder tabs; the first tab is the notebook's own, square on the left like the editor's. */
+/** Open documents as folder tabs; the first sits square on the left, like the editor's. Each carries the private lock. */
 function DocTabs({ pages, page, open, onOpen, onClose }: Pick<ViewProps, "pages" | "page" | "open" | "onOpen" | "onClose">) {
   const docs = open.map((id) => pages.find((p) => p.id === id)).filter((p): p is LabPage => !!p);
   const listRef = useRef<HTMLDivElement>(null);
@@ -145,44 +145,39 @@ function DocTabs({ pages, page, open, onOpen, onClose }: Pick<ViewProps, "pages"
     listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [page.id]);
   return (
-    <div className="background-texture sticky top-[4.25rem] z-20 bg-light dark:bg-dark">
-      <div className="flex items-end">
-        <div className={cn(INK, LABEL, "relative z-2 flex h-12 shrink-0 items-center gap-2 rounded-tl-xl px-4")}>
-          <Lock className="size-3.5" />
-          <span className="hidden sm:inline">Privado</span>
-        </div>
-        <div ref={listRef} role="tablist" aria-label="Documentos abertos" className="flex min-w-0 flex-1 items-end gap-10 overflow-x-auto pl-12 pr-4 [scrollbar-width:none] sm:gap-14 sm:pl-16">
-          {docs.map((doc) => {
-            const on = doc.id === page.id;
-            return (
-              <div key={doc.id} className={cn("group relative flex shrink-0 items-center", on ? cn("z-1 h-10", INK) : cn("h-8", SHUT))}>
-                <Dip side="left" on={on} />
+    <div className="background-texture bg-light dark:bg-dark">
+      <div ref={listRef} role="tablist" aria-label="Documentos abertos" className="flex items-end gap-10 overflow-x-auto pr-12 [scrollbar-width:none] sm:gap-14">
+        {docs.map((doc, i) => {
+          const on = doc.id === page.id;
+          return (
+            <div key={doc.id} className={cn("group relative flex shrink-0 items-center gap-1.5", i === 0 ? "rounded-tl-xl pl-4" : "", on ? cn("z-1 h-10", INK) : cn("h-8", SHUT))}>
+              {i > 0 && <Dip side="left" on={on} />}
+              <Lock aria-label="Privado" className="relative size-3 shrink-0 opacity-70" />
+              <button
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => onOpen(doc.id)}
+                className={cn("relative max-w-44 truncate font-mono text-xs outline-none focus-visible:underline", on ? "font-bold" : "hover:text-foreground")}
+              >
+                {doc.title}
+              </button>
+              {docs.length > 1 && (
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={on}
-                  onClick={() => onOpen(doc.id)}
-                  className={cn("relative max-w-44 truncate px-1 font-mono text-xs outline-none focus-visible:underline", on ? "font-bold" : "hover:text-foreground")}
+                  aria-label={`Fechar ${doc.title}`}
+                  onClick={() => onClose(doc.id)}
+                  className={cn("relative grid size-5 place-items-center rounded-xs", on ? "hover:bg-background/20" : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-foreground/10")}
                 >
-                  {doc.title}
+                  <X className="size-3" />
                 </button>
-                {docs.length > 1 && (
-                  <button
-                    type="button"
-                    aria-label={`Fechar ${doc.title}`}
-                    onClick={() => onClose(doc.id)}
-                    className={cn("relative grid size-5 place-items-center rounded-xs", on ? "hover:bg-background/20" : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-foreground/10")}
-                  >
-                    <X className="size-3" />
-                  </button>
-                )}
-                <Dip side="right" on={on} />
-              </div>
-            );
-          })}
-        </div>
+              )}
+              <Dip side="right" on={on} />
+            </div>
+          );
+        })}
       </div>
-      <div className={cn("h-2.5", INK)} />
+      <div className={cn("h-2.5", INK, docs[0]?.id !== page.id && "rounded-tl-xl")} />
     </div>
   );
 }
@@ -192,7 +187,7 @@ export function LabPageView({ pages, page, open, subLook, bodyLook, onOpen, onCl
     <article className="mx-auto w-full max-w-[56rem]">
       <DocTabs pages={pages} page={page} open={open} onOpen={onOpen} onClose={onClose} />
       <div className="background-texture relative rounded-b-2xl border-2 border-t-0 border-foreground bg-light px-5 py-8 dark:bg-dark md:px-12 md:py-12">
-        <div className="pointer-events-none sticky top-36 z-10 hidden h-0 items-start justify-end md:flex">
+        <div className="pointer-events-none absolute top-12 right-12 hidden md:flex">
           <span className={cn(LABEL, "flex items-center gap-1.5 rounded-xs border border-foreground/20 bg-background/80 px-2 py-1 text-muted-foreground backdrop-blur-sm")}>
             <Clock className="size-3" />
             Editada {page.edited}
@@ -204,6 +199,16 @@ export function LabPageView({ pages, page, open, subLook, bodyLook, onOpen, onCl
           Editada {page.edited}
         </p>
         <p className="doc-prose mt-5 max-w-prose font-serif">{page.excerpt}</p>
+        <SourceBlock source={SOURCES[0]} id="fonte-0" />
+        <p className="doc-prose max-w-prose font-serif">Isso conversa com a escala SUS: a identidade não pode custar a tarefa. O teste com cinco pessoas basta para achar os problemas graves.</p>
+        <NoteBlock title="Nota" color="azul">
+          Perguntar à orientadora se o capítulo 2 pode abrir com essa citação.
+        </NoteBlock>
+        <SourceBlock source={SOURCES[1]} id="fonte-1" />
+        <SourceBlock source={SOURCES[2]} id="fonte-2" />
+        <NoteBlock title="Para revisar" color="violeta">
+          Conferir a data do diário antes de citar.
+        </NoteBlock>
         <Subpages pages={pages} parent={page.id} look={subLook} onOpen={onOpen} />
         <h2 className="mt-12 font-serif text-2xl md:text-3xl">Exemplo em código</h2>
         <Cells on={bodyLook === "cells"} />

@@ -62,28 +62,26 @@ export function LabContext() {
             </button>
           ))}
         {tab === "Fontes" &&
-          SOURCES.map((s) => {
+          SOURCES.map((s, i) => {
             const ink = TYPE_THEME[s.type];
             const Icon = ink.icon;
             return (
-              <figure key={s.doc} className="flex flex-col gap-3 border-b border-foreground/15 px-4 py-4 last:border-b-0">
-                <figcaption className="flex flex-col gap-1.5">
-                  <span className={cn(LABEL, ink.solid, "inline-flex items-center gap-1.5 self-start rounded-xs px-1.5 py-0.5 ring-1 ring-foreground ring-inset")}>
+              <button
+                key={s.doc}
+                type="button"
+                onClick={() => document.getElementById(`fonte-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                className="group flex flex-col gap-1.5 border-b border-foreground/15 px-4 py-3.5 text-left last:border-b-0 hover:bg-muted"
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span className={cn(LABEL, ink.solid, "inline-flex items-center gap-1.5 rounded-xs px-1.5 py-0.5 ring-1 ring-foreground ring-inset")}>
                     <Icon className="size-3" />
                     {TYPE_LABEL[s.type]}
                   </span>
-                  <span className="text-sm font-semibold leading-snug">{s.doc}</span>
                   <span className="text-xs text-muted-foreground">{s.author}</span>
-                </figcaption>
-                <blockquote className="font-serif text-base leading-relaxed">
-                  <mark className={cn(ink.wash, "box-decoration-clone px-0.5 text-foreground")}>{s.quote}</mark>
-                </blockquote>
-                {s.note && <p className="text-sm">{s.note}</p>}
-                <button type="button" className={cn(LABEL, "inline-flex items-center gap-1 self-start underline underline-offset-4 hover:no-underline")}>
-                  Abrir no trecho
-                  <ArrowUpRight className="size-3" />
-                </button>
-              </figure>
+                </span>
+                <span className="text-sm font-semibold leading-snug">{s.doc}</span>
+                <span className="line-clamp-2 font-serif text-base leading-snug text-muted-foreground">“{s.quote}”</span>
+              </button>
             );
           })}
         {tab === "Sumário" && (
