@@ -85,7 +85,12 @@
     "noExperience": "Nenhuma experiência informada.",
     "editCover": "Editar capa",
     "editPhoto": "Trocar foto",
-    "doneEditing": "Concluir"
+    "doneEditing": "Concluir",
+    "sheet": "Ficha do usuário",
+    "now": "Agora",
+    "since": "desde {year}",
+    "sectionsLabel": "Seções do perfil",
+    "duration": "{years, plural, =0 {} one {# ano} other {# anos}}{join, select, yes { e } other {}}{months, plural, =0 {} one {# mês} other {# meses}}"
   },
   "commandBar": {
     "label": "Buscar ou ir para",

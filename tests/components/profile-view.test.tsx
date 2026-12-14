@@ -68,6 +68,19 @@ describe("ProfileView", () => {
     });
   });
 
+  it("walks the tabs with the arrow keys, wrapping at the ends", () => {
+    renderProfile(base);
+    const docs = screen.getByRole("tab", { name: "Documentos" });
+    fireEvent.keyDown(docs, { key: "ArrowLeft" });
+    expect(nav.replace).toHaveBeenCalledWith("/ana?tab=experience", {
+      scroll: false,
+    });
+    fireEvent.keyDown(docs, { key: "ArrowRight" });
+    expect(nav.replace).toHaveBeenLastCalledWith("/ana?tab=books", {
+      scroll: false,
+    });
+  });
+
   it("reads the tab from the URL", () => {
     nav.search = "tab=trails";
     renderProfile(base);

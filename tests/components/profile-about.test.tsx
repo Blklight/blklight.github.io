@@ -53,7 +53,7 @@ describe("ProfileAbout", () => {
 });
 
 describe("ProfileExperience", () => {
-  it("lists jobs newest first and marks the current one", () => {
+  it("lists jobs newest first, marks the current one and dates the rest", () => {
     renderWithIntl(
       <ProfileExperience experiences={base.experiences} isSelf={false} />,
     );
@@ -61,7 +61,8 @@ describe("ProfileExperience", () => {
       .getAllByRole("heading", { level: 3 })
       .map((node) => node.textContent);
     expect(titles).toEqual(["Diretora", "Editora"]);
-    expect(screen.getByText("atual")).toBeInTheDocument();
+    expect(screen.getAllByText("atual")).toHaveLength(2);
+    expect(screen.getByText("2 anos e 5 meses")).toBeInTheDocument();
   });
 
   it("points the owner to the editor when empty", () => {

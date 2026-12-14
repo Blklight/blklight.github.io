@@ -4,15 +4,16 @@ import { Lock } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookShelfView } from "@/features/books/book-shelf-view";
 import { TrailShelfView } from "@/features/dossier/trail-shelf-view";
 import { useProfile } from "@/features/profile/queries";
 import type { ProfilePublic } from "@/types/api.types";
+import { FolderTabs } from "./folder-tabs";
 import { ProfileAbout } from "./profile-about";
 import { ProfileDocuments } from "./profile-documents";
 import { ProfileExperience } from "./profile-experience";
 import { ProfileHeader } from "./profile-header";
+import { useTabCounts } from "./use-tab-counts";
 
 const TABS = ["documents", "books", "trails", "experience"] as const;
 type Tab = (typeof TABS)[number];
@@ -59,6 +60,8 @@ export function ProfileView({ username, initialProfile }: ProfileViewProps) {
   const selectTab = (value: Tab) =>
     go({ tab: value === "documents" ? null : value });
 
+  const counts = useTabCounts(username, profile?.experiences?.length);
+
   // The Server Component always hands over a copy, so this only narrows the type.
   if (!profile) return <AccessSkeleton />;
 
@@ -82,7 +85,7 @@ export function ProfileView({ username, initialProfile }: ProfileViewProps) {
         showWork={!isResolvingAccess && !isBlocked}
       />
 
-      <div className="grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)]">
+      <div className="grid gap-10 lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[25rem_minmax(0,1fr)]">
         {isResolvingAccess ? (
           <AccessSkeleton />
         ) : (
@@ -102,40 +105,30 @@ export function ProfileView({ username, initialProfile }: ProfileViewProps) {
               </p>
             </section>
           ) : (
-            <Tabs
+            <FolderTabs
+              label={t("sectionsLabel")}
               value={tab}
-              onValueChange={(value) => selectTab(value as Tab)}
+              onChange={selectTab}
+              tabs={TABS.map((value) => ({
+                value,
+                label: t(`tabs.${value}`),
+                count: counts[value],
+              }))}
             >
-              <TabsList
-                variant="line"
-                className="mb-8 h-auto w-full justify-start gap-6 border-b border-border"
-              >
-                {TABS.map((value) => (
-                  <TabsTrigger
-                    key={value}
-                    value={value}
-                    className="flex-none px-0 pb-2 font-mono text-xs uppercase tracking-widest"
-                  >
-                    {t(`tabs.${value}`)}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-              <TabsContent value="documents">
-                <ProfileDocuments username={username} />
-              </TabsContent>
-              <TabsContent value="books">
+              {tab === "documents" && <ProfileDocuments username={username} />}
+              {tab === "books" && (
                 <BookShelfView username={username} embedded />
-              </TabsContent>
-              <TabsContent value="trails">
+              )}
+              {tab === "trails" && (
                 <TrailShelfView username={username} embedded />
-              </TabsContent>
-              <TabsContent value="experience">
+              )}
+              {tab === "experience" && (
                 <ProfileExperience
                   experiences={profile.experiences ?? []}
                   isSelf={profile.isSelf}
                 />
-              </TabsContent>
-            </Tabs>
+              )}
+            </FolderTabs>
           )}
         </div>
       </div>

@@ -85,7 +85,12 @@
     "noExperience": "No experience listed.",
     "editCover": "Edit cover",
     "editPhoto": "Change photo",
-    "doneEditing": "Done"
+    "doneEditing": "Done",
+    "sheet": "User sheet",
+    "now": "Now",
+    "since": "since {year}",
+    "sectionsLabel": "Profile sections",
+    "duration": "{years, plural, =0 {} one {# yr} other {# yrs}}{join, select, yes { } other {}}{months, plural, =0 {} one {# mo} other {# mos}}"
   },
   "commandBar": {
     "label": "Search or go to",
