@@ -2,12 +2,14 @@
 
 import { PanelLeft, PanelRight, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
+import { INK, SHUT } from "@/components/profile/folder-tabs";
 import { ChamferButton } from "@/components/ui/chamfer-button";
 import { moveNode, removeBranch } from "@/features/notebook/tree-model";
 import { cn } from "@/lib/utils";
 import { type LabPage, PAGES } from "./fixtures";
 import { LabContext } from "./lab-context";
 import { type GutterLook, LabPageView, type SubpageLook } from "./lab-page";
+import { LabReader } from "./lab-reader";
 import { LabTree, type TreeLook } from "./lab-tree";
 
 function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
@@ -22,6 +24,19 @@ function Choice<T extends string>({ label, value, options, onChange }: { label: 
         ))}
       </div>
     </div>
+  );
+}
+
+// The doc tabs' dip turned on its side: the tab's face curves back into the screen edge.
+const EDGE = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 56' preserveAspectRatio='none'><path d='M0 0C0 28 40 28 40 56H0Z'/></svg>")}")`;
+
+function EdgeCurve({ left, open, bottom }: { left: boolean; open: boolean; bottom?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("relative block h-10 self-stretch", open ? SHUT : INK, !left && "-scale-x-100", bottom ? "-mt-px -scale-y-100" : "-mb-px",)}
+      style={{ maskImage: EDGE, WebkitMaskImage: EDGE, maskSize: "100% 100%", WebkitMaskSize: "100% 100%" }}
+    />
   );
 }
 
@@ -43,20 +58,28 @@ function Drawer({ side, label, icon, open, onToggle, children }: { side: "left" 
       >
         {children}
       </aside>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={onToggle}
+      <div
         className={cn(
-          "letterhead-grain-noise letterhead-grain-overlay fixed top-1/2 z-50 flex -translate-y-1/2 items-center gap-1.5 border border-foreground px-1.5 py-3 font-mono text-xs uppercase tracking-wider transition-[left,right,background-color] duration-300 ease-out outline-none [writing-mode:vertical-rl] focus-visible:ring-2 focus-visible:ring-foreground motion-reduce:transition-none [&_svg]:size-3.5",
-          left ? "rotate-180 rounded-l-xs border-r-0" : "rounded-l-xs border-r-0",
+          "fixed top-24 z-50 flex flex-col transition-[left,right] duration-300 ease-out motion-reduce:transition-none",
           left ? (open ? "left-[min(20rem,85vw)]" : "left-0") : open ? "right-[min(20rem,85vw)]" : "right-0",
-          open ? "bg-background text-foreground" : "bg-foreground text-background hover:bg-foreground/90",
         )}
       >
-        {icon}
-        {label}
-      </button>
+        <EdgeCurve left={left} open={open} />
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={onToggle}
+          className={cn(
+            "relative flex items-center gap-1.5 px-2 py-4 font-mono text-xs uppercase tracking-wider outline-none [writing-mode:vertical-rl] focus-visible:underline [&_svg]:size-3.5",
+            left && "rotate-180",
+            open ? cn(SHUT, "text-foreground") : INK,
+          )}
+        >
+          {icon}
+          {label}
+        </button>
+        <EdgeCurve left={left} open={open} bottom />
+      </div>
     </>
   );
 }
@@ -70,6 +93,7 @@ export default function NotebookLab() {
   const [gutter, setGutter] = useState<GutterLook>("icons");
   const [leftOpen, setLeftOpen] = useState(false);
   const [rightOpen, setRightOpen] = useState(false);
+  const [reading, setReading] = useState<number | null>(null);
   const [open, setOpen] = useState(["tcc-ref", "rust-own"]);
   const page = pages.find((p) => p.id === selected) ?? pages[0];
   useEffect(() => {
@@ -77,6 +101,7 @@ export default function NotebookLab() {
       if (e.key !== "Escape") return;
       setLeftOpen(false);
       setRightOpen(false);
+      setReading(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -116,9 +141,9 @@ export default function NotebookLab() {
         <Choice label="Subpágina" value={subLook} onChange={setSubLook} options={[["line", "Linha"], ["card", "Cartão"]]} />
         <Choice label="Gutter" value={gutter} onChange={setGutter} options={[["icons", "Ícones"], ["hover", "Ao passar"]]} />
       </div>
-      <main className="w-full px-4 py-6 md:px-10">
+      <main className={cn("w-full px-4 py-6 md:px-10", reading !== null && "lg:grid lg:grid-cols-2 lg:items-start lg:gap-6")}>
         {page ? (
-          <LabPageView pages={pages} page={page} open={open} onClose={close} subLook={subLook} gutter={gutter} onOpen={select} />
+          <LabPageView pages={pages} page={page} open={open} onClose={close} subLook={subLook} gutter={gutter} onOpen={select} onOpenSource={setReading} />
         ) : (
           <div className="background-texture mx-auto flex min-h-[60svh] max-w-[56rem] flex-col items-start justify-center gap-4 border border-dashed border-foreground/40 bg-light px-8 dark:bg-dark md:px-12">
             <h1 className="font-serif text-3xl">Caderno vazio</h1>
@@ -127,6 +152,11 @@ export default function NotebookLab() {
               <Plus className="size-4" />
               Nova página
             </ChamferButton>
+          </div>
+        )}
+        {reading !== null && (
+          <div className="fixed inset-0 z-[60] bg-background p-3 lg:sticky lg:top-20 lg:inset-auto lg:z-auto lg:h-[calc(100svh-6rem)] lg:bg-transparent lg:p-0">
+            <LabReader key={reading} index={reading} onClose={() => setReading(null)} />
           </div>
         )}
       </main>

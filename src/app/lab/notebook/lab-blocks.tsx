@@ -45,7 +45,7 @@ function Filed({ id, tab, color, footer, children }: { id?: string; tab: ReactNo
 type Source = (typeof SOURCES)[number];
 
 /** A passage sent from something read on the platform: the tab names the document and wears its type ink. */
-export function SourceBlock({ source, id }: { source: Source; id: string }) {
+export function SourceBlock({ source, id, onOpen }: { source: Source; id: string; onOpen?: () => void }) {
   const ink = TYPE_THEME[source.type];
   const Icon = ink.icon;
   return (
@@ -55,7 +55,7 @@ export function SourceBlock({ source, id }: { source: Source; id: string }) {
       footer={
         <>
           <span className="normal-case tracking-normal text-dark/75">{source.author}</span>
-          <button type="button" className="inline-flex items-center gap-1 underline underline-offset-4 hover:no-underline">
+          <button type="button" onClick={onOpen} className="inline-flex items-center gap-1 underline underline-offset-4 hover:no-underline">
             Abrir no trecho
             <ArrowUpRight className="size-3" />
           </button>

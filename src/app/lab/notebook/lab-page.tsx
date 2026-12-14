@@ -157,6 +157,7 @@ type ViewProps = {
   gutter: GutterLook;
   onOpen: (id: string) => void;
   onClose: (id: string) => void;
+  onOpenSource: (index: number) => void;
 };
 
 /** Open documents as folder tabs; the first sits square on the left, like the editor's. Each carries the private lock. */
@@ -203,15 +204,15 @@ function DocTabs({ pages, page, open, onOpen, onClose }: Pick<ViewProps, "pages"
   );
 }
 
-export function LabPageView({ pages, page, open, subLook, gutter, onOpen, onClose }: ViewProps) {
+export function LabPageView({ pages, page, open, subLook, gutter, onOpen, onClose, onOpenSource }: ViewProps) {
   let run = 0;
   const code = CELLS.filter((c) => c.kind === "code");
   const items: Item[] = [
     { kind: "text", body: page.excerpt },
-    { kind: "cell", id: "fonte-0", label: "Fonte", mark: <Quote />, body: <SourceBlock source={SOURCES[0]} id="fonte-0" /> },
+    { kind: "cell", id: "fonte-0", label: "Fonte", mark: <Quote />, body: <SourceBlock source={SOURCES[0]} id="fonte-0" onOpen={() => onOpenSource(0)} /> },
     { kind: "text", body: "Isso conversa com a escala SUS: a identidade não pode custar a tarefa. O teste com cinco pessoas basta para achar os problemas graves." },
     ...NOTES.slice(0, 1).map((n) => ({ kind: "cell" as const, id: n.id, label: "Nota", mark: <StickyNote />, body: <NoteBlock id={n.id} title={n.title} color={n.color}>{n.body}</NoteBlock> })),
-    ...SOURCES.slice(1).map((s, i) => ({ kind: "cell" as const, id: `fonte-${i + 1}`, label: "Fonte", mark: <Quote />, body: <SourceBlock source={s} id={`fonte-${i + 1}`} /> })),
+    ...SOURCES.slice(1).map((s, i) => ({ kind: "cell" as const, id: `fonte-${i + 1}`, label: "Fonte", mark: <Quote />, body: <SourceBlock source={s} id={`fonte-${i + 1}`} onOpen={() => onOpenSource(i + 1)} /> })),
     ...NOTES.slice(1).map((n) => ({ kind: "cell" as const, id: n.id, label: "Nota", mark: <StickyNote />, body: <NoteBlock id={n.id} title={n.title} color={n.color}>{n.body}</NoteBlock> })),
     ...(childrenOf(pages, page.id).length
       ? [{ kind: "cell" as const, id: "subpaginas", label: "Subpáginas", mark: <Files />, body: <Subpages pages={pages} parent={page.id} look={subLook} onOpen={onOpen} /> }]

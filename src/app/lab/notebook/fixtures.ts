@@ -25,6 +25,12 @@ export const SOURCES = [
     author: "Ana Ribeiro",
     type: "article" as const,
     quote: "Quando todo site usa o mesmo grid, a identidade passa a morar só no logotipo.",
+    body: [
+      "Abra dez sites de agências e conte quantos começam com a mesma faixa: logo à esquerda, menu à direita, um título grande sobre uma foto. O padrão chegou porque funciona, e ficou porque ninguém quer ser o site que confunde.",
+      "Quando todo site usa o mesmo grid, a identidade passa a morar só no logotipo. Tire o logo e as marcas se misturam; o leitor não sabe mais onde está.",
+      "Isso não é um argumento contra o grid. É um argumento para decidir onde ele manda e onde ele cede: a navegação pode ser previsível, a página não precisa ser.",
+      "O brutalismo web nasceu desse cansaço. Ele erra quando confunde identidade com dificuldade de uso.",
+    ],
     note: "Bom para abrir o capítulo 2.",
   },
   {
@@ -32,6 +38,11 @@ export const SOURCES = [
     author: "Caio Mendes",
     type: "tutorial" as const,
     quote: "Cinco pessoas encontram a maior parte dos problemas graves de uma tela.",
+    body: [
+      "Você não precisa de um laboratório com espelho falso para testar uma tela. Precisa de uma tarefa clara, de alguém que nunca viu o produto e de silêncio enquanto essa pessoa tenta.",
+      "Cinco pessoas encontram a maior parte dos problemas graves de uma tela. Depois da quinta, os tropeços começam a se repetir e o tempo rende mais corrigindo do que observando.",
+      "Grave a sessão, anote onde a pessoa parou e o que ela disse em voz alta. No fim, aplique a escala SUS para ter um número que dá para comparar entre versões.",
+    ],
     note: undefined,
   },
   {
@@ -39,6 +50,11 @@ export const SOURCES = [
     author: "Lia Duarte",
     type: "project" as const,
     quote: "Toda regra nova entrou com um exemplo que a quebrava.",
+    body: [
+      "O sistema começou com doze componentes e um documento de regras. Em seis meses as regras viraram quarenta, e metade delas ninguém lembrava por quê.",
+      "Toda regra nova entrou com um exemplo que a quebrava. Se o exemplo não existia, a regra não era necessária ainda.",
+      "Esse critério cortou o documento pela metade e devolveu ao time a confiança de que cada regra tinha uma razão visível.",
+    ],
     note: "Citar na conclusão.",
   },
 ];
