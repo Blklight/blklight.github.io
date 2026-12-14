@@ -32,7 +32,7 @@ function FolderTabs({ tab, setTab, children }: TabProps & { children: React.Reac
   return (
     <div>
       <div className="sticky top-[3.75rem] z-20 bg-background pt-2">
-        <div role="tablist" className="flex items-end gap-6 overflow-x-auto [scrollbar-width:none] px-6 sm:gap-12 sm:px-14">
+        <div role="tablist" className="flex items-end gap-6 overflow-x-auto [scrollbar-width:none] px-11 sm:gap-12 sm:px-[4.5rem]">
           {TABS.map((t, i) => {
             const on = tab === t;
             return (
