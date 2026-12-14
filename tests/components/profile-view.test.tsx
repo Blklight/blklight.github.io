@@ -41,10 +41,14 @@ const base: ProfilePublic = {
   followingCount: 1,
 };
 
-function renderProfile(profile: ProfilePublic) {
+function renderProfile(
+  profile: ProfilePublic,
+  seed: [readonly unknown[], unknown][] = [],
+) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, enabled: false } },
   });
+  for (const [key, data] of seed) client.setQueryData(key, data);
   return renderWithIntl(
     <QueryClientProvider client={client}>
       <ProfileView username="ana" initialProfile={profile} />
@@ -59,7 +63,7 @@ beforeEach(() => {
 
 describe("ProfileView", () => {
   it("opens on documents and puts the chosen tab in the URL", () => {
-    renderProfile(base);
+    renderProfile({ ...base, isSelf: true });
     expect(screen.getByText("documents list")).toBeInTheDocument();
     expect(screen.getByText("3")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Livros" }));
@@ -69,10 +73,10 @@ describe("ProfileView", () => {
   });
 
   it("walks the tabs with the arrow keys, wrapping at the ends", () => {
-    renderProfile(base);
+    renderProfile({ ...base, isSelf: true });
     const docs = screen.getByRole("tab", { name: "Documentos" });
     fireEvent.keyDown(docs, { key: "ArrowLeft" });
-    expect(nav.replace).toHaveBeenCalledWith("/ana?tab=trails", {
+    expect(nav.replace).toHaveBeenCalledWith("/ana?tab=experience", {
       scroll: false,
     });
     fireEvent.keyDown(docs, { key: "ArrowRight" });
@@ -81,20 +85,21 @@ describe("ProfileView", () => {
     });
   });
 
-  it("hides an empty tab from visitors but not from the owner", () => {
-    renderProfile(base);
-    expect(
-      screen.queryByRole("tab", { name: /Experiência/ }),
-    ).not.toBeInTheDocument();
+  it("shows visitors only the tabs known to hold something", () => {
+    renderProfile(base, [[["book-shelf", "ana"], { books: [{}] }]]);
+    expect(screen.getByRole("tab", { name: /Livros/ })).toBeInTheDocument();
+    for (const name of [/Trilhas/, /Experiência/])
+      expect(screen.queryByRole("tab", { name })).not.toBeInTheDocument();
+  });
+
+  it("shows the owner every tab, empty or not", () => {
     renderProfile({ ...base, isSelf: true });
-    expect(
-      screen.getByRole("tab", { name: /Experiência/ }),
-    ).toBeInTheDocument();
+    expect(screen.getAllByRole("tab")).toHaveLength(4);
   });
 
   it("reads the tab from the URL", () => {
     nav.search = "tab=trails";
-    renderProfile(base);
+    renderProfile({ ...base, isSelf: true });
     expect(screen.getByText("trail shelf")).toBeInTheDocument();
   });
 

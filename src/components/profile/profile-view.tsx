@@ -76,9 +76,11 @@ export function ProfileView({ username, initialProfile }: ProfileViewProps) {
   // otherwise an accepted follower or the owner would see the private state flash.
   const isResolvingAccess = profile.isPrivate && isFetching;
   const joined = joinedDate(profile.createdAt);
-  // Visitors don't see empty shelves; the owner does, to know where to publish.
+  // Visitors see a tab once it is known to hold something (no tab that shows and
+  // then vanishes); the owner sees them all, to know where to publish.
   const shown = TABS.filter(
-    (value) => value === "documents" || profile.isSelf || counts[value] !== 0,
+    (value) =>
+      value === "documents" || profile.isSelf || Boolean(counts[value]),
   );
   const active: Tab = shown.includes(tab) ? tab : "documents";
 

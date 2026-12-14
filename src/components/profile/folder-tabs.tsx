@@ -147,7 +147,7 @@ export function FolderTabs<T extends string>({
         id={`${id}-panel`}
         role="tabpanel"
         aria-labelledby={tabId(value)}
-        className="relative rounded-b-2xl border-2 border-t-0 border-foreground bg-light bg-[radial-gradient(color-mix(in_oklch,var(--foreground)_16%,transparent)_1px,transparent_1.5px)] bg-size-[18px_18px] p-5 shadow-[inset_0_14px_14px_-12px_rgb(0_0_0/0.3)] md:p-7 dark:bg-dark book:bg-sepia"
+        className="background-texture relative rounded-b-2xl border-2 border-t-0 border-foreground bg-light p-5 shadow-[inset_0_14px_14px_-12px_rgb(0_0_0/0.3)] md:p-7 dark:bg-dark book:bg-sepia"
       >
         {children}
       </div>

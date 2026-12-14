@@ -66,7 +66,7 @@ export function ProfileHeader({
                 )}
               </p>
             )}
-            <h1 className="mt-1 font-sans text-4xl font-bold tracking-tight break-words md:text-6xl">
+            <h1 className="mt-1 font-sans text-4xl font-bold tracking-tight break-words md:text-5xl">
               {name}
             </h1>
             <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">

@@ -1,7 +1,10 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
 import type { ProfilePublic } from "@/types/api.types";
 import { NetworkIcon } from "./network-icon";
 import { networkOf, socialHrefs } from "./social-links";
@@ -9,13 +12,20 @@ import { networkOf, socialHrefs } from "./social-links";
 /** A numbered row of the sheet (the number comes from a CSS counter). */
 function Row({
   title,
+  className,
   children,
 }: {
   title: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-t border-foreground px-4 py-4 [counter-increment:row] first-of-type:border-t-0 ">
+    <section
+      className={cn(
+        "border-t border-foreground px-4 py-4 [counter-increment:row] first-of-type:border-t-0",
+        className,
+      )}
+    >
       <h2 className="mb-2 flex items-baseline gap-2 font-mono text-xs font-bold uppercase tracking-wider before:font-normal before:text-muted-foreground before:tabular-nums before:content-[counter(row,decimal-leading-zero)]">
         {title}
       </h2>
@@ -37,6 +47,9 @@ export function ProfileAbout({
   const links = socialHrefs(profile.socialLinks);
   const self = profile.isSelf;
   const job = (profile.experiences ?? []).find((item) => !item.end);
+  // On phones the sheet shows only the about row until opened, so the work is not pushed down.
+  const [open, setOpen] = useState(false);
+  const rest = open ? undefined : "max-lg:hidden";
 
   return (
     <aside className="background-texture self-start border-2 border-foreground bg-light [counter-reset:row] lg:sticky lg:top-16 dark:bg-dark book:bg-sepia">
@@ -68,7 +81,7 @@ export function ProfileAbout({
       )}
 
       {(links.length > 0 || self) && (
-        <Row title={t("links")}>
+        <Row title={t("links")} className={rest}>
           {links.length > 0 ? (
             <ul className="flex flex-col gap-0.5">
               {links.map(({ network, href, display }) => (
@@ -95,7 +108,7 @@ export function ProfileAbout({
       )}
 
       {job && (
-        <Row title={t("now")}>
+        <Row title={t("now")} className={rest}>
           <p className="text-sm font-semibold">{job.title}</p>
           <p className="text-sm text-muted-foreground">
             {job.company} · {t("since", { year: job.start.slice(0, 4) })}
@@ -104,7 +117,12 @@ export function ProfileAbout({
       )}
 
       {joined && (
-        <p className="border-t border-foreground px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+        <p
+          className={cn(
+            "border-t border-foreground px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-muted-foreground",
+            rest,
+          )}
+        >
           {t("memberSince", {
             date: format.dateTime(joined, {
               month: "long",
@@ -114,6 +132,18 @@ export function ProfileAbout({
           })}
         </p>
       )}
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-foreground px-4 py-2 font-mono text-xs uppercase tracking-wider hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground lg:hidden"
+      >
+        {open ? t("sheetLess") : t("sheetMore")}
+        <ChevronDown
+          className={cn("size-3.5 transition-transform", open && "rotate-180")}
+          aria-hidden
+        />
+      </button>
     </aside>
   );
 }

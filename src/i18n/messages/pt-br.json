@@ -90,7 +90,9 @@
     "now": "Agora",
     "since": "desde {year}",
     "sectionsLabel": "Seções do perfil",
-    "duration": "{years, plural, =0 {} one {# ano} other {# anos}}{join, select, yes { e } other {}}{months, plural, =0 {} one {# mês} other {# meses}}"
+    "duration": "{years, plural, =0 {} one {# ano} other {# anos}}{join, select, yes { e } other {}}{months, plural, =0 {} one {# mês} other {# meses}}",
+    "sheetMore": "Ver ficha completa",
+    "sheetLess": "Recolher ficha"
   },
   "commandBar": {
     "label": "Buscar ou ir para",
