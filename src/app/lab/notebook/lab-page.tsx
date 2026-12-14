@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowUpRight, Lock } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
-import { FRAME } from "@/components/reader/code-frame";
+import { ArrowUpRight, Clock, Lock, X } from "lucide-react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle } from "@/components/ui/code-block";
 import { CodeLines } from "@/components/reader/code-lines";
+import { Dip, INK, SHUT } from "@/components/profile/folder-tabs";
 import { childrenOf } from "@/features/notebook/tree-model";
 import { highlightCode } from "@/lib/highlighter";
 import { cn } from "@/lib/utils";
@@ -71,20 +72,21 @@ function useHighlighted(code: string, language: string) {
 function Code({ body, lang, output }: { body: string; lang: string; output: string }) {
   const lines = useHighlighted(body, lang);
   return (
-    <div className={cn(FRAME.shell, "my-0 min-w-0")}>
-      <div className={FRAME.header}>
-        <span className={FRAME.label}>{lang}</span>
+    <CodeBlock className="bg-background">
+      <CodeBlockHeader>
+        <CodeBlockTitle className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{lang}</CodeBlockTitle>
+      </CodeBlockHeader>
+      <CodeBlockActions>
+        <CodeBlockCopyButton value={body} />
+      </CodeBlockActions>
+      <CodeBlockContent>
+        <CodeLines code={body} language={lang} highlighted={lines} />
+      </CodeBlockContent>
+      <div className="flex min-w-0 items-baseline gap-3 border-t border-input px-4 py-3 font-mono text-sm">
+        <span className="shrink-0 text-xs uppercase tracking-widest text-muted-foreground">Saída</span>
+        <pre className="min-w-0 overflow-x-auto">{output}</pre>
       </div>
-      <pre className={cn(FRAME.panel, "overflow-x-auto")}>
-        <code className="grid">
-          <CodeLines code={body} language={lang} highlighted={lines} />
-        </code>
-      </pre>
-      <div className={FRAME.header}>
-        <span className={FRAME.label}>Saída</span>
-      </div>
-      <pre className={cn(FRAME.panel, "overflow-x-auto font-mono")}>{output}</pre>
-    </div>
+    </CodeBlock>
   );
 }
 
@@ -125,18 +127,82 @@ function Cells({ on }: { on: boolean }) {
   );
 }
 
-export function LabPageView({ pages, page, subLook, bodyLook, onOpen }: { pages: LabPage[]; page: LabPage; subLook: SubpageLook; bodyLook: BodyLook; onOpen: (id: string) => void }) {
+type ViewProps = {
+  pages: LabPage[];
+  page: LabPage;
+  open: string[];
+  subLook: SubpageLook;
+  bodyLook: BodyLook;
+  onOpen: (id: string) => void;
+  onClose: (id: string) => void;
+};
+
+/** Open documents as folder tabs; the first tab is the notebook's own, square on the left like the editor's. */
+function DocTabs({ pages, page, open, onOpen, onClose }: Pick<ViewProps, "pages" | "page" | "open" | "onOpen" | "onClose">) {
+  const docs = open.map((id) => pages.find((p) => p.id === id)).filter((p): p is LabPage => !!p);
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [page.id]);
   return (
-    <article className="background-texture border-2 border-foreground bg-light dark:bg-dark">
-      <div className={cn(LABEL, "letterhead-grain-noise letterhead-grain-overlay flex items-center justify-between gap-4 bg-foreground px-5 py-2 text-background md:px-12")}>
-        <span className="flex items-center gap-2">
+    <div className="background-texture sticky top-[4.25rem] z-20 bg-light dark:bg-dark">
+      <div className="flex items-end">
+        <div className={cn(INK, LABEL, "relative z-2 flex h-12 shrink-0 items-center gap-2 rounded-tl-xl px-4")}>
           <Lock className="size-3.5" />
-          Página privada
-        </span>
-        <span>Editada {page.edited}</span>
+          <span className="hidden sm:inline">Privado</span>
+        </div>
+        <div ref={listRef} role="tablist" aria-label="Documentos abertos" className="flex min-w-0 flex-1 items-end gap-10 overflow-x-auto pl-12 pr-4 [scrollbar-width:none] sm:gap-14 sm:pl-16">
+          {docs.map((doc) => {
+            const on = doc.id === page.id;
+            return (
+              <div key={doc.id} className={cn("group relative flex shrink-0 items-center", on ? cn("z-1 h-10", INK) : cn("h-8", SHUT))}>
+                <Dip side="left" on={on} />
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => onOpen(doc.id)}
+                  className={cn("relative max-w-44 truncate px-1 font-mono text-xs outline-none focus-visible:underline", on ? "font-bold" : "hover:text-foreground")}
+                >
+                  {doc.title}
+                </button>
+                {docs.length > 1 && (
+                  <button
+                    type="button"
+                    aria-label={`Fechar ${doc.title}`}
+                    onClick={() => onClose(doc.id)}
+                    className={cn("relative grid size-5 place-items-center rounded-xs", on ? "hover:bg-background/20" : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-foreground/10")}
+                  >
+                    <X className="size-3" />
+                  </button>
+                )}
+                <Dip side="right" on={on} />
+              </div>
+            );
+          })}
+        </div>
       </div>
-      <div className="px-5 py-8 md:px-12 md:py-12">
-        <h1 className="font-serif text-4xl leading-[1.05] text-balance md:text-5xl">{page.title}</h1>
+      <div className={cn("h-2.5", INK)} />
+    </div>
+  );
+}
+
+export function LabPageView({ pages, page, open, subLook, bodyLook, onOpen, onClose }: ViewProps) {
+  return (
+    <article className="mx-auto w-full max-w-[56rem]">
+      <DocTabs pages={pages} page={page} open={open} onOpen={onOpen} onClose={onClose} />
+      <div className="background-texture relative rounded-b-2xl border-2 border-t-0 border-foreground bg-light px-5 py-8 dark:bg-dark md:px-12 md:py-12">
+        <div className="pointer-events-none sticky top-36 z-10 hidden h-0 items-start justify-end md:flex">
+          <span className={cn(LABEL, "flex items-center gap-1.5 rounded-xs border border-foreground/20 bg-background/80 px-2 py-1 text-muted-foreground backdrop-blur-sm")}>
+            <Clock className="size-3" />
+            Editada {page.edited}
+          </span>
+        </div>
+        <h1 className="font-serif md:max-w-[calc(100%-11rem)] text-4xl leading-[1.05] text-balance md:text-5xl">{page.title}</h1>
+        <p className={cn(LABEL, "mt-3 flex items-center gap-1.5 text-muted-foreground md:hidden")}>
+          <Clock className="size-3" />
+          Editada {page.edited}
+        </p>
         <p className="doc-prose mt-5 max-w-prose font-serif">{page.excerpt}</p>
         <Subpages pages={pages} parent={page.id} look={subLook} onOpen={onOpen} />
         <h2 className="mt-12 font-serif text-2xl md:text-3xl">Exemplo em código</h2>

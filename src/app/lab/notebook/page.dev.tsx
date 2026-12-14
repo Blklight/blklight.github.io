@@ -34,16 +34,23 @@ export default function NotebookLab() {
   const [subLook, setSubLook] = useState<SubpageLook>("card");
   const [bodyLook, setBodyLook] = useState<BodyLook>("cells");
   const [sheet, setSheet] = useState(false);
+  const [open, setOpen] = useState(["tcc-ref", "rust-own"]);
   const page = pages.find((p) => p.id === selected) ?? pages[0];
 
   const select = (id: string) => {
     setSelected(id);
+    setOpen((o) => (o.includes(id) ? o : [...o, id]));
     setSheet(false);
+  };
+  const close = (id: string) => {
+    const left = open.filter((o) => o !== id);
+    setOpen(left);
+    if (id === selected && left.length) setSelected(left[Math.max(0, open.indexOf(id) - 1)]);
   };
   const add = (parentId: string | null = null) => {
     const id = `nova-${Date.now()}`;
     setPages((p) => [...p, { id, title: "Sem título", parentId, excerpt: "Página em branco.", edited: "agora" }]);
-    setSelected(id);
+    select(id);
   };
   const tree = (
     <LabTree
@@ -65,7 +72,7 @@ export default function NotebookLab() {
         <Choice label="Subpágina" value={subLook} onChange={setSubLook} options={[["line", "Linha"], ["card", "Cartão"]]} />
         <Choice label="Corpo" value={bodyLook} onChange={setBodyLook} options={[["text", "Texto"], ["cells", "Células"]]} />
       </div>
-      <main className="grid w-full gap-6 px-4 py-6 md:px-10 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_20rem]">
+      <main className="grid w-full gap-6 px-4 py-6 md:px-10 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_20rem] 2xl:grid-cols-[18rem_minmax(0,1fr)_22rem]">
         <div className="hidden self-start lg:sticky lg:top-20 lg:block">{tree}</div>
         <div className="min-w-0">
           <Sheet open={sheet} onOpenChange={setSheet}>
@@ -79,7 +86,7 @@ export default function NotebookLab() {
             </SheetContent>
           </Sheet>
           {page ? (
-            <LabPageView pages={pages} page={page} subLook={subLook} bodyLook={bodyLook} onOpen={select} />
+            <LabPageView pages={pages} page={page} open={open} onClose={close} subLook={subLook} bodyLook={bodyLook} onOpen={select} />
           ) : (
             <div className="background-texture flex min-h-[60svh] flex-col items-start justify-center gap-4 border-2 border-dashed border-foreground/40 bg-light px-8 dark:bg-dark md:px-12">
               <h1 className="font-serif text-3xl">Caderno vazio</h1>

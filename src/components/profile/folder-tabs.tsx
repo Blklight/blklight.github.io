@@ -3,9 +3,9 @@
 import { type KeyboardEvent, type ReactNode, useId, useRef } from "react";
 import { cn } from "@/lib/utils";
 
-const INK =
+export const INK =
   "bg-foreground text-background letterhead-grain-noise letterhead-grain-overlay";
-const SHUT =
+export const SHUT =
   "bg-[color-mix(in_oklch,var(--foreground)_14%,var(--background))] text-muted-foreground";
 
 // The article editor's dip (same path): the tab's top runs flat, then an S down to the edge.
@@ -13,7 +13,7 @@ const DIP = `url("data:image/svg+xml,${encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 40' preserveAspectRatio='none'><path d='M0 0C28 0 28 40 56 40H0Z'/></svg>",
 )}")`;
 
-function Dip({ side, on }: { side: "left" | "right"; on: boolean }) {
+export function Dip({ side, on }: { side: "left" | "right"; on: boolean }) {
   return (
     <span
       aria-hidden
