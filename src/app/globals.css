@@ -1613,8 +1613,8 @@
     margin-top: 2.75rem;
     margin-bottom: 1.75rem;
   }
-  /* A note's menu sits beside its tab, so it needs no strip above. */
-  .doc-prose .nb-cell[data-cell="note"] {
+  /* Notes and sources keep the menu beside their tab, so they need no strip above. */
+  .doc-prose .nb-cell:is([data-cell="note"], [data-cell="source"]) {
     margin-top: 1.75rem;
   }
 }

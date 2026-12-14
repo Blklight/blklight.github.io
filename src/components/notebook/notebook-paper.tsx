@@ -14,12 +14,19 @@ import { updateDocument } from "@/features/documents/api";
 import { documentKeys, useMyDocument } from "@/features/documents/queries";
 import { cellKind, NotebookCells } from "@/features/notebook/cells";
 import { useCreatePage } from "@/features/notebook/queries";
+import type { SourceAttrs } from "@/features/notebook/source-node";
 import { cn } from "@/lib/utils";
 import { CellLayer } from "./cell-layer";
 import { NoteWithView } from "./note-view";
+import { SourceWithView } from "./source-view";
 import { SubpageWithView } from "./subpage-view";
 
-const NOTEBOOK_EXTENSIONS = [SubpageWithView, NoteWithView, NotebookCells];
+const NOTEBOOK_EXTENSIONS = [
+  SubpageWithView,
+  NoteWithView,
+  SourceWithView,
+  NotebookCells,
+];
 const isCell = (node: PMNode) => !!cellKind(node);
 
 import type { MyDocumentDetail } from "@/types/api.types";
@@ -77,9 +84,11 @@ function useBodySave(id: string, updatedAt: string) {
 function PageBody({
   doc,
   onRename,
+  onOpenSource,
 }: {
   doc: MyDocumentDetail;
   onRename: (title: string) => void;
+  onOpenSource: (source: SourceAttrs) => void;
 }) {
   const t = useTranslations("notebook.page");
   const format = useFormatter();
@@ -110,7 +119,8 @@ function PageBody({
     };
     editor.storage.subpage.open = (pageId) =>
       router.push(`/notebook/${pageId}`);
-  }, [editor, createPage.mutateAsync, untitled, doc.id, router]);
+    editor.storage.source.open = onOpenSource;
+  }, [editor, createPage.mutateAsync, untitled, doc.id, router, onOpenSource]);
 
   const commitTitle = () => {
     const next = title.trim();
@@ -220,9 +230,12 @@ function PageBody({
 export function NotebookPaper({
   id,
   onRename,
+  onOpenSource,
 }: {
   id: string;
   onRename: (title: string) => void;
+  /** "Abrir no trecho" on a source block. */
+  onOpenSource: (source: SourceAttrs) => void;
 }) {
   const t = useTranslations("notebook.page");
   const { data, isPending, isError, refetch } = useMyDocument(id);
@@ -248,7 +261,12 @@ export function NotebookPaper({
           </button>
         </div>
       ) : (
-        <PageBody key={data.id} doc={data} onRename={onRename} />
+        <PageBody
+          key={data.id}
+          doc={data}
+          onRename={onRename}
+          onOpenSource={onOpenSource}
+        />
       )}
     </div>
   );

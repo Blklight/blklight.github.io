@@ -2657,7 +2657,7 @@
     },
     "drawers": {
       "pages": "Páginas",
-      "outline": "Sumario"
+      "outline": "Notas"
     },
     "tabs": {
       "label": "Documentos abiertos",
@@ -2712,7 +2712,8 @@
         "image": "Imagen",
         "rule": "Línea",
         "subpage": "Subpágina",
-        "note": "Nota"
+        "note": "Nota",
+        "source": "Fuente"
       },
       "announce": "{kind}, celda {index} de {total}",
       "grip": "Arrastrar {kind}",
@@ -2735,6 +2736,22 @@
     "note": {
       "placeholder": "Nota",
       "title": "Título de la nota"
+    },
+    "source": {
+      "open": "Abrir en el fragmento",
+      "openPage": "Abrir página",
+      "reading": "Leyendo al lado",
+      "readingLabel": "Leyendo {title}",
+      "close": "Cerrar lectura",
+      "loading": "Abriendo el documento",
+      "error": "No se pudo abrir el documento.",
+      "lost": "Fragmento no encontrado: el documento cambió desde que se guardó."
+    },
+    "context": {
+      "label": "Contexto de la página",
+      "notes": "Notas",
+      "outline": "Índice",
+      "empty": "Las notas y fuentes de esta página aparecen aquí."
     }
   }
 }

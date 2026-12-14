@@ -16,6 +16,7 @@ export const CELL_KINDS = {
   image: "image",
   horizontalRule: "rule",
   note: "note",
+  source: "source",
   subpage: "subpage",
 } as const;
 export type CellKind = (typeof CELL_KINDS)[keyof typeof CELL_KINDS];

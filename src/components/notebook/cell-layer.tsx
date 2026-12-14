@@ -5,6 +5,7 @@ import type { Editor } from "@tiptap/react";
 import {
   ArrowDown,
   ArrowUp,
+  BookOpenText,
   CopyPlus,
   FileText,
   GripVertical,
@@ -56,6 +57,7 @@ const ICON: Record<Exclude<CellKind, "code">, ReactNode> = {
   rule: <Minus />,
   subpage: <FileText />,
   note: <StickyNote />,
+  source: <BookOpenText />,
 };
 const TOOL =
   "grid size-6 place-items-center rounded-xs text-muted-foreground outline-none hover:bg-foreground/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground";
@@ -229,8 +231,9 @@ export function CellLayer({ editor }: { editor: Editor }) {
         const on = current === cell.pos;
         const tools = on || hovered === cell.pos || menu === cell.pos;
         const kind = t(`kinds.${cell.kind}`);
-        // A note's menu sits beside its own tab; other cells get a strip above.
-        const strip = cell.kind === "note" ? 0 : STRIP;
+        // Notes and sources keep the menu beside their tab; other cells get a strip above.
+        const strip =
+          cell.kind === "note" || cell.kind === "source" ? 0 : STRIP;
         return (
           <div key={cell.pos}>
             <div

@@ -2657,7 +2657,7 @@
     },
     "drawers": {
       "pages": "Páginas",
-      "outline": "Sumário"
+      "outline": "Anotações"
     },
     "tabs": {
       "label": "Documentos abertos",
@@ -2712,7 +2712,8 @@
         "image": "Imagem",
         "rule": "Linha",
         "subpage": "Subpágina",
-        "note": "Nota"
+        "note": "Nota",
+        "source": "Fonte"
       },
       "announce": "{kind}, célula {index} de {total}",
       "grip": "Arrastar {kind}",
@@ -2735,6 +2736,22 @@
     "note": {
       "placeholder": "Nota",
       "title": "Título da nota"
+    },
+    "source": {
+      "open": "Abrir no trecho",
+      "openPage": "Abrir página",
+      "reading": "Lendo ao lado",
+      "readingLabel": "Lendo {title}",
+      "close": "Fechar leitura",
+      "loading": "Abrindo o documento",
+      "error": "Não foi possível abrir o documento.",
+      "lost": "Trecho não encontrado: o documento mudou desde que foi guardado."
+    },
+    "context": {
+      "label": "Contexto da página",
+      "notes": "Anotações",
+      "outline": "Sumário",
+      "empty": "As notas e fontes desta página aparecem aqui."
     }
   }
 }

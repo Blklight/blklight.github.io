@@ -2657,7 +2657,7 @@
     },
     "drawers": {
       "pages": "Pages",
-      "outline": "Outline"
+      "outline": "Notes"
     },
     "tabs": {
       "label": "Open documents",
@@ -2712,7 +2712,8 @@
         "image": "Image",
         "rule": "Rule",
         "subpage": "Subpage",
-        "note": "Note"
+        "note": "Note",
+        "source": "Source"
       },
       "announce": "{kind}, cell {index} of {total}",
       "grip": "Drag {kind}",
@@ -2735,6 +2736,22 @@
     "note": {
       "placeholder": "Note",
       "title": "Note title"
+    },
+    "source": {
+      "open": "Open at passage",
+      "openPage": "Open page",
+      "reading": "Reading beside",
+      "readingLabel": "Reading {title}",
+      "close": "Close reading",
+      "loading": "Opening the document",
+      "error": "The document could not be opened.",
+      "lost": "Passage not found: the document changed since it was filed."
+    },
+    "context": {
+      "label": "Page context",
+      "notes": "Notes",
+      "outline": "Outline",
+      "empty": "This page's notes and sources show up here."
     }
   }
 }

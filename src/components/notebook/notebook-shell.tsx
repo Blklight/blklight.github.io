@@ -14,14 +14,16 @@ import {
   useNotebookTree,
   useRenamePage,
 } from "@/features/notebook/queries";
+import type { SourceAttrs } from "@/features/notebook/source-node";
 import { childrenOf, isDescendant } from "@/features/notebook/tree-model";
 import type { NotebookPage } from "@/features/notebook/types";
 import { cn } from "@/lib/utils";
 import { DocTabs } from "./doc-tabs";
 import { EdgeDrawer } from "./edge-drawer";
-import { NotebookOutline } from "./notebook-outline";
+import { NotebookContext } from "./notebook-context";
 import { NotebookPaper } from "./notebook-paper";
 import { NotebookTree } from "./notebook-tree";
+import { SideReader } from "./side-reader";
 
 const LABEL = "font-mono text-xs uppercase tracking-widest";
 
@@ -71,6 +73,7 @@ export function NotebookShell() {
   const { open, openTab, closeTab } = useOpenTabs();
   const [leftOpen, setLeftOpen] = useState(false);
   const [rightOpen, setRightOpen] = useState(false);
+  const [reading, setReading] = useState<SourceAttrs | null>(null);
   const create = useCreatePage();
   const move = useMovePage();
   const rename = useRenamePage();
@@ -198,6 +201,7 @@ export function NotebookShell() {
           key={page.id}
           id={page.id}
           onRename={(title) => rename.mutate({ id: page.id, title })}
+          onOpenSource={setReading}
         />
       </article>
     );
@@ -207,8 +211,22 @@ export function NotebookShell() {
       <div ref={chrome.ref}>
         <Navbar />
       </div>
-      <main className="min-h-[calc(100dvh-4.125rem)] w-full px-4 py-6 md:px-16">
+      <main
+        className={cn(
+          "min-h-[calc(100dvh-4.125rem)] w-full px-4 py-6 md:px-16",
+          reading && page && "lg:grid lg:grid-cols-2 lg:items-start lg:gap-6",
+        )}
+      >
         {body}
+        {reading && page && (
+          <div className="fixed inset-x-0 top-(--notebook-top,0px) bottom-0 z-[60] bg-background p-3 lg:sticky lg:inset-auto lg:top-6 lg:z-auto lg:h-[calc(100svh-3rem)] lg:bg-transparent lg:p-0">
+            <SideReader
+              key={`${reading.documentId}:${reading.quote}`}
+              source={reading}
+              onClose={() => setReading(null)}
+            />
+          </div>
+        )}
       </main>
       {pages && pages.length > 0 && (
         <EdgeDrawer
@@ -239,7 +257,7 @@ export function NotebookShell() {
           open={rightOpen}
           onToggle={() => setRightOpen((o) => !o)}
         >
-          <NotebookOutline id={page.id} />
+          <NotebookContext id={page.id} />
         </EdgeDrawer>
       )}
     </div>

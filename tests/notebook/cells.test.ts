@@ -9,6 +9,7 @@ import {
   selectCell,
 } from "@/features/notebook/cells";
 import { NoteNode } from "@/features/notebook/note-node";
+import { type SourceAttrs, SourceNode } from "@/features/notebook/source-node";
 import { SubpageNode } from "@/features/notebook/subpage-node";
 
 const p = (text: string) => ({
@@ -137,5 +138,34 @@ describe("notebook cells", () => {
     );
     key(editor, "Enter");
     expect(editor.state.selection.$from.parent.textContent).toBe("dentro");
+  });
+
+  it("a filed source keeps its attributes and is a cell that Enter leaves whole", () => {
+    const attrs: SourceAttrs = {
+      documentId: "d1",
+      username: "ana",
+      slug: "rua",
+      title: "Rua",
+      typeName: "article",
+      author: "Ana",
+      quote: "trecho",
+      prefix: "um ",
+      suffix: " lido",
+    };
+    const editor = new Editor({
+      extensions: [StarterKit, SourceNode, NotebookCells],
+      content: {
+        type: "doc",
+        content: [p("a"), { type: "source", attrs }, p("b")],
+      },
+    });
+    const [pos] = cellPositions(editor.state.doc);
+    expect(editor.state.doc.nodeAt(pos)?.attrs).toEqual(attrs);
+    selectCell(editor, pos);
+    key(editor, "Enter");
+    expect(kinds(editor)).toEqual(["paragraph", "source", "paragraph"]);
+    expect((editor.state.selection as NodeSelection).node.type.name).toBe(
+      "source",
+    );
   });
 });

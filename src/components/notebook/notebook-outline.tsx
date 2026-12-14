@@ -6,7 +6,13 @@ import { useMyDocument } from "@/features/documents/queries";
 import { cn } from "@/lib/utils";
 
 /** The open page's headings (h1–h3), set like the dossier's memo rows. Reads the saved body, so it follows the autosave. */
-export function NotebookOutline({ id }: { id: string }) {
+export function NotebookOutline({
+  id,
+  heading = true,
+}: {
+  id: string;
+  heading?: boolean;
+}) {
   const t = useTranslations("notebook.outline");
   const { data } = useMyDocument(id);
   const headings = documentHeadings(data?.content);
@@ -20,8 +26,12 @@ export function NotebookOutline({ id }: { id: string }) {
 
   return (
     <nav aria-label={t("label")} className="px-5 pt-6 pb-6">
-      <p className="text-3xl font-semibold tracking-tight">{t("title")}</p>
-      <p className="mt-3 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+      {heading && (
+        <p className="mb-3 text-3xl font-semibold tracking-tight">
+          {t("title")}
+        </p>
+      )}
+      <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
         {t("count", { count: headings.length })}
       </p>
       {headings.length === 0 ? (
