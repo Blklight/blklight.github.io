@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DeleteAccount } from "@/features/account/components/delete-account";
 import { PrivacyPanel } from "@/features/account/components/privacy-panel";
-import { ProfileEditor } from "@/features/profile/components/profile-editor";
+import { ProfileEditPage } from "@/features/profile/components/profile-edit-page";
 import { useAuthStore } from "@/store/useAuthStore";
 import type { ProfileMe, User } from "@/types/api.types";
 import { renderWithIntl } from "../utils/render";
@@ -17,8 +17,17 @@ const api = vi.hoisted(() => ({
   getFollowRequests: vi.fn(),
 }));
 
+const nav = vi.hoisted(() => ({ search: "" }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  usePathname: () => "/profile/edit",
+  useSearchParams: () => new URLSearchParams(nav.search),
+}));
+vi.mock("@/components/onboarding/badge-stage", () => ({
+  BadgeStage: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
+vi.mock("@/components/badge", () => ({
+  Badge: ({ data }: { data: { name: string } }) => <p>badge:{data.name}</p>,
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/features/profile/api", () => ({
@@ -76,12 +85,13 @@ beforeEach(() => {
 
 describe("account settings", () => {
   it("saves the profile with empty fields as null and keeps an unchanged username out", async () => {
+    nav.search = "tab=about";
     api.updateMyProfile.mockResolvedValue({ ...profile, bio: "Oi" });
-    renderWithQuery(<ProfileEditor />);
+    renderWithQuery(<ProfileEditPage />);
 
-    const bio = await screen.findByLabelText("Bio");
+    const bio = await screen.findByLabelText(/^Bio$/);
     fireEvent.change(bio, { target: { value: "Oi" } });
-    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    fireEvent.click(screen.getByRole("button", { name: /Salvar/ }));
 
     await waitFor(() => expect(api.updateMyProfile).toHaveBeenCalledTimes(1));
     const body = api.updateMyProfile.mock.calls[0][0];
@@ -91,6 +101,41 @@ describe("account settings", () => {
       bioPrivate: null,
     });
     expect(body).not.toHaveProperty("username");
+  });
+
+  it("adds an extra network from the table and saves it with the main links", async () => {
+    nav.search = "tab=links";
+    api.updateMyProfile.mockResolvedValue(profile);
+    renderWithQuery(<ProfileEditPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: /YouTube/ }));
+    fireEvent.change(screen.getByRole("textbox", { name: "YouTube" }), {
+      target: { value: "ana" },
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: "GitHub" }), {
+      target: { value: "ana-dev" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Salvar/ }));
+
+    await waitFor(() => expect(api.updateMyProfile).toHaveBeenCalledTimes(1));
+    expect(api.updateMyProfile.mock.calls[0][0].socialLinks).toEqual({
+      youtube: "ana",
+      github: "ana-dev",
+    });
+  });
+
+  it("asks for a full URL on networks without a profile address", async () => {
+    nav.search = "tab=links";
+    renderWithQuery(<ProfileEditPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: /Mastodon/ }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Mastodon" }), {
+      target: { value: "ana" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Salvar/ }));
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(api.updateMyProfile).not.toHaveBeenCalled();
   });
 
   it("only deletes the account after the username is typed back", async () => {

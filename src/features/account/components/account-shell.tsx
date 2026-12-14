@@ -105,7 +105,7 @@ function Identity() {
         </div>
       </div>
       <Link
-        href={`/${user.username}?edit=1`}
+        href="/profile/edit"
         className="flex h-9 items-center justify-between gap-2 rounded-xs border border-foreground px-3 font-mono text-xs uppercase tracking-wider outline-none hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
       >
         {t("editPublicProfile")}
@@ -221,7 +221,7 @@ export function SettingsSection({
           </p>
         )}
       </div>
-      <div className="flex min-w-0 flex-col items-start justify-center gap-3 p-5 [&>*]:w-full">
+      <div className="flex min-w-0 flex-col items-start justify-center gap-3 p-5 [&>*]:w-full [&>button]:w-auto">
         {children}
       </div>
     </section>

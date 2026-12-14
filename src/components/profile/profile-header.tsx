@@ -1,18 +1,10 @@
 "use client";
 
-import { Camera, Check, ImageIcon, Lock, Pencil } from "lucide-react";
+import { Lock, Pencil } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/badge";
 import { FollowButton } from "@/components/reader/author-more";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { AvatarSection } from "@/features/profile/components/avatar-section";
-import { CoverSection } from "@/features/profile/components/cover-section";
 import type { ProfilePublic } from "@/types/api.types";
 import { FollowListDialog } from "./follow-list-dialog";
 import { ProfileBanner } from "./profile-banner";
@@ -25,41 +17,25 @@ export function ProfileHeader({
   profile,
   joined,
   showWork,
-  editing = false,
-  onEditingChange,
 }: {
   profile: ProfilePublic;
   /** Null when the copy is redacted (private profile the viewer may not see). */
   joined: Date | null;
   showWork: boolean;
-  /** Owner's in-place edit mode. */
-  editing?: boolean;
-  onEditingChange?: (editing: boolean) => void;
 }) {
   const t = useTranslations("profile");
   const name = profile.displayName || profile.username;
 
   return (
     <header className="flex flex-col pb-4">
-      <div className="relative">
-        <ProfileBanner
-          username={profile.username}
-          coverUrl={profile.coverUrl}
-          coverSettings={profile.coverSettings}
-          showWork={showWork}
-          // Bleed through the page padding (main: px-4 py-4, md: px-10 py-6).
-          className="-mx-4 -mt-4 w-auto border-x-0 border-t-0 md:-mx-10 md:-mt-6"
-        />
-        {editing && (
-          <EditDialog
-            label={t("editCover")}
-            icon={<ImageIcon className="size-4" aria-hidden />}
-            className="absolute top-3 right-0 md:top-auto md:bottom-4"
-          >
-            <CoverSection username={profile.username} />
-          </EditDialog>
-        )}
-      </div>
+      <ProfileBanner
+        username={profile.username}
+        coverUrl={profile.coverUrl}
+        coverSettings={profile.coverSettings}
+        showWork={showWork}
+        // Bleed through the page padding (main: px-4 py-4, md: px-10 py-6).
+        className="-mx-4 -mt-4 w-auto border-x-0 border-t-0 md:-mx-10 md:-mt-6"
+      />
       <div className="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:items-end md:px-6 lg:gap-10">
         {joined && (
           // zoom (not scale) so the smaller badge also takes less room in the grid.
@@ -74,15 +50,6 @@ export function ProfileHeader({
                 memberId: "—",
               }}
             />
-            {editing && (
-              <EditDialog
-                label={t("editPhoto")}
-                icon={<Camera className="size-4" aria-hidden />}
-                className="absolute -bottom-12 left-1/2 -translate-x-1/2"
-              >
-                <AvatarSection username={profile.username} />
-              </EditDialog>
-            )}
           </div>
         )}
 
@@ -115,19 +82,13 @@ export function ProfileHeader({
 
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             {profile.isSelf ? (
-              <button
-                type="button"
-                aria-pressed={editing}
-                onClick={() => onEditingChange?.(!editing)}
-                className={`${CHIP} cursor-pointer border-foreground bg-foreground text-background`}
+              <Link
+                href="/profile/edit"
+                className={`${CHIP} border-foreground bg-foreground text-background`}
               >
-                {editing ? (
-                  <Check className="size-4" aria-hidden />
-                ) : (
-                  <Pencil className="size-4" aria-hidden />
-                )}
-                {editing ? t("doneEditing") : t("editProfile")}
-              </button>
+                <Pencil className="size-4" aria-hidden />
+                {t("editProfile")}
+              </Link>
             ) : (
               <FollowButton username={profile.username} />
             )}
@@ -135,35 +96,5 @@ export function ProfileHeader({
         </div>
       </div>
     </header>
-  );
-}
-
-/** A small ink button over the cover or the badge that opens that image's editor. */
-function EditDialog({
-  label,
-  icon,
-  className,
-  children,
-}: {
-  label: string;
-  icon: React.ReactNode;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Dialog>
-      <DialogTrigger
-        className={`${CHIP} z-20 cursor-pointer border-foreground bg-foreground text-background ${className ?? ""}`}
-      >
-        {icon}
-        {label}
-      </DialogTrigger>
-      <DialogContent className="max-h-[90svh] overflow-y-auto rounded-xs sm:max-w-3xl">
-        <DialogHeader>
-          <DialogTitle>{label}</DialogTitle>
-        </DialogHeader>
-        {children}
-      </DialogContent>
-    </Dialog>
   );
 }

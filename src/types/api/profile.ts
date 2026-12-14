@@ -7,14 +7,8 @@ import type { FollowStatus } from "./base";
 /**
  * Social links for profiles
  */
-export interface SocialLinks {
-  twitter?: string;
-  github?: string;
-  linkedin?: string;
-  instagram?: string;
-  bluesky?: string;
-  website?: string;
-}
+/** Network key (see NETWORKS in components/profile/social-links) to a handle or URL. */
+export type SocialLinks = Partial<Record<string, string>>;
 
 /** A job on the profile. Months as "YYYY-MM"; end null while current. */
 export interface Experience {

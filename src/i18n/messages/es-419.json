@@ -2158,7 +2158,8 @@
     "calculator": "Calculadora",
     "privacy": "Privacidad",
     "security": "Seguridad",
-    "preferences": "Preferencias"
+    "preferences": "Preferencias",
+    "profile": "Perfil"
   },
   "reader": {
     "readingTime": "{minutes} min de lectura",
@@ -2582,5 +2583,49 @@
     "ai-ml": "Inteligencia artificial y ML",
     "mobile": "Móvil",
     "web-development": "Desarrollo web"
+  },
+  "profileEdit": {
+    "title": "Editar perfil",
+    "parts": "Partes del perfil",
+    "viewProfile": "Ver perfil",
+    "unsaved": "Cambios sin guardar",
+    "tabs": {
+      "images": "Imágenes",
+      "about": "Sobre mí",
+      "links": "Enlaces",
+      "experience": "Experiencia"
+    },
+    "photoLead": "Aparece en tu credencial, tus textos y tus comentarios.",
+    "coverImage": "Imagen",
+    "coverSource": "Origen de la portada",
+    "sourceUpload": "Subir una imagen",
+    "sourceDocument": "Usar la portada de un documento",
+    "docCovers": "Portadas de tus documentos",
+    "noDocCovers": "Todavía no hay documentos publicados con portada.",
+    "saveLook": "Guardar apariencia",
+    "identity": "Identidad",
+    "identityLead": "Cómo apareces en tu credencial y en tus textos.",
+    "about": "Sobre mí",
+    "aboutLead": "La bio pública y otra, solo para quien te sigue.",
+    "bioPublic": "Visible para todos.",
+    "mainLinks": "Principales",
+    "mainLinksLead": "Aparecen en tu perfil. Deja vacío lo que no uses.",
+    "otherLinks": "Otras redes",
+    "otherLinksLead": "Elige en la tabla para agregar un campo.",
+    "handlePlaceholder": "usuario",
+    "removeNetwork": "Quitar {network}",
+    "groups": {
+      "video": "Video y stream",
+      "dev": "Dev",
+      "design": "Diseño",
+      "writing": "Escritura y social"
+    },
+    "jobs": "Trabajos",
+    "jobsLead": "Del más reciente al más antiguo, como en tu perfil.",
+    "newJob": "Nueva experiencia",
+    "newJobLead": "Entra en la lista por su fecha de inicio.",
+    "jobKind": "Trabajo",
+    "badgeCaption": "Tu credencial, como la ven los demás.",
+    "badgeSoon": "Modelos pronto"
   }
 }

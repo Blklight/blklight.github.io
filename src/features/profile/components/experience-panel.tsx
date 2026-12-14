@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Briefcase, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import { updateMyProfile } from "@/features/profile/api";
 import { profileKeys, useCurrentProfile } from "@/features/profile/queries";
 import { useAuthStore } from "@/store/useAuthStore";
 import type { Experience } from "@/types/api.types";
+import { EditBlock } from "./edit-block";
 
 const EMPTY: Experience = {
   title: "",
@@ -48,6 +49,7 @@ const clean = (job: Experience): Experience => ({
 
 export function ExperiencePanel() {
   const t = useTranslations("account");
+  const te = useTranslations("profileEdit");
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
   const { data: profile } = useCurrentProfile(Boolean(user));
@@ -77,48 +79,43 @@ export function ExperiencePanel() {
   };
 
   return (
-    <>
-      <div className="max-w-4xl">
-        <p className="mb-2 text-sm text-muted-foreground">
-          {t("experienceLead")}
-        </p>
-        {jobs.length === 0 && editing === null && (
-          <p className="mb-4 text-sm text-muted-foreground">{t("noJobs")}</p>
-        )}
-        <ul className="flex flex-col">
-          {jobs.map((job, index) =>
-            editing === index ? (
-              <li key={`${job.start}-${job.company}-${job.title}`}>
-                <JobForm
-                  initial={job}
-                  busy={busy}
-                  onCancel={() => setEditing(null)}
-                  onSave={(next) =>
-                    void persist(jobs.map((j, i) => (i === index ? next : j)))
+    <div className="flex flex-col">
+      <EditBlock title={te("jobs")} lead={te("jobsLead")}>
+        {jobs.length === 0 && editing === null ? (
+          <p className="text-sm text-muted-foreground">{t("noJobs")}</p>
+        ) : (
+          <ul className="border-y border-foreground">
+            {jobs.map((job, index) =>
+              editing === index ? (
+                <li
+                  key={`${job.start}-${job.company}-${job.title}`}
+                  className="py-4"
+                >
+                  <JobForm
+                    title={t("editJob")}
+                    initial={job}
+                    busy={busy}
+                    onCancel={() => setEditing(null)}
+                    onSave={(next) =>
+                      void persist(jobs.map((j, i) => (i === index ? next : j)))
+                    }
+                  />
+                </li>
+              ) : (
+                <JobRow
+                  key={`${job.start}-${job.company}-${job.title}`}
+                  job={job}
+                  disabled={busy || editing !== null}
+                  onEdit={() => setEditing(index)}
+                  onRemove={() =>
+                    void persist(jobs.filter((_, i) => i !== index))
                   }
                 />
-              </li>
-            ) : (
-              <JobRow
-                key={`${job.start}-${job.company}-${job.title}`}
-                job={job}
-                disabled={busy || editing !== null}
-                onEdit={() => setEditing(index)}
-                onRemove={() =>
-                  void persist(jobs.filter((_, i) => i !== index))
-                }
-              />
-            ),
-          )}
-        </ul>
-        {editing === -1 ? (
-          <JobForm
-            initial={EMPTY}
-            busy={busy}
-            onCancel={() => setEditing(null)}
-            onSave={(next) => void persist([...jobs, next])}
-          />
-        ) : (
+              ),
+            )}
+          </ul>
+        )}
+        {editing !== -1 && (
           <Button
             variant="outline"
             className="mt-4 rounded-xs"
@@ -129,8 +126,19 @@ export function ExperiencePanel() {
             {t("addJob")}
           </Button>
         )}
-      </div>
-    </>
+      </EditBlock>
+      {editing === -1 && (
+        <EditBlock title={te("newJob")} lead={te("newJobLead")}>
+          <JobForm
+            title={te("jobKind")}
+            initial={EMPTY}
+            busy={busy}
+            onCancel={() => setEditing(null)}
+            onSave={(next) => void persist([...jobs, next])}
+          />
+        </EditBlock>
+      )}
+    </div>
   );
 }
 
@@ -156,16 +164,19 @@ function JobRow({
     });
 
   return (
-    <li className="flex items-start justify-between gap-4 border-b border-border py-4">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 border-b border-border py-4 last:border-b-0 sm:grid-cols-[9rem_minmax(0,1fr)_auto]">
+      <p className="hidden pt-0.5 font-mono text-xs text-muted-foreground sm:block">
+        {month(job.start)} – {job.end ? month(job.end) : tp("present")}
+      </p>
       <div className="min-w-0">
-        <p className="font-medium">{job.title}</p>
+        <p className="font-semibold">{job.title}</p>
         <p className="text-sm">
           {job.company}
           {job.location && (
             <span className="text-muted-foreground"> · {job.location}</span>
           )}
         </p>
-        <p className="font-mono text-xs text-muted-foreground">
+        <p className="font-mono text-xs text-muted-foreground sm:hidden">
           {month(job.start)} – {job.end ? month(job.end) : tp("present")}
         </p>
       </div>
@@ -196,11 +207,13 @@ function JobRow({
 }
 
 function JobForm({
+  title,
   initial,
   busy,
   onSave,
   onCancel,
 }: {
+  title: string;
   initial: Experience;
   busy: boolean;
   onSave: (job: Experience) => void;
@@ -220,7 +233,10 @@ function JobForm({
     max: number,
   ) => (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={`${id}-${key}`} className="text-sm font-medium">
+      <label
+        htmlFor={`${id}-${key}`}
+        className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
+      >
         {label}
       </label>
       <Input
@@ -240,7 +256,7 @@ function JobForm({
 
   return (
     <form
-      className="mt-4 flex flex-col gap-4 border border-border p-4"
+      className="border-2 border-foreground"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -248,71 +264,96 @@ function JobForm({
         if (Object.keys(jobErrors(job)).length === 0) onSave(clean(job));
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        {field("title", t("jobTitle"), 80)}
-        {field("company", t("company"), 80)}
-        {field("location", t("location"), 60)}
+      <div className="flex items-center justify-between bg-foreground px-4 py-2 font-mono text-xs uppercase tracking-widest text-background">
+        <span className="flex items-center gap-2">
+          <Briefcase className="size-4" aria-hidden />
+          {title}
+        </span>
+        <button
+          type="button"
+          aria-label={t("cancel")}
+          onClick={onCancel}
+          disabled={busy}
+        >
+          <X className="size-4" />
+        </button>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-start`} className="text-sm font-medium">
-            {t("start")}
-          </label>
-          <Input
-            id={`${id}-start`}
-            type="month"
-            value={job.start}
-            aria-invalid={Boolean(errors.start)}
-            onChange={(e) => set({ start: e.target.value })}
+      <div className="flex flex-col gap-4 p-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {field("title", t("jobTitle"), 80)}
+          {field("company", t("company"), 80)}
+          {field("location", t("location"), 60)}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor={`${id}-start`}
+              className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
+            >
+              {t("start")}
+            </label>
+            <Input
+              id={`${id}-start`}
+              type="month"
+              value={job.start}
+              aria-invalid={Boolean(errors.start)}
+              onChange={(e) => set({ start: e.target.value })}
+            />
+            {errors.start && (
+              <span className="text-xs font-normal text-destructive">
+                {t("required")}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor={`${id}-end`}
+              className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
+            >
+              {t("end")}
+            </label>
+            <Input
+              id={`${id}-end`}
+              type="month"
+              value={job.end ?? ""}
+              disabled={job.end === null}
+              aria-invalid={Boolean(errors.end)}
+              onChange={(e) => set({ end: e.target.value })}
+            />
+            {errors.end && (
+              <span className="text-xs font-normal text-destructive">
+                {errors.end === "order" ? t("endBeforeStart") : t("required")}
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id={`${id}-current`}
+            checked={job.end === null}
+            onCheckedChange={(checked) => set({ end: checked ? null : "" })}
           />
-          {errors.start && (
-            <span className="text-xs font-normal text-destructive">
-              {t("required")}
-            </span>
-          )}
+          <label htmlFor={`${id}-current`} className="text-sm">
+            {t("current")}
+          </label>
         </div>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-end`} className="text-sm font-medium">
-            {t("end")}
+          <label
+            htmlFor={`${id}-description`}
+            className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
+          >
+            {t("description")}
           </label>
-          <Input
-            id={`${id}-end`}
-            type="month"
-            value={job.end ?? ""}
-            disabled={job.end === null}
-            aria-invalid={Boolean(errors.end)}
-            onChange={(e) => set({ end: e.target.value })}
+          <Textarea
+            id={`${id}-description`}
+            rows={3}
+            maxLength={500}
+            value={job.description ?? ""}
+            onChange={(e) => set({ description: e.target.value })}
           />
-          {errors.end && (
-            <span className="text-xs font-normal text-destructive">
-              {errors.end === "order" ? t("endBeforeStart") : t("required")}
-            </span>
-          )}
         </div>
       </div>
-      <div className="flex items-center gap-2">
-        <Checkbox
-          id={`${id}-current`}
-          checked={job.end === null}
-          onCheckedChange={(checked) => set({ end: checked ? null : "" })}
-        />
-        <label htmlFor={`${id}-current`} className="text-sm">
-          {t("current")}
-        </label>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-description`} className="text-sm font-medium">
-          {t("description")}
-        </label>
-        <Textarea
-          id={`${id}-description`}
-          rows={3}
-          maxLength={500}
-          value={job.description ?? ""}
-          onChange={(e) => set({ description: e.target.value })}
-        />
-      </div>
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-2 border-t border-foreground p-3">
         <Button
           type="button"
           variant="ghost"

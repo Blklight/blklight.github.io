@@ -7,11 +7,9 @@ import { AddLink } from "./profile-about";
 
 /** The experience tab: jobs newest first, period on the left, the job on the right. */
 export function ProfileExperience({
-  username,
   experiences,
   isSelf,
 }: {
-  username: string;
   experiences: Experience[];
   isSelf: boolean;
 }) {
@@ -30,7 +28,7 @@ export function ProfileExperience({
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <Briefcase className="size-4" aria-hidden />
         {isSelf ? (
-          <AddLink href={`/${username}?tab=experience&edit=1`}>
+          <AddLink href="/profile/edit?tab=experience">
             {t("addExperience")}
           </AddLink>
         ) : (

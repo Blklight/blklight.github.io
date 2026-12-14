@@ -170,12 +170,12 @@ Falta:
     - Experiência virou a aba `?tab=experience`.
     - Os documentos usam os cards do feed (`BentoGrid` + `FEED_CARDS`, uma coluna a menos por causa do trilho); para isso, `/profiles/:username/documents` agora traz `style`.
   - **Conta:** identidade no topo do menu, grupos Conta e Plataforma, linhas rótulo × controle, tema escolhido por miniaturas. Foto e capa usam `ImageField`, com o link externo escondido em "Colar link".
-  - **Terceira rodada, perfil público separado da conta:**
-    - O perfil público é editado no próprio perfil. O dono clica "Editar perfil" e entra no modo `?edit=1`: o trilho vira o formulário (identidade, sobre, links) e a aba Experiência vira o editor. Capa e foto abrem em diálogos sobre a capa e o crachá.
-    - Visitantes nunca entram nesse modo, mesmo com `?edit=1` na URL.
-    - Os editores saíram de `features/account` para `features/profile`.
-    - `/account` ficou só com o que é sensível: Segurança (onde a conta abre agora), Privacidade, Preferências e Apps. `/account/experience` foi removida. O menu da conta tem o link "Editar perfil público".
-    - As seções da conta viraram painéis com etiqueta em tinta e a sombra em degraus, como os das Faturas. O título é display mono. A partir de `xl`, as seções ficam em duas colunas.
+  - **Terceira rodada, perfil público separado da conta:** o perfil público é editado em `/profile/edit`, escolhido no lab `/lab/profile-edit`.
+    - Abas numeradas (Imagens, Sobre, Links, Experiência; `?tab=`), com o crachá ao vivo à direita, sobre o fundo do onboarding. Salvar (Sobre e Links) fica no topo.
+    - A capa é ajustada na própria página: a faixa fica presa no topo; a aba Imagem envia ou usa a capa de um documento, e a aba Aparência mostra o painel das capas de documento.
+    - Redes: as seis principais sempre aparecem, e as outras 15 são escolhidas numa tabela por grupo. A lista fica em `NETWORKS` (`components/profile/social-links.ts`), e a API aceita as mesmas chaves.
+    - Redes sem endereço de perfil (Site, Stack Overflow, Substack, Mastodon, Discord) só aceitam URL completa.
+    - `/account` ficou só com o sensível e abre em Segurança. Cada página é uma ficha única com linhas numeradas, e Excluir conta é uma linha toda em crimson.
   - **Em aberto:**
     - a migalha da barra de busca mostra o slug em inglês ("Conta / privacy");
     - a faixa pisca tracejada antes da colagem carregar;

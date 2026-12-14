@@ -2158,7 +2158,8 @@
     "calculator": "Calculadora",
     "privacy": "Privacidade",
     "security": "Segurança",
-    "preferences": "Preferências"
+    "preferences": "Preferências",
+    "profile": "Perfil"
   },
   "reader": {
     "readingTime": "{minutes} min de leitura",
@@ -2582,5 +2583,49 @@
     "ai-ml": "Inteligência artificial e ML",
     "mobile": "Mobile",
     "web-development": "Desenvolvimento web"
+  },
+  "profileEdit": {
+    "title": "Editar perfil",
+    "parts": "Partes do perfil",
+    "viewProfile": "Ver perfil",
+    "unsaved": "Alterações não salvas",
+    "tabs": {
+      "images": "Imagens",
+      "about": "Sobre",
+      "links": "Links",
+      "experience": "Experiência"
+    },
+    "photoLead": "Aparece no crachá, nos seus textos e nos comentários.",
+    "coverImage": "Imagem",
+    "coverSource": "Origem da capa",
+    "sourceUpload": "Enviar uma imagem",
+    "sourceDocument": "Usar a capa de um documento",
+    "docCovers": "Capas dos seus documentos",
+    "noDocCovers": "Nenhum documento publicado com capa ainda.",
+    "saveLook": "Salvar aparência",
+    "identity": "Identidade",
+    "identityLead": "Como você aparece no crachá e nos seus textos.",
+    "about": "Sobre",
+    "aboutLead": "A bio pública e uma segunda, só para quem segue você.",
+    "bioPublic": "Visível para todos.",
+    "mainLinks": "Principais",
+    "mainLinksLead": "Aparecem no seu perfil. Deixe vazio o que não usa.",
+    "otherLinks": "Outras redes",
+    "otherLinksLead": "Escolha na tabela para adicionar um campo.",
+    "handlePlaceholder": "usuario",
+    "removeNetwork": "Remover {network}",
+    "groups": {
+      "video": "Vídeo e stream",
+      "dev": "Dev",
+      "design": "Design",
+      "writing": "Escrita e social"
+    },
+    "jobs": "Trabalhos",
+    "jobsLead": "Do mais recente ao mais antigo, como no seu perfil.",
+    "newJob": "Nova experiência",
+    "newJobLead": "Entra na lista pela data de início.",
+    "jobKind": "Trabalho",
+    "badgeCaption": "Seu crachá, como os outros veem.",
+    "badgeSoon": "Modelos em breve"
   }
 }

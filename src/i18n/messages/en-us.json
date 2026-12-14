@@ -2158,7 +2158,8 @@
     "calculator": "Calculator",
     "privacy": "Privacy",
     "security": "Security",
-    "preferences": "Preferences"
+    "preferences": "Preferences",
+    "profile": "Profile"
   },
   "reader": {
     "readingTime": "{minutes} min read",
@@ -2582,5 +2583,49 @@
     "ai-ml": "Artificial Intelligence & ML",
     "mobile": "Mobile",
     "web-development": "Web Development"
+  },
+  "profileEdit": {
+    "title": "Edit profile",
+    "parts": "Profile parts",
+    "viewProfile": "View profile",
+    "unsaved": "Unsaved changes",
+    "tabs": {
+      "images": "Images",
+      "about": "About",
+      "links": "Links",
+      "experience": "Experience"
+    },
+    "photoLead": "Shown on your badge, your writing and your comments.",
+    "coverImage": "Image",
+    "coverSource": "Cover source",
+    "sourceUpload": "Upload an image",
+    "sourceDocument": "Use a document's cover",
+    "docCovers": "Your documents' covers",
+    "noDocCovers": "No published document with a cover yet.",
+    "saveLook": "Save look",
+    "identity": "Identity",
+    "identityLead": "How you appear on your badge and your writing.",
+    "about": "About",
+    "aboutLead": "The public bio and a second one, only for your followers.",
+    "bioPublic": "Visible to everyone.",
+    "mainLinks": "Main",
+    "mainLinksLead": "Shown on your profile. Leave empty what you don't use.",
+    "otherLinks": "Other networks",
+    "otherLinksLead": "Pick from the table to add a field.",
+    "handlePlaceholder": "username",
+    "removeNetwork": "Remove {network}",
+    "groups": {
+      "video": "Video and streaming",
+      "dev": "Dev",
+      "design": "Design",
+      "writing": "Writing and social"
+    },
+    "jobs": "Jobs",
+    "jobsLead": "Most recent first, as on your profile.",
+    "newJob": "New experience",
+    "newJobLead": "It joins the list by its start date.",
+    "jobKind": "Job",
+    "badgeCaption": "Your badge, as others see it.",
+    "badgeSoon": "More models soon"
   }
 }

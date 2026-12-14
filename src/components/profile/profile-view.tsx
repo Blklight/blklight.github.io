@@ -7,8 +7,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookShelfView } from "@/features/books/book-shelf-view";
 import { TrailShelfView } from "@/features/dossier/trail-shelf-view";
-import { ExperiencePanel } from "@/features/profile/components/experience-panel";
-import { ProfileEditor } from "@/features/profile/components/profile-editor";
 import { useProfile } from "@/features/profile/queries";
 import type { ProfilePublic } from "@/types/api.types";
 import { ProfileAbout } from "./profile-about";
@@ -75,7 +73,6 @@ export function ProfileView({ username, initialProfile }: ProfileViewProps) {
   // otherwise an accepted follower or the owner would see the private state flash.
   const isResolvingAccess = profile.isPrivate && isFetching;
   const joined = joinedDate(profile.createdAt);
-  const editing = profile.isSelf && params.get("edit") === "1";
 
   return (
     <div className="flex flex-col gap-8">
@@ -83,15 +80,11 @@ export function ProfileView({ username, initialProfile }: ProfileViewProps) {
         profile={profile}
         joined={joined}
         showWork={!isResolvingAccess && !isBlocked}
-        editing={editing}
-        onEditingChange={(on) => go({ edit: on ? "1" : null })}
       />
 
       <div className="grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)]">
         {isResolvingAccess ? (
           <AccessSkeleton />
-        ) : editing ? (
-          <ProfileEditor />
         ) : (
           <ProfileAbout profile={profile} joined={joined} />
         )}
@@ -137,15 +130,10 @@ export function ProfileView({ username, initialProfile }: ProfileViewProps) {
                 <TrailShelfView username={username} embedded />
               </TabsContent>
               <TabsContent value="experience">
-                {editing ? (
-                  <ExperiencePanel />
-                ) : (
-                  <ProfileExperience
-                    username={username}
-                    experiences={profile.experiences ?? []}
-                    isSelf={profile.isSelf}
-                  />
-                )}
+                <ProfileExperience
+                  experiences={profile.experiences ?? []}
+                  isSelf={profile.isSelf}
+                />
               </TabsContent>
             </Tabs>
           )}

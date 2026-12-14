@@ -85,19 +85,17 @@ describe("ProfileView", () => {
     expect(screen.getByText("Perfil privado")).toBeInTheDocument();
   });
 
-  it("lets the owner switch their private profile into edit mode", () => {
+  it("sends the owner of a private profile to the profile editor", () => {
     renderProfile({ ...base, isPrivate: true, isSelf: true });
     expect(screen.getByRole("tab", { name: "Documentos" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Editar perfil/ }));
-    expect(nav.replace).toHaveBeenCalledWith("/ana?edit=1", { scroll: false });
+    expect(screen.getByRole("link", { name: /Editar perfil/ })).toHaveAttribute(
+      "href",
+      "/profile/edit",
+    );
   });
 
-  it("never offers edit mode to visitors, even with ?edit=1", () => {
-    nav.search = "edit=1";
+  it("offers visitors no way to edit", () => {
     renderProfile(base);
-    expect(
-      screen.queryByRole("button", { name: /Editar perfil|Concluir/ }),
-    ).toBeNull();
-    expect(screen.queryByRole("button", { name: "Editar capa" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Editar perfil/ })).toBeNull();
   });
 });

@@ -1,11 +1,10 @@
 "use client";
 
-import { Globe } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import { ON_DARK } from "@/components/badge/social-row";
 import type { ProfilePublic } from "@/types/api.types";
-import { SOCIAL_ICON, SOCIAL_LABELS, socialHrefs } from "./social-links";
+import { NetworkIcon } from "./network-icon";
+import { networkOf, socialHrefs } from "./social-links";
 
 const HEADING =
   "mb-3 font-mono text-[0.65rem] uppercase tracking-widest text-muted-foreground";
@@ -34,9 +33,7 @@ export function ProfileAbout({
             </p>
           ) : (
             self && (
-              <AddLink href={`/${profile.username}?edit=1`}>
-                {t("addBio")}
-              </AddLink>
+              <AddLink href="/profile/edit?tab=about">{t("addBio")}</AddLink>
             )
           )}
           {profile.bioPrivate && (
@@ -65,7 +62,7 @@ export function ProfileAbout({
                   >
                     <NetworkIcon network={network} />
                     <span className="sr-only">
-                      {SOCIAL_LABELS[network] ?? network}:{" "}
+                      {networkOf(network)?.label ?? network}:{" "}
                     </span>
                     <span className="truncate">{display}</span>
                   </a>
@@ -73,9 +70,7 @@ export function ProfileAbout({
               ))}
             </ul>
           ) : (
-            <AddLink href={`/${profile.username}?edit=1`}>
-              {t("addLinks")}
-            </AddLink>
+            <AddLink href="/profile/edit?tab=links">{t("addLinks")}</AddLink>
           )}
         </section>
       )}
@@ -92,30 +87,6 @@ export function ProfileAbout({
         </p>
       )}
     </aside>
-  );
-}
-
-function NetworkIcon({ network }: { network: string }) {
-  const icon = SOCIAL_ICON[network];
-  if (!icon) return <Globe className="size-4 shrink-0" aria-hidden />;
-  const onDark = ON_DARK[icon as keyof typeof ON_DARK];
-  return (
-    <>
-      {/* biome-ignore lint/performance/noImgElement: tiny static SVGs, no optimization to gain */}
-      <img
-        src={`/social/${icon}.svg`}
-        alt=""
-        className={`size-4 shrink-0 ${onDark ? "dark:hidden" : ""}`}
-      />
-      {onDark && (
-        // biome-ignore lint/performance/noImgElement: tiny static SVGs, no optimization to gain
-        <img
-          src={onDark}
-          alt=""
-          className="hidden size-4 shrink-0 dark:block"
-        />
-      )}
-    </>
   );
 }
 
