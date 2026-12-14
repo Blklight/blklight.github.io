@@ -25,8 +25,8 @@ export const SOURCE_PAPER = { article: "amarelo", tutorial: "laranja", project: 
 const TYPE_LABEL = { article: "Artigo", tutorial: "Tutorial", project: "Projeto" } as const;
 const LABEL = "font-mono text-xs uppercase tracking-widest";
 
-/** A block filed like a folder: a tab on top with what it is, the colored body with the content. */
-function Filed({ id, tab, color, children }: { id?: string; tab: ReactNode; color: NotePaperColor; children: ReactNode }) {
+/** A block filed like a folder: a tab on top with what it is, the body framed in the tab color (as the code block), an optional footer on the frame. */
+function Filed({ id, tab, color, footer, children }: { id?: string; tab: ReactNode; color: NotePaperColor; footer?: ReactNode; children: ReactNode }) {
   const { tab: tabClass, body } = NOTE_PAPER[color];
   return (
     <section id={id} className="scroll-mt-24 text-dark">
@@ -34,7 +34,10 @@ function Filed({ id, tab, color, children }: { id?: string; tab: ReactNode; colo
         <div className={cn(LABEL, tabClass, "background-texture relative flex h-8 min-w-0 items-center gap-1.5 rounded-t-lg pr-1 pl-3")}>{tab}</div>
         <span aria-hidden className={cn(tabClass, "background-texture -ml-px h-8 w-8 shrink-0")} style={{ maskImage: DIP, WebkitMaskImage: DIP, maskSize: "100% 100%", WebkitMaskSize: "100% 100%" }} />
       </div>
-      <div className={cn(body, "background-texture rounded-2xl rounded-tl-none px-5 py-4 md:px-6")}>{children}</div>
+      <div className={cn(tabClass, "background-texture rounded-2xl rounded-tl-none p-1")}>
+        <div className={cn(body, "rounded-xl px-5 py-4 md:px-6")}>{children}</div>
+        {footer && <div className={cn(LABEL, "flex flex-wrap items-center justify-between gap-2 px-4 pt-1.5 pb-1")}>{footer}</div>}
+      </div>
     </section>
   );
 }
@@ -49,6 +52,15 @@ export function SourceBlock({ source, id }: { source: Source; id: string }) {
     <Filed
       id={id}
       color={SOURCE_PAPER[source.type]}
+      footer={
+        <>
+          <span className="normal-case tracking-normal text-dark/75">{source.author}</span>
+          <button type="button" className="inline-flex items-center gap-1 underline underline-offset-4 hover:no-underline">
+            Abrir no trecho
+            <ArrowUpRight className="size-3" />
+          </button>
+        </>
+      }
       tab={
         <>
           <Icon className="size-3.5 shrink-0" />
@@ -59,13 +71,6 @@ export function SourceBlock({ source, id }: { source: Source; id: string }) {
     >
       <blockquote className="doc-prose font-serif">“{source.quote}”</blockquote>
       {source.note && <p className="mt-3 border-t border-dark/15 pt-3 text-sm">{source.note}</p>}
-      <p className={cn(LABEL, "mt-4 flex flex-wrap items-center justify-between gap-2 text-dark/75")}>
-        <span className="normal-case tracking-normal">{source.author}</span>
-        <button type="button" className="inline-flex items-center gap-1 text-dark underline underline-offset-4 hover:no-underline">
-          Abrir no trecho
-          <ArrowUpRight className="size-3" />
-        </button>
-      </p>
     </Filed>
   );
 }

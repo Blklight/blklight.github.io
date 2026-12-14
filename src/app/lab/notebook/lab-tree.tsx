@@ -6,7 +6,7 @@ import { childrenOf, type Drop, isDescendant } from "@/features/notebook/tree-mo
 import { cn } from "@/lib/utils";
 import type { LabPage } from "./fixtures";
 
-export type TreeLook = "notion" | "folders";
+export type TreeLook = "memo" | "notion" | "folders";
 
 type Props = {
   pages: LabPage[];
@@ -40,11 +40,11 @@ export function LabTree(props: Props) {
       return next;
     });
 
-  const rows = (parentId: string | null, depth: number): React.ReactNode =>
+  const rows = (parentId: string | null, depth: number, prefix = ""): React.ReactNode =>
     childrenOf(pages, parentId).map((page, i) => {
       const kids = childrenOf(pages, page.id);
       const expanded = open.has(page.id);
-      const number = String(i + 1).padStart(2, "0");
+      const number = look === "memo" ? `${prefix}${i + 1}.` : String(i + 1).padStart(2, "0");
       const blocked = dragging && (dragging === page.id || isDescendant(pages, page.id, dragging));
       const hit = over?.id === page.id && !blocked ? over.drop : undefined;
       return (
@@ -76,12 +76,18 @@ export function LabTree(props: Props) {
             style={look === "notion" ? { paddingLeft: `${depth * 0.875 + 0.25}rem` } : undefined}
             className={cn(
               "group relative flex h-8 items-center gap-1 pr-1",
-              look === "notion" ? "rounded-sm text-sm" : "border-b border-foreground/15 pl-1 font-mono text-xs",
-              props.selected === page.id
-                ? look === "notion"
-                  ? "bg-muted font-medium"
-                  : "bg-foreground text-background"
-                : "hover:bg-muted",
+              look === "notion" && "rounded-sm text-sm",
+              look === "folders" && "border-b border-foreground/15 pl-1 font-mono text-xs",
+              look === "memo" && "h-auto border-b-2 pt-3 pb-1 font-mono text-xs uppercase tracking-wider",
+              look === "memo"
+                ? props.selected === page.id
+                  ? "border-foreground font-bold"
+                  : "border-foreground/20 text-foreground/75 hover:border-foreground/50"
+                : props.selected === page.id
+                  ? look === "notion"
+                    ? "bg-muted font-medium"
+                    : "bg-foreground text-background"
+                  : "hover:bg-muted",
               dragging === page.id && "opacity-40",
               hit === "inside" && "ring-2 ring-foreground ring-inset",
               hit === "before" && "before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-foreground",
@@ -99,7 +105,7 @@ export function LabTree(props: Props) {
             {look === "notion" ? (
               <FileText className="size-3.5 shrink-0 opacity-60" />
             ) : (
-              <span className="shrink-0 tabular-nums opacity-60" aria-hidden>{number}</span>
+              <span className={cn("shrink-0 tabular-nums", look === "memo" ? "text-muted-foreground" : "opacity-60")} aria-hidden>{number}</span>
             )}
             {editing === page.id ? (
               <input
@@ -117,7 +123,7 @@ export function LabTree(props: Props) {
                 className="h-6 min-w-0 flex-1 border border-foreground bg-background px-1 text-foreground"
               />
             ) : (
-              <button type="button" onClick={() => props.onSelect(page.id)} onDoubleClick={() => setEditing(page.id)} className="min-w-0 flex-1 truncate text-left">
+              <button type="button" onClick={() => props.onSelect(page.id)} onDoubleClick={() => setEditing(page.id)} className={cn("min-w-0 flex-1 text-left", look === "memo" ? "leading-snug" : "truncate")}>
                 {page.title}
               </button>
             )}
@@ -139,13 +145,34 @@ export function LabTree(props: Props) {
             </span>
           </div>
           {kids.length > 0 && expanded && (
-            <ul role="group" className={cn(look === "folders" && "ml-3.5 border-l border-foreground/40")}>
-              {rows(page.id, depth + 1)}
+            <ul role="group" className={cn(look === "folders" && "ml-3.5 border-l border-foreground/40", look === "memo" && "ml-6")}>
+              {rows(page.id, depth + 1, number)}
             </ul>
           )}
         </li>
       );
     });
+
+  if (look === "memo")
+    return (
+      <nav aria-label="Páginas" className="background-texture flex flex-col rounded-2xl bg-background px-5 pt-6 pb-6 text-foreground shadow-lg">
+        <header className="pb-2">
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-3xl font-semibold tracking-tight">Caderno</p>
+            <button type="button" aria-label="Nova página" onClick={() => onAdd(null)} className="mt-1 grid size-7 place-items-center rounded-xs border border-foreground hover:bg-foreground hover:text-background">
+              <Plus className="size-4" />
+            </button>
+          </div>
+          <p className="mt-3 flex justify-between font-mono text-xs uppercase tracking-widest text-muted-foreground">
+            <span>Privado</span>
+            <span>{pages.length} páginas</span>
+          </p>
+        </header>
+        <ul role="tree" aria-label="Árvore de páginas">
+          {rows(null, 0)}
+        </ul>
+      </nav>
+    );
 
   return (
     <nav aria-label="Páginas" className={cn("flex flex-col", look === "folders" && "background-texture border-2 border-foreground bg-light dark:bg-dark")}>

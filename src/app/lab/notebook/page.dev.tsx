@@ -1,13 +1,12 @@
 "use client";
 
-import { PanelLeft, Plus } from "lucide-react";
-import { useState } from "react";
+import { PanelLeft, PanelRight, Plus } from "lucide-react";
+import { useEffect, useState } from "react";
 import { ChamferButton } from "@/components/ui/chamfer-button";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { moveNode, removeBranch } from "@/features/notebook/tree-model";
 import { cn } from "@/lib/utils";
 import { type LabPage, PAGES } from "./fixtures";
-import { LabContext, LabPostits } from "./lab-context";
+import { LabContext } from "./lab-context";
 import { type GutterLook, LabPageView, type SubpageLook } from "./lab-page";
 import { LabTree, type TreeLook } from "./lab-tree";
 
@@ -26,22 +25,66 @@ function Choice<T extends string>({ label, value, options, onChange }: { label: 
   );
 }
 
+const CARD = "background-texture rounded-2xl bg-background text-foreground shadow-lg";
+
+/** A side column that only opens from its tab, which hangs on the screen edge (not the paper), like the editor's Temas/Design tabs. */
+function Drawer({ side, label, icon, open, onToggle, children }: { side: "left" | "right"; label: string; icon: React.ReactNode; open: boolean; onToggle: () => void; children: React.ReactNode }) {
+  const left = side === "left";
+  return (
+    <>
+      <aside
+        aria-label={label}
+        inert={!open}
+        className={cn(
+          "fixed inset-y-0 z-50 w-80 max-w-[85vw] overflow-y-auto overscroll-contain p-3 transition-transform duration-300 ease-out [scrollbar-width:thin] motion-reduce:transition-none",
+          left ? "left-0" : "right-0",
+          open ? "translate-x-0" : left ? "-translate-x-full" : "translate-x-full",
+        )}
+      >
+        {children}
+      </aside>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        className={cn(
+          "letterhead-grain-noise letterhead-grain-overlay fixed top-1/2 z-50 flex -translate-y-1/2 items-center gap-1.5 border border-foreground px-1.5 py-3 font-mono text-xs uppercase tracking-wider transition-[left,right,background-color] duration-300 ease-out outline-none [writing-mode:vertical-rl] focus-visible:ring-2 focus-visible:ring-foreground motion-reduce:transition-none [&_svg]:size-3.5",
+          left ? "rotate-180 rounded-l-xs border-r-0" : "rounded-l-xs border-r-0",
+          left ? (open ? "left-[min(20rem,85vw)]" : "left-0") : open ? "right-[min(20rem,85vw)]" : "right-0",
+          open ? "bg-background text-foreground" : "bg-foreground text-background hover:bg-foreground/90",
+        )}
+      >
+        {icon}
+        {label}
+      </button>
+    </>
+  );
+}
+
 /** Lab: the notebook's three areas. Tree (Notion), page with subpages and cells (Jupyter), context panel (un.ms/research). */
 export default function NotebookLab() {
   const [pages, setPages] = useState<LabPage[]>(PAGES);
   const [selected, setSelected] = useState("tcc-ref");
-  const [treeLook, setTreeLook] = useState<TreeLook>("notion");
+  const [treeLook, setTreeLook] = useState<TreeLook>("memo");
   const [subLook, setSubLook] = useState<SubpageLook>("card");
   const [gutter, setGutter] = useState<GutterLook>("icons");
-  const [panel, setPanel] = useState<"tabs" | "postits">("tabs");
-  const [sheet, setSheet] = useState(false);
+  const [leftOpen, setLeftOpen] = useState(false);
+  const [rightOpen, setRightOpen] = useState(false);
   const [open, setOpen] = useState(["tcc-ref", "rust-own"]);
   const page = pages.find((p) => p.id === selected) ?? pages[0];
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setLeftOpen(false);
+      setRightOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const select = (id: string) => {
     setSelected(id);
     setOpen((o) => (o.includes(id) ? o : [...o, id]));
-    setSheet(false);
   };
   const close = (id: string) => {
     const left = open.filter((o) => o !== id);
@@ -69,43 +112,34 @@ export default function NotebookLab() {
   return (
     <>
       <div className="sticky top-0 z-40 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-foreground bg-background px-4 py-3 md:px-10">
-        <Choice label="Árvore" value={treeLook} onChange={setTreeLook} options={[["notion", "Lista"], ["folders", "Pastas"]]} />
+        <Choice label="Árvore" value={treeLook} onChange={setTreeLook} options={[["memo", "Sumário"], ["notion", "Lista"], ["folders", "Pastas"]]} />
         <Choice label="Subpágina" value={subLook} onChange={setSubLook} options={[["line", "Linha"], ["card", "Cartão"]]} />
         <Choice label="Gutter" value={gutter} onChange={setGutter} options={[["icons", "Ícones"], ["hover", "Ao passar"]]} />
-        <Choice label="Painel" value={panel} onChange={setPanel} options={[["tabs", "Abas"], ["postits", "Post-its"]]} />
       </div>
-      <main className="grid w-full gap-6 px-4 py-6 md:px-10 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_20rem] 2xl:grid-cols-[18rem_minmax(0,1fr)_22rem]">
-        <div className="hidden self-start lg:sticky lg:top-20 lg:block">{tree}</div>
-        <div className="min-w-0">
-          <Sheet open={sheet} onOpenChange={setSheet}>
-            <SheetTrigger render={<button type="button" className="mb-4 inline-flex h-9 items-center gap-2 border border-foreground px-3 font-mono text-xs uppercase tracking-wider lg:hidden" />}>
-              <PanelLeft className="size-4" />
-              Páginas
-            </SheetTrigger>
-            <SheetContent side="left" className="w-72 p-4">
-              <SheetTitle className="sr-only">Páginas</SheetTitle>
-              {tree}
-            </SheetContent>
-          </Sheet>
-          {page ? (
-            <LabPageView pages={pages} page={page} open={open} onClose={close} subLook={subLook} gutter={gutter} onOpen={select} />
-          ) : (
-            <div className="background-texture flex min-h-[60svh] flex-col items-start justify-center gap-4 border-2 border-dashed border-foreground/40 bg-light px-8 dark:bg-dark md:px-12">
-              <h1 className="font-serif text-3xl">Caderno vazio</h1>
-              <p className="max-w-md text-sm text-muted-foreground">Crie a primeira página. Dentro dela cabem outras páginas, texto e células de código.</p>
-              <ChamferButton type="button" onClick={() => add()} className="bg-foreground font-mono text-xs uppercase tracking-wider text-background hover:bg-foreground/85">
-                <Plus className="size-4" />
-                Nova página
-              </ChamferButton>
-            </div>
-          )}
-        </div>
-        {page && (
-          <div className="self-start lg:col-start-2 xl:sticky xl:top-20 xl:col-start-auto">
-            {panel === "tabs" ? <LabContext /> : <LabPostits />}
+      <main className="w-full px-4 py-6 md:px-10">
+        {page ? (
+          <LabPageView pages={pages} page={page} open={open} onClose={close} subLook={subLook} gutter={gutter} onOpen={select} />
+        ) : (
+          <div className="background-texture mx-auto flex min-h-[60svh] max-w-[56rem] flex-col items-start justify-center gap-4 border border-dashed border-foreground/40 bg-light px-8 dark:bg-dark md:px-12">
+            <h1 className="font-serif text-3xl">Caderno vazio</h1>
+            <p className="max-w-md text-sm text-muted-foreground">Crie a primeira página. Dentro dela cabem outras páginas, texto e células de código.</p>
+            <ChamferButton type="button" onClick={() => add()} className="bg-foreground font-mono text-xs uppercase tracking-wider text-background hover:bg-foreground/85">
+              <Plus className="size-4" />
+              Nova página
+            </ChamferButton>
           </div>
         )}
       </main>
+      <Drawer side="left" label="Páginas" icon={<PanelLeft />} open={leftOpen} onToggle={() => setLeftOpen((o) => !o)}>
+        {treeLook === "memo" ? tree : <div className={cn(CARD, "p-3")}>{tree}</div>}
+      </Drawer>
+      {page && (
+        <Drawer side="right" label="Anotações" icon={<PanelRight />} open={rightOpen} onToggle={() => setRightOpen((o) => !o)}>
+          <div className={cn(CARD, "pb-4")}>
+            <LabContext />
+          </div>
+        </Drawer>
+      )}
     </>
   );
 }
