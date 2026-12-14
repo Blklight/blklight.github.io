@@ -82,7 +82,7 @@ export function FolderTabs<T extends string>({
           aria-label={label}
           onKeyDown={onKeyDown}
           // Padding: the first tab's curve starts past the body's rounded corner.
-          className="flex items-end gap-6 overflow-x-auto px-11 [scrollbar-width:none] sm:gap-12 sm:px-[4.5rem]"
+          className="flex items-end gap-4.5 overflow-x-auto pr-7 pl-9 [scrollbar-width:none] sm:gap-12 sm:px-[4.5rem]"
         >
           {tabs.map((tab, i) => {
             const on = tab.value === value;
@@ -97,7 +97,7 @@ export function FolderTabs<T extends string>({
                 tabIndex={on ? 0 : -1}
                 onClick={() => onChange(tab.value)}
                 className={cn(
-                  "relative flex shrink-0 cursor-pointer items-center gap-2.5 px-1 font-mono text-xs uppercase tracking-widest outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground",
+                  "relative flex shrink-0 cursor-pointer items-center gap-2 px-1 font-mono text-xs uppercase tracking-wide sm:gap-2.5 sm:tracking-widest outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground",
                   on
                     ? cn("z-1 h-10", INK)
                     : cn("h-8 hover:text-foreground", SHUT),
@@ -128,7 +128,7 @@ export function FolderTabs<T extends string>({
                     className={cn(
                       "relative h-5 min-w-5 place-items-center rounded-xs border px-1 text-[0.6875rem] font-bold tabular-nums",
                       on
-                        ? "grid border-background bg-background text-foreground"
+                        ? "hidden border-background bg-background text-foreground sm:grid"
                         : "hidden border-foreground/40 bg-background text-foreground sm:grid",
                     )}
                   >
@@ -140,7 +140,7 @@ export function FolderTabs<T extends string>({
             );
           })}
         </div>
-        <div className={cn("h-2.5 rounded-t-[10px]", INK)} />
+        <div className={cn("relative h-2.5 rounded-t-[10px]", INK)} />
       </div>
       <div
         id={`${id}-panel`}

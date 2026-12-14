@@ -71,7 +71,7 @@ function FolderTabs({ tab, setTab, children }: TabProps & { children: React.Reac
             );
           })}
         </div>
-        <div className={cn("h-2.5 rounded-t-[10px]", INK)} />
+        <div className={cn("relative h-2.5 rounded-t-[10px]", INK)} />
       </div>
       <div
         role="tabpanel"
