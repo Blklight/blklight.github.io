@@ -54,7 +54,7 @@ export function ProfileHeader({
         )}
 
         <div
-          className={`flex min-w-0 flex-col gap-4 md:flex-row md:items-end md:justify-between ${joined ? "" : "pt-6"}`}
+          className={`flex min-w-0 flex-col gap-4 md:flex-row md:items-end md:justify-between md:self-start md:pt-5 ${joined ? "" : "pt-6"}`}
         >
           <div className="min-w-0">
             <p className="flex items-center gap-2 font-mono text-sm text-muted-foreground">
