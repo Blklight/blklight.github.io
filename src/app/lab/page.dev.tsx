@@ -18,6 +18,7 @@ const LABS = [
   { href: "/lab/filters", label: "Filtros" },
   { href: "/lab/profile-edit", label: "Perfil e conta" },
   { href: "/lab/profile", label: "Perfil público" },
+  { href: "/lab/notebook", label: "Caderno" },
 ];
 
 export default function LabPage() {
