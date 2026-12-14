@@ -2,7 +2,7 @@
 
 import { PanelLeft, PanelRight, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
-import { INK, SHUT } from "@/components/profile/folder-tabs";
+import { INK } from "@/components/profile/folder-tabs";
 import { ChamferButton } from "@/components/ui/chamfer-button";
 import { moveNode, removeBranch } from "@/features/notebook/tree-model";
 import { cn } from "@/lib/utils";
@@ -30,57 +30,56 @@ function Choice<T extends string>({ label, value, options, onChange }: { label: 
 // The doc tabs' dip turned on its side: the tab's face curves back into the screen edge.
 const EDGE = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 56' preserveAspectRatio='none'><path d='M0 0C0 28 40 28 40 56H0Z'/></svg>")}")`;
 
-function EdgeCurve({ left, open, bottom }: { left: boolean; open: boolean; bottom?: boolean }) {
+function EdgeCurve({ left, bottom }: { left: boolean; bottom?: boolean }) {
   return (
     <span
       aria-hidden
-      className={cn("relative block h-10 self-stretch", open ? SHUT : INK, !left && "-scale-x-100", bottom ? "-mt-px -scale-y-100" : "-mb-px",)}
+      className={cn("relative block h-10 self-stretch", INK, !left && "-scale-x-100", bottom ? "-mt-px -scale-y-100" : "-mb-px")}
       style={{ maskImage: EDGE, WebkitMaskImage: EDGE, maskSize: "100% 100%", WebkitMaskSize: "100% 100%" }}
     />
   );
 }
 
-const CARD = "background-texture rounded-2xl bg-background text-foreground shadow-lg";
+// Below the chrome on top (the lab bar here, the navbar in the app), down to the bottom of the screen.
+const BELOW_CHROME = "top-0 bottom-0 lg:top-17";
 
-/** A side column that only opens from its tab, which hangs on the screen edge (not the paper), like the editor's Temas/Design tabs. */
+/**
+ * A side column that opens only from its tab. The tab rides on the column's edge, so it sits on the screen edge
+ * while closed and stays glued to the column when open, like the editor's Temas/Design tabs.
+ */
 function Drawer({ side, label, icon, open, onToggle, children }: { side: "left" | "right"; label: string; icon: React.ReactNode; open: boolean; onToggle: () => void; children: React.ReactNode }) {
   const left = side === "left";
   return (
-    <>
-      <aside
-        aria-label={label}
-        inert={!open}
-        className={cn(
-          "fixed inset-y-0 z-50 w-80 max-w-[85vw] overflow-y-auto overscroll-contain p-3 transition-transform duration-300 ease-out [scrollbar-width:thin] motion-reduce:transition-none",
-          left ? "left-0" : "right-0",
-          open ? "translate-x-0" : left ? "-translate-x-full" : "translate-x-full",
-        )}
-      >
+    <aside
+      aria-label={label}
+      className={cn(
+        "fixed z-50 w-80 max-w-[85vw] border-foreground bg-background text-foreground shadow-xl transition-transform duration-300 ease-out motion-reduce:transition-none",
+        BELOW_CHROME,
+        left ? "left-0 border-r" : "right-0 border-l",
+        open ? "translate-x-0" : left ? "-translate-x-full shadow-none" : "translate-x-full shadow-none",
+      )}
+    >
+      <div inert={!open} className="background-texture h-full overflow-y-auto overscroll-contain [scrollbar-width:thin]">
         {children}
-      </aside>
-      <div
-        className={cn(
-          "fixed top-24 z-50 flex flex-col transition-[left,right] duration-300 ease-out motion-reduce:transition-none",
-          left ? (open ? "left-[min(20rem,85vw)]" : "left-0") : open ? "right-[min(20rem,85vw)]" : "right-0",
-        )}
-      >
-        <EdgeCurve left={left} open={open} />
+      </div>
+      <div className={cn("absolute top-6 flex flex-col", left ? "left-full" : "right-full")}>
+        <EdgeCurve left={left} />
         <button
           type="button"
           aria-expanded={open}
           onClick={onToggle}
           className={cn(
+            INK,
             "relative flex items-center gap-1.5 px-2 py-4 font-mono text-xs uppercase tracking-wider outline-none [writing-mode:vertical-rl] focus-visible:underline [&_svg]:size-3.5",
             left && "rotate-180",
-            open ? cn(SHUT, "text-foreground") : INK,
           )}
         >
           {icon}
           {label}
         </button>
-        <EdgeCurve left={left} open={open} bottom />
+        <EdgeCurve left={left} bottom />
       </div>
-    </>
+    </aside>
   );
 }
 
@@ -136,7 +135,7 @@ export default function NotebookLab() {
 
   return (
     <>
-      <div className="sticky top-0 z-40 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-foreground bg-background px-4 py-3 md:px-10">
+      <div className="sticky top-0 z-40 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-foreground bg-background px-4 py-3 md:px-10 lg:h-17 lg:py-0">
         <Choice label="Árvore" value={treeLook} onChange={setTreeLook} options={[["memo", "Sumário"], ["notion", "Lista"], ["folders", "Pastas"]]} />
         <Choice label="Subpágina" value={subLook} onChange={setSubLook} options={[["line", "Linha"], ["card", "Cartão"]]} />
         <Choice label="Gutter" value={gutter} onChange={setGutter} options={[["icons", "Ícones"], ["hover", "Ao passar"]]} />
@@ -155,19 +154,17 @@ export default function NotebookLab() {
           </div>
         )}
         {reading !== null && (
-          <div className="fixed inset-0 z-[60] bg-background p-3 lg:sticky lg:top-20 lg:inset-auto lg:z-auto lg:h-[calc(100svh-6rem)] lg:bg-transparent lg:p-0">
+          <div className="fixed inset-0 z-[60] bg-background p-3 lg:sticky lg:top-23 lg:inset-auto lg:z-auto lg:h-[calc(100svh-7rem)] lg:bg-transparent lg:p-0">
             <LabReader key={reading} index={reading} onClose={() => setReading(null)} />
           </div>
         )}
       </main>
       <Drawer side="left" label="Páginas" icon={<PanelLeft />} open={leftOpen} onToggle={() => setLeftOpen((o) => !o)}>
-        {treeLook === "memo" ? tree : <div className={cn(CARD, "p-3")}>{tree}</div>}
+        {treeLook === "memo" ? tree : <div className="p-3">{tree}</div>}
       </Drawer>
       {page && (
         <Drawer side="right" label="Anotações" icon={<PanelRight />} open={rightOpen} onToggle={() => setRightOpen((o) => !o)}>
-          <div className={cn(CARD, "pb-4")}>
-            <LabContext />
-          </div>
+          <LabContext />
         </Drawer>
       )}
     </>

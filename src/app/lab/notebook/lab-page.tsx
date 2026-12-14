@@ -5,15 +5,16 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { CodeFrame, FRAME } from "@/components/reader/code-frame";
 import { CodeLines } from "@/components/reader/code-lines";
 import { Dip, INK, SHUT } from "@/components/profile/folder-tabs";
-import { CornerMarkers } from "@/components/ui/corner-frame";
 import { childrenOf } from "@/features/notebook/tree-model";
 import { highlightCode } from "@/lib/highlighter";
 import { cn } from "@/lib/utils";
 import { CELLS, type LabPage, NOTES, SOURCES } from "./fixtures";
 import { NoteBlock, SourceBlock } from "./lab-blocks";
+import { Body, type GutterLook, type Item } from "./lab-cells";
+
+export type { GutterLook };
 
 export type SubpageLook = "line" | "card";
-export type GutterLook = "icons" | "hover";
 
 const LABEL = "font-mono text-xs uppercase tracking-widest";
 
@@ -88,64 +89,6 @@ function Code({ body, lang, output }: { body: string; lang: string; output: stri
         <pre className={cn(FRAME.panel, "overflow-x-auto font-mono")}>{output}</pre>
       </div>
     </div>
-  );
-}
-
-type Cell = { id: string; label: string; mark: ReactNode; body: ReactNode };
-type Item = { kind: "text" | "h2"; body: string } | ({ kind: "cell" } & Cell);
-
-/**
- * A block that isn't running text: selectable as a whole, framed by corner marks when active.
- * From md the gutter hangs in the paper's margin, so text and blocks share one left edge.
- */
-function CellRow({ cell, active, gutter, onSelect }: { cell: Cell; active: boolean; gutter: GutterLook; onSelect: () => void }) {
-  return (
-    <div
-      role="group"
-      aria-label={cell.label}
-      tabIndex={0}
-      onFocus={onSelect}
-      onClick={onSelect}
-      className="group/cell my-8 outline-none md:-ml-14 md:grid md:grid-cols-[3.5rem_minmax(0,1fr)]"
-    >
-      <span
-        aria-hidden
-        className={cn(
-          "hidden justify-end pt-1.5 pr-3 font-mono text-xs tabular-nums transition-opacity md:flex [&_svg]:size-4",
-          active ? "text-foreground" : "text-muted-foreground",
-          gutter === "hover" && !active && "opacity-0 group-hover/cell:opacity-100",
-        )}
-      >
-        {cell.mark}
-      </span>
-      <div className="relative min-w-0">
-        {active && <CornerMarkers cornerSize="sm" color="var(--foreground)" cornerOpacity={1} cornerOffset={-10} />}
-        {cell.body}
-      </div>
-    </div>
-  );
-}
-
-function Body({ items, gutter }: { items: Item[]; gutter: GutterLook }) {
-  const [active, setActive] = useState<string>();
-  return (
-    <>
-      {items.map((it, i) =>
-        it.kind === "cell" ? (
-          <CellRow key={it.id} cell={it} active={active === it.id} gutter={gutter} onSelect={() => setActive(it.id)} />
-        ) : it.kind === "h2" ? (
-          // biome-ignore lint/suspicious/noArrayIndexKey: fixed fixture list
-          <h2 key={i} className="mt-12 mb-4 font-serif text-2xl md:text-3xl">
-            {it.body}
-          </h2>
-        ) : (
-          // biome-ignore lint/suspicious/noArrayIndexKey: fixed fixture list
-          <p key={i} className="doc-prose my-4 max-w-prose font-serif">
-            {it.body}
-          </p>
-        ),
-      )}
-    </>
   );
 }
 
@@ -240,7 +183,7 @@ export function LabPageView({ pages, page, open, subLook, gutter, onOpen, onClos
           Editada {page.edited}
         </p>
         <div className="mt-5">
-          <Body items={items} gutter={gutter} />
+          <Body key={page.id} items={items} gutter={gutter} />
         </div>
       </div>
     </article>

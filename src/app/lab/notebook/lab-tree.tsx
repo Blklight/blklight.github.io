@@ -155,7 +155,7 @@ export function LabTree(props: Props) {
 
   if (look === "memo")
     return (
-      <nav aria-label="Páginas" className="background-texture flex flex-col rounded-2xl bg-background px-5 pt-6 pb-6 text-foreground shadow-lg">
+      <nav aria-label="Páginas" className="flex flex-col px-5 pt-6 pb-6">
         <header className="pb-2">
           <div className="flex items-start justify-between gap-3">
             <p className="text-3xl font-semibold tracking-tight">Caderno</p>
