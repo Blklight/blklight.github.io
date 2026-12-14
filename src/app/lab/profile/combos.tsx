@@ -14,25 +14,24 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
 type TabProps = { tab: Tab; setTab: (t: Tab) => void };
 
 const INK = "bg-foreground text-background letterhead-grain-noise letterhead-grain-overlay";
-// Concave flare where the tab meets the edge; with the tab's rounded top it reads as one S.
-const FLARE = 12;
-const Flare = ({ side }: { side: "left" | "right" }) => {
-  const mask = `radial-gradient(circle at ${side === "left" ? "0 0" : "100% 0"}, transparent ${FLARE}px, #000 ${FLARE + 0.5}px)`;
-  return (
-    <span
-      aria-hidden
-      className={cn("absolute bottom-0", INK)}
-      style={{ width: FLARE, height: FLARE, [side]: -FLARE, maskImage: mask, WebkitMaskImage: mask }}
-    />
-  );
-};
+// The article editor's dip (same path): the tab's top runs flat, then an S down to the edge.
+const DIP = `url("data:image/svg+xml,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 40' preserveAspectRatio='none'><path d='M0 0C28 0 28 40 56 40H0Z'/></svg>",
+)}")`;
+const Dip = ({ side }: { side: "left" | "right" }) => (
+  <span
+    aria-hidden
+    className={cn("absolute inset-y-0 w-14", INK, side === "left" ? "right-full -scale-x-100" : "left-full")}
+    style={{ maskImage: DIP, WebkitMaskImage: DIP, maskSize: "100% 100%", WebkitMaskSize: "100% 100%" }}
+  />
+);
 
 /** Folder tabs after the article editor's header: the open tab rises out of an ink edge into the folder's body. */
 function FolderTabs({ tab, setTab, children }: TabProps & { children: React.ReactNode }) {
   return (
     <div>
       <div className="sticky top-[3.75rem] z-20 bg-background pt-2">
-        <div role="tablist" className="flex items-end gap-2 overflow-x-auto px-3">
+        <div role="tablist" className="flex items-end gap-10 overflow-x-auto px-14">
           {TABS.map((t, i) => {
             const on = tab === t;
             return (
@@ -43,11 +42,11 @@ function FolderTabs({ tab, setTab, children }: TabProps & { children: React.Reac
                 aria-selected={on}
                 onClick={() => setTab(t)}
                 className={cn(
-                  "relative flex shrink-0 items-center gap-2 rounded-t-xl px-4 font-mono text-xs uppercase tracking-widest transition-[height,color]",
-                  on ? cn("h-11", INK) : "h-9 rounded-b-none bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+                  "relative flex h-10 shrink-0 items-center gap-2 px-1 font-mono text-xs uppercase tracking-widest",
+                  on ? cn("z-1", INK) : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {on && <Flare side="left" />}
+                {on && <Dip side="left" />}
                 <span className={cn("relative tabular-nums", on ? "text-background/60" : "opacity-60")}>{pad(i)}</span>
                 <span className="relative">{t}</span>
                 <span
@@ -58,12 +57,12 @@ function FolderTabs({ tab, setTab, children }: TabProps & { children: React.Reac
                 >
                   {COUNTS[t]}
                 </span>
-                {on && <Flare side="right" />}
+                {on && <Dip side="right" />}
               </button>
             );
           })}
         </div>
-        <div className={cn("h-2 rounded-t-sm", INK)} />
+        <div className={cn("h-2 rounded-t-lg", INK)} />
       </div>
       <div
         role="tabpanel"
@@ -198,7 +197,7 @@ function SheetRail({ extra }: { extra?: [string, React.ReactNode] }) {
   );
 }
 
-const RAIL = "grid gap-10 lg:grid-cols-[19rem_minmax(0,1fr)] xl:grid-cols-[21rem_minmax(0,1fr)]";
+const RAIL = "grid gap-10 lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[25rem_minmax(0,1fr)]";
 
 /** I: B + F. The sheet holds the contents; the work gets a big title. */
 function SheetContents() {
