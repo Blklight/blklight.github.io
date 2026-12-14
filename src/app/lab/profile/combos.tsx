@@ -14,36 +14,60 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
 
 type TabProps = { tab: Tab; setTab: (t: Tab) => void };
 
-/** From H: sticks under the navbar, with the author beside it. */
+const INK = "bg-foreground text-background letterhead-grain-noise letterhead-grain-overlay";
+// Same S-curve as the article editor's paper header: low on the left, rising into the tab.
+const SHOULDER = `url("data:image/svg+xml,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 40' preserveAspectRatio='none'><path d='M0 40C10 40 10 0 20 0V40Z'/></svg>",
+)}")`;
+
+const Shoulder = ({ side }: { side: "left" | "right" }) => (
+  <span
+    aria-hidden
+    className={cn("absolute bottom-0 h-full w-5", INK, side === "left" ? "-left-5" : "-right-5 -scale-x-100")}
+    style={{ maskImage: SHOULDER, WebkitMaskImage: SHOULDER, maskSize: "100% 100%", WebkitMaskSize: "100% 100%" }}
+  />
+);
+
+/** From H, as a folder: the open tab rises out of an ink edge, like the article editor's paper header. */
 function StickyTabs({ tab, setTab }: TabProps) {
   return (
-    <div className="sticky top-[3.75rem] z-20 mb-8 flex items-center gap-4 border-b-2 border-foreground bg-background pt-2">
-      {/* biome-ignore lint/performance/noImgElement: lab */}
-      <img src={PROFILE.avatarUrl ?? ""} alt="" className="mb-2 size-7 rounded-xs object-cover" />
-      <span className="mb-2 hidden truncate text-sm font-semibold md:block">{NAME}</span>
-      <div role="tablist" className="ml-auto flex gap-1 overflow-x-auto">
-        {TABS.map((t) => {
-          const on = tab === t;
-          return (
-            <button
-              key={t}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              onClick={() => setTab(t)}
-              className={cn(
-                "flex h-9 shrink-0 items-center gap-2 rounded-t-xs px-3 font-mono text-xs uppercase tracking-widest",
-                on ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t}
-              <span className={cn("grid h-4 min-w-4 place-items-center rounded-full px-1 text-[0.625rem] tabular-nums", on ? "bg-background text-foreground" : "bg-muted")}>
-                {COUNTS[t]}
-              </span>
-            </button>
-          );
-        })}
+    <div className="sticky top-[3.75rem] z-20 mb-8 bg-background pt-2">
+      <div className="flex items-end gap-4">
+        {/* biome-ignore lint/performance/noImgElement: lab */}
+        <img src={PROFILE.avatarUrl ?? ""} alt="" className="mb-2 size-7 rounded-xs object-cover" />
+        <span className="mb-2.5 hidden truncate text-sm font-semibold md:block">{NAME}</span>
+        <div role="tablist" className="ml-auto flex items-end gap-6 overflow-x-auto px-5">
+          {TABS.map((t) => {
+            const on = tab === t;
+            return (
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => setTab(t)}
+                className={cn(
+                  "relative flex h-10 shrink-0 items-center gap-2 rounded-t-lg px-4 font-mono text-xs uppercase tracking-widest",
+                  on ? INK : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {on && <Shoulder side="left" />}
+                <span className="relative">{t}</span>
+                <span
+                  className={cn(
+                    "relative grid h-4 min-w-4 place-items-center rounded-full px-1 text-[0.625rem] tabular-nums",
+                    on ? "bg-background text-foreground" : "bg-muted",
+                  )}
+                >
+                  {COUNTS[t]}
+                </span>
+                {on && <Shoulder side="right" />}
+              </button>
+            );
+          })}
+        </div>
       </div>
+      <div className={cn("h-2 rounded-t-xs", INK)} />
     </div>
   );
 }

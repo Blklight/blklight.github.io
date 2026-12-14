@@ -169,7 +169,7 @@ export default function ProfileLab() {
   return (
     <>
       <div className="sticky top-0 z-40 flex flex-wrap gap-0 border-b border-foreground bg-background px-4 py-3 md:px-10">
-        <div role="radiogroup" aria-label="Variante" className="inline-flex max-w-full overflow-x-auto border border-foreground">
+        <div role="radiogroup" aria-label="Variante" className="inline-flex max-w-full overflow-x-auto [scrollbar-width:none] border border-foreground">
           {VARIANTS.map(([label], i) => (
             <button key={label} type="button" role="radio" aria-checked={v === i} onClick={() => setV(i)} className={cn("h-9 shrink-0 whitespace-nowrap px-3 font-mono text-xs uppercase tracking-wider", v === i ? "bg-foreground text-background" : "hover:bg-muted")}>
               {label}
