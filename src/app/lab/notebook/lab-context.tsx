@@ -4,7 +4,8 @@ import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { TYPE_THEME } from "@/components/feed/cards/card-theme";
 import { cn } from "@/lib/utils";
-import { BACKLINKS, OUTLINE, SOURCES } from "./fixtures";
+import { BACKLINKS, NOTES, OUTLINE, SOURCES } from "./fixtures";
+import { NOTE_PAPER, SOURCE_PAPER } from "./lab-blocks";
 
 const TABS = ["Ligações", "Fontes", "Sumário"] as const;
 const TYPE_LABEL = { article: "Artigo", tutorial: "Tutorial", project: "Projeto" } as const;
@@ -96,6 +97,36 @@ export function LabContext() {
           </ol>
         )}
       </div>
+    </aside>
+  );
+}
+
+const TILT = ["-rotate-1", "rotate-[0.6deg]", "-rotate-[0.4deg]", "rotate-1", "-rotate-[0.8deg]"];
+
+/** The right column as a stack of post-its: one per source and note on the page, in its block's paper. Click goes to the block. */
+export function LabPostits() {
+  const items = [
+    ...SOURCES.map((s, i) => ({ id: `fonte-${i}`, color: SOURCE_PAPER[s.type], label: TYPE_LABEL[s.type], title: s.doc, text: s.note ?? s.quote })),
+    ...NOTES.map((n) => ({ id: n.id, color: n.color, label: n.title, title: null, text: n.body })),
+  ];
+  return (
+    <aside aria-label="Anotações da página" className="flex flex-col gap-4 px-2 pt-2">
+      {items.map((it, i) => (
+        <button
+          key={it.id}
+          type="button"
+          onClick={() => document.getElementById(it.id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          className={cn(
+            NOTE_PAPER[it.color].body,
+            TILT[i % TILT.length],
+            "background-texture flex flex-col gap-1.5 p-4 pt-3 text-left text-dark shadow-[2px_4px_10px_rgb(0_0_0/0.18)] transition-transform duration-200 ease-out hover:rotate-0 hover:-translate-y-0.5 motion-reduce:transition-none",
+          )}
+        >
+          <span className={cn(LABEL, "font-bold text-dark/75")}>{it.label}</span>
+          {it.title && <span className="text-sm font-semibold leading-snug">{it.title}</span>}
+          <span className="font-serif text-base leading-snug">{it.text}</span>
+        </button>
+      ))}
     </aside>
   );
 }

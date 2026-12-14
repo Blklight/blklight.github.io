@@ -7,7 +7,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { moveNode, removeBranch } from "@/features/notebook/tree-model";
 import { cn } from "@/lib/utils";
 import { type LabPage, PAGES } from "./fixtures";
-import { LabContext } from "./lab-context";
+import { LabContext, LabPostits } from "./lab-context";
 import { type BodyLook, LabPageView, type SubpageLook } from "./lab-page";
 import { LabTree, type TreeLook } from "./lab-tree";
 
@@ -33,6 +33,7 @@ export default function NotebookLab() {
   const [treeLook, setTreeLook] = useState<TreeLook>("notion");
   const [subLook, setSubLook] = useState<SubpageLook>("card");
   const [bodyLook, setBodyLook] = useState<BodyLook>("cells");
+  const [panel, setPanel] = useState<"tabs" | "postits">("tabs");
   const [sheet, setSheet] = useState(false);
   const [open, setOpen] = useState(["tcc-ref", "rust-own"]);
   const page = pages.find((p) => p.id === selected) ?? pages[0];
@@ -71,6 +72,7 @@ export default function NotebookLab() {
         <Choice label="Árvore" value={treeLook} onChange={setTreeLook} options={[["notion", "Lista"], ["folders", "Pastas"]]} />
         <Choice label="Subpágina" value={subLook} onChange={setSubLook} options={[["line", "Linha"], ["card", "Cartão"]]} />
         <Choice label="Corpo" value={bodyLook} onChange={setBodyLook} options={[["text", "Texto"], ["cells", "Células"]]} />
+        <Choice label="Painel" value={panel} onChange={setPanel} options={[["tabs", "Abas"], ["postits", "Post-its"]]} />
       </div>
       <main className="grid w-full gap-6 px-4 py-6 md:px-10 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_20rem] 2xl:grid-cols-[18rem_minmax(0,1fr)_22rem]">
         <div className="hidden self-start lg:sticky lg:top-20 lg:block">{tree}</div>
@@ -100,7 +102,7 @@ export default function NotebookLab() {
         </div>
         {page && (
           <div className="self-start lg:col-start-2 xl:sticky xl:top-20 xl:col-start-auto">
-            <LabContext />
+            {panel === "tabs" ? <LabContext /> : <LabPostits />}
           </div>
         )}
       </main>

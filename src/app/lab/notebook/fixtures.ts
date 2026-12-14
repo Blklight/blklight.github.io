@@ -43,6 +43,11 @@ export const SOURCES = [
   },
 ];
 
+export const NOTES = [
+  { id: "nota-0", title: "Nota", color: "azul" as const, body: "Perguntar à orientadora se o capítulo 2 pode abrir com essa citação." },
+  { id: "nota-1", title: "Para revisar", color: "violeta" as const, body: "Conferir a data do diário antes de citar." },
+];
+
 export const OUTLINE = ["Ideia central", "Onde o padrão ajuda", "Onde ele atrapalha", "Exemplo em código"];
 
 export const CELLS = [

@@ -5,10 +5,11 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { CodeFrame, FRAME } from "@/components/reader/code-frame";
 import { CodeLines } from "@/components/reader/code-lines";
 import { Dip, INK, SHUT } from "@/components/profile/folder-tabs";
+import { CornerMarkers } from "@/components/ui/corner-frame";
 import { childrenOf } from "@/features/notebook/tree-model";
 import { highlightCode } from "@/lib/highlighter";
 import { cn } from "@/lib/utils";
-import { CELLS, type LabPage, SOURCES } from "./fixtures";
+import { CELLS, type LabPage, NOTES, SOURCES } from "./fixtures";
 import { NoteBlock, SourceBlock } from "./lab-blocks";
 
 export type SubpageLook = "line" | "card";
@@ -110,10 +111,11 @@ function Cells({ on }: { on: boolean }) {
             onFocus={() => setActive(i)}
             onClick={() => setActive(i)}
             className={cn(
-              "grid grid-cols-[2.25rem_minmax(0,1fr)] gap-2 rounded-xs p-2 outline-none ring-inset transition-shadow md:grid-cols-[3rem_minmax(0,1fr)] md:gap-3",
-              active === i ? "ring-1 ring-foreground" : "hover:ring-1 hover:ring-foreground/20",
+              "grid grid-cols-[2.25rem_minmax(0,1fr)] gap-2 p-3 outline-none focus-visible:bg-foreground/5 md:grid-cols-[3rem_minmax(0,1fr)] md:gap-3",
+              "relative",
             )}
           >
+            {active === i && <CornerMarkers cornerSize="sm" color="var(--foreground)" cornerOpacity={1} />}
             <span className="flex items-start justify-end pt-2.5">
               {n !== undefined && (
                 <span className={cn("rounded-xs px-1 font-mono text-xs tabular-nums", active === i ? "bg-foreground text-background" : "text-muted-foreground")}>[{n}]</span>
@@ -145,7 +147,7 @@ function DocTabs({ pages, page, open, onOpen, onClose }: Pick<ViewProps, "pages"
     listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [page.id]);
   return (
-    <div className="background-texture bg-light dark:bg-dark">
+    <div>
       <div ref={listRef} role="tablist" aria-label="Documentos abertos" className="flex items-end gap-10 overflow-x-auto pr-12 [scrollbar-width:none] sm:gap-14">
         {docs.map((doc, i) => {
           const on = doc.id === page.id;
@@ -177,7 +179,6 @@ function DocTabs({ pages, page, open, onOpen, onClose }: Pick<ViewProps, "pages"
           );
         })}
       </div>
-      <div className={cn("h-2.5", INK, docs[0]?.id !== page.id && "rounded-tl-xl")} />
     </div>
   );
 }
@@ -186,8 +187,8 @@ export function LabPageView({ pages, page, open, subLook, bodyLook, onOpen, onCl
   return (
     <article className="mx-auto w-full max-w-[56rem]">
       <DocTabs pages={pages} page={page} open={open} onOpen={onOpen} onClose={onClose} />
-      <div className="background-texture relative rounded-b-2xl border-2 border-t-0 border-foreground bg-light px-5 py-8 dark:bg-dark md:px-12 md:py-12">
-        <div className="pointer-events-none absolute top-12 right-12 hidden md:flex">
+      <div className="background-texture relative rounded-b-2xl border border-foreground bg-light px-5 py-8 dark:bg-dark md:px-12 md:py-12">
+        <div className="pointer-events-none absolute top-4 right-4 hidden md:flex">
           <span className={cn(LABEL, "flex items-center gap-1.5 rounded-xs border border-foreground/20 bg-background/80 px-2 py-1 text-muted-foreground backdrop-blur-sm")}>
             <Clock className="size-3" />
             Editada {page.edited}
@@ -201,13 +202,13 @@ export function LabPageView({ pages, page, open, subLook, bodyLook, onOpen, onCl
         <p className="doc-prose mt-5 max-w-prose font-serif">{page.excerpt}</p>
         <SourceBlock source={SOURCES[0]} id="fonte-0" />
         <p className="doc-prose max-w-prose font-serif">Isso conversa com a escala SUS: a identidade não pode custar a tarefa. O teste com cinco pessoas basta para achar os problemas graves.</p>
-        <NoteBlock title="Nota" color="azul">
-          Perguntar à orientadora se o capítulo 2 pode abrir com essa citação.
+        <NoteBlock id={NOTES[0].id} title={NOTES[0].title} color={NOTES[0].color}>
+          {NOTES[0].body}
         </NoteBlock>
         <SourceBlock source={SOURCES[1]} id="fonte-1" />
         <SourceBlock source={SOURCES[2]} id="fonte-2" />
-        <NoteBlock title="Para revisar" color="violeta">
-          Conferir a data do diário antes de citar.
+        <NoteBlock id={NOTES[1].id} title={NOTES[1].title} color={NOTES[1].color}>
+          {NOTES[1].body}
         </NoteBlock>
         <Subpages pages={pages} parent={page.id} look={subLook} onOpen={onOpen} />
         <h2 className="mt-12 font-serif text-2xl md:text-3xl">Exemplo em código</h2>
