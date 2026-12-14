@@ -15,7 +15,7 @@ function Row({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-t border-foreground px-4 py-4 [counter-increment:row] first-of-type:border-t-0">
+    <section className="border-t border-foreground px-4 py-4 [counter-increment:row] first-of-type:border-t-0 ">
       <h2 className="mb-2 flex items-baseline gap-2 font-mono text-xs font-bold uppercase tracking-wider before:font-normal before:text-muted-foreground before:tabular-nums before:content-[counter(row,decimal-leading-zero)]">
         {title}
       </h2>
@@ -40,7 +40,7 @@ export function ProfileAbout({
 
   return (
     <aside className="background-texture self-start border-2 border-foreground bg-light [counter-reset:row] lg:sticky lg:top-16 dark:bg-dark book:bg-sepia">
-      <div className="letterhead-grain-noise letterhead-grain-overlay flex justify-between gap-3 bg-foreground px-4 py-2 font-mono text-xs uppercase tracking-widest text-background">
+      <div className="flex justify-between gap-3 border-b-2 border-foreground px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest">
         <span>{t("sheet")}</span>
         <span className="truncate">@{profile.username}</span>
       </div>

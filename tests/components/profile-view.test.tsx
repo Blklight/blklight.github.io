@@ -72,13 +72,24 @@ describe("ProfileView", () => {
     renderProfile(base);
     const docs = screen.getByRole("tab", { name: "Documentos" });
     fireEvent.keyDown(docs, { key: "ArrowLeft" });
-    expect(nav.replace).toHaveBeenCalledWith("/ana?tab=experience", {
+    expect(nav.replace).toHaveBeenCalledWith("/ana?tab=trails", {
       scroll: false,
     });
     fireEvent.keyDown(docs, { key: "ArrowRight" });
     expect(nav.replace).toHaveBeenLastCalledWith("/ana?tab=books", {
       scroll: false,
     });
+  });
+
+  it("hides an empty tab from visitors but not from the owner", () => {
+    renderProfile(base);
+    expect(
+      screen.queryByRole("tab", { name: /Experiência/ }),
+    ).not.toBeInTheDocument();
+    renderProfile({ ...base, isSelf: true });
+    expect(
+      screen.getByRole("tab", { name: /Experiência/ }),
+    ).toBeInTheDocument();
   });
 
   it("reads the tab from the URL", () => {

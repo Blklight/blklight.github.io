@@ -76,6 +76,11 @@ export function ProfileView({ username, initialProfile }: ProfileViewProps) {
   // otherwise an accepted follower or the owner would see the private state flash.
   const isResolvingAccess = profile.isPrivate && isFetching;
   const joined = joinedDate(profile.createdAt);
+  // Visitors don't see empty shelves; the owner does, to know where to publish.
+  const shown = TABS.filter(
+    (value) => value === "documents" || profile.isSelf || counts[value] !== 0,
+  );
+  const active: Tab = shown.includes(tab) ? tab : "documents";
 
   return (
     <div className="flex flex-col gap-8">
@@ -107,22 +112,24 @@ export function ProfileView({ username, initialProfile }: ProfileViewProps) {
           ) : (
             <FolderTabs
               label={t("sectionsLabel")}
-              value={tab}
+              value={active}
               onChange={selectTab}
-              tabs={TABS.map((value) => ({
+              tabs={shown.map((value) => ({
                 value,
                 label: t(`tabs.${value}`),
                 count: counts[value],
               }))}
             >
-              {tab === "documents" && <ProfileDocuments username={username} />}
-              {tab === "books" && (
+              {active === "documents" && (
+                <ProfileDocuments username={username} />
+              )}
+              {active === "books" && (
                 <BookShelfView username={username} embedded />
               )}
-              {tab === "trails" && (
+              {active === "trails" && (
                 <TrailShelfView username={username} embedded />
               )}
-              {tab === "experience" && (
+              {active === "experience" && (
                 <ProfileExperience
                   experiences={profile.experiences ?? []}
                   isSelf={profile.isSelf}

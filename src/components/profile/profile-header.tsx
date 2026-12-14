@@ -57,12 +57,15 @@ export function ProfileHeader({
           className={`flex min-w-0 flex-col gap-4 md:flex-row md:items-end md:justify-between ${joined ? "" : "pt-6"}`}
         >
           <div className="min-w-0">
-            <p className="flex items-center gap-2 font-mono text-sm text-muted-foreground">
-              @{profile.username}
-              {profile.isPrivate && (
-                <Lock className="size-3.5" aria-label={t("private")} />
-              )}
-            </p>
+            {/* The badge already carries the handle; without it (redacted copy), it goes here. */}
+            {(!joined || profile.isPrivate) && (
+              <p className="flex items-center gap-2 font-mono text-sm text-muted-foreground">
+                {!joined && `@${profile.username}`}
+                {profile.isPrivate && (
+                  <Lock className="size-3.5" aria-label={t("private")} />
+                )}
+              </p>
+            )}
             <h1 className="mt-1 font-sans text-4xl font-bold tracking-tight break-words md:text-6xl">
               {name}
             </h1>
