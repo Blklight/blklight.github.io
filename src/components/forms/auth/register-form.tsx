@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
 import {
-  Check,
   Eye,
   EyeOff,
   Loader2,
@@ -17,6 +16,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { PasswordRules } from "@/components/forms/password-rules";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -59,29 +59,6 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
   });
 
   const passwordValue = form.watch("password") || "";
-
-  const passwordRequirements = [
-    {
-      id: "length",
-      label: t("ruleLength"),
-      met: passwordValue.length >= 8,
-    },
-    {
-      id: "uppercase",
-      label: t("ruleUppercase"),
-      met: /[A-Z]/.test(passwordValue),
-    },
-    {
-      id: "number",
-      label: t("ruleNumber"),
-      met: /[0-9]/.test(passwordValue),
-    },
-    {
-      id: "special",
-      label: t("ruleSymbol"),
-      met: /[!@#$%^&*]/.test(passwordValue),
-    },
-  ];
 
   const mutation = useMutation({
     mutationFn: async (data: RegisterFormData) => {
@@ -302,33 +279,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
             />
           </div>
 
-          <ul
-            aria-label={t("rules")}
-            className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs -mt-1"
-          >
-            {passwordRequirements.map((req) => (
-              <li
-                key={req.id}
-                className={`flex items-center gap-1.5 transition-colors ${
-                  req.met ? "text-foreground" : "text-muted-foreground"
-                }`}
-              >
-                <span
-                  className={`flex size-3.5 shrink-0 items-center justify-center rounded-full ${
-                    req.met
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted-foreground/20 text-transparent"
-                  }`}
-                >
-                  <Check className="size-2.5 stroke-[3]" />
-                </span>
-                <span>{req.label}</span>
-                <span className="sr-only">
-                  {req.met ? t("ruleMet") : t("rulePending")}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <PasswordRules value={passwordValue} className="-mt-1" />
           {/* Erro Global */}
           {form.formState.errors.root && (
             <FieldError errors={[form.formState.errors.root]} />

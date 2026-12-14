@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { type FieldError as RhfFieldError, useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { PasswordRules } from "@/components/forms/password-rules";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -176,6 +177,7 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
         {hasPassword &&
           field("currentPassword", t("currentPassword"), "current-password")}
         {field("newPassword", t("newPassword"), "new-password")}
+        <PasswordRules value={form.watch("newPassword")} className="-mt-3" />
         {field("confirmPassword", t("confirmPassword"), "new-password")}
       </FieldGroup>
       <Button type="submit" className="mt-6 rounded-xs" disabled={isSubmitting}>

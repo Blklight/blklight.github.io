@@ -65,7 +65,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
   return (
     <>
       <Navbar />
-      <main className="w-full px-4 py-4 md:px-10 md:py-6">
+      <main className="background-texture min-h-[calc(100dvh-4.125rem)] w-full bg-light px-4 py-4 md:px-10 md:py-6 dark:bg-dark book:bg-sepia">
         {/* The tabs read ?tab= from the URL, which needs a Suspense boundary. */}
         <Suspense>
           <ProfileView username={username} initialProfile={profile} />

@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 
 const INK =
   "bg-foreground text-background letterhead-grain-noise letterhead-grain-overlay";
-const SHUT = "bg-muted text-muted-foreground";
+const SHUT =
+  "bg-[color-mix(in_oklch,var(--foreground)_14%,var(--background))] text-muted-foreground";
 
 // The article editor's dip (same path): the tab's top runs flat, then an S down to the edge.
 const DIP = `url("data:image/svg+xml,${encodeURIComponent(
@@ -75,7 +76,7 @@ export function FolderTabs<T extends string>({
 
   return (
     <div>
-      <div className="sticky top-12 z-20 bg-background pt-2 lg:top-[3.6rem]">
+      <div className="background-texture sticky top-12 z-20 bg-light pt-2 lg:top-[3.6rem] dark:bg-dark book:bg-sepia">
         <div
           ref={listRef}
           role="tablist"
