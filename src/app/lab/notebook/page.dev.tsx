@@ -30,11 +30,11 @@ function Choice<T extends string>({ label, value, options, onChange }: { label: 
 // The doc tabs' dip turned on its side: the tab's face curves back into the screen edge.
 const EDGE = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 56' preserveAspectRatio='none'><path d='M0 0C0 28 40 28 40 56H0Z'/></svg>")}")`;
 
-function EdgeCurve({ left, bottom }: { left: boolean; bottom?: boolean }) {
+function EdgeCurve({ left, bottom, skin }: { left: boolean; bottom?: boolean; skin: string }) {
   return (
     <span
       aria-hidden
-      className={cn("relative block h-10 self-stretch", INK, !left && "-scale-x-100", bottom ? "-mt-px -scale-y-100" : "-mb-px")}
+      className={cn("relative block h-10 self-stretch", skin, !left && "-scale-x-100", bottom ? "-mt-px -scale-y-100" : "-mb-px")}
       style={{ maskImage: EDGE, WebkitMaskImage: EDGE, maskSize: "100% 100%", WebkitMaskSize: "100% 100%" }}
     />
   );
@@ -49,6 +49,8 @@ const BELOW_CHROME = "top-0 bottom-0 lg:top-17";
  */
 function Drawer({ side, label, icon, open, onToggle, children }: { side: "left" | "right"; label: string; icon: React.ReactNode; open: boolean; onToggle: () => void; children: React.ReactNode }) {
   const left = side === "left";
+  // Open, the tab wears the column's paper; a drop-shadow outline carries the column's 1px edge around its curves.
+  const skin = open ? "background-texture bg-background text-foreground" : INK;
   return (
     <aside
       aria-label={label}
@@ -62,14 +64,20 @@ function Drawer({ side, label, icon, open, onToggle, children }: { side: "left" 
       <div inert={!open} className="background-texture h-full overflow-y-auto overscroll-contain [scrollbar-width:thin]">
         {children}
       </div>
-      <div className={cn("absolute top-6 flex flex-col", left ? "left-full" : "right-full")}>
-        <EdgeCurve left={left} />
+      <div
+        className={cn(
+          "absolute top-6 flex flex-col",
+          left ? "left-[calc(100%-1px)]" : "right-[calc(100%-1px)]",
+          open && (left ? "drop-shadow-[1px_0_0_var(--foreground)]" : "drop-shadow-[-1px_0_0_var(--foreground)]"),
+        )}
+      >
+        <EdgeCurve left={left} skin={skin} />
         <button
           type="button"
           aria-expanded={open}
           onClick={onToggle}
           className={cn(
-            INK,
+            skin,
             "relative flex items-center gap-1.5 px-2 py-4 font-mono text-xs uppercase tracking-wider outline-none [writing-mode:vertical-rl] focus-visible:underline [&_svg]:size-3.5",
             left && "rotate-180",
           )}
@@ -77,7 +85,7 @@ function Drawer({ side, label, icon, open, onToggle, children }: { side: "left" 
           {icon}
           {label}
         </button>
-        <EdgeCurve left={left} bottom />
+        <EdgeCurve left={left} bottom skin={skin} />
       </div>
     </aside>
   );

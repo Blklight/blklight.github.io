@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils";
 import { NoteBlock } from "./lab-blocks";
 
 export type GutterLook = "icons" | "hover";
-type Cell = { id: string; label: string; mark: ReactNode; body: ReactNode };
+/** tabbed: the block has a folder tab, so its top-right corner is free for the menu. */
+type Cell = { id: string; label: string; mark: ReactNode; body: ReactNode; tabbed?: boolean };
 export type Item = { kind: "text" | "h2"; body: string } | ({ kind: "cell" } & Cell);
 type Row = Item & { key: string };
 type Drop = "before" | "after";
@@ -78,11 +79,15 @@ function CellRow({ row, active, gutter, hit, dragging, onSelect, onKey, onAct, d
           <button type="button" draggable onDragStart={drag.start} onDragEnd={drag.end} aria-label={`Arrastar ${row.label}`} title="Arrastar · Alt+↑/↓" className={cn(GUTTER_BTN, "cursor-grab active:cursor-grabbing")}>
             <GripVertical className="size-4" />
           </button>
+        </span>
+      </span>
+      <div className="relative min-w-0">
+        <div className={cn("absolute right-0 z-10 transition-opacity", row.tabbed ? "top-1" : "bottom-full mb-1.5", tools)}>
           <DropdownMenu>
             <DropdownMenuTrigger aria-label={`Ações de ${row.label}`} className={cn(GUTTER_BTN, "data-popup-open:bg-foreground data-popup-open:text-background")}>
               <MoreHorizontal className="size-4" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" side="left" className="w-64 rounded-xs font-mono text-xs">
+            <DropdownMenuContent align="end" className="w-64 rounded-xs font-mono text-xs">
               <DropdownMenuItem onClick={() => onAct("up")}>
                 <ArrowUp /> Mover para cima <DropdownMenuShortcut>Alt ↑</DropdownMenuShortcut>
               </DropdownMenuItem>
@@ -101,9 +106,7 @@ function CellRow({ row, active, gutter, hit, dragging, onSelect, onKey, onAct, d
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </span>
-      </span>
-      <div className="relative min-w-0">
+        </div>
         {active && <CornerMarkers cornerSize="sm" color="var(--foreground)" cornerOpacity={1} cornerOffset={-10} />}
         {row.body}
       </div>
@@ -166,6 +169,7 @@ export function Body({ items, gutter }: { items: Item[]; gutter: GutterLook }) {
       key,
       id: key,
       label: "Nota",
+      tabbed: true,
       mark: <StickyNote />,
       body: (
         <NoteBlock title="Nota" color="amarelo">

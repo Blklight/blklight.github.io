@@ -152,11 +152,11 @@ export function LabPageView({ pages, page, open, subLook, gutter, onOpen, onClos
   const code = CELLS.filter((c) => c.kind === "code");
   const items: Item[] = [
     { kind: "text", body: page.excerpt },
-    { kind: "cell", id: "fonte-0", label: "Fonte", mark: <Quote />, body: <SourceBlock source={SOURCES[0]} id="fonte-0" onOpen={() => onOpenSource(0)} /> },
+    { kind: "cell", id: "fonte-0", label: "Fonte", tabbed: true, mark: <Quote />, body: <SourceBlock source={SOURCES[0]} id="fonte-0" onOpen={() => onOpenSource(0)} /> },
     { kind: "text", body: "Isso conversa com a escala SUS: a identidade não pode custar a tarefa. O teste com cinco pessoas basta para achar os problemas graves." },
-    ...NOTES.slice(0, 1).map((n) => ({ kind: "cell" as const, id: n.id, label: "Nota", mark: <StickyNote />, body: <NoteBlock id={n.id} title={n.title} color={n.color}>{n.body}</NoteBlock> })),
-    ...SOURCES.slice(1).map((s, i) => ({ kind: "cell" as const, id: `fonte-${i + 1}`, label: "Fonte", mark: <Quote />, body: <SourceBlock source={s} id={`fonte-${i + 1}`} onOpen={() => onOpenSource(i + 1)} /> })),
-    ...NOTES.slice(1).map((n) => ({ kind: "cell" as const, id: n.id, label: "Nota", mark: <StickyNote />, body: <NoteBlock id={n.id} title={n.title} color={n.color}>{n.body}</NoteBlock> })),
+    ...NOTES.slice(0, 1).map((n) => ({ kind: "cell" as const, id: n.id, label: "Nota", tabbed: true, mark: <StickyNote />, body: <NoteBlock id={n.id} title={n.title} color={n.color}>{n.body}</NoteBlock> })),
+    ...SOURCES.slice(1).map((s, i) => ({ kind: "cell" as const, id: `fonte-${i + 1}`, label: "Fonte", tabbed: true, mark: <Quote />, body: <SourceBlock source={s} id={`fonte-${i + 1}`} onOpen={() => onOpenSource(i + 1)} /> })),
+    ...NOTES.slice(1).map((n) => ({ kind: "cell" as const, id: n.id, label: "Nota", tabbed: true, mark: <StickyNote />, body: <NoteBlock id={n.id} title={n.title} color={n.color}>{n.body}</NoteBlock> })),
     ...(childrenOf(pages, page.id).length
       ? [{ kind: "cell" as const, id: "subpaginas", label: "Subpáginas", mark: <Files />, body: <Subpages pages={pages} parent={page.id} look={subLook} onOpen={onOpen} /> }]
       : []),
