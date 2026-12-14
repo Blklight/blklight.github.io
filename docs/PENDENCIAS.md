@@ -176,11 +176,24 @@ Falta:
     - Redes: as seis principais sempre aparecem, e as outras 15 são escolhidas numa tabela por grupo. A lista fica em `NETWORKS` (`components/profile/social-links.ts`), e a API aceita as mesmas chaves.
     - Redes sem endereço de perfil (Site, Stack Overflow, Substack, Mastodon, Discord) só aceitam URL completa.
     - `/account` ficou só com o sensível e abre em Segurança. Cada página é uma ficha única com linhas numeradas, e Excluir conta é uma linha toda em crimson.
+  - **Quarta rodada, perfil público "J" (2026-12-14):** escolhido no lab `/lab/profile` entre 12 variantes; as outras ficam lá para reaproveitar.
+    - À esquerda, a "Ficha do usuário" (`ProfileAbout`): linhas numeradas Sobre, Links e Agora (trabalho atual), "membro desde" no rodapé. No celular fica recolhida em Sobre, com "Ver ficha completa".
+    - À direita, abas de pasta (`components/profile/folder-tabs.tsx`) com a curva do cabeçalho do editor: a aberta em tinta, as fechadas em cinza atrás, cada uma com número e contagem (`use-tab-counts.ts`, mesmas consultas das abas). Setas, Home e End trocam de aba. O corpo da pasta é papel com cantos de baixo arredondados.
+    - Visitantes só veem uma aba quando se sabe que ela tem conteúdo; o dono vê todas.
+    - Experiência: período "mar. 2024 — atual" à esquerda, cada trabalho num `CornerFrame`, com a duração nos que acabaram.
+    - Topo mais curto (capa `md:h-80`, nome `md:text-5xl`), fundo de papel na página; `/account` perdeu a grade que acinzentava tudo.
+    - A estante puxa a capa para o lado quando o texto ao lado não cabe (`Shelf`), em vez de abrir por cima da coluna vizinha.
+    - Segurança mostra as regras da nova senha (`components/forms/password-rules.tsx`, o mesmo do cadastro).
   - **Em aberto:**
+    - não vistos: tema livro; Livros e Trilhas com conteúdo no perfil real; perfil privado como visitante; trocar senha de verdade;
+    - contagens de livros e trilhas disparam as duas consultas ao abrir o perfil (antes só ao abrir a aba);
+    - a duração da experiência usa abreviações em inglês ("yr", "mo") e não foi revista;
+    - `/lab/profile-edit` já cumpriu o papel e pode sair;
     - a migalha da barra de busca mostra o slug em inglês ("Conta / privacy");
     - a faixa pisca tracejada antes da colagem carregar;
     - livros fora da colagem;
     - não há trabalhos fixados.
+- **Labs só em desenvolvimento (2026-12-14):** as páginas de `src/app/lab` são `page.dev.tsx`, como o `/components`. `next.config.ts` só lê `*.dev.tsx` fora do build de produção, então `/lab` não existe em produção. O `layout.tsx` do lab continua normal: com ele também em `.dev.tsx`, o build quebrava ao checar os tipos que o servidor de dev gera em `.next/dev/types`.
 - **Depois:** o Caderno, ferramenta pessoal de estudo que junta Notion, Obsidian, Jupyter e un.ms/research. Plano aprovado em 2026-12-13 (`~/.claude/plans/tem-alguns-itens-importantes-*`). Próximo item, agora que o ajuste de UI foi feito.
 
 ### Retomar aqui (2026-12-09)
