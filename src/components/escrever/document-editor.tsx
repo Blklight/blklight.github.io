@@ -1,32 +1,16 @@
 "use client";
 
 import type { Content } from "@tiptap/core";
-import { EditorContent } from "@tiptap/react";
-import { FileJson, Save, Send } from "lucide-react";
 import { motion } from "motion/react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import { Controller, useWatch } from "react-hook-form";
-import { toast } from "sonner";
-import {
-  CoverFramePanel,
   CoverImageEditor,
-  CoverLookPanel,
   CoverUrlDialog,
   DEFAULT_COVER_SETTINGS,
   EditorStyles,
   useDocumentDesign,
 } from "@/components/document";
-import type { CoverImageSettings } from "@/components/document/cover-image-editor";
 import {
   DocumentFooterRenderer,
   DocumentHeaderRenderer,
@@ -35,127 +19,40 @@ import {
   isSignatureVisible,
   SignatureBlock,
 } from "@/components/document/signature-block";
-import type {
-  DocumentFooter,
-  DocumentHeader,
-  DocumentSignature,
-  PaperTexture,
-} from "@/components/document/types";
-import { BlockHandle } from "@/components/escrever/block-handle";
 import type { DesignTab } from "@/components/escrever/design/sidebar";
 import { DocumentPaperFooter } from "@/components/escrever/document-paper-footer";
 import {
-  ACTION,
   barBlocks,
   DocumentPaperHeader,
 } from "@/components/escrever/document-paper-header";
 import {
-  CONTRACT_INSERT_GROUPS,
-  CONTRACT_TEXT_BLOCKS,
-  EditorBlockMenu,
-  EditorBubbleMenu,
-} from "@/components/escrever/editor-toolbar";
-import { ImageInsertDialog } from "@/components/escrever/image-insert";
-import { JsonPreviewModal, LinkModal } from "@/components/escrever/modals";
-import {
-  DesignPanel,
-  DesignRegion,
-  type SidePanel,
-  SidePanelFrame,
-  SideTabs,
-} from "@/components/escrever/side-panel";
-import { ContractPartiesContext } from "@/components/escrever/signature-area-view";
-import { SlashMenu } from "@/components/escrever/slash-command";
-import { TemplatePicker } from "@/components/escrever/template-picker";
-import { useAutosave } from "@/components/escrever/use-autosave";
-import { useCurrentAuthorContext } from "@/components/escrever/use-current-author-context";
+  documentToDesign,
+  PLAIN_TEXTURE,
+  SURFACE_TABS,
+} from "@/components/escrever/editor/design-config";
+import { DesignPanels } from "@/components/escrever/editor/design-panels";
+import { EditorArea } from "@/components/escrever/editor/editor-area";
+import { HeaderActions } from "@/components/escrever/editor/header-actions";
+import { TitleFields } from "@/components/escrever/editor/title-fields";
+import { useContractParties } from "@/components/escrever/editor/use-contract-parties";
+import { useDocumentSave } from "@/components/escrever/editor/use-document-save";
+import { useEditorPanels } from "@/components/escrever/editor/use-editor-panels";
+import { useLetterheadContext } from "@/components/escrever/editor/use-letterhead-context";
+import { CONTRACT_TEXT_BLOCKS } from "@/components/escrever/editor-toolbar";
+import { LinkModal } from "@/components/escrever/modals";
+import { DesignRegion, SideTabs } from "@/components/escrever/side-panel";
 import { useDocumentForm } from "@/components/escrever/use-document-form";
 import { useDocumentTiptap } from "@/components/escrever/use-document-tiptap";
 import { Navbar } from "@/components/navbar";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { ContractEditorActions } from "@/features/contracts/components/contract-editor-actions";
-import { ContractFieldsPanel } from "@/features/contracts/components/contract-fields-panel";
-import { useContract } from "@/features/contracts/queries";
-import type { Party } from "@/features/contracts/types";
-import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
-import type { SignatureContext } from "@/features/documents/design/signature";
 import {
   type DocumentKind,
   kindByType,
 } from "@/features/documents/document-kinds";
-import { useSaveDocument } from "@/features/documents/queries";
-import { useMyOrganizations } from "@/features/organizations/queries";
-import { useValidationMessage } from "@/i18n/use-validation-message";
 import { documentDesignKey } from "@/lib/user-storage";
 import { cn } from "@/lib/utils";
-import {
-  createDocumentDesignStore,
-  type DesignInput,
-  defaultDocumentDesign,
-  normalizePaperStyle,
-  selectDesignState,
-} from "@/store/create-document-design-store";
-import { useAuthStore } from "@/store/useAuthStore";
-import { useEditorOverlaysStore } from "@/store/useEditorOverlaysStore";
-import type {
-  DocumentStatus,
-  MyDocumentDetail,
-  UpdateDocumentRequest,
-} from "@/types/api.types";
-
-/**
- * Convert a MyDocumentDetail (GET /documents/:id) into a DesignInput for the
- * design store. Missing/null fields fall back to the module defaults; the
- * store's loadDesignSnapshot normalizes letterhead styles on the way in.
- */
-/** The form values autosave compares, with a fixed shape and key order. */
-function toSaveSnapshot(values: {
-  title?: string;
-  subtitle?: string;
-  content?: unknown;
-}) {
-  return {
-    title: values.title ?? "",
-    subtitle: values.subtitle ?? "",
-    content: values.content ?? null,
-  };
-}
-
-function documentToDesign(detail: MyDocumentDetail): DesignInput {
-  const style = detail.style;
-  const merge = <T,>(value: unknown, fallback: T): T =>
-    value && typeof value === "object"
-      ? ({ ...fallback, ...(value as Partial<T>) } as T)
-      : fallback;
-
-  return {
-    typography: style?.typography ?? defaultDocumentDesign.typography,
-    paperStyle: normalizePaperStyle(style?.paperStyle),
-    paperTexture: merge<PaperTexture>(
-      style?.paperTexture,
-      defaultDocumentDesign.paperTexture,
-    ),
-    documentHeader: merge<DocumentHeader>(
-      style?.documentHeader,
-      defaultDocumentDesign.documentHeader,
-    ),
-    documentFooter: merge<DocumentFooter>(
-      style?.documentFooter,
-      defaultDocumentDesign.documentFooter,
-    ),
-    documentSignature: merge<DocumentSignature>(
-      style?.documentSignature,
-      defaultDocumentDesign.documentSignature,
-    ),
-    coverImage: detail.coverImageUrl ?? null,
-    coverSettings: merge<CoverImageSettings>(
-      style?.coverSettings,
-      defaultDocumentDesign.coverSettings,
-    ),
-  };
-}
+import { createDocumentDesignStore } from "@/store/create-document-design-store";
+import type { DocumentStatus, MyDocumentDetail } from "@/types/api.types";
 
 interface DocumentEditorProps {
   /**
@@ -174,9 +71,7 @@ export function DocumentEditor({
   kind: newKind,
 }: DocumentEditorProps) {
   const t = useTranslations("editor");
-  const router = useRouter();
   const tk = useTranslations("kinds");
-  const errorMessage = useValidationMessage();
   const kind = initialValues
     ? kindByType(initialValues.typeName)
     : (newKind ?? kindByType("article"));
@@ -231,103 +126,33 @@ export function DocumentEditor({
   const paperGrains = isContract ? null : paperStyle.grains;
   const paperTexture = isContract ? PLAIN_TEXTURE : designPaperTexture;
 
-  // --- UI-only state (not persisted in document) ---
-  const [isSaving, setIsSaving] = useState(false);
-  const [lastSaved, setLastSaved] = useState<Date | null>(null);
-
-  // --- Document identity ---
-  // Edits start with the id set (PATCH on every save); creation starts with
-  // undefined and the first save POSTs, then stores the returned id so
-  // subsequent saves (same session) PATCH the same doc.
-  const [documentId, setDocumentId] = useState<string | undefined>(
-    initialValues?.id,
-  );
-  const documentIdRef = useRef<string | undefined>(initialValues?.id);
   // Organization the document is published under (null = "Pessoal"), chosen on
   // the publish page; every save here sends it back unchanged.
   const organizationId = initialValues?.organization?.id ?? null;
-  // Letterhead markers ({{publicador}}, {{autor}}, {{org}}) and the automatic
-  // signature, resolved on display. Author: profile displayName (same
-  // query/cache as the navbar), else the username. Org: the selected
-  // organization's name (same query/cache as the PublishPanel), else the one
-  // the document came with.
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const currentAuthor = useCurrentAuthorContext();
-  const { data: myOrganizations } = useMyOrganizations(isAuthenticated);
-  const letterheadContext = useMemo<LetterheadTextContext>(() => {
-    const organizationName = organizationId
-      ? (myOrganizations?.find((o) => o.id === organizationId)?.name ??
-        (initialValues?.organization?.id === organizationId
-          ? initialValues.organization.name
-          : null))
-      : null;
-    return {
-      author: currentAuthor,
-      organization: organizationName ? { name: organizationName } : null,
-      typeLabel,
-    };
-  }, [
-    typeLabel,
+  const { letterheadContext, signatureContext } = useLetterheadContext(
+    initialValues,
     organizationId,
-    myOrganizations,
-    initialValues?.organization,
-    currentAuthor,
-  ]);
-  // Before publishing there is no authorship/publishedAt: the signature uses
-  // "@username" and today's date.
-  const signatureContext = useMemo<SignatureContext>(
-    () => ({
-      ...letterheadContext,
-      authorship: initialValues?.authorship ?? null,
-      publishedAt: initialValues?.publishedAt ?? null,
-    }),
-    [letterheadContext, initialValues?.authorship, initialValues?.publishedAt],
+    typeLabel,
   );
   const documentStatus: DocumentStatus = initialValues?.status ?? "draft";
-  const saveMutation = useSaveDocument(documentId);
-  const contract = useContract(isContract ? documentId : undefined);
-  // The panel's unsaved parties, so areas can pick a new party before saving; dropped when saved data arrives.
-  const [draftParties, setDraftParties] = useState<Party[] | null>(null);
-  useEffect(() => {
-    if (contract.data) setDraftParties(null);
-  }, [contract.data]);
-  const contractParties =
-    draftParties ?? contract.data?.fields.parties ?? NO_PARTIES;
   const [showLinkModal, setShowLinkModal] = useState(false);
   const [showCoverUrlInput, setShowCoverUrlInput] = useState(false);
-  const [showJsonPreview, setShowJsonPreview] = useState(false);
-  const [jsonPreviewData, setJsonPreviewData] = useState<object | null>(null);
-  const [jsonPreviewAction, setJsonPreviewAction] = useState<
-    "save" | "publish"
-  >("save");
   const [wordCount, setWordCount] = useState(0);
   const [charCount, setCharCount] = useState(0);
 
-  // --- Side panel (themes / design mode) and publish (UI only) ---
-  const [sidePanel, setSidePanel] = useState<SidePanel | null>(null);
-  const [isPublishing, setIsPublishing] = useState(false);
-  const [activeTab, setActiveTab] = useState<DesignTab>(
-    isContract ? "font" : "colors",
-  );
-  const isDesignMode = sidePanel === "design";
-  const isCoverMode = sidePanel === "cover" && !!coverImage && !isContract;
-  const isWide = useIsWide();
-  const toggleSidePanel = useCallback(
-    (panel: SidePanel) =>
-      setSidePanel((current) => (current === panel ? null : panel)),
-    [],
-  );
-  // Wide screens split design controls: paper on the left, parts on the right.
-  const [paperTab, setPaperTab] = useState<DesignTab>(
-    isContract ? "font" : "colors",
-  );
-  const [partsTab, setPartsTab] = useState<DesignTab>("letterhead");
-  const pickRegion = useCallback((tab: DesignTab) => {
-    setActiveTab(tab);
-    if (PAPER_TABS.includes(tab)) setPaperTab(tab);
-    else setPartsTab(tab);
-    setSidePanel("design");
-  }, []);
+  const panels = useEditorPanels({ isContract, hasCover: !!coverImage });
+  const {
+    sidePanel,
+    setSidePanel,
+    toggleSidePanel,
+    activeTab,
+    paperTab,
+    partsTab,
+    pickRegion,
+    isDesignMode,
+    isCoverMode,
+    isWide,
+  } = panels;
 
   // --- TipTap Editor ---
   // Seed the initial content only once (mounted instance is keyed by the id
@@ -369,189 +194,41 @@ export function DocumentEditor({
     setCharCount(text.length);
   }, [draftContent, editor, initialValues]);
 
-  // Step the global navbar out of the way while the themes or contract sheet, the design
-  // bottom sheet (narrow screens) is open (they render at z-50; the navbar is z-99).
-  useEffect(() => {
-    const open =
-      sidePanel === "themes" ||
-      sidePanel === "contract" ||
-      ((isDesignMode || isCoverMode) && !isWide);
-    useEditorOverlaysStore.getState().setOverlaysOpen(open);
-    return () => {
-      useEditorOverlaysStore.getState().setOverlaysOpen(false);
-    };
-  }, [sidePanel, isDesignMode, isCoverMode, isWide]);
-
   // Design mode shows the paper as it will look: the text is read-only.
   useEffect(() => {
     editor?.setEditable(!isDesignMode);
   }, [editor, isDesignMode]);
-
-  useEffect(() => {
-    if (!sidePanel) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSidePanel(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [sidePanel]);
 
   // Activity (cacheComponents) hides the page instead of unmounting it: close on hide.
   useLayoutEffect(() => {
     return () => {
       setShowLinkModal(false);
       setShowCoverUrlInput(false);
-      setShowJsonPreview(false);
       setSidePanel(null);
     };
-  }, []);
+  }, [setSidePanel]);
 
-  // --- Actions ---
-  const buildSavePayload = useCallback(
-    (
-      data: {
-        title?: string;
-        subtitle?: string;
-        content?: object | null;
-      },
-      metadata?: { categoryId?: string; tags?: string[] },
-    ): UpdateDocumentRequest => {
-      const design = selectDesignState(designStore.getState());
-      const asRecord = (v: unknown): Record<string, unknown> | null =>
-        v == null ? null : (v as Record<string, unknown>);
-      return {
-        title: data.title || "",
-        type: docType,
-        abstract: data.subtitle || null,
-        content: (data.content as Record<string, unknown> | null) ?? null,
-        coverImageUrl: design.coverImage || undefined,
-        ...(metadata?.categoryId ? { categoryId: metadata.categoryId } : {}),
-        ...(metadata?.tags && metadata.tags.length > 0
-          ? { tags: metadata.tags }
-          : {}),
-        // The organization selection always travels with the save: an id
-        // links the document, null makes it personal again.
-        organizationId,
-        typography: design.typography,
-        paperStyle: asRecord(design.paperStyle),
-        paperTexture: asRecord(design.paperTexture),
-        coverSettings: asRecord(design.coverSettings),
-        documentHeader: asRecord(design.documentHeader),
-        documentFooter: asRecord(design.documentFooter),
-        documentSignature: asRecord(design.documentSignature),
-      };
-    },
-    [designStore, organizationId, docType],
-  );
-
-  const persistDocumentId = useCallback(
-    (id: string | undefined) => {
-      // A new contract gets its own address once saved, so a reload reopens it.
-      if (id && isContract && !documentIdRef.current)
-        window.history.replaceState(null, "", `/contracts/${id}/edit`);
-      documentIdRef.current = id;
-      setDocumentId(id);
-    },
-    [isContract],
-  );
-
-  // --- Autosave (server) ---
-  // Debounced save against the last saved snapshot. Only runs once the document
-  // exists (documentId set) so it PATCHes instead of creating on every
-  // keystroke; the first server save is manual. The localStorage draft
-  // (use-document-form) still covers unsaved new documents.
-  const watchedValues = useWatch({ control: form.control });
-  const autosaveRef = useRef<() => Promise<boolean>>(async () => false);
-  const { markSaved } = useAutosave({
-    values: toSaveSnapshot(watchedValues),
-    enabled: !!documentId,
-    onSave: () => autosaveRef.current(),
+  // --- Save, autosave, publish ---
+  const {
+    documentId,
+    isSaving,
+    isPublishing,
+    lastSaved,
+    onSave,
+    openPublish,
+    buildSavePayload,
+  } = useDocumentSave({
+    initialId: initialValues?.id,
+    docType,
+    isContract,
+    organizationId,
+    designStore,
+    form,
+    editor,
   });
 
-  const onSave = useCallback(
-    async (data: {
-      title?: string;
-      subtitle?: string;
-      content?: object | null;
-    }): Promise<boolean> => {
-      if (!data.title?.trim()) return false;
-      const snapshot = toSaveSnapshot(form.getValues());
-      setIsSaving(true);
-      try {
-        const payload = buildSavePayload({
-          ...data,
-          content: editor?.getJSON() ?? data.content,
-        });
-        const saved = await saveMutation.mutateAsync(payload);
-        if (saved?.id) persistDocumentId(saved.id);
-        markSaved(snapshot);
-        setLastSaved(new Date());
-        return true;
-      } catch (error) {
-        // eslint-disable-next-line no-console
-        console.error("Erro ao salvar documento:", error);
-        toast.error(t("saveError"));
-        return false;
-      } finally {
-        setIsSaving(false);
-      }
-    },
-    [
-      t,
-      buildSavePayload,
-      editor,
-      form,
-      markSaved,
-      persistDocumentId,
-      saveMutation,
-    ],
-  );
-  autosaveRef.current = () => onSave(form.getValues());
-
-  // Publishing has its own page: save first (creating a new document), then go there.
-  const handleOpenPublish = useCallback(async () => {
-    setIsPublishing(true);
-    const saved = await onSave(form.getValues());
-    setIsPublishing(false);
-    if (saved && documentIdRef.current)
-      router.push(`/edit/${documentIdRef.current}/publish`);
-  }, [onSave, form, router]);
-
-  // Optional interactive preview of the exact payload that would be saved.
-  const onPreview = useCallback(() => {
-    const payload = buildSavePayload({
-      title: form.getValues("title"),
-      subtitle: form.getValues("subtitle"),
-      content: editor?.getJSON() ?? null,
-    });
-    setJsonPreviewData(payload as unknown as object);
-    setJsonPreviewAction("save");
-    setShowJsonPreview(true);
-  }, [buildSavePayload, editor, form]);
-
-  const handleCoverUpload = useCallback(() => {
-    setShowCoverUrlInput(true);
-  }, []);
-
-  const handleCoverSubmit = useCallback(
-    (url: string) => {
-      setCoverImage(url);
-    },
-    [setCoverImage],
-  );
-
-  const publishTrigger = (
-    <Button
-      size="sm"
-      onClick={() => void handleOpenPublish()}
-      disabled={!isValid || !title?.trim() || isPublishing}
-      data-testid="publish-button"
-      aria-label={t("publish")}
-      className="ml-1 h-8 bg-background font-mono text-xs uppercase tracking-wider text-foreground hover:bg-background/90"
-    >
-      <Send className="w-4 h-4" />
-      <span className="ml-2 hidden sm:inline">{t("publish")}</span>
-    </Button>
+  const { draftParties, setDraftParties, contractParties } = useContractParties(
+    isContract ? documentId : undefined,
   );
 
   // --- Loading state ---
@@ -571,26 +248,6 @@ export function DocumentEditor({
       (isWide ? tab === paperTab || tab === partsTab : tab === activeTab),
     onSelect: pickRegion,
   });
-
-  const coverPanelProps = (image: string) => ({
-    coverImage: image,
-    settings: coverSettings,
-    onSettingsChange: setCoverSettings,
-  });
-
-  const designPanel = (
-    tab: DesignTab,
-    onTabChange: (tab: DesignTab) => void,
-    tabs?: DesignTab[],
-  ) => (
-    <DesignPanel
-      designStore={designStore}
-      tab={tab}
-      onTabChange={onTabChange}
-      tabs={tabs}
-      signatureContext={signatureContext}
-    />
-  );
 
   return (
     <>
@@ -628,42 +285,22 @@ export function DocumentEditor({
                 typeLabel={typeLabel}
                 locked={isDesignMode}
                 actions={
-                  <>
-                    <button
-                      type="button"
-                      onClick={handleSubmit(onSave)}
-                      disabled={isSaving}
-                      title={t("save")}
-                      className={cn(ACTION, "px-1.5")}
-                    >
-                      {isSaving ? (
-                        <span className="size-4 animate-spin border-2 border-current border-t-transparent" />
-                      ) : (
-                        <Save />
-                      )}
-                      <span className="sr-only">Salvar</span>
-                    </button>
-                    {process.env.NODE_ENV === "development" && (
-                      <button
-                        type="button"
-                        onClick={onPreview}
-                        disabled={isSaving}
-                        title={t("previewJson")}
-                        className={cn(ACTION, "hidden px-1.5 sm:flex")}
-                      >
-                        <FileJson />
-                        <span className="sr-only">Preview</span>
-                      </button>
-                    )}
-                    {isContract ? (
-                      <ContractEditorActions
-                        documentId={documentId}
-                        save={() => onSave(form.getValues())}
-                      />
-                    ) : (
-                      publishTrigger
-                    )}
-                  </>
+                  <HeaderActions
+                    isSaving={isSaving}
+                    onSave={handleSubmit(onSave)}
+                    buildPreview={() =>
+                      buildSavePayload({
+                        title: form.getValues("title"),
+                        subtitle: form.getValues("subtitle"),
+                        content: editor.getJSON(),
+                      })
+                    }
+                    isContract={isContract}
+                    documentId={documentId}
+                    saveNow={() => onSave(form.getValues())}
+                    canPublish={isValid && !!title?.trim() && !isPublishing}
+                    onPublish={() => void openPublish()}
+                  />
                 }
                 save={{ lastSaved, isSaving }}
                 extraTabs={
@@ -734,54 +371,15 @@ export function DocumentEditor({
                 )}
 
                 <DesignRegion {...region("font")} label={t("titleAndFont")}>
-                  {/* Title */}
-                  <Controller
-                    name="title"
+                  <TitleFields
                     control={form.control}
-                    render={({ field }) => (
-                      <GrowingTextarea
-                        {...field}
-                        readOnly={isDesignMode}
-                        placeholder={titlePlaceholder}
-                        data-testid="editor-title-input"
-                        data-doc-title
-                        className={`w-full text-3xl md:text-4xl font-bold tracking-tight bg-transparent border-none outline-none mb-3 transition-colors duration-300 ${fontClass}`}
-                        style={{ color: paperColors?.text || undefined }}
-                      />
-                    )}
+                    errors={errors}
+                    readOnly={isDesignMode}
+                    fontClass={fontClass}
+                    paperColors={paperColors}
+                    titlePlaceholder={titlePlaceholder}
+                    abstractPlaceholder={abstractPlaceholder}
                   />
-                  <style>{`
-            textarea[placeholder="${titlePlaceholder}"]::placeholder {
-              color: ${paperColors?.muted || "hsl(var(--muted-foreground) / 0.5)"};
-            }
-          `}</style>
-                  {errors.title && (
-                    <p className="text-red-500 text-sm mb-2">
-                      {errorMessage(errors.title.message)}
-                    </p>
-                  )}
-
-                  {/* Subtitle */}
-                  <Controller
-                    name="subtitle"
-                    control={form.control}
-                    render={({ field }) => (
-                      <GrowingTextarea
-                        {...field}
-                        value={field.value || ""}
-                        readOnly={isDesignMode}
-                        placeholder={abstractPlaceholder}
-                        data-testid="editor-subtitle-input"
-                        className={`w-full text-xl bg-transparent border-none outline-none mb-8 transition-colors duration-300 ${fontClass}`}
-                        style={{ color: paperColors?.muted || undefined }}
-                      />
-                    )}
-                  />
-                  <style>{`
-            textarea[placeholder="${abstractPlaceholder}"]::placeholder {
-              color: ${paperColors?.muted || "hsl(var(--muted-foreground) / 0.5)"};
-            }
-          `}</style>
                 </DesignRegion>
 
                 {/* Cover Image (contracts carry none: a logo belongs in the letterhead) */}
@@ -789,7 +387,7 @@ export function DocumentEditor({
                   <div className="mb-10">
                     <CoverImageEditor
                       coverImage={coverImage ?? null}
-                      onCoverChange={handleCoverUpload}
+                      onCoverChange={() => setShowCoverUrlInput(true)}
                       onCoverRemove={() => {
                         setCoverImage(null);
                         setCoverSettings({ ...DEFAULT_COVER_SETTINGS });
@@ -803,42 +401,15 @@ export function DocumentEditor({
                   </div>
                 )}
 
-                {/* Editor (read-only and faded in design mode) */}
-                <div
-                  data-testid="editor-content"
-                  lang="pt-BR"
-                  inert={isDesignMode}
-                  className={`relative z-10 editor-wrapper doc-prose editor-${typography} ${isContract ? "doc-contract" : ""} ${paperColors ? "custom-paper" : ""} ${isDesignMode ? "pointer-events-none select-none opacity-50 transition-opacity" : ""}`}
-                  style={{
-                    ["--custom-text-color" as string]: paperColors?.text,
-                    ["--custom-muted-color" as string]: paperColors?.muted,
-                  }}
-                >
-                  {isDesignMode && editor.isEmpty && <DesignSample />}
-                  <div hidden={isDesignMode && editor.isEmpty}>
-                    <ContractPartiesContext.Provider value={contractParties}>
-                      <EditorContent editor={editor} />
-                    </ContractPartiesContext.Provider>
-                  </div>
-                  {!isDesignMode && (
-                    <>
-                      <EditorBubbleMenu
-                        editor={editor}
-                        onShowLinkModal={() => setShowLinkModal(true)}
-                      />
-                      <EditorBlockMenu
-                        editor={editor}
-                        groups={isContract ? CONTRACT_INSERT_GROUPS : undefined}
-                      />
-                      <BlockHandle
-                        editor={editor}
-                        blocks={isContract ? CONTRACT_TEXT_BLOCKS : undefined}
-                      />
-                      <SlashMenu />
-                      <ImageInsertDialog />
-                    </>
-                  )}
-                </div>
+                <EditorArea
+                  editor={editor}
+                  isDesignMode={isDesignMode}
+                  isContract={isContract}
+                  typography={typography}
+                  paperColors={paperColors}
+                  contractParties={contractParties}
+                  onShowLinkModal={() => setShowLinkModal(true)}
+                />
 
                 {/* Signature */}
                 {!isContract && isSignatureVisible(signatureContext) && (
@@ -874,138 +445,19 @@ export function DocumentEditor({
           </div>
         </main>
 
-        {/* Design panels in the page margins (xl and up): the paper stays put. */}
-        {isDesignMode && isWide && (
-          <>
-            <aside className={cn(DESIGN_ASIDE, "right-[calc(50%+23.5rem)]")}>
-              <SidePanelFrame
-                title={t("paper")}
-                closeLabel={t("exitDesign")}
-                onClose={() => setSidePanel(null)}
-              >
-                {designPanel(
-                  paperTab,
-                  setPaperTab,
-                  isContract ? CONTRACT_PAPER_TABS : PAPER_TABS,
-                )}
-              </SidePanelFrame>
-            </aside>
-            <aside className={cn(DESIGN_ASIDE, "left-[calc(50%+23.5rem)]")}>
-              <SidePanelFrame
-                title={t("parts")}
-                closeLabel={t("exitDesign")}
-                onClose={() => setSidePanel(null)}
-              >
-                {designPanel(
-                  partsTab,
-                  setPartsTab,
-                  isContract ? CONTRACT_PARTS_TABS : PARTS_TABS,
-                )}
-              </SidePanelFrame>
-            </aside>
-          </>
-        )}
-
-        {/* Cover panels: framing on the left, look on the right (xl and up). */}
-        {isCoverMode && isWide && coverImage && (
-          <>
-            <aside className={cn(DESIGN_ASIDE, "right-[calc(50%+23.5rem)]")}>
-              <SidePanelFrame
-                title={t("coverFrame")}
-                onClose={() => setSidePanel(null)}
-              >
-                <CoverFramePanel {...coverPanelProps(coverImage)} />
-              </SidePanelFrame>
-            </aside>
-            <aside className={cn(DESIGN_ASIDE, "left-[calc(50%+23.5rem)]")}>
-              <SidePanelFrame
-                title={t("coverLook")}
-                onClose={() => setSidePanel(null)}
-              >
-                <CoverLookPanel {...coverPanelProps(coverImage)} />
-              </SidePanelFrame>
-            </aside>
-          </>
-        )}
-
-        <Sheet
-          open={isCoverMode && !isWide}
-          onOpenChange={(open) => !open && setSidePanel(null)}
-        >
-          <SheetContent
-            side="bottom"
-            className="data-[side=bottom]:h-[75dvh] p-0"
-          >
-            <SheetTitle className="sr-only">{t("coverLook")}</SheetTitle>
-            {coverImage && (
-              <div className="h-full overflow-y-auto pt-10">
-                <CoverFramePanel {...coverPanelProps(coverImage)} />
-                <CoverLookPanel {...coverPanelProps(coverImage)} />
-              </div>
-            )}
-          </SheetContent>
-        </Sheet>
-
-        {/* Themes: right sheet over the page, as before the side tabs. */}
-        <Sheet
-          open={sidePanel === "themes"}
-          onOpenChange={(open) => !open && setSidePanel(null)}
-        >
-          <SheetContent side="right" className="p-0">
-            <TemplatePicker
-              designStore={designStore}
-              onClose={() => setSidePanel(null)}
-              plainPaper={isContract}
-            />
-          </SheetContent>
-        </Sheet>
-
-        <Sheet
-          open={sidePanel === "contract"}
-          onOpenChange={(open) => !open && setSidePanel(null)}
-        >
-          <SheetContent side="right" className="p-0" showCloseButton={false}>
-            <SheetTitle className="sr-only">{t("contractPanel")}</SheetTitle>
-            <SidePanelFrame
-              title={t("contractPanel")}
-              onClose={() => setSidePanel(null)}
-            >
-              {documentId ? (
-                <ContractFieldsPanel
-                  documentId={documentId}
-                  organizationId={organizationId}
-                  draftParties={draftParties}
-                  onPartiesChange={setDraftParties}
-                />
-              ) : (
-                <p className="p-4 text-sm text-muted-foreground">
-                  {t("contractSaveFirst")}
-                </p>
-              )}
-            </SidePanelFrame>
-          </SheetContent>
-        </Sheet>
-
-        <Sheet
-          open={isDesignMode && !isWide}
-          onOpenChange={(open) => !open && setSidePanel(null)}
-        >
-          <SheetContent
-            side="bottom"
-            className="data-[side=bottom]:h-[75dvh] p-0"
-          >
-            <SheetTitle className="sr-only">Design</SheetTitle>
-            <div className="h-full overflow-y-auto pt-10">
-              {designPanel(
-                activeTab,
-                setActiveTab,
-                isContract
-                  ? [...CONTRACT_PAPER_TABS, ...CONTRACT_PARTS_TABS]
-                  : undefined,
-              )}
-            </div>
-          </SheetContent>
-        </Sheet>
+        <DesignPanels
+          panels={panels}
+          designStore={designStore}
+          signatureContext={signatureContext}
+          isContract={isContract}
+          coverImage={coverImage}
+          coverSettings={coverSettings}
+          onCoverSettingsChange={setCoverSettings}
+          documentId={documentId}
+          organizationId={organizationId}
+          draftParties={draftParties}
+          onPartiesChange={setDraftParties}
+        />
 
         {/* Modals */}
         <LinkModal
@@ -1026,85 +478,9 @@ export function DocumentEditor({
         <CoverUrlDialog
           isOpen={showCoverUrlInput}
           onClose={() => setShowCoverUrlInput(false)}
-          onSubmit={handleCoverSubmit}
-        />
-
-        <JsonPreviewModal
-          isOpen={showJsonPreview}
-          onClose={() => setShowJsonPreview(false)}
-          data={jsonPreviewData}
-          action={jsonPreviewAction}
+          onSubmit={setCoverImage}
         />
       </div>
     </>
-  );
-}
-
-const WIDE_QUERY = "(min-width: 80rem)";
-
-const PAPER_TABS: DesignTab[] = ["colors", "texture", "grain", "font"];
-const SURFACE_TABS: DesignTab[] = ["colors", "texture", "grain"];
-const PARTS_TABS: DesignTab[] = ["letterhead", "signature"];
-// Contracts: plain paper (no colors, texture, grain), no cover, no author signature.
-const CONTRACT_PAPER_TABS: DesignTab[] = ["font"];
-const CONTRACT_PARTS_TABS: DesignTab[] = ["letterhead"];
-const PLAIN_TEXTURE = { type: "none", opacity: 0 } as const;
-
-// Flush against the paper (45rem wide, 1rem gap), filling the margin up to 22rem.
-const DESIGN_ASIDE =
-  "fixed top-28 bottom-28 z-40 w-[clamp(15rem,calc(50vw-24.5rem),22rem)]";
-
-/** xl and up: design panels fit in the margins beside the paper; below, a bottom sheet. */
-function useIsWide() {
-  return useSyncExternalStore(
-    (onChange) => {
-      const list = window.matchMedia(WIDE_QUERY);
-      list.addEventListener("change", onChange);
-      return () => list.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(WIDE_QUERY).matches,
-    () => true,
-  );
-}
-
-/** Stand-in body for design mode when the document has no text yet. */
-function DesignSample() {
-  const t = useTranslations("editor");
-  return (
-    <div aria-hidden>
-      <p>{t("sample1")}</p>
-      <p>{t("sample2")}</p>
-      <h2>{t("sampleHeading")}</h2>
-      <p>{t("sample3")}</p>
-    </div>
-  );
-}
-
-const NO_PARTIES: Party[] = [];
-
-/** Title and subtitle wrap like the reader's heading: one line, grown to fit, Enter does not break it. */
-function GrowingTextarea({
-  onKeyDown,
-  ...props
-}: React.ComponentProps<"textarea">) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when the text changes
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
-  }, [props.value]);
-  return (
-    <textarea
-      {...props}
-      ref={ref}
-      rows={1}
-      className={cn("block resize-none overflow-hidden", props.className)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") e.preventDefault();
-        onKeyDown?.(e);
-      }}
-    />
   );
 }

@@ -4,8 +4,12 @@ import {
   type AuthorDocumentsQuery,
   getAuthorDocuments,
   getCurrentProfile,
+  getFollowList,
   getPublicProfile,
 } from "./api";
+
+/** The profile tab and the banner share this, so the first page is one cache entry. */
+export const PROFILE_DOCS_PARAMS = { limit: 9 };
 
 export const profileKeys = {
   all: ["profile"] as const,
@@ -68,4 +72,16 @@ export const useAuthorDocuments = (
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: options?.enabled ?? true,
+  });
+
+/** Followers or following of a profile; fetched only while the list is open. */
+export const useFollowList = (
+  username: string,
+  kind: "followers" | "following",
+  enabled: boolean,
+) =>
+  useQuery({
+    queryKey: [...profileKeys.all, kind, username] as const,
+    queryFn: () => getFollowList(username, kind),
+    enabled,
   });

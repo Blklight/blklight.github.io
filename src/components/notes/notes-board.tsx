@@ -16,6 +16,7 @@ import {
 } from "./board-math";
 import { NOTE_MAX_H, NotePaper } from "./note-paper";
 import type { NoteGroup } from "./notes-pocket";
+import { useBoardOverlay, useWheelPanZoom } from "./use-board";
 
 const STEP = 16;
 const CARD_W = 240;
@@ -138,42 +139,8 @@ export function NotesBoard({
     );
   };
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !openId) onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, openId]);
-
-  useEffect(() => {
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = overflow;
-    };
-  }, []);
-
-  useEffect(() => {
-    const el = boardRef.current;
-    if (!el) return;
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      const rect = el.getBoundingClientRect();
-      if (e.ctrlKey || e.metaKey)
-        setView((v) =>
-          zoomAt(
-            v,
-            Math.exp(-e.deltaY / 300),
-            e.clientX - rect.left,
-            e.clientY - rect.top,
-          ),
-        );
-      else setView((v) => ({ ...v, x: v.x - e.deltaX, y: v.y - e.deltaY }));
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, []);
+  useBoardOverlay(onClose, !!openId);
+  useWheelPanZoom(boardRef, setView);
 
   const center = () => {
     const rect = boardRef.current?.getBoundingClientRect();

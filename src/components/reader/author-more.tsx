@@ -29,7 +29,7 @@ import type { DocumentAuthor } from "@/types/api.types";
 const button =
   "inline-flex h-9 items-center gap-2 border border-foreground px-3 font-mono text-xs uppercase tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground cursor-pointer disabled:cursor-default disabled:opacity-60";
 
-function FollowButton({ username }: { username: string }) {
+export function FollowButton({ username }: { username: string }) {
   const t = useTranslations("reader");
   const tp = useTranslations("profile");
   const router = useRouter();

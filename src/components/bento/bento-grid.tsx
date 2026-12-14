@@ -51,7 +51,8 @@ const columns = () =>
   COLUMN_QUERIES.find(([query]) => window.matchMedia(query).matches)?.[1] ?? 1;
 
 /** 0 on the server: no placement, CSS dense packing lays the grid out. */
-const useColumns = () => useSyncExternalStore(subscribe, columns, () => 0);
+export const useColumns = () =>
+  useSyncExternalStore(subscribe, columns, () => 0);
 
 // Masonry on fine rows: a card spans the rows of its own height, never less
 // than ROW per size row, so a tall neighbour no longer stretches it.

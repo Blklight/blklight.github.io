@@ -147,6 +147,62 @@ Falta:
 
 ## Leitura e Dossiê
 
+### Conta e perfil (2026-12-11, não mergeado)
+
+- **Branches:** front `feat/account-settings` e depois `feat/profile-page` (empilhada); API `feat/account-security` e depois `feat/profile-page` (empilhada). Mergear na ordem.
+- **Conta (`/account`):** menu lateral com Perfil, Privacidade, Segurança, Preferências e Apps (`src/features/account/`). API nova: `GET /auth/account` (métodos de login) e `POST /auth/change-password` (troca ou cria senha e encerra as outras sessões). O OAuth de vincular volta para `/account/security`.
+- **Perfil (`/[username]`):** largura total, crachá classic, contadores de seguidores e seguindo com as listas, abas `?tab=` (documentos com filtro por tipo, livros, trilhas). As estantes viraram `BookShelfView` e `TrailShelfView`. A API devolve `isSelf`, `followersCount` e `followingCount`. O dono vê o próprio perfil privado. `bioPrivate` só vai para o dono e para seguidores aceitos (fecha o vazamento citado em `[username]/page.tsx`).
+- **Em aberto:**
+  - ~~ajustar o visual com as referências do Mobbin~~ (feito em 2026-12-13, ver "UI do perfil e da conta" abaixo);
+  - não testados no navegador: trocar senha, excluir conta, vincular GitHub/Google (os botões de login social do front ainda estão desligados);
+  - as listas de seguidores não são paginadas (a API devolve tudo);
+  - o filtro de documentos não tem "nota", mas notas aparecem em "Todos";
+  - o grid de documentos tem alturas desiguais;
+  - número de membro no crachá ainda é "—".
+- **Refatoração (branch `refactor/split-large-files`, empilhada em `feat/profile-page`):** nenhum arquivo escrito à mão passa de 500 linhas. `api.types.ts` e `form.schemas.ts` viraram re-exports de `src/types/api/` e `src/types/forms/`; editor, leitor de livro, editor de capa, faturas, toolbar, capa do livro, publicação, selos, quadro de notas, admin de apps e dossiê foram divididos por responsabilidade, sem mudar comportamento. `bun run lint` agora roda `scripts/check-file-size.ts` e falha acima de 500 linhas.
+  - Visto ao dividir, não corrigido: o quadro de notas tem texto fixo em pt ("Filtrar por aba", "Todas", "Soltas"); o admin de apps tem "Convites" e "profile id" fixos.
+- **UI do perfil e da conta (2026-12-13, não mergeado):** front `feat/profile-account-ui` (empilhada em `refactor/split-large-files`), API `feat/profile-cover` (empilhada em `feat/profile-page`, migração `0047_profile_cover`). Design em `docs/superpowers/specs/2026-12-13-profile-account-ui-design.md`.
+  - **Perfil:** faixa de capa no topo, com o crachá sobreposto. Sem capa, a faixa mostra as capas dos últimos documentos; sem nenhuma, fica tracejada. O dono sem bio vê "Adicione uma bio".
+  - **Ajustes (mesmo dia):** menos espaço em volta do topo, capa mais alta. Abaixo do topo, o perfil tem duas colunas: à esquerda um trilho com Sobre (bio), Links (ícones do svgl, que agora aceita Instagram e Bluesky), Experiência e "membro desde"; à direita as abas. Experiências profissionais no estilo LinkedIn ficam num `jsonb` em `profiles` (migração `0048`), salvas pelo `PATCH /me` e editadas em `/account/experience`.
+  - **Segunda rodada:**
+    - A capa sangra o padding da página e ficou mais alta, e o crachá fica metade sobre ela.
+    - A capa aceita a mesma aparência das capas de documento (filtros, texturas, impressão) via `coverSettings` (migração `0049`), ajustada em "Ajustar aparência".
+    - Experiência virou a aba `?tab=experience`.
+    - Os documentos usam os cards do feed (`BentoGrid` + `FEED_CARDS`, uma coluna a menos por causa do trilho); para isso, `/profiles/:username/documents` agora traz `style`.
+  - **Conta:** identidade no topo do menu, grupos Conta e Plataforma, linhas rótulo × controle, tema escolhido por miniaturas. Foto e capa usam `ImageField`, com o link externo escondido em "Colar link".
+  - **Terceira rodada, perfil público separado da conta:** o perfil público é editado em `/profile/edit`, escolhido no lab `/lab/profile-edit`.
+    - Abas numeradas (Imagens, Sobre, Links, Experiência; `?tab=`), com o crachá ao vivo à direita, sobre o fundo do onboarding. Salvar (Sobre e Links) fica no topo.
+    - A capa é ajustada na própria página: a faixa fica presa no topo; a aba Imagem envia ou usa a capa de um documento, e a aba Aparência mostra o painel das capas de documento.
+    - Redes: as seis principais sempre aparecem, e as outras 15 são escolhidas numa tabela por grupo. A lista fica em `NETWORKS` (`components/profile/social-links.ts`), e a API aceita as mesmas chaves.
+    - Redes sem endereço de perfil (Site, Stack Overflow, Substack, Mastodon, Discord) só aceitam URL completa.
+    - `/account` ficou só com o sensível e abre em Segurança. Cada página é uma ficha única com linhas numeradas, e Excluir conta é uma linha toda em crimson.
+  - **Quarta rodada, perfil público "J" (2026-12-14):** escolhido no lab `/lab/profile` entre 12 variantes; as outras ficam lá para reaproveitar.
+    - À esquerda, a "Ficha do usuário" (`ProfileAbout`): linhas numeradas Sobre, Links e Agora (trabalho atual), "membro desde" no rodapé. No celular fica recolhida em Sobre, com "Ver ficha completa".
+    - À direita, abas de pasta (`components/profile/folder-tabs.tsx`) com a curva do cabeçalho do editor: a aberta em tinta, as fechadas em cinza atrás, cada uma com número e contagem (`use-tab-counts.ts`, mesmas consultas das abas). Setas, Home e End trocam de aba. O corpo da pasta é papel com cantos de baixo arredondados.
+    - Visitantes só veem uma aba quando se sabe que ela tem conteúdo; o dono vê todas.
+    - Experiência: período "mar. 2024 — atual" à esquerda, cada trabalho num `CornerFrame`, com a duração nos que acabaram.
+    - Topo mais curto (capa `md:h-80`, nome `md:text-5xl`), fundo de papel na página; `/account` perdeu a grade que acinzentava tudo.
+    - A estante puxa a capa para o lado quando o texto ao lado não cabe (`Shelf`), em vez de abrir por cima da coluna vizinha.
+    - Segurança mostra as regras da nova senha (`components/forms/password-rules.tsx`, o mesmo do cadastro).
+  - **Não testado no navegador ao mergear (2026-12-14, front #60 e API #29):**
+    - trocar senha e excluir conta;
+    - vincular GitHub/Google (os botões de login social do front seguem desligados);
+    - perfil privado visto por visitante (ficha, abas escondidas, cadeado);
+    - Livros e Trilhas com conteúdo no perfil real (contagens, estante dentro da pasta, capa puxada);
+    - tema livro no perfil, na conta e em `/profile/edit`;
+    - envio de capa e avatar em `/profile/edit`; trocar o username por lá;
+    - as migrações `0047`–`0049` num banco que não seja o de dev.
+  - **Em aberto:**
+    - contagens de livros e trilhas disparam as duas consultas ao abrir o perfil (antes só ao abrir a aba);
+    - a duração da experiência usa abreviações em inglês ("yr", "mo") e não foi revista;
+    - `/lab/profile-edit` já cumpriu o papel e pode sair;
+    - a migalha da barra de busca mostra o slug em inglês ("Conta / privacy");
+    - a faixa pisca tracejada antes da colagem carregar;
+    - livros fora da colagem;
+    - não há trabalhos fixados.
+- **Labs só em desenvolvimento (2026-12-14):** as páginas de `src/app/lab` são `page.dev.tsx`, como o `/components`. `next.config.ts` só lê `*.dev.tsx` fora do build de produção, então `/lab` não existe em produção. O `layout.tsx` do lab continua normal: com ele também em `.dev.tsx`, o build quebrava ao checar os tipos que o servidor de dev gera em `.next/dev/types`.
+- **Depois:** o Caderno, ferramenta pessoal de estudo que junta Notion, Obsidian, Jupyter e un.ms/research. Plano aprovado em 2026-12-13 (`~/.claude/plans/tem-alguns-itens-importantes-*`). Próximo item, agora que o ajuste de UI foi feito.
+
 ### Retomar aqui (2026-12-09)
 
 **Contratos em `main`:** v1 (front #48, API #19), documento genérico (#49, #20), signatários (#50, #21) e selo com QR e folha de registro (#51, #22). Decisões em `docs/CONTRATOS.md`.

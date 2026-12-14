@@ -587,6 +587,99 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Login methods of the signed-in account */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data?: {
+                                hasPassword: boolean;
+                                providers: ("github" | "google")[];
+                            };
+                            /** @enum {object|null} */
+                            error?: never | null;
+                            message?: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change or set the password of the signed-in account (other sessions are revoked) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        currentPassword?: string;
+                        newPassword: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {object|null} */
+                            data?: never | null;
+                            /** @enum {object|null} */
+                            error?: never | null;
+                            message?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/github": {
         parameters: {
             query?: never;
@@ -935,13 +1028,20 @@ export interface paths {
                                 bio?: string | null;
                                 bioPrivate?: string | null;
                                 avatarUrl?: string | null;
+                                coverUrl?: string | null;
                                 socialLinks?: {
                                     [key: string]: unknown;
                                 } | null;
+                                experiences?: {
+                                    [key: string]: unknown;
+                                }[];
                                 createdAt?: string;
                                 isPrivate?: boolean;
                                 isFollowing?: boolean | null;
                                 followStatus?: string | null;
+                                isSelf?: boolean;
+                                followersCount?: number;
+                                followingCount?: number;
                             };
                             /** @enum {object|null} */
                             error?: never | null;
@@ -1040,9 +1140,13 @@ export interface paths {
                                 bio?: string | null;
                                 bioPrivate?: string | null;
                                 avatarUrl?: string | null;
+                                coverUrl?: string | null;
                                 socialLinks?: {
                                     [key: string]: unknown;
                                 } | null;
+                                experiences?: {
+                                    [key: string]: unknown;
+                                }[];
                                 createdAt?: string;
                                 isPrivate?: boolean;
                                 email?: string;
@@ -1105,13 +1209,25 @@ export interface paths {
                         bioPrivate?: string | null;
                         /** Format: uri */
                         avatarUrl?: string | null;
+                        /** Format: uri */
+                        coverUrl?: string | null;
                         socialLinks?: {
                             twitter?: string;
                             github?: string;
                             linkedin?: string;
+                            instagram?: string;
+                            bluesky?: string;
                             /** Format: uri */
                             website?: string;
                         } | null;
+                        experiences?: {
+                            title: string;
+                            company: string;
+                            location?: string | null;
+                            start: string;
+                            end: string | null;
+                            description?: string | null;
+                        }[];
                         isPrivate?: boolean;
                     };
                 };
@@ -1130,9 +1246,13 @@ export interface paths {
                                 bio?: string | null;
                                 bioPrivate?: string | null;
                                 avatarUrl?: string | null;
+                                coverUrl?: string | null;
                                 socialLinks?: {
                                     [key: string]: unknown;
                                 } | null;
+                                experiences?: {
+                                    [key: string]: unknown;
+                                }[];
                                 createdAt?: string;
                                 isPrivate?: boolean;
                                 email?: string;

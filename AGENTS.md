@@ -29,6 +29,7 @@ Sempre rode `bun run typecheck`, `bun run lint` e `bun run test` antes de finali
 
 ## Convenções
 
+- **Tamanho de arquivo:** no máximo 500 linhas por arquivo escrito à mão (`scripts/check-file-size.ts`, roda no `bun run lint`; `ui/`, `animate-ui/`, `*.generated.ts` e `app/lab|examples` ficam fora). Passou disso, extraia um hook ou subcomponente por responsabilidade.
 - **Componentes de UI:** vivem em `src/components/ui/` e são gerados pelo shadcn (style `base-vega`, sobre Base UI). Adicione com `bunx shadcn@latest add <nome> --overwrite --yes`. Evite editar esses arquivos à mão — mudanças podem ser sobrescritas.
 - **Diferenças Base UI:** use a prop `render` no lugar de `asChild`; `useRender`/`mergeProps` no lugar de `Slot`; atributos `data-horizontal`/`data-vertical` no lugar de `data-[orientation=*]`.
 - **Estilo:** Tailwind v4 com tokens semânticos + `cn()` de `@/lib/utils`. Animações/tokens em `src/app/globals.css`. Respeite sempre light/dark.

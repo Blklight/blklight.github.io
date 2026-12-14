@@ -2,21 +2,11 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
-import { useLayoutEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import {
   Form,
   FormControl,
@@ -34,31 +24,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { TextureOverlay } from "@/components/ui/texture-overlay";
+import { useAdminApps, useUpdatePlatformApp } from "@/features/admin/queries";
 import {
-  useAdminApps,
-  useAppInvites,
-  useCreateAppInvite,
-  useUpdatePlatformApp,
-} from "@/features/admin/queries";
-import {
-  type CreateAppInviteFormData,
-  createAppInviteSchema,
   type UpdatePlatformAppFormData,
   updatePlatformAppSchema,
 } from "@/types/form.schemas";
+import { AppInvites } from "./app-invites";
 
 export default function AdminAppDetailPage() {
   const t = useTranslations("admin");
-  const locale = useLocale();
   const params = useParams<{ id: string }>();
   const id = params.id;
 
@@ -68,24 +43,9 @@ export default function AdminAppDetailPage() {
     isError: appsError,
     refetch: refetchApps,
   } = useAdminApps();
-  const {
-    data: invites,
-    isPending: invitesPending,
-    refetch: refetchInvites,
-  } = useAppInvites(id);
   const updateApp = useUpdatePlatformApp();
-  const createInvite = useCreateAppInvite();
 
   const app = apps?.find((a) => a.id === id);
-
-  const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
-
-  // Activity (cacheComponents) hides the page instead of unmounting it: close on hide.
-  useLayoutEffect(() => {
-    return () => {
-      setInviteDialogOpen(false);
-    };
-  }, []);
 
   const editForm = useForm<UpdatePlatformAppFormData>({
     resolver: zodResolver(updatePlatformAppSchema),
@@ -98,11 +58,6 @@ export default function AdminAppDetailPage() {
       category: "",
       isActive: true,
     },
-  });
-
-  const inviteForm = useForm<CreateAppInviteFormData>({
-    resolver: zodResolver(createAppInviteSchema),
-    defaultValues: { profileId: "" },
   });
 
   // Populate form when app data loads
@@ -135,16 +90,6 @@ export default function AdminAppDetailPage() {
     };
     await updateApp.mutateAsync({ id: id as string, body: payload });
     editForm.reset(payload);
-  });
-
-  const onInviteSubmit = inviteForm.handleSubmit(async (values) => {
-    await createInvite.mutateAsync({
-      appId: id as string,
-      body: { profileId: values.profileId },
-    });
-    setInviteDialogOpen(false);
-    inviteForm.reset();
-    refetchInvites();
   });
 
   if (appsPending) {
@@ -377,140 +322,7 @@ export default function AdminAppDetailPage() {
         </CardContent>
       </Card>
 
-      {/* seção de convites (só para apps beta) */}
-      {app.accessMode === "beta" && (
-        <>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold uppercase tracking-tight">
-              Convites
-            </h2>
-            <Dialog open={inviteDialogOpen} onOpenChange={setInviteDialogOpen}>
-              <DialogTrigger
-                render={
-                  <Button
-                    variant="default"
-                    className="rounded-none border hairline"
-                    size="sm"
-                  />
-                }
-              >
-                {t("invite")}
-              </DialogTrigger>
-              <DialogContent className="max-w-md rounded-none border hairline shadow-none bg-transparent">
-                <DialogHeader>
-                  <DialogTitle className="text-xs uppercase tracking-widest text-muted-foreground">
-                    {t("createInvite")}
-                  </DialogTitle>
-                  <DialogDescription className="text-xs uppercase tracking-widest text-muted-foreground">
-                    {t("inviteHint")}
-                  </DialogDescription>
-                </DialogHeader>
-                <Form {...inviteForm}>
-                  <form onSubmit={onInviteSubmit} className="grid gap-4 py-4">
-                    <FormField
-                      control={inviteForm.control}
-                      name="profileId"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs uppercase tracking-widest text-muted-foreground">
-                            profile id
-                          </FormLabel>
-                          <FormControl
-                            render={
-                              <Input
-                                {...field}
-                                placeholder="profile_abc123"
-                                className="rounded-none border hairline bg-transparent"
-                              />
-                            }
-                          />
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <DialogFooter className="flex justify-end gap-2">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        className="rounded-none border hairline"
-                        onClick={() => setInviteDialogOpen(false)}
-                      >
-                        {t("cancelLower")}
-                      </Button>
-                      <Button
-                        type="submit"
-                        disabled={createInvite.isPending}
-                        className="rounded-none border hairline"
-                      >
-                        {createInvite.isPending ? t("creating") : t("invite")}
-                      </Button>
-                    </DialogFooter>
-                  </form>
-                </Form>
-              </DialogContent>
-            </Dialog>
-          </div>
-
-          {invitesPending && (
-            <div className="text-xs uppercase tracking-widest text-muted-foreground animate-pulse">
-              {t("loadingInvites")}
-            </div>
-          )}
-
-          {invites && invites.length > 0 && (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("colUser")}</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>{t("colCreated")}</TableHead>
-                  <TableHead>{t("colDecided")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {invites.map((invite) => (
-                  <TableRow key={invite.id}>
-                    <TableCell>
-                      <div className="font-bold">{invite.username}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {invite.displayName ?? "—"}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          invite.status === "accepted"
-                            ? "default"
-                            : invite.status === "rejected"
-                              ? "destructive"
-                              : "outline"
-                        }
-                        className="rounded-none border hairline"
-                      >
-                        {invite.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {new Date(invite.createdAt).toLocaleDateString(locale)}
-                    </TableCell>
-                    <TableCell>
-                      {invite.decidedAt
-                        ? new Date(invite.decidedAt).toLocaleDateString(locale)
-                        : "—"}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-
-          {invites && invites.length === 0 && !invitesPending && (
-            <div className="text-xs uppercase tracking-widest text-muted-foreground">
-              {t("noInvites")}
-            </div>
-          )}
-        </>
-      )}
+      {app.accessMode === "beta" && <AppInvites appId={id} />}
     </section>
   );
 }

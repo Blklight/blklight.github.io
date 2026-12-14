@@ -3,6 +3,7 @@ import type {
   ApiResponse,
   DocumentType,
   FeedResult,
+  FollowList,
   ProfileMe,
   ProfilePublic,
   UpdateProfileRequest,
@@ -69,3 +70,13 @@ export const followProfile = (username: string): Promise<unknown> =>
 
 export const unfollowProfile = (username: string): Promise<unknown> =>
   apiClient.delete(`/api/v1/profiles/${encodeURIComponent(username)}/follow`);
+
+export const getFollowList = (
+  username: string,
+  kind: "followers" | "following",
+): Promise<FollowList> =>
+  apiClient
+    .get<ApiResponse<FollowList>>(
+      `/api/v1/profiles/${encodeURIComponent(username)}/${kind}`,
+    )
+    .then(unwrap);
