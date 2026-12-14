@@ -1,7 +1,8 @@
 "use client";
 
-import { PanelLeft } from "lucide-react";
+import { PanelLeft, Plus } from "lucide-react";
 import { useState } from "react";
+import { ChamferButton } from "@/components/ui/chamfer-button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { moveNode, removeBranch } from "@/features/notebook/tree-model";
 import { cn } from "@/lib/utils";
@@ -13,7 +14,7 @@ import { LabTree, type TreeLook } from "./lab-tree";
 function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
     <div role="radiogroup" aria-label={label} className="flex items-center gap-2">
-      <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted-foreground">{label}</span>
+      <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{label}</span>
       <div className="inline-flex border border-foreground">
         {options.map(([v, text]) => (
           <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)} className={cn("h-8 px-3 font-mono text-xs uppercase tracking-wider", value === v ? "bg-foreground text-background" : "hover:bg-muted")}>
@@ -39,6 +40,11 @@ export default function NotebookLab() {
     setSelected(id);
     setSheet(false);
   };
+  const add = (parentId: string | null = null) => {
+    const id = `nova-${Date.now()}`;
+    setPages((p) => [...p, { id, title: "Sem título", parentId, excerpt: "Página em branco.", edited: "agora" }]);
+    setSelected(id);
+  };
   const tree = (
     <LabTree
       pages={pages}
@@ -47,11 +53,7 @@ export default function NotebookLab() {
       onSelect={select}
       onMove={(id, target, drop) => setPages((p) => moveNode(p, id, target, drop))}
       onRename={(id, title) => setPages((p) => p.map((n) => (n.id === id ? { ...n, title } : n)))}
-      onAdd={(parentId) => {
-        const id = `nova-${Date.now()}`;
-        setPages((p) => [...p, { id, title: "Sem título", parentId, excerpt: "Página em branco.", edited: "agora" }]);
-        setSelected(id);
-      }}
+      onAdd={(parentId) => add(parentId)}
       onArchive={(id) => setPages((p) => removeBranch(p, id))}
     />
   );
@@ -76,11 +78,24 @@ export default function NotebookLab() {
               {tree}
             </SheetContent>
           </Sheet>
-          {page ? <LabPageView pages={pages} page={page} subLook={subLook} bodyLook={bodyLook} onOpen={select} /> : <p className="text-muted-foreground">Nenhuma página.</p>}
+          {page ? (
+            <LabPageView pages={pages} page={page} subLook={subLook} bodyLook={bodyLook} onOpen={select} />
+          ) : (
+            <div className="background-texture flex min-h-[60svh] flex-col items-start justify-center gap-4 border-2 border-dashed border-foreground/40 bg-light px-8 dark:bg-dark md:px-12">
+              <h1 className="font-serif text-3xl">Caderno vazio</h1>
+              <p className="max-w-md text-sm text-muted-foreground">Crie a primeira página. Dentro dela cabem outras páginas, texto e células de código.</p>
+              <ChamferButton type="button" onClick={() => add()} className="bg-foreground font-mono text-xs uppercase tracking-wider text-background hover:bg-foreground/85">
+                <Plus className="size-4" />
+                Nova página
+              </ChamferButton>
+            </div>
+          )}
         </div>
-        <div className="self-start lg:col-start-2 xl:sticky xl:top-20 xl:col-start-auto">
-          <LabContext />
-        </div>
+        {page && (
+          <div className="self-start lg:col-start-2 xl:sticky xl:top-20 xl:col-start-auto">
+            <LabContext />
+          </div>
+        )}
       </main>
     </>
   );

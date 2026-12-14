@@ -40,11 +40,11 @@ export function LabTree(props: Props) {
       return next;
     });
 
-  const rows = (parentId: string | null, depth: number, prefix: string): React.ReactNode =>
+  const rows = (parentId: string | null, depth: number): React.ReactNode =>
     childrenOf(pages, parentId).map((page, i) => {
       const kids = childrenOf(pages, page.id);
       const expanded = open.has(page.id);
-      const number = `${prefix}${String(i + 1).padStart(2, "0")}`;
+      const number = String(i + 1).padStart(2, "0");
       const blocked = dragging && (dragging === page.id || isDescendant(pages, page.id, dragging));
       const hit = over?.id === page.id && !blocked ? over.drop : undefined;
       return (
@@ -73,19 +73,19 @@ export function LabTree(props: Props) {
               setDragging(undefined);
               setOver(undefined);
             }}
-            style={{ paddingLeft: `${depth * (look === "notion" ? 0.875 : 1.25) + 0.25}rem` }}
+            style={look === "notion" ? { paddingLeft: `${depth * 0.875 + 0.25}rem` } : undefined}
             className={cn(
               "group relative flex h-8 items-center gap-1 pr-1",
-              look === "notion" ? "rounded-sm text-sm" : "border-b border-foreground/15 font-mono text-xs",
+              look === "notion" ? "rounded-sm text-sm" : "border-b border-foreground/15 pl-1 font-mono text-xs",
               props.selected === page.id
                 ? look === "notion"
                   ? "bg-muted font-medium"
                   : "bg-foreground text-background"
                 : "hover:bg-muted",
               dragging === page.id && "opacity-40",
-              hit === "inside" && "ring-2 ring-primary ring-inset",
-              hit === "before" && "before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-primary",
-              hit === "after" && "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary",
+              hit === "inside" && "ring-2 ring-foreground ring-inset",
+              hit === "before" && "before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-foreground",
+              hit === "after" && "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-foreground",
             )}
           >
             <button
@@ -99,7 +99,7 @@ export function LabTree(props: Props) {
             {look === "notion" ? (
               <FileText className="size-3.5 shrink-0 opacity-60" />
             ) : (
-              <span className="shrink-0 tabular-nums opacity-60">{number}</span>
+              <span className="shrink-0 tabular-nums opacity-60" aria-hidden>{number}</span>
             )}
             {editing === page.id ? (
               <input
@@ -139,8 +139,8 @@ export function LabTree(props: Props) {
             </span>
           </div>
           {kids.length > 0 && expanded && (
-            <ul role="group" className={cn(look === "folders" && "border-l border-foreground/30 ml-3")}>
-              {rows(page.id, depth + 1, `${number}.`)}
+            <ul role="group" className={cn(look === "folders" && "ml-3.5 border-l border-foreground/40")}>
+              {rows(page.id, depth + 1)}
             </ul>
           )}
         </li>
@@ -153,7 +153,7 @@ export function LabTree(props: Props) {
         className={cn(
           "flex items-center justify-between",
           look === "notion"
-            ? "mb-1 px-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted-foreground"
+            ? "mb-1 px-1 font-mono text-xs uppercase tracking-widest text-muted-foreground"
             : "letterhead-grain-noise letterhead-grain-overlay bg-foreground px-3 py-2 font-mono text-xs uppercase tracking-widest text-background",
         )}
       >
@@ -163,7 +163,7 @@ export function LabTree(props: Props) {
         </button>
       </div>
       <ul role="tree" aria-label="Árvore de páginas" className={cn(look === "folders" && "py-1")}>
-        {rows(null, 0, "")}
+        {rows(null, 0)}
       </ul>
     </nav>
   );

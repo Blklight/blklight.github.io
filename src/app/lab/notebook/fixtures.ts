@@ -23,16 +23,23 @@ export const SOURCES = [
   {
     doc: "Padrões que deixam a web igual",
     author: "Ana Ribeiro",
-    type: "Artigo",
+    type: "article" as const,
     quote: "Quando todo site usa o mesmo grid, a identidade passa a morar só no logotipo.",
     note: "Bom para abrir o capítulo 2.",
   },
   {
     doc: "Testes de usabilidade sem laboratório",
     author: "Caio Mendes",
-    type: "Tutorial",
+    type: "tutorial" as const,
     quote: "Cinco pessoas encontram a maior parte dos problemas graves de uma tela.",
     note: undefined,
+  },
+  {
+    doc: "Diário de um sistema de design",
+    author: "Lia Duarte",
+    type: "project" as const,
+    quote: "Toda regra nova entrou com um exemplo que a quebrava.",
+    note: "Citar na conclusão.",
   },
 ];
 
