@@ -42,7 +42,7 @@ export {
   TEXT_BLOCKS,
 } from "./editor-blocks";
 
-import { EDITOR_MENU, menuRoom } from "./editor-menu";
+import { EDITOR_MENU, MENU_WIDTH, menuRoom } from "./editor-menu";
 
 const PANEL =
   "flex items-center gap-0.5 rounded-md border-2 border-foreground bg-popover text-popover-foreground p-1 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.45)]";
@@ -223,39 +223,61 @@ export function InsertMenuList({
       <p className="w-52 px-2 py-1.5 text-muted-foreground">{t("none")}</p>
     );
   }
-  const long = groups.flatMap((group) => group.blocks).length > 7;
-  return (
-    // Columns, not a grid: the arrow keys go down one and then the other.
-    <div
-      className={
-        long ? "w-[25rem] max-w-full columns-2 gap-2" : "w-52 max-w-full"
-      }
+  const item = (block: Block, look: "tile" | "row") => (
+    <button
+      key={block.id}
+      ref={(el) => {
+        if (selected === block) el?.scrollIntoView({ block: "nearest" });
+      }}
+      type="button"
+      aria-label={t(`items.${block.id}`)}
+      title={look === "tile" ? t(`items.${block.id}`) : undefined}
+      aria-current={selected === block ? "true" : undefined}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={() => onPick(block)}
+      className={cn(
+        "group/item flex min-w-0 items-center gap-2.5 rounded-xs p-1 text-left leading-tight outline-none",
+        look === "row" && "hover:bg-foreground/8 focus-visible:bg-foreground/8",
+        look === "row" && selected === block && "bg-foreground/8",
+      )}
     >
+      <span
+        className={cn(
+          "flex h-7 shrink-0 items-center justify-center rounded-xs border border-foreground/25 bg-background transition-colors group-hover/item:border-foreground group-hover/item:bg-foreground group-hover/item:text-background group-focus-visible/item:border-foreground group-focus-visible/item:bg-foreground group-focus-visible/item:text-background [&_svg]:size-4",
+          look === "tile" ? "w-full" : "w-7",
+          selected === block &&
+            "border-foreground bg-foreground text-background",
+        )}
+      >
+        {block.icon}
+      </span>
+      {look === "row" && t(`items.${block.id}`)}
+    </button>
+  );
+  const text = groups.find((group) => group.id === "text");
+  const rest = groups.filter((group) => group !== text);
+  // Everything on offer: the text levels in one strip, the rest side by side.
+  if (text && groups.flatMap((group) => group.blocks).length > 7)
+    return (
+      <div className="w-[31rem] max-w-full">
+        <div className="mb-1.5 grid auto-cols-fr grid-flow-col border-b border-foreground/15 pb-1.5">
+          {text.blocks.map((block) => item(block, "tile"))}
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3">
+          {rest.flatMap((group) =>
+            group.blocks.map((block) => item(block, "row")),
+          )}
+        </div>
+      </div>
+    );
+  return (
+    <div className="w-56 max-w-full">
       {groups.map((group) => (
-        <div key={group.id} className="flex break-inside-avoid flex-col pb-2">
-          <p className="px-2 pb-1 font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">
+        <div key={group.id} className="flex flex-col pb-1.5 last:pb-0">
+          <p className="px-1 py-1 text-[0.65rem] uppercase tracking-wider text-muted-foreground">
             {t(`groups.${group.id}`)}
           </p>
-          {group.blocks.map((block) => (
-            <button
-              key={block.id}
-              ref={(el) => {
-                if (selected === block)
-                  el?.scrollIntoView({ block: "nearest" });
-              }}
-              type="button"
-              aria-current={selected === block ? "true" : undefined}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => onPick(block)}
-              className={cn(
-                "flex items-center gap-3 rounded-xs px-2 py-1.5 text-left outline-none hover:bg-secondary focus-visible:bg-secondary [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
-                selected === block && "bg-secondary",
-              )}
-            >
-              {block.icon}
-              {t(`items.${block.id}`)}
-            </button>
-          ))}
+          {group.blocks.map((block) => item(block, "row"))}
         </div>
       ))}
     </div>
@@ -276,7 +298,7 @@ export function EditorBlockMenu({
 }) {
   const t = useTranslations("blocks");
   const [open, setOpen] = useState(false);
-  const [room, setRoom] = useState({ below: true, maxHeight: 0 });
+  const [room, setRoom] = useState({ below: true, maxHeight: 0, left: 0 });
   const [spot, setSpot] = useState<{ top: number; left: number } | null>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
   const line = useEditorState({
@@ -300,9 +322,15 @@ export function EditorBlockMenu({
         return;
       }
       const coords = editor.view.coordsAtPos(line);
+      // The paragraph's edge, not the caret's: a first-line indent would push the "+" into the text.
+      const { node } = editor.view.domAtPos(line);
+      const left =
+        node instanceof HTMLElement
+          ? node.getBoundingClientRect().left
+          : coords.left;
       setSpot({
         top: coords.top - box.top + (coords.bottom - coords.top) / 2,
-        left: coords.left - box.left,
+        left: left - box.left,
       });
     };
     place();
@@ -324,7 +352,8 @@ export function EditorBlockMenu({
     // Zero-size anchor on the line's start: opening the panel never moves the "+".
     <div
       ref={anchorRef}
-      className="absolute z-20 size-0"
+      // Open, it goes over the cells' marks in the margin, which are drawn later.
+      className={cn("absolute size-0", open ? "z-40" : "z-20")}
       style={{
         top: spot?.top ?? 0,
         left: spot?.left ?? 0,
@@ -338,7 +367,13 @@ export function EditorBlockMenu({
         aria-expanded={open}
         onMouseDown={(event) => event.preventDefault()}
         onClick={(event) => {
-          setRoom(menuRoom(event.currentTarget.getBoundingClientRect()));
+          const rect = event.currentTarget.getBoundingClientRect();
+          const width = Math.min(MENU_WIDTH, window.innerWidth - 16);
+          setRoom({
+            ...menuRoom(rect),
+            // From the "+", moved back when it would leave the screen.
+            left: Math.min(-36, window.innerWidth - 8 - width - rect.right - 8),
+          });
           setOpen((value) => !value);
         }}
         className={cn(
@@ -352,10 +387,10 @@ export function EditorBlockMenu({
         <div
           className={cn(
             EDITOR_MENU,
-            "absolute -left-9 w-max max-w-[calc(100vw-1rem)] overflow-y-auto",
+            "absolute w-max max-w-[calc(100vw-1rem)] overflow-y-auto",
             room.below ? "top-5" : "bottom-5",
           )}
-          style={{ maxHeight: room.maxHeight }}
+          style={{ maxHeight: room.maxHeight, left: room.left }}
         >
           <InsertMenuList
             groups={groups}

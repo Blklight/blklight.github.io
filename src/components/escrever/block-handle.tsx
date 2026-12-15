@@ -126,7 +126,11 @@ export function BlockHandle({
   return (
     <div
       ref={rootRef}
-      className="absolute z-20 -left-9 hidden -translate-y-1/2 pr-4 md:block"
+      // Open, it goes over the cells' marks in the margin, which are drawn later.
+      className={cn(
+        "absolute -left-9 hidden -translate-y-1/2 pr-4 md:block",
+        menu ? "z-40" : "z-20",
+      )}
       style={{ top: hovered.top }}
     >
       <button

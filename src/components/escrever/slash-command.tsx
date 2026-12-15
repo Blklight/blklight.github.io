@@ -9,7 +9,7 @@ import { MESSAGES } from "@/i18n/active-messages";
 import type ptBr from "@/i18n/messages/pt-br.json";
 import { foldText } from "@/lib/fold-text";
 import { cn } from "@/lib/utils";
-import { EDITOR_MENU, menuRoom } from "./editor-menu";
+import { arrowTarget, EDITOR_MENU, MENU_WIDTH, menuRoom } from "./editor-menu";
 import {
   type Block,
   type BlockGroup,
@@ -57,6 +57,8 @@ const setState = (next: MenuState) => {
   state = next;
   for (const listener of listeners) listener();
 };
+/** The open menu, for the arrow keys to read how it is laid out. */
+let menuElement: HTMLDivElement | null = null;
 const flat = () => state.groups.flatMap((group) => group.blocks);
 
 const open = (props: SuggestionProps<Block>, groups: BlockGroup[], index = 0) =>
@@ -103,11 +105,18 @@ export const SlashCommand = Extension.create({
           onKeyDown: ({ event }) => {
             const blocks = flat();
             if (blocks.length === 0) return false;
-            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-              const step = event.key === "ArrowDown" ? 1 : -1;
+            if (/^Arrow(Up|Down|Left|Right)$/.test(event.key)) {
+              const items = [
+                ...(menuElement?.querySelectorAll("button") ?? []),
+              ];
+              if (items.length !== blocks.length) return true;
               setState({
                 ...state,
-                index: (state.index + step + blocks.length) % blocks.length,
+                index: arrowTarget(
+                  event.key,
+                  state.index,
+                  items.map((item) => item.getBoundingClientRect()),
+                ),
               });
               return true;
             }
@@ -146,6 +155,9 @@ export function SlashMenu() {
   const { below, maxHeight } = menuRoom(menu.rect);
   return (
     <div
+      ref={(el) => {
+        menuElement = el;
+      }}
       role="listbox"
       aria-label={t("insert")}
       className={cn(
@@ -154,7 +166,10 @@ export function SlashMenu() {
       )}
       style={{
         maxHeight,
-        left: Math.max(8, Math.min(menu.rect.left, window.innerWidth - 424)),
+        left: Math.max(
+          8,
+          Math.min(menu.rect.left, window.innerWidth - MENU_WIDTH - 8),
+        ),
         ...(below
           ? { top: menu.rect.bottom + 6 }
           : { bottom: window.innerHeight - menu.rect.top + 6 }),
