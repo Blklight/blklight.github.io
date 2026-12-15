@@ -20,6 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ChamferButton } from "@/components/ui/chamfer-button";
 import {
   childrenOf,
   type Drop,
@@ -219,12 +220,12 @@ export function NotebookTree({
       <header className="pb-2">
         <div className="flex items-start justify-between gap-3">
           <p className="text-3xl font-semibold tracking-tight">{t("title")}</p>
-          <div className="mt-1 flex gap-2">
+          <div className="mt-0.5 -mr-1.5 flex gap-1">
             <Link
               href="/notebook/graph"
               aria-label={t("graph")}
               title={t("graph")}
-              className="grid size-7 place-items-center rounded-xs border border-foreground hover:bg-foreground hover:text-background"
+              className={cn(ACTION, "size-8")}
             >
               <Waypoints className="size-4" />
             </Link>
@@ -232,24 +233,24 @@ export function NotebookTree({
               href="/notebook/reading"
               aria-label={t("reading")}
               title={t("reading")}
-              className="grid size-7 place-items-center rounded-xs border border-foreground hover:bg-foreground hover:text-background"
+              className={cn(ACTION, "size-8")}
             >
               <Highlighter className="size-4" />
             </Link>
-            <button
-              type="button"
-              aria-label={t("add")}
-              onClick={() => onAdd(null)}
-              className="grid size-7 place-items-center rounded-xs border border-foreground hover:bg-foreground hover:text-background"
-            >
-              <Plus className="size-4" />
-            </button>
           </div>
         </div>
         <p className="mt-3 flex justify-between font-mono text-xs uppercase tracking-widest text-muted-foreground">
           <span>{t("private")}</span>
           <span>{t("count", { count: pages.length })}</span>
         </p>
+        <ChamferButton
+          type="button"
+          onClick={() => onAdd(null)}
+          className="mt-3 w-full bg-foreground font-mono text-xs uppercase tracking-wider text-background hover:bg-foreground/85"
+        >
+          <Plus className="size-4" />
+          {t("add")}
+        </ChamferButton>
       </header>
       <PageSearch selected={selected} onSelect={onSelect}>
         <ul aria-label={t("label")}>{rows(null, 0)}</ul>
