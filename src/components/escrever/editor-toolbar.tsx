@@ -385,6 +385,7 @@ export function EditorBlockMenu({
       </button>
       {open && (
         <div
+          data-editor-menu=""
           className={cn(
             EDITOR_MENU,
             "absolute w-max max-w-[calc(100vw-1rem)] overflow-y-auto",

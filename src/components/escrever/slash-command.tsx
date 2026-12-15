@@ -158,6 +158,7 @@ export function SlashMenu() {
       ref={(el) => {
         menuElement = el;
       }}
+      data-editor-menu=""
       role="listbox"
       aria-label={t("insert")}
       className={cn(

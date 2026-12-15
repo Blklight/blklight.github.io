@@ -127,6 +127,7 @@ export function PageLinkMenu() {
   const below = window.innerHeight - rect.bottom > 340;
   return (
     <div
+      data-editor-menu=""
       role="listbox"
       aria-label={t("menu")}
       className={cn(

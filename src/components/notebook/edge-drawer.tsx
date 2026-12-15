@@ -20,7 +20,7 @@ function EdgeCurve({
     <span
       aria-hidden
       className={cn(
-        "relative block h-10 self-stretch",
+        "relative block h-7 self-stretch md:h-10",
         skin,
         !left && "-scale-x-100",
         bottom ? "-mt-px -scale-y-100" : "-mb-px",
@@ -78,8 +78,13 @@ export function EdgeDrawer({
       </div>
       <div
         className={cn(
-          "absolute bottom-24 flex flex-col md:top-6 md:bottom-auto",
+          "absolute bottom-24 flex flex-col transition-[translate,visibility] duration-200 motion-reduce:transition-none md:top-6 md:bottom-auto",
           left ? "left-[calc(100%-1px)]" : "right-[calc(100%-1px)]",
+          // On a phone the tabs would lie over the editor's menu: they leave while it is open.
+          "max-md:[html:has([data-editor-menu])_&]:invisible",
+          left
+            ? "max-md:[html:has([data-editor-menu])_&]:-translate-x-full"
+            : "max-md:[html:has([data-editor-menu])_&]:translate-x-full",
           open &&
             (left
               ? "drop-shadow-[1px_0_0_var(--foreground)]"
@@ -93,7 +98,9 @@ export function EdgeDrawer({
           onClick={onToggle}
           className={cn(
             skin,
-            "relative flex items-center gap-1.5 px-2 py-4 font-mono text-xs uppercase tracking-wider outline-none [writing-mode:vertical-rl] focus-visible:underline [&_svg]:size-3.5",
+            "relative flex items-center gap-1.5 px-2 py-0.5 font-mono text-[0.65rem] leading-4 uppercase tracking-wider outline-none [writing-mode:vertical-rl] focus-visible:underline md:px-2 md:py-4 md:text-xs [&_svg]:size-3 md:[&_svg]:size-3.5",
+            // Slim on a phone: the finger gets the paper's empty margin too.
+            "max-md:before:absolute max-md:before:inset-y-0 max-md:before:-inset-x-3",
             left && "rotate-180",
           )}
         >
