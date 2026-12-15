@@ -1,17 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { CoverImage } from "@/components/document/cover-image";
-import {
-  DocumentFooterRenderer,
-  DocumentHeaderRenderer,
-} from "@/components/document/letterhead-renderer";
+import { DocumentPaper } from "@/components/document/document-paper";
 import { getPaperProseStyle } from "@/components/document/paper-prose-style";
-import {
-  isSignatureVisible,
-  SignatureBlock,
-} from "@/components/document/signature-block";
-import type { PaperStyle } from "@/components/document/types";
 import { typeHex, typeKey } from "@/components/feed/cards/card-theme";
 import { Navbar } from "@/components/navbar";
 import { ArticleReader } from "@/components/notes/article-reader";
@@ -23,9 +14,6 @@ import {
   ReadingTopics,
 } from "@/components/reader/reading-context";
 import { TableOfContents } from "@/components/reader/table-of-contents";
-import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
-import { PaperSurface } from "@/features/documents/design/paper-surface";
-import type { SignatureContext } from "@/features/documents/design/signature";
 import {
   contentWordCount,
   deriveReadDesign,
@@ -34,7 +22,6 @@ import {
 } from "@/features/documents/document-read";
 import { getPublicDocument } from "@/features/documents/public-api.server";
 import { readingMinutes } from "@/lib/reading-time";
-import { cn } from "@/lib/utils";
 import type { DocumentFull } from "@/types/api.types";
 
 // params e dados são aguardados fora de <Suspense>; sem isto o build falha na validação do shell.
@@ -93,22 +80,6 @@ export default async function PublicDocumentPage({
   // Server render has no reader locale: the printed letterhead uses the default one.
   const tk = await getTranslations("kinds");
   const tReader = await getTranslations("reader");
-  // Letterhead markers ({{publicador}} etc.): private orgs already come null.
-  const letterheadContext: LetterheadTextContext = {
-    author: document.author,
-    organization: document.organization,
-    typeLabel: tk(`${typeKey(document.typeName)}.label`),
-  };
-  const signatureContext: SignatureContext = {
-    ...letterheadContext,
-    authorship: document.authorship,
-    publishedAt: document.publishedAt,
-  };
-  const showSignature = isSignatureVisible(signatureContext);
-  const paperStyle = document.style?.paperStyle as
-    | PaperStyle
-    | null
-    | undefined;
 
   return (
     <>
@@ -156,88 +127,19 @@ export default async function PublicDocumentPage({
             </>
           }
         >
-          {/* Paper — mirrors the editor's document container */}
-          <PaperSurface
-            as="article"
-            paperColors={paperColors}
-            paperTexture={design.paperTexture}
-            textureStyle={design.textureStyle}
-            grains={paperStyle?.grains}
-            grainSettings={paperStyle?.grainSettings}
-            className="bg-background shadow-xl"
-            contentClassName="md:p-10 p-8"
+          <DocumentPaper
+            document={document}
+            design={design}
+            typeLabel={tk(`${typeKey(document.typeName)}.label`)}
+            meta={<ReadingMeta document={document} paper={paperColors} />}
+            topics={<ReadingTopics document={document} paper={paperColors} />}
           >
-            {design.header.enabled && (
-              <DocumentHeaderRenderer
-                header={design.header}
-                className="mb-4"
-                textContext={letterheadContext}
-              />
-            )}
-
-            <ReadingMeta document={document} paper={paperColors} />
-
-            <h1
-              data-doc-title
-              className={cn(
-                "w-full text-3xl md:text-4xl font-bold tracking-tight mb-3",
-                fontClass,
-              )}
-              style={{ color: paperColors?.text || undefined }}
-            >
-              {document.title}
-            </h1>
-
-            {document.abstract && (
-              <p
-                className={cn("text-xl mb-6", fontClass)}
-                style={{ color: paperColors?.muted || undefined }}
-              >
-                {document.abstract}
-              </p>
-            )}
-
-            {design.coverImage && (
-              <div className="mb-6">
-                <CoverImage src={design.coverImage} cover={design.cover} />
-              </div>
-            )}
-
-            <div
-              className="h-px flex-1 mb-6"
-              style={{
-                backgroundColor: paperColors
-                  ? `${paperColors.text}33`
-                  : "hsl(var(--foreground) / 0.2)",
-              }}
-            />
-
             <DocumentBody
               parts={documentParts(document.content)}
               className={fontClass}
               style={proseStyle}
             />
-
-            <ReadingTopics document={document} paper={paperColors} />
-
-            {showSignature && (
-              <div className="mt-12">
-                <SignatureBlock
-                  context={signatureContext}
-                  color={paperColors?.text}
-                  background={paperColors?.bg}
-                />
-              </div>
-            )}
-
-            {design.footer.enabled && (
-              <DocumentFooterRenderer
-                footer={design.footer}
-                className="mt-4"
-                textContext={letterheadContext}
-              />
-            )}
-          </PaperSurface>
+          </DocumentPaper>
         </ArticleReader>
       </div>
     </>

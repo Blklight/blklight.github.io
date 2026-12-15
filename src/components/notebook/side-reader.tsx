@@ -5,14 +5,14 @@ import { ArrowUpRight, X } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { DocumentPaper } from "@/components/document/document-paper";
 import { getPaperProseStyle } from "@/components/document/paper-prose-style";
-import { typeHex } from "@/components/feed/cards/card-theme";
+import { typeHex, typeKey } from "@/components/feed/cards/card-theme";
 import {
   useContentVersion,
   useTextHighlights,
 } from "@/components/notes/use-text-highlights";
 import { ClientDocumentParts } from "@/components/reader/client-code";
-import { PaperSurface } from "@/features/documents/design/paper-surface";
 import {
   deriveReadDesign,
   documentParts,
@@ -51,6 +51,7 @@ export function SideReader({
   onClose: () => void;
 }) {
   const t = useTranslations("notebook.source");
+  const tk = useTranslations("kinds");
   const doc = useQuery({
     queryKey: ["public-document", source.documentId],
     queryFn: () => getDocument(source.documentId),
@@ -104,9 +105,9 @@ export function SideReader({
       moved.current = true;
     };
     toPassage();
-    // Images above the passage push it down as they load.
+    // The cover and images above the passage push it down as they load.
     const observer = new ResizeObserver(toPassage);
-    observer.observe(root);
+    observer.observe(root.closest("article") ?? root);
     const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
     for (const event of events)
       scroller.addEventListener(event, stop, { passive: true });
@@ -180,30 +181,20 @@ export function SideReader({
             {t("error")}
           </p>
         ) : (
-          <PaperSurface
-            as="article"
-            paperColors={design.paperColors}
-            paperTexture={design.paperTexture}
-            textureStyle={design.textureStyle}
-            className="bg-background shadow-xl"
-            contentClassName="p-8 md:p-10"
+          <DocumentPaper
+            document={doc.data}
+            design={design}
+            typeLabel={tk(`${typeKey(doc.data.typeName)}.label`)}
+            titleAs="h2"
+            meta={
+              <p
+                className={cn(LABEL, "mb-4 text-muted-foreground")}
+                style={{ color: design.paperColors?.muted || undefined }}
+              >
+                {source.author}
+              </p>
+            }
           >
-            <p
-              className={cn(LABEL, "mb-4 text-muted-foreground")}
-              style={{ color: design.paperColors?.muted || undefined }}
-            >
-              {source.author}
-            </p>
-            <h2
-              className={cn(
-                design.fontClass,
-                "mb-3 w-full text-3xl font-bold tracking-tight md:text-4xl",
-              )}
-              style={{ color: design.paperColors?.text || undefined }}
-            >
-              {doc.data.title}
-            </h2>
-            <div className="mb-6 h-px bg-foreground/20" />
             <div
               ref={setRoot}
               lang="pt-BR"
@@ -212,7 +203,7 @@ export function SideReader({
             >
               <ClientDocumentParts parts={documentParts(doc.data.content)} />
             </div>
-          </PaperSurface>
+          </DocumentPaper>
         )}
       </div>
     </section>
