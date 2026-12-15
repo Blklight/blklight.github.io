@@ -2691,7 +2691,8 @@
       "retry": "Tentar de novo",
       "edited": "Editada {when}",
       "loading": "Carregando a página",
-      "loadError": "Não foi possível abrir a página."
+      "loadError": "Não foi possível abrir a página.",
+      "createError": "A página não foi criada. O nome ficou no texto."
     },
     "outline": {
       "label": "Sumário da página",
@@ -2751,7 +2752,8 @@
       "label": "Contexto da página",
       "notes": "Anotações",
       "outline": "Sumário",
-      "empty": "As notas e fontes desta página aparecem aqui."
+      "empty": "As notas e fontes desta página aparecem aqui.",
+      "links": "Ligações"
     },
     "send": {
       "action": "Enviar ao caderno",
@@ -2762,6 +2764,18 @@
       "open": "Abrir",
       "error": "Não foi possível guardar o trecho.",
       "tooLong": "Trecho longo demais: até 2000 caracteres."
+    },
+    "link": {
+      "menu": "Ligar a uma página",
+      "none": "Nenhuma página com esse nome.",
+      "create": "Criar “{title}”",
+      "gone": "página removida",
+      "untitled": "Sem título",
+      "loading": "Carregando…",
+      "blank": "Página ainda em branco.",
+      "previewError": "Não deu para abrir a prévia.",
+      "noLinks": "Nenhuma página aponta para esta. Digite [[ em outra página para ligar as duas.",
+      "linksError": "Não deu para carregar as ligações. Tentar de novo"
     }
   }
 }

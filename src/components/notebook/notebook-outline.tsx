@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { documentHeadings } from "@/features/documents/document-read";
 import { useMyDocument } from "@/features/documents/queries";
+import { withLinkTitles } from "@/features/notebook/link-text";
+import { useNotebookTree } from "@/features/notebook/queries";
 import { cn } from "@/lib/utils";
 
 /** The open page's headings (h1–h3), set like the dossier's memo rows. Reads the saved body, so it follows the autosave. */
@@ -15,7 +17,8 @@ export function NotebookOutline({
 }) {
   const t = useTranslations("notebook.outline");
   const { data } = useMyDocument(id);
-  const headings = documentHeadings(data?.content);
+  const { data: pages } = useNotebookTree();
+  const headings = documentHeadings(withLinkTitles(data?.content, pages));
   // Editor headings carry no ids: the nth outline row goes to the nth heading on the page.
   const goTo = (index: number) =>
     document

@@ -1,7 +1,7 @@
 import { apiClient, unwrap } from "@/lib/api-client";
 import type { paths } from "@/types/api.generated";
 import type { ApiResponse } from "@/types/api.types";
-import type { NotebookPage } from "./types";
+import type { Backlink, NotebookPage, PageEdge } from "./types";
 
 type CreatePageBody =
   paths["/api/v1/notebook/pages"]["post"]["requestBody"]["content"]["application/json"];
@@ -12,6 +12,14 @@ type MovePageBody =
 export const getTree = (): Promise<NotebookPage[]> =>
   apiClient
     .get<ApiResponse<NotebookPage[]>>("/api/v1/notebook/tree")
+    .then(unwrap);
+
+export const getLinks = (): Promise<PageEdge[]> =>
+  apiClient.get<ApiResponse<PageEdge[]>>("/api/v1/notebook/links").then(unwrap);
+
+export const getBacklinks = (id: string): Promise<Backlink[]> =>
+  apiClient
+    .get<ApiResponse<Backlink[]>>(`/api/v1/notebook/pages/${id}/backlinks`)
     .then(unwrap);
 
 export const createPage = (body: CreatePageBody): Promise<NotebookPage> =>

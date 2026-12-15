@@ -4,8 +4,11 @@ import type { JSONContent } from "@tiptap/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useMyDocument } from "@/features/documents/queries";
+import { plainText, withLinkTitles } from "@/features/notebook/link-text";
+import { useBacklinks, useNotebookTree } from "@/features/notebook/queries";
 import { cn } from "@/lib/utils";
 import { NOTE_PAPER, type NotePaperColor } from "./filed";
+import { NotebookLinks } from "./notebook-links";
 import { NotebookOutline } from "./notebook-outline";
 import { sourcePaper } from "./source-paper";
 
@@ -26,12 +29,6 @@ type Postit = {
   text: string;
 };
 
-const textOf = (node: JSONContent): string =>
-  node.text ??
-  (node.content ?? [])
-    .map(textOf)
-    .join(node.type === "doc" || node.type === "note" ? "\n" : "");
-
 /** The page's notes and sources, read from the saved body, with their place among the page's blocks. */
 function postits(content: unknown, noteLabel: string): Postit[] {
   const blocks = ((content as JSONContent | null)?.content ??
@@ -44,7 +41,7 @@ function postits(content: unknown, noteLabel: string): Postit[] {
           index,
           color: (a.color as NotePaperColor) ?? "amarelo",
           label: (a.title as string) || noteLabel,
-          text: textOf(node),
+          text: plainText(node),
         },
       ];
     if (node.type === "source")
@@ -72,8 +69,13 @@ export function NotebookContext({ id }: { id: string }) {
   const t = useTranslations("notebook.context");
   const tn = useTranslations("notebook.note");
   const { data } = useMyDocument(id);
-  const items = postits(data?.content, tn("placeholder"));
-  const [tab, setTab] = useState<"notes" | "outline">("notes");
+  const { data: pages } = useNotebookTree();
+  const { data: links } = useBacklinks(id);
+  const items = postits(
+    withLinkTitles(data?.content, pages),
+    tn("placeholder"),
+  );
+  const [tab, setTab] = useState<"notes" | "links" | "outline">("notes");
 
   return (
     <div className="flex flex-col">
@@ -82,7 +84,7 @@ export function NotebookContext({ id }: { id: string }) {
         aria-label={t("label")}
         className="flex gap-4 px-5 pt-6"
       >
-        {(["notes", "outline"] as const).map((key) => (
+        {(["notes", "links", "outline"] as const).map((key) => (
           <button
             key={key}
             type="button"
@@ -100,8 +102,10 @@ export function NotebookContext({ id }: { id: string }) {
             )}
           >
             {t(key)}
-            {key === "notes" && (
-              <span className="tabular-nums opacity-60">{items.length}</span>
+            {key !== "outline" && (
+              <span className="tabular-nums opacity-60">
+                {key === "notes" ? items.length : links?.length}
+              </span>
             )}
           </button>
         ))}
@@ -113,6 +117,8 @@ export function NotebookContext({ id }: { id: string }) {
       >
         {tab === "outline" ? (
           <NotebookOutline id={id} heading={false} />
+        ) : tab === "links" ? (
+          <NotebookLinks id={id} />
         ) : items.length === 0 ? (
           <p className="max-w-60 px-5 pt-6 text-sm text-muted-foreground">
             {t("empty")}

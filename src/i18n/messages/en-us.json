@@ -2691,7 +2691,8 @@
       "retry": "Try again",
       "edited": "Edited {when}",
       "loading": "Loading the page",
-      "loadError": "Couldn't open the page."
+      "loadError": "Couldn't open the page.",
+      "createError": "The page was not created. Its name stayed in the text."
     },
     "outline": {
       "label": "Page outline",
@@ -2751,7 +2752,8 @@
       "label": "Page context",
       "notes": "Notes",
       "outline": "Outline",
-      "empty": "This page's notes and sources show up here."
+      "empty": "This page's notes and sources show up here.",
+      "links": "Links"
     },
     "send": {
       "action": "Send to notebook",
@@ -2762,6 +2764,18 @@
       "open": "Open",
       "error": "The passage could not be filed.",
       "tooLong": "Passage too long: up to 2000 characters."
+    },
+    "link": {
+      "menu": "Link to a page",
+      "none": "No page with that name.",
+      "create": "Create “{title}”",
+      "gone": "removed page",
+      "untitled": "Untitled",
+      "loading": "Loading…",
+      "blank": "This page is still blank.",
+      "previewError": "The preview could not be opened.",
+      "noLinks": "No page links here yet. Type [[ on another page to connect the two.",
+      "linksError": "The links could not be loaded. Try again"
     }
   }
 }

@@ -6,6 +6,7 @@ import { getMyDocumentById, updateDocument } from "@/features/documents/api";
 import { documentKeys } from "@/features/documents/queries";
 import type { MyDocumentDetail } from "@/types/api.types";
 import { blocksAddedElsewhere } from "./merge";
+import { notebookKeys } from "./queries";
 
 const SAVE_DELAY = 800;
 const ATTEMPTS = 3;
@@ -109,6 +110,11 @@ export function useBodySave(doc: MyDocumentDetail) {
                 ? { ...old, content: saved, updatedAt: base.current.updatedAt }
                 : old,
           );
+          // The body may link to other pages now, or no longer; its own backlinks come from theirs.
+          void queryClient.invalidateQueries({
+            queryKey: notebookKeys.links(),
+            predicate: ({ queryKey }) => queryKey.at(-1) !== id,
+          });
         } catch (error) {
           pending.current ??= content;
           throw error;

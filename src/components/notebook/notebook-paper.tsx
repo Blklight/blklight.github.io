@@ -5,18 +5,21 @@ import { Clock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { EditorArea } from "@/components/escrever/editor/editor-area";
 import { LinkModal } from "@/components/escrever/modals";
 import { useDocumentTiptap } from "@/components/escrever/use-document-tiptap";
 import { useMyDocument } from "@/features/documents/queries";
 import { cellKind, NotebookCells } from "@/features/notebook/cells";
-import { useCreatePage } from "@/features/notebook/queries";
+import { useCreatePage, useNotebookTree } from "@/features/notebook/queries";
 import type { SourceAttrs } from "@/features/notebook/source-node";
 import { useBodySave } from "@/features/notebook/use-body-save";
 import { cn } from "@/lib/utils";
 import type { MyDocumentDetail } from "@/types/api.types";
 import { CellLayer } from "./cell-layer";
 import { NoteWithView } from "./note-view";
+import { PageLinkMenu, PageLinkSuggestion } from "./page-link-menu";
+import { PageLinkWithView } from "./page-link-view";
 import { SourceWithView } from "./source-view";
 import { SubpageWithView } from "./subpage-view";
 
@@ -24,11 +27,14 @@ const NOTEBOOK_EXTENSIONS = [
   SubpageWithView,
   NoteWithView,
   SourceWithView,
+  PageLinkWithView,
+  PageLinkSuggestion,
   NotebookCells,
 ];
 const isCell = (node: PMNode) => !!cellKind(node);
 
 const LABEL = "font-mono text-xs uppercase tracking-widest";
+
 function PageBody({
   doc,
   onRename,
@@ -57,6 +63,7 @@ function PageBody({
   const router = useRouter();
   const createPage = useCreatePage();
   const untitled = t("untitled");
+  const createError = t("createError");
 
   // The "Página" block and Enter on a subpage reach the app through the node's storage.
   useEffect(() => {
@@ -72,6 +79,25 @@ function PageBody({
       router.push(`/notebook/${pageId}`);
     editor.storage.source.open = onOpenSource;
   }, [editor, createPage.mutateAsync, untitled, doc.id, router, onOpenSource]);
+
+  // So does `[[`: it reads the tree, and a new name becomes a page beside this one.
+  const { data: pages } = useNotebookTree();
+  useEffect(() => {
+    if (!editor || !pages) return;
+    const { pageLink } = editor.storage;
+    pageLink.currentId = doc.id;
+    pageLink.pages = pages;
+    pageLink.open = (pageId) => router.push(`/notebook/${pageId}`);
+    pageLink.create = async (name) => {
+      const parentId = pages.find((p) => p.id === doc.id)?.parentId ?? null;
+      try {
+        return (await createPage.mutateAsync({ title: name, parentId })).id;
+      } catch (error) {
+        toast.error(createError);
+        throw error;
+      }
+    };
+  }, [editor, pages, createPage.mutateAsync, createError, doc.id, router]);
 
   const commitTitle = () => {
     const next = title.trim();
@@ -154,6 +180,7 @@ function PageBody({
             handleSkip={isCell}
           >
             <CellLayer editor={editor} />
+            <PageLinkMenu />
           </EditorArea>
         )}
       </div>

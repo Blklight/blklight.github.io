@@ -2691,7 +2691,8 @@
       "retry": "Intentar de nuevo",
       "edited": "Editada {when}",
       "loading": "Cargando la página",
-      "loadError": "No se pudo abrir la página."
+      "loadError": "No se pudo abrir la página.",
+      "createError": "La página no se creó. El nombre quedó en el texto."
     },
     "outline": {
       "label": "Sumario de la página",
@@ -2751,7 +2752,8 @@
       "label": "Contexto de la página",
       "notes": "Notas",
       "outline": "Índice",
-      "empty": "Las notas y fuentes de esta página aparecen aquí."
+      "empty": "Las notas y fuentes de esta página aparecen aquí.",
+      "links": "Enlaces"
     },
     "send": {
       "action": "Enviar al cuaderno",
@@ -2762,6 +2764,18 @@
       "open": "Abrir",
       "error": "No se pudo guardar el fragmento.",
       "tooLong": "Fragmento demasiado largo: hasta 2000 caracteres."
+    },
+    "link": {
+      "menu": "Enlazar una página",
+      "none": "Ninguna página con ese nombre.",
+      "create": "Crear “{title}”",
+      "gone": "página eliminada",
+      "untitled": "Sin título",
+      "loading": "Cargando…",
+      "blank": "La página aún está en blanco.",
+      "previewError": "No se pudo abrir la vista previa.",
+      "noLinks": "Ninguna página apunta a esta. Escribe [[ en otra página para enlazarlas.",
+      "linksError": "No se pudieron cargar los enlaces. Reintentar"
     }
   }
 }

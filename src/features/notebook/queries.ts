@@ -8,10 +8,22 @@ import type { NotebookPage } from "./types";
 export const notebookKeys = {
   all: ["notebook"] as const,
   tree: () => [...notebookKeys.all, "tree"] as const,
+  /** The graph's links, and under it each page's backlinks: any save can change them. */
+  links: () => [...notebookKeys.all, "links"] as const,
+  backlinks: (id: string) => [...notebookKeys.links(), id] as const,
 };
 
 export const useNotebookTree = (enabled = true) =>
   useQuery({ queryKey: notebookKeys.tree(), queryFn: api.getTree, enabled });
+
+export const usePageLinks = () =>
+  useQuery({ queryKey: notebookKeys.links(), queryFn: api.getLinks });
+
+export const useBacklinks = (id: string) =>
+  useQuery({
+    queryKey: notebookKeys.backlinks(id),
+    queryFn: () => api.getBacklinks(id),
+  });
 
 /** Tree edits show at once; a failed call puts the old tree back, and every call ends with a refetch. */
 function useTreeMutation<V>(
@@ -35,7 +47,7 @@ function useTreeMutation<V>(
         queryClient.setQueryData(notebookKeys.tree(), context.before);
     },
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: notebookKeys.tree() }),
+      queryClient.invalidateQueries({ queryKey: notebookKeys.all }),
   });
 }
 
