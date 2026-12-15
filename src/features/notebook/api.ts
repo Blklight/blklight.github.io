@@ -29,3 +29,12 @@ export const archivePage = (id: string): Promise<void> =>
   apiClient
     .patch<ApiResponse<null>>(`/api/v1/notebook/pages/${id}/archive`)
     .then(() => undefined);
+
+type AddSourceBody =
+  paths["/api/v1/notebook/pages/{id}/sources"]["post"]["requestBody"]["content"]["application/json"];
+
+/** Files a passage of a published document at the end of a page. */
+export const addSource = (pageId: string, body: AddSourceBody): Promise<void> =>
+  apiClient
+    .post<ApiResponse<null>>(`/api/v1/notebook/pages/${pageId}/sources`, body)
+    .then(() => undefined);

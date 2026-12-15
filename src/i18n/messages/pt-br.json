@@ -2752,6 +2752,16 @@
       "notes": "Anotações",
       "outline": "Sumário",
       "empty": "As notas e fontes desta página aparecem aqui."
+    },
+    "send": {
+      "action": "Enviar ao caderno",
+      "choose": "Guardar em",
+      "loading": "Carregando páginas",
+      "newPage": "Nova página",
+      "sent": "Trecho guardado em {page}",
+      "open": "Abrir",
+      "error": "Não foi possível guardar o trecho.",
+      "tooLong": "Trecho longo demais: até 2000 caracteres."
     }
   }
 }

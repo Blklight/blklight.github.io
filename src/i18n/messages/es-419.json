@@ -2752,6 +2752,16 @@
       "notes": "Notas",
       "outline": "Índice",
       "empty": "Las notas y fuentes de esta página aparecen aquí."
+    },
+    "send": {
+      "action": "Enviar al cuaderno",
+      "choose": "Guardar en",
+      "loading": "Cargando páginas",
+      "newPage": "Nueva página",
+      "sent": "Fragmento guardado en {page}",
+      "open": "Abrir",
+      "error": "No se pudo guardar el fragmento.",
+      "tooLong": "Fragmento demasiado largo: hasta 2000 caracteres."
     }
   }
 }

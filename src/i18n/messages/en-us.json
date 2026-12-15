@@ -2752,6 +2752,16 @@
       "notes": "Notes",
       "outline": "Outline",
       "empty": "This page's notes and sources show up here."
+    },
+    "send": {
+      "action": "Send to notebook",
+      "choose": "File in",
+      "loading": "Loading pages",
+      "newPage": "New page",
+      "sent": "Passage filed in {page}",
+      "open": "Open",
+      "error": "The passage could not be filed.",
+      "tooLong": "Passage too long: up to 2000 characters."
     }
   }
 }

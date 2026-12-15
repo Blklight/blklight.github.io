@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
+import { SendToNotebook } from "@/components/notebook/send-to-notebook";
 import { useRemoteNotes } from "@/features/dossier/use-remote-notes";
 import { useSignedIn } from "@/hooks/use-signed-in";
 import { MarkerToggle } from "./marker-toggle";
@@ -18,6 +19,7 @@ import { ReadingNotes } from "./reading-notes";
  */
 export function ArticleReader({
   documentId,
+  source,
   color,
   header,
   aside,
@@ -26,6 +28,8 @@ export function ArticleReader({
   children,
 }: {
   documentId: string;
+  /** Where the document lives, for filing passages in the notebook. */
+  source?: { username: string; slug: string; title: string };
   /** Marker and note color (the document type's accent). */
   color?: string;
   /** Platform context above the paper, kept out of the highlightable text. */
@@ -61,6 +65,7 @@ export function ArticleReader({
         </div>
         <div className="pb-3 pr-16 sm:pr-36">{actions}</div>
         <div ref={setRoot}>{children}</div>
+        {signedIn && source && <SendToNotebook root={root} {...source} />}
         {after}
       </div>
 

@@ -10,8 +10,8 @@ export const notebookKeys = {
   tree: () => [...notebookKeys.all, "tree"] as const,
 };
 
-export const useNotebookTree = () =>
-  useQuery({ queryKey: notebookKeys.tree(), queryFn: api.getTree });
+export const useNotebookTree = (enabled = true) =>
+  useQuery({ queryKey: notebookKeys.tree(), queryFn: api.getTree, enabled });
 
 /** Tree edits show at once; a failed call puts the old tree back, and every call ends with a refetch. */
 function useTreeMutation<V>(
@@ -92,6 +92,24 @@ export const useCreatePage = () => {
       queryClient.setQueryData<NotebookPage[]>(notebookKeys.tree(), (tree) =>
         tree ? [...tree, page] : [page],
       );
+      void queryClient.invalidateQueries({ queryKey: notebookKeys.tree() });
+    },
+  });
+};
+
+/** Files a passage on a page; the page's cached body and the tree's dates go stale. */
+export const useAddSource = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      pageId,
+      ...body
+    }: { pageId: string } & Parameters<typeof api.addSource>[1]) =>
+      api.addSource(pageId, body),
+    onSuccess: (_, { pageId }) => {
+      void queryClient.invalidateQueries({
+        queryKey: documentKeys.detail(pageId),
+      });
       void queryClient.invalidateQueries({ queryKey: notebookKeys.tree() });
     },
   });

@@ -116,6 +116,11 @@ export default async function PublicDocumentPage({
       <div className="reader-desk min-h-screen py-12">
         <ArticleReader
           documentId={document.id}
+          source={{
+            username: document.author.username,
+            slug: document.slug,
+            title: document.title,
+          }}
           color={typeHex(document.typeName)}
           header={<TableOfContents headings={headings} variant="inline" />}
           aside={
