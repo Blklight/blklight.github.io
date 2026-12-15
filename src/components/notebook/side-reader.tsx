@@ -6,11 +6,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getPaperProseStyle } from "@/components/document/paper-prose-style";
-import {
-  TYPE_THEME,
-  typeHex,
-  typeKey,
-} from "@/components/feed/cards/card-theme";
+import { typeHex } from "@/components/feed/cards/card-theme";
 import {
   useContentVersion,
   useTextHighlights,
@@ -21,21 +17,27 @@ import {
   deriveReadDesign,
   documentParts,
 } from "@/features/documents/document-read";
+import { getDocumentRef } from "@/features/notebook/api";
 import type { SourceAttrs } from "@/features/notebook/source-node";
 import { rangeFromQuote } from "@/features/notes/anchor";
 import type { Annotation } from "@/features/notes/types";
 import { apiClient, unwrap } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import type { ApiResponse, DocumentFull } from "@/types/api.types";
+import { TypeChip } from "./type-chip";
 
 const LABEL = "font-mono text-xs uppercase tracking-widest";
 
-const getDocument = (username: string, slug: string) =>
-  apiClient
+/** By id first: the address saved with the source may have changed since. */
+async function getDocument(documentId: string) {
+  const { username, slug } = await getDocumentRef(documentId);
+  return apiClient
     .get<ApiResponse<DocumentFull>>(
       `/api/v1/documents/${encodeURIComponent(username)}/${encodeURIComponent(slug)}`,
     )
-    .then(unwrap);
+    .then(unwrap)
+    .then((doc) => ({ ...doc, username, slug }));
+}
 
 /**
  * A platform document opened beside the notebook: its own paper (the reader page's) on the reader desk, so the
@@ -49,13 +51,9 @@ export function SideReader({
   onClose: () => void;
 }) {
   const t = useTranslations("notebook.source");
-  const tk = useTranslations("kinds");
-  const kind = typeKey(source.typeName);
-  const ink = TYPE_THEME[kind];
-  const Icon = ink.icon;
   const doc = useQuery({
-    queryKey: ["public-document", source.username, source.slug],
-    queryFn: () => getDocument(source.username, source.slug),
+    queryKey: ["public-document", source.documentId],
+    queryFn: () => getDocument(source.documentId),
   });
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const version = useContentVersion(root);
@@ -116,22 +114,14 @@ export function SideReader({
             "flex min-w-0 items-center gap-2 text-muted-foreground",
           )}
         >
-          <span
-            className={cn(
-              ink.solid,
-              "inline-flex shrink-0 items-center gap-1 rounded-xs px-1.5 py-0.5",
-            )}
-          >
-            <Icon aria-hidden className="size-3" />
-            {tk(`${kind}.label`)}
-          </span>
+          <TypeChip typeName={source.typeName} />
           <span className="truncate normal-case tracking-normal">
             {t("reading")}
           </span>
         </span>
         <span className="flex shrink-0 items-center gap-1">
           <Link
-            href={`/${source.username}/${source.slug}`}
+            href={`/${doc.data?.username ?? source.username}/${doc.data?.slug ?? source.slug}`}
             className={cn(
               LABEL,
               "inline-flex h-7 items-center gap-1 rounded-xs px-2 hover:bg-foreground/10",

@@ -1,7 +1,13 @@
 import { apiClient, unwrap } from "@/lib/api-client";
 import type { paths } from "@/types/api.generated";
 import type { ApiResponse } from "@/types/api.types";
-import type { Backlink, NotebookPage, PageEdge } from "./types";
+import type {
+  Backlink,
+  DocumentRef,
+  NotebookPage,
+  PageEdge,
+  ReadingGroup,
+} from "./types";
 
 type CreatePageBody =
   paths["/api/v1/notebook/pages"]["post"]["requestBody"]["content"]["application/json"];
@@ -20,6 +26,17 @@ export const getLinks = (): Promise<PageEdge[]> =>
 export const getBacklinks = (id: string): Promise<Backlink[]> =>
   apiClient
     .get<ApiResponse<Backlink[]>>(`/api/v1/notebook/pages/${id}/backlinks`)
+    .then(unwrap);
+
+export const getReading = (): Promise<ReadingGroup[]> =>
+  apiClient
+    .get<ApiResponse<ReadingGroup[]>>("/api/v1/notebook/reading")
+    .then(unwrap);
+
+/** Finds a filed document by id, wherever it is published now. */
+export const getDocumentRef = (id: string): Promise<DocumentRef> =>
+  apiClient
+    .get<ApiResponse<DocumentRef>>(`/api/v1/notebook/documents/${id}`)
     .then(unwrap);
 
 export const createPage = (body: CreatePageBody): Promise<NotebookPage> =>

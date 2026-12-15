@@ -61,8 +61,8 @@ export function EdgeDrawer({
     <aside
       aria-label={label}
       className={cn(
-        "fixed top-(--notebook-top,0px) bottom-0 z-40 w-80 max-w-[85vw] border-foreground bg-background text-foreground transition-transform duration-300 ease-out motion-reduce:transition-none",
-        left ? "left-0 border-r" : "right-0 border-l",
+        "fixed top-(--notebook-top,0px) bottom-0 z-40 max-w-[85vw] border-foreground bg-background text-foreground transition-transform duration-300 ease-out motion-reduce:transition-none",
+        left ? "left-0 w-80 border-r" : "right-0 w-96 border-l",
         open
           ? "translate-x-0 shadow-xl"
           : left

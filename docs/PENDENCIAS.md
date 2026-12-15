@@ -221,7 +221,7 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
   - a margem com marca e alça, que some abaixo de `md`.
 - **Limites conhecidos:**
   - Duas abas na mesma página: cada salvamento diz de que versão partiu (`baseUpdatedAt`) e a API recusa com 409 se a página mudou. O editor então junta no fim os blocos que faltam. Se as duas abas mudaram o mesmo parágrafo, ficam as duas versões. Um bloco apagado na outra aba volta. Só o caderno usa isso; os outros editores continuam sobrescrevendo.
-  - A fonte guarda uma cópia do título e do autor. Um documento renomeado ou com outro slug deixa a fonte desatualizada, e o "Abrir no trecho" passa a falhar.
+  - A fonte guarda uma cópia do título e do autor, e um documento renomeado a deixa com o título antigo. O "Abrir no trecho" já acha o documento pelo id, mesmo com outro slug.
   - Com o marcador ligado, a barra "Marcar/Comentar" e a lista "Guardar em" podem se sobrepor quando a lista abre para cima.
 - **Falta:**
   - Execução de código (fase Jupyter).
@@ -247,7 +247,19 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
 - **Limites conhecidos:**
   - Só o caderno tem saída. "Virar artigo" (fase 5) precisa converter a saída em bloco, senão ela se perde.
   - Nada é executado: o resultado é colado à mão.
-- **Próximo:** fase 4, o que falta de fontes (painel Fontes e página "Notas de leitura").
+
+### Caderno, fase 4: fontes (2026-12-15, mesma branch, não mergeado)
+
+- **Feito:**
+  - Aba Fontes na gaveta da direita: os documentos citados na página, com os trechos de cada um. O título abre o documento ao lado.
+  - Página `/notebook/reading` ("Notas de leitura", botão no topo da árvore): tudo o que a pessoa marcou ou comentou em documentos, por documento. "Levar ao caderno" cria a fonte e, se houver comentário, uma nota logo abaixo.
+  - API: `GET /notebook/reading`, `GET /notebook/documents/:id` e `comment` em `POST /notebook/pages/:id/sources`.
+- **Não conferido:** tema sépia, toque, e notas tiradas pelo dossiê (o teste usou notas criadas pela API).
+- **Limites conhecidos:**
+  - Notas soltas do dossiê, sem documento, não aparecem em "Notas de leitura".
+  - A página lista as 1000 notas mais novas, sem paginação, e leva uma nota por vez.
+  - Se o documento saiu do ar ou ficou privado, as notas continuam lá, mas sem título e sem "Levar ao caderno".
+- **Próximo:** fase 5 (busca no CommandBar e na árvore, "Virar artigo", `docs/CADERNO.md`).
 
 ### Retomar aqui (2026-12-09)
 

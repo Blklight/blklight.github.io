@@ -2687,7 +2687,8 @@
       "archiveBody": "La página y las que están dentro salen del cuaderno.",
       "archiveAction": "Archivar",
       "cancel": "Cancelar",
-      "graph": "Ver el grafo de enlaces"
+      "graph": "Ver el grafo de enlaces",
+      "reading": "Notas de lectura"
     },
     "page": {
       "placeholder": "Escribe, o teclea / para insertar un bloque",
@@ -2761,7 +2762,8 @@
       "notes": "Notas",
       "outline": "Índice",
       "empty": "Las notas y fuentes de esta página aparecen aquí.",
-      "links": "Enlaces"
+      "links": "Enlaces",
+      "sources": "Fuentes"
     },
     "send": {
       "action": "Enviar al cuaderno",
@@ -2794,6 +2796,20 @@
       "loading": "Cargando…",
       "empty": "Aún no hay páginas enlazadas. Escribe [[ en el texto de una página para apuntar a otra.",
       "error": "No se pudo cargar el grafo. Reintentar"
+    },
+    "sources": {
+      "empty": "Los documentos citados en esta página aparecen aquí. Selecciona un pasaje en un artículo y elige “Enviar al cuaderno”.",
+      "passages": "{count, plural, one {# pasaje} other {# pasajes}}"
+    },
+    "reading": {
+      "title": "Notas de lectura",
+      "back": "Cuaderno",
+      "notes": "{count, plural, one {# nota} other {# notas}}",
+      "unavailable": "Documento no disponible",
+      "file": "Llevar al cuaderno",
+      "loading": "Cargando…",
+      "error": "No se pudieron cargar las notas. Reintentar",
+      "empty": "Nada marcado aún. Activa el marcador al leer un artículo: lo que marques o comentes aparece aquí."
     }
   }
 }

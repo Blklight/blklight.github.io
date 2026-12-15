@@ -1,6 +1,12 @@
 "use client";
 
-import { Archive, ChevronRight, Plus, Waypoints } from "lucide-react";
+import {
+  Archive,
+  ChevronRight,
+  Highlighter,
+  Plus,
+  Waypoints,
+} from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type DragEvent, type ReactNode, useState } from "react";
@@ -220,6 +226,14 @@ export function NotebookTree({
               className="grid size-7 place-items-center rounded-xs border border-foreground hover:bg-foreground hover:text-background"
             >
               <Waypoints className="size-4" />
+            </Link>
+            <Link
+              href="/notebook/reading"
+              aria-label={t("reading")}
+              title={t("reading")}
+              className="grid size-7 place-items-center rounded-xs border border-foreground hover:bg-foreground hover:text-background"
+            >
+              <Highlighter className="size-4" />
             </Link>
             <button
               type="button"

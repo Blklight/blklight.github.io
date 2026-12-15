@@ -257,7 +257,14 @@ export function NotebookShell() {
           open={rightOpen}
           onToggle={() => setRightOpen((o) => !o)}
         >
-          <NotebookContext id={page.id} />
+          <NotebookContext
+            id={page.id}
+            onOpenSource={(source) => {
+              // The drawer would cover the column the document opens in.
+              setRightOpen(false);
+              setReading(source);
+            }}
+          />
         </EdgeDrawer>
       )}
     </div>

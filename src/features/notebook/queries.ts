@@ -25,6 +25,14 @@ export const useBacklinks = (id: string) =>
     queryFn: () => api.getBacklinks(id),
   });
 
+/** Notes are taken elsewhere, so this asks again each time it is opened. */
+export const useReading = () =>
+  useQuery({
+    queryKey: ["reading-notes"],
+    queryFn: api.getReading,
+    refetchOnMount: "always",
+  });
+
 /** Tree edits show at once; a failed call puts the old tree back, and every call ends with a refetch. */
 function useTreeMutation<V>(
   mutationFn: (vars: V) => Promise<unknown>,

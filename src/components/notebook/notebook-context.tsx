@@ -4,12 +4,16 @@ import type { JSONContent } from "@tiptap/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useMyDocument } from "@/features/documents/queries";
+import { citedDocuments } from "@/features/notebook/cited-documents";
+import { goToBlock } from "@/features/notebook/go-to-block";
 import { plainText, withLinkTitles } from "@/features/notebook/link-text";
 import { useBacklinks, useNotebookTree } from "@/features/notebook/queries";
+import type { SourceAttrs } from "@/features/notebook/source-node";
 import { cn } from "@/lib/utils";
 import { NOTE_PAPER, type NotePaperColor } from "./filed";
 import { NotebookLinks } from "./notebook-links";
 import { NotebookOutline } from "./notebook-outline";
+import { NotebookSources } from "./notebook-sources";
 import { sourcePaper } from "./source-paper";
 
 const LABEL = "font-mono text-xs uppercase tracking-widest";
@@ -58,14 +62,14 @@ function postits(content: unknown, noteLabel: string): Postit[] {
   });
 }
 
-/** The nth block of the editor: post-its point at their block by position. */
-const goTo = (index: number) =>
-  document
-    .querySelector('[data-testid="editor-content"] .ProseMirror')
-    ?.children[index]?.scrollIntoView({ behavior: "smooth", block: "center" });
-
 /** Right drawer, set like the dossier's memo: the page's post-its first, then its outline. */
-export function NotebookContext({ id }: { id: string }) {
+export function NotebookContext({
+  id,
+  onOpenSource,
+}: {
+  id: string;
+  onOpenSource: (source: SourceAttrs) => void;
+}) {
   const t = useTranslations("notebook.context");
   const tn = useTranslations("notebook.note");
   const { data } = useMyDocument(id);
@@ -75,16 +79,23 @@ export function NotebookContext({ id }: { id: string }) {
     withLinkTitles(data?.content, pages),
     tn("placeholder"),
   );
-  const [tab, setTab] = useState<"notes" | "links" | "outline">("notes");
+  const cited = citedDocuments(data?.content);
+  const counts = {
+    notes: items.length,
+    links: links?.length,
+    sources: cited.length,
+    outline: undefined,
+  };
+  const [tab, setTab] = useState<keyof typeof counts>("notes");
 
   return (
     <div className="flex flex-col">
       <div
         role="tablist"
         aria-label={t("label")}
-        className="flex gap-4 px-5 pt-6"
+        className="flex flex-wrap gap-x-3 gap-y-2 px-5 pt-6"
       >
-        {(["notes", "links", "outline"] as const).map((key) => (
+        {(["notes", "links", "sources", "outline"] as const).map((key) => (
           <button
             key={key}
             type="button"
@@ -94,8 +105,7 @@ export function NotebookContext({ id }: { id: string }) {
             aria-controls="nb-context-panel"
             onClick={() => setTab(key)}
             className={cn(
-              LABEL,
-              "flex items-baseline gap-1.5 border-b-2 pb-1",
+              "flex items-baseline gap-1 border-b-2 pb-1 font-mono text-xs uppercase tracking-wider",
               tab === key
                 ? "border-foreground font-bold"
                 : "border-transparent text-muted-foreground hover:text-foreground",
@@ -103,9 +113,7 @@ export function NotebookContext({ id }: { id: string }) {
           >
             {t(key)}
             {key !== "outline" && (
-              <span className="tabular-nums opacity-60">
-                {key === "notes" ? items.length : links?.length}
-              </span>
+              <span className="tabular-nums opacity-60">{counts[key]}</span>
             )}
           </button>
         ))}
@@ -119,6 +127,8 @@ export function NotebookContext({ id }: { id: string }) {
           <NotebookOutline id={id} heading={false} />
         ) : tab === "links" ? (
           <NotebookLinks id={id} />
+        ) : tab === "sources" ? (
+          <NotebookSources documents={cited} onOpen={onOpenSource} />
         ) : items.length === 0 ? (
           <p className="max-w-60 px-5 pt-6 text-sm text-muted-foreground">
             {t("empty")}
@@ -129,7 +139,7 @@ export function NotebookContext({ id }: { id: string }) {
               <button
                 key={it.index}
                 type="button"
-                onClick={() => goTo(it.index)}
+                onClick={() => goToBlock(it.index)}
                 className={cn(
                   NOTE_PAPER[it.color]?.body ?? NOTE_PAPER.amarelo.body,
                   TILT[i % TILT.length],

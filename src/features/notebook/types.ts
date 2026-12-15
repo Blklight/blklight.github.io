@@ -1,3 +1,4 @@
+import type { TextQuote } from "@/features/notes/types";
 import type { TreeNode } from "./tree-model";
 
 /** A page in the notebook tree (blklight-api `features/notebook`). Order is the array order. */
@@ -15,4 +16,29 @@ export interface Backlink {
 export interface PageEdge {
   from: string;
   to: string;
+}
+
+/** A published document as it is now (its source blocks keep the title and address of when they were filed). */
+export interface DocumentRef {
+  id: string;
+  username: string;
+  slug: string;
+  title: string;
+  typeName: string;
+  author: string;
+}
+
+export interface ReadingNote {
+  id: string;
+  anchor: TextQuote | null;
+  text: string;
+  color: string | null;
+  createdAt: string;
+}
+
+export interface ReadingGroup {
+  documentId: string;
+  /** Null when the document can no longer be opened. */
+  document: DocumentRef | null;
+  notes: ReadingNote[];
 }

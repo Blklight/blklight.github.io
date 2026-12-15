@@ -2687,7 +2687,8 @@
       "archiveBody": "The page and the pages inside it leave the notebook.",
       "archiveAction": "Archive",
       "cancel": "Cancel",
-      "graph": "See the graph of links"
+      "graph": "See the graph of links",
+      "reading": "Reading notes"
     },
     "page": {
       "placeholder": "Write, or type / to insert a block",
@@ -2761,7 +2762,8 @@
       "notes": "Notes",
       "outline": "Outline",
       "empty": "This page's notes and sources show up here.",
-      "links": "Links"
+      "links": "Links",
+      "sources": "Sources"
     },
     "send": {
       "action": "Send to notebook",
@@ -2794,6 +2796,20 @@
       "loading": "Loading…",
       "empty": "No pages are linked yet. Type [[ in a page's text to point to another one.",
       "error": "The graph could not be loaded. Try again"
+    },
+    "sources": {
+      "empty": "The documents this page cites show up here. Select a passage in an article and choose “Send to notebook”.",
+      "passages": "{count, plural, one {# passage} other {# passages}}"
+    },
+    "reading": {
+      "title": "Reading notes",
+      "back": "Notebook",
+      "notes": "{count, plural, one {# note} other {# notes}}",
+      "unavailable": "Document unavailable",
+      "file": "File in notebook",
+      "loading": "Loading…",
+      "error": "The notes could not be loaded. Try again",
+      "empty": "Nothing marked yet. Turn the marker on while reading an article: what you mark or comment shows up here."
     }
   }
 }
