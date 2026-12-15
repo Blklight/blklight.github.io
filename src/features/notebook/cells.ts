@@ -133,17 +133,52 @@ function enter(editor: Editor): boolean {
   return true;
 }
 
+/** Opens the output under a code cell, empty when it has none yet, and puts the caret there. */
+export function openOutput(editor: Editor, pos: number | null): boolean {
+  const node = pos === null ? null : editor.state.doc.nodeAt(pos);
+  if (pos === null || node?.type.name !== "codeBlock") return false;
+  if (node.attrs.output === null)
+    editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, "output", ""));
+  // The field is drawn by React after the change, and a closing menu takes the focus back first.
+  setTimeout(() => {
+    if (editor.isDestroyed) return;
+    const cell = editor.view.nodeDOM(pos);
+    if (cell instanceof HTMLElement)
+      cell.querySelector<HTMLElement>("[data-code-output] textarea")?.focus();
+  }, 50);
+  return true;
+}
+
 const cellsKey = new PluginKey("notebookCells");
 
 /**
  * Notebook cells: top-level code, quotes, images, rules and subpages get the `nb-cell` class (room for the
  * frame and its menu), and the Jupyter keys: Esc selects the cell, ↑/↓ walk cells, Enter goes back in,
- * Alt+↑/↓ move any block.
+ * Alt+↑/↓ move any block, Ctrl+Enter in code goes to its output. Code cells also keep that output.
  */
 export const NotebookCells = Extension.create({
   name: "notebookCells",
+  addGlobalAttributes() {
+    const kept = (name: string, attribute: string) => ({
+      default: null,
+      parseHTML: (el: HTMLElement) => el.getAttribute(attribute),
+      renderHTML: (attrs: Record<string, unknown>) =>
+        attrs[name] === null ? {} : { [attribute]: attrs[name] },
+    });
+    return [
+      {
+        types: ["codeBlock"],
+        attributes: {
+          output: kept("output", "data-output"),
+          outputImage: kept("outputImage", "data-output-image"),
+        },
+      },
+    ];
+  },
   addKeyboardShortcuts() {
     return {
+      "Mod-Enter": () =>
+        openOutput(this.editor, topBlockPos(this.editor.state)),
       "Alt-ArrowUp": () => moveBlock(this.editor, -1),
       "Alt-ArrowDown": () => moveBlock(this.editor, 1),
       ArrowUp: () => walk(this.editor, -1),

@@ -2215,7 +2215,13 @@
     "start": "Start at line",
     "lineNumbers": "Line numbers",
     "caption": "Caption",
-    "errorLook": "Error look"
+    "errorLook": "Error look",
+    "output": "Output",
+    "outputPlaceholder": "Paste the result here: text or an image",
+    "outputAddImage": "Add an image to the output",
+    "outputImage": "Image of the code's output",
+    "outputRemoveImage": "Remove the image",
+    "outputRemove": "Remove the output"
   },
   "contracts": {
     "fields": {
@@ -2733,7 +2739,8 @@
         "magenta": "Magenta",
         "azul": "Blue",
         "violeta": "Violet"
-      }
+      },
+      "output": "Output"
     },
     "note": {
       "placeholder": "Note",

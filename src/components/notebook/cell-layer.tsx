@@ -14,6 +14,7 @@ import {
   MoreHorizontal,
   Quote,
   StickyNote,
+  Terminal,
   Trash2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -35,6 +36,7 @@ import {
   type CellKind,
   cellKind,
   moveBlock,
+  openOutput,
   selectCell,
   topBlockPos,
 } from "@/features/notebook/cells";
@@ -323,6 +325,14 @@ export function CellLayer({ editor }: { editor: Editor }) {
                   <DropdownMenuItem onClick={() => act(cell, "copy")}>
                     <CopyPlus /> {t("duplicate")}
                   </DropdownMenuItem>
+                  {cell.kind === "code" && (
+                    <DropdownMenuItem
+                      onClick={() => openOutput(editor, cell.pos)}
+                    >
+                      <Terminal /> {t("output")}{" "}
+                      <DropdownMenuShortcut>Ctrl ↵</DropdownMenuShortcut>
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem onClick={() => act(cell, "note")}>
                     <StickyNote /> {t("noteBelow")}
                   </DropdownMenuItem>

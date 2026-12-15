@@ -6,6 +6,7 @@ import {
   cellPositions,
   moveBlock,
   NotebookCells,
+  openOutput,
   selectCell,
 } from "@/features/notebook/cells";
 import { NoteNode } from "@/features/notebook/note-node";
@@ -167,5 +168,38 @@ describe("notebook cells", () => {
     expect((editor.state.selection as NodeSelection).node.type.name).toBe(
       "source",
     );
+  });
+});
+
+describe("code output", () => {
+  it("opens empty on code only, and keeps what is there", () => {
+    const editor = setup();
+    const [first, subpage] = cellPositions(editor.state.doc);
+    const output = () => editor.state.doc.nodeAt(first)?.attrs.output;
+    expect(openOutput(editor, subpage)).toBe(false);
+    expect(output()).toBeNull();
+    openOutput(editor, first);
+    expect(output()).toBe("");
+    editor.view.dispatch(
+      editor.state.tr.setNodeAttribute(first, "output", "79.0"),
+    );
+    openOutput(editor, first);
+    expect(output()).toBe("79.0");
+  });
+
+  it("travels with its code, in a move and through HTML", () => {
+    const editor = setup();
+    const [first] = cellPositions(editor.state.doc);
+    editor.view.dispatch(
+      editor.state.tr.setNodeAttribute(first, "output", "a\n<b>"),
+    );
+    selectCell(editor, first);
+    moveBlock(editor, 1);
+    editor.commands.setContent(editor.getHTML());
+    const codes = editor
+      .getJSON()
+      .content?.filter((n) => n.type === "codeBlock")
+      .map((n) => n.attrs?.output);
+    expect(codes).toEqual(["a\n<b>", null]);
   });
 });

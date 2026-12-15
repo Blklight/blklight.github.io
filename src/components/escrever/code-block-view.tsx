@@ -12,6 +12,7 @@ import {
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
+import { CodeOutput } from "@/components/escrever/code-output";
 import { FRAME } from "@/components/reader/code-frame";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,6 +27,7 @@ import {
   type CodeBlockOptions,
   codeBlockOptions,
 } from "@/features/documents/code-block-node";
+import { selectCell } from "@/features/notebook/cells";
 import { CODE_LANGUAGES, loadHighlighter } from "@/lib/highlighter";
 import { cn } from "@/lib/utils";
 
@@ -107,76 +109,99 @@ function CodeBlockSettings({
  * The code block in the editor: the reader's frame, with the language as a
  * picker, the file name typed in the header and the rest behind a button.
  */
-function CodeBlockView({ node, updateAttributes, editor }: NodeViewProps) {
+function CodeBlockView({
+  node,
+  updateAttributes,
+  editor,
+  getPos,
+}: NodeViewProps) {
   const t = useTranslations("code");
   const options = codeBlockOptions(node.attrs);
   const update = (attrs: Partial<CodeBlockOptions>) => updateAttributes(attrs);
   const disabled = !editor.isEditable;
+  // Only a notebook page's code block has these attributes.
+  const output = (node.attrs.output as string | null | undefined) ?? null;
   return (
-    <NodeViewWrapper
-      className={cn(
-        FRAME.shell,
-        options.error &&
-          "bg-red-500/[0.08] shadow-[0_0_0_1px_rgb(239_68_68/0.4)]",
-      )}
-    >
-      <div contentEditable={false} className={FRAME.header}>
-        <label className="relative flex shrink-0 items-center">
-          <span className="sr-only">{t("language")}</span>
-          <select
-            value={(node.attrs.language as string | null) ?? ""}
-            disabled={disabled}
-            onChange={(e) =>
-              updateAttributes({ language: e.target.value || null })
-            }
-            className={cn(
-              FRAME.label,
-              "h-7 cursor-pointer appearance-none rounded-md bg-transparent [field-sizing:content] pr-6 pl-1.5 -ml-1.5 hover:bg-current/10 focus-visible:outline-2 focus-visible:outline-current disabled:cursor-default",
-            )}
-          >
-            <option value="" className="bg-background text-foreground">
-              {t("plain")}
-            </option>
-            {CODE_LANGUAGES.map((language) => (
-              <option
-                key={language}
-                value={language}
-                className="bg-background text-foreground"
-              >
-                {language}
+    <NodeViewWrapper>
+      <div
+        className={cn(
+          FRAME.shell,
+          output !== null && "mb-0",
+          options.error &&
+            "bg-red-500/[0.08] shadow-[0_0_0_1px_rgb(239_68_68/0.4)]",
+        )}
+      >
+        <div contentEditable={false} className={FRAME.header}>
+          <label className="relative flex shrink-0 items-center">
+            <span className="sr-only">{t("language")}</span>
+            <select
+              value={(node.attrs.language as string | null) ?? ""}
+              disabled={disabled}
+              onChange={(e) =>
+                updateAttributes({ language: e.target.value || null })
+              }
+              className={cn(
+                FRAME.label,
+                "h-7 cursor-pointer appearance-none rounded-md bg-transparent [field-sizing:content] pr-6 pl-1.5 -ml-1.5 hover:bg-current/10 focus-visible:outline-2 focus-visible:outline-current disabled:cursor-default",
+              )}
+            >
+              <option value="" className="bg-background text-foreground">
+                {t("plain")}
               </option>
-            ))}
-          </select>
-          <ChevronDown
-            aria-hidden
-            className="pointer-events-none absolute right-1.5 size-3.5 opacity-70"
+              {CODE_LANGUAGES.map((language) => (
+                <option
+                  key={language}
+                  value={language}
+                  className="bg-background text-foreground"
+                >
+                  {language}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              aria-hidden
+              className="pointer-events-none absolute right-1.5 size-3.5 opacity-70"
+            />
+          </label>
+          <span aria-hidden className="h-4 w-px shrink-0 bg-current/20" />
+          <input
+            aria-label={t("filename")}
+            value={options.filename ?? ""}
+            placeholder={t("filenamePlaceholder")}
+            disabled={disabled}
+            onChange={(e) => update({ filename: e.target.value || null })}
+            className="h-7 min-w-0 flex-1 rounded-md bg-transparent px-1.5 font-mono text-xs text-current/85 outline-none placeholder:text-current/40 hover:bg-current/5 focus-visible:bg-current/5"
           />
-        </label>
-        <span aria-hidden className="h-4 w-px shrink-0 bg-current/20" />
-        <input
-          aria-label={t("filename")}
-          value={options.filename ?? ""}
-          placeholder={t("filenamePlaceholder")}
-          disabled={disabled}
-          onChange={(e) => update({ filename: e.target.value || null })}
-          className="h-7 min-w-0 flex-1 rounded-md bg-transparent px-1.5 font-mono text-xs text-current/85 outline-none placeholder:text-current/40 hover:bg-current/5 focus-visible:bg-current/5"
-        />
-        <CodeBlockSettings
-          options={options}
-          update={update}
-          disabled={disabled}
-        />
+          <CodeBlockSettings
+            options={options}
+            update={update}
+            disabled={disabled}
+          />
+        </div>
+        <pre className={cn(FRAME.panel, options.error && "border-red-500/30")}>
+          <NodeViewContent<"code"> as="code" />
+        </pre>
+        {options.caption && (
+          <p
+            contentEditable={false}
+            className="px-3 pt-2 pb-1.5 font-sans text-xs text-current/75"
+          >
+            {options.caption}
+          </p>
+        )}
       </div>
-      <pre className={cn(FRAME.panel, options.error && "border-red-500/30")}>
-        <NodeViewContent<"code"> as="code" />
-      </pre>
-      {options.caption && (
-        <p
-          contentEditable={false}
-          className="px-3 pt-2 pb-1.5 font-sans text-xs text-current/75"
-        >
-          {options.caption}
-        </p>
+      {output !== null && (
+        <CodeOutput
+          editor={editor}
+          output={output}
+          outputImage={node.attrs.outputImage as string | null}
+          error={options.error}
+          update={updateAttributes}
+          onLeave={() => {
+            const pos = getPos();
+            if (typeof pos === "number") selectCell(editor, pos);
+          }}
+        />
       )}
     </NodeViewWrapper>
   );

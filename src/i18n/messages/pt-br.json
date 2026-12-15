@@ -2215,7 +2215,13 @@
     "start": "Começar na linha",
     "lineNumbers": "Números de linha",
     "caption": "Legenda",
-    "errorLook": "Visual de erro"
+    "errorLook": "Visual de erro",
+    "output": "Saída",
+    "outputPlaceholder": "Cole aqui o resultado: texto ou imagem",
+    "outputAddImage": "Pôr uma imagem na saída",
+    "outputImage": "Imagem da saída do código",
+    "outputRemoveImage": "Tirar a imagem",
+    "outputRemove": "Tirar a saída"
   },
   "contracts": {
     "fields": {
@@ -2733,7 +2739,8 @@
         "magenta": "Magenta",
         "azul": "Azul",
         "violeta": "Violeta"
-      }
+      },
+      "output": "Saída"
     },
     "note": {
       "placeholder": "Nota",

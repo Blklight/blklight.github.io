@@ -238,7 +238,16 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
   - A prévia só abre com mouse ou foco. No toque, o clique abre a página.
   - O grafo mostra só as ligações `[[ ]]`, não a hierarquia da árvore, e não tem zoom. Foi testado com 200 páginas; acima disso, avaliar `d3-force`.
   - Arquivar uma página deixa "página removida" no lugar da ligação.
-- **Próximo:** fase 3 (bloco de saída e modo célula, sem executar código), com lab antes.
+
+### Caderno, fase 3: saída do código (2026-12-15, mesma branch, não mergeado)
+
+- **Feito:** o bloco de código do caderno ganhou uma saída, com texto, imagem ou os dois. Abre com `Ctrl+Enter` no código ou pelo menu da célula; `Esc` volta a selecionar a célula. A saída faz parte do bloco, então move, duplica e apaga junto com o código. O "Visual de erro" do bloco também pinta a saída.
+- O modo célula do plano (margem numerada e teclado) já tinha vindo na fase 1 e vale sempre, sem botão de ligar.
+- **Não conferido:** colar imagem na saída, tema sépia e toque.
+- **Limites conhecidos:**
+  - Só o caderno tem saída. "Virar artigo" (fase 5) precisa converter a saída em bloco, senão ela se perde.
+  - Nada é executado: o resultado é colado à mão.
+- **Próximo:** fase 4, o que falta de fontes (painel Fontes e página "Notas de leitura").
 
 ### Retomar aqui (2026-12-09)
 
