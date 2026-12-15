@@ -2680,7 +2680,8 @@
       "archiveTitle": "Arquivar “{title}”?",
       "archiveBody": "A página e as que estão dentro dela saem do caderno.",
       "archiveAction": "Arquivar",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "graph": "Ver o grafo das ligações"
     },
     "page": {
       "placeholder": "Escreva, ou digite / para inserir um bloco",
@@ -2776,6 +2777,16 @@
       "previewError": "Não deu para abrir a prévia.",
       "noLinks": "Nenhuma página aponta para esta. Digite [[ em outra página para ligar as duas.",
       "linksError": "Não deu para carregar as ligações. Tentar de novo"
+    },
+    "graph": {
+      "title": "Grafo",
+      "back": "Caderno",
+      "count": "{pages, plural, one {# página} other {# páginas}} · {links, plural, one {# ligação} other {# ligações}}",
+      "page": "{title}, {count, plural, one {# ligação} other {# ligações}}",
+      "untitled": "Sem título",
+      "loading": "Carregando…",
+      "empty": "Nenhuma página está ligada ainda. Digite [[ no texto de uma página para apontar para outra.",
+      "error": "Não deu para carregar o grafo. Tentar de novo"
     }
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { Archive, ChevronRight, Plus } from "lucide-react";
+import { Archive, ChevronRight, Plus, Waypoints } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type DragEvent, type ReactNode, useState } from "react";
 import {
@@ -211,14 +212,24 @@ export function NotebookTree({
       <header className="pb-2">
         <div className="flex items-start justify-between gap-3">
           <p className="text-3xl font-semibold tracking-tight">{t("title")}</p>
-          <button
-            type="button"
-            aria-label={t("add")}
-            onClick={() => onAdd(null)}
-            className="mt-1 grid size-7 place-items-center rounded-xs border border-foreground hover:bg-foreground hover:text-background"
-          >
-            <Plus className="size-4" />
-          </button>
+          <div className="mt-1 flex gap-2">
+            <Link
+              href="/notebook/graph"
+              aria-label={t("graph")}
+              title={t("graph")}
+              className="grid size-7 place-items-center rounded-xs border border-foreground hover:bg-foreground hover:text-background"
+            >
+              <Waypoints className="size-4" />
+            </Link>
+            <button
+              type="button"
+              aria-label={t("add")}
+              onClick={() => onAdd(null)}
+              className="grid size-7 place-items-center rounded-xs border border-foreground hover:bg-foreground hover:text-background"
+            >
+              <Plus className="size-4" />
+            </button>
+          </div>
         </div>
         <p className="mt-3 flex justify-between font-mono text-xs uppercase tracking-widest text-muted-foreground">
           <span>{t("private")}</span>

@@ -224,9 +224,21 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
   - A fonte guarda uma cópia do título e do autor. Um documento renomeado ou com outro slug deixa a fonte desatualizada, e o "Abrir no trecho" passa a falhar.
   - Com o marcador ligado, a barra "Marcar/Comentar" e a lista "Guardar em" podem se sobrepor quando a lista abre para cima.
 - **Falta:**
-  - Ligações (backlinks): dependem de `document_links`, da fase 2.
   - Execução de código (fase Jupyter).
   - Os itens da seção "Lab — o que falta" do plano: `a`/`b`/`dd`, `?`, `+` entre blocos, fixar gavetas, abas no leitor ao lado.
+
+### Caderno, fase 2: ligações (2026-12-15, mesma branch, não mergeado)
+
+- **Feito:**
+  - API: `document_links` (migração `0051`), refeita a cada salvamento do texto. Rotas `GET /notebook/links` e `GET /notebook/pages/:id/backlinks`.
+  - `[[` lista as páginas e cria uma nova, ao lado da aberta, quando o nome não existe. `[[Título]]` digitado inteiro também liga. Só o id fica no texto, então renomear atualiza o rótulo.
+  - Prévia ao passar o mouse, aba Ligações na gaveta da direita e grafo em `/notebook/graph` (botão no topo da árvore).
+- **Não conferido:** tema sépia, toque e leitor de tela.
+- **Limites conhecidos:**
+  - A prévia só abre com mouse ou foco. No toque, o clique abre a página.
+  - O grafo mostra só as ligações `[[ ]]`, não a hierarquia da árvore, e não tem zoom. Foi testado com 200 páginas; acima disso, avaliar `d3-force`.
+  - Arquivar uma página deixa "página removida" no lugar da ligação.
+- **Próximo:** fase 3 (bloco de saída e modo célula, sem executar código), com lab antes.
 
 ### Retomar aqui (2026-12-09)
 

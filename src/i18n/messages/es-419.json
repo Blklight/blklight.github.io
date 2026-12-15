@@ -2680,7 +2680,8 @@
       "archiveTitle": "¿Archivar “{title}”?",
       "archiveBody": "La página y las que están dentro salen del cuaderno.",
       "archiveAction": "Archivar",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "graph": "Ver el grafo de enlaces"
     },
     "page": {
       "placeholder": "Escribe, o teclea / para insertar un bloque",
@@ -2776,6 +2777,16 @@
       "previewError": "No se pudo abrir la vista previa.",
       "noLinks": "Ninguna página apunta a esta. Escribe [[ en otra página para enlazarlas.",
       "linksError": "No se pudieron cargar los enlaces. Reintentar"
+    },
+    "graph": {
+      "title": "Grafo",
+      "back": "Cuaderno",
+      "count": "{pages, plural, one {# página} other {# páginas}} · {links, plural, one {# enlace} other {# enlaces}}",
+      "page": "{title}, {count, plural, one {# enlace} other {# enlaces}}",
+      "untitled": "Sin título",
+      "loading": "Cargando…",
+      "empty": "Aún no hay páginas enlazadas. Escribe [[ en el texto de una página para apuntar a otra.",
+      "error": "No se pudo cargar el grafo. Reintentar"
     }
   }
 }
