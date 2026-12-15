@@ -203,6 +203,31 @@ Falta:
 - **Labs só em desenvolvimento (2026-12-14):** as páginas de `src/app/lab` são `page.dev.tsx`, como o `/components`. `next.config.ts` só lê `*.dev.tsx` fora do build de produção, então `/lab` não existe em produção. O `layout.tsx` do lab continua normal: com ele também em `.dev.tsx`, o build quebrava ao checar os tipos que o servidor de dev gera em `.next/dev/types`.
 - **Depois:** o Caderno, ferramenta pessoal de estudo que junta Notion, Obsidian, Jupyter e un.ms/research. Plano aprovado em 2026-12-13 (`~/.claude/plans/tem-alguns-itens-importantes-*`). Próximo item, agora que o ajuste de UI foi feito.
 
+### Caderno, fase 1 (2026-12-14, branch `feat/notebook` nos dois repos, não mergeado)
+
+Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica em `/lab/notebook`.
+
+- **Feito:**
+  - API: tipo `page`, tabela `notebook_pages`, árvore, mover, arquivar e `POST /notebook/pages/:id/sources`.
+  - Front em `/notebook`: árvore na gaveta da esquerda e abas dos documentos abertos.
+  - Editor com salvamento automático e células (marca na margem, alça, menu e atalhos estilo Jupyter).
+  - Blocos: subpágina, nota colorida e fonte.
+  - "Abrir no trecho" em duas colunas, e a gaveta da direita com Anotações e Sumário.
+  - "Enviar ao caderno" no leitor de artigos.
+- **Não conferido:**
+  - arrastar células por toque;
+  - tema sépia;
+  - nota e fonte no celular;
+  - a margem com marca e alça, que some abaixo de `md`.
+- **Limites conhecidos:**
+  - "Enviar ao caderno" grava pela API. Se a página estiver aberta em outra aba, o próximo salvamento automático daquela aba apaga a fonte nova. Falta recarregar ou mesclar.
+  - A fonte guarda uma cópia do título e do autor. Um documento renomeado ou com outro slug deixa a fonte desatualizada, e o "Abrir no trecho" passa a falhar.
+  - Com o marcador ligado, a barra "Marcar/Comentar" e a lista "Guardar em" podem se sobrepor quando a lista abre para cima.
+- **Falta:**
+  - Ligações (backlinks): dependem de `document_links`, da fase 2.
+  - Execução de código (fase Jupyter).
+  - Os itens da seção "Lab — o que falta" do plano: `a`/`b`/`dd`, `?`, `+` entre blocos, fixar gavetas, abas no leitor ao lado.
+
 ### Retomar aqui (2026-12-09)
 
 **Contratos em `main`:** v1 (front #48, API #19), documento genérico (#49, #20), signatários (#50, #21) e selo com QR e folha de registro (#51, #22). Decisões em `docs/CONTRATOS.md`.
