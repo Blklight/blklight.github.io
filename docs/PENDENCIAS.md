@@ -220,7 +220,7 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
   - nota e fonte no celular;
   - a margem com marca e alça, que some abaixo de `md`.
 - **Limites conhecidos:**
-  - "Enviar ao caderno" grava pela API. Se a página estiver aberta em outra aba, o próximo salvamento automático daquela aba apaga a fonte nova. Falta recarregar ou mesclar.
+  - Duas abas na mesma página: cada salvamento diz de que versão partiu (`baseUpdatedAt`) e a API recusa com 409 se a página mudou. O editor então junta no fim os blocos que faltam. Se as duas abas mudaram o mesmo parágrafo, ficam as duas versões. Um bloco apagado na outra aba volta. Só o caderno usa isso; os outros editores continuam sobrescrevendo.
   - A fonte guarda uma cópia do título e do autor. Um documento renomeado ou com outro slug deixa a fonte desatualizada, e o "Abrir no trecho" passa a falhar.
   - Com o marcador ligado, a barra "Marcar/Comentar" e a lista "Guardar em" podem se sobrepor quando a lista abre para cima.
 - **Falta:**

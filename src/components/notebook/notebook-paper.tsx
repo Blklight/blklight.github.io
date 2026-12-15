@@ -1,21 +1,20 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import type { Node as PMNode } from "@tiptap/pm/model";
-import type { Editor } from "@tiptap/react";
 import { Clock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { EditorArea } from "@/components/escrever/editor/editor-area";
 import { LinkModal } from "@/components/escrever/modals";
 import { useDocumentTiptap } from "@/components/escrever/use-document-tiptap";
-import { updateDocument } from "@/features/documents/api";
-import { documentKeys, useMyDocument } from "@/features/documents/queries";
+import { useMyDocument } from "@/features/documents/queries";
 import { cellKind, NotebookCells } from "@/features/notebook/cells";
 import { useCreatePage } from "@/features/notebook/queries";
 import type { SourceAttrs } from "@/features/notebook/source-node";
+import { useBodySave } from "@/features/notebook/use-body-save";
 import { cn } from "@/lib/utils";
+import type { MyDocumentDetail } from "@/types/api.types";
 import { CellLayer } from "./cell-layer";
 import { NoteWithView } from "./note-view";
 import { SourceWithView } from "./source-view";
@@ -29,58 +28,7 @@ const NOTEBOOK_EXTENSIONS = [
 ];
 const isCell = (node: PMNode) => !!cellKind(node);
 
-import type { MyDocumentDetail } from "@/types/api.types";
-
 const LABEL = "font-mono text-xs uppercase tracking-widest";
-const SAVE_DELAY = 800;
-
-type SaveState = "saved" | "saving" | "error";
-
-/** Saves the body a moment after typing stops, and whatever is pending when the page closes. */
-function useBodySave(id: string, updatedAt: string) {
-  const queryClient = useQueryClient();
-  const pending = useRef<Record<string, unknown> | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const [state, setState] = useState<SaveState>("saved");
-  const [savedAt, setSavedAt] = useState(() => new Date(updatedAt));
-
-  const flush = useCallback(async () => {
-    clearTimeout(timer.current);
-    const content = pending.current;
-    if (!content) return;
-    pending.current = null;
-    setState("saving");
-    try {
-      const saved = await updateDocument(id, { content });
-      // Reopening the tab reads the cache: keep it on what was saved.
-      queryClient.setQueryData<MyDocumentDetail>(
-        documentKeys.detail(id),
-        (old) =>
-          old
-            ? { ...old, content, updatedAt: saved.updatedAt ?? old.updatedAt }
-            : old,
-      );
-      setSavedAt(new Date());
-      setState("saved");
-    } catch {
-      pending.current ??= content;
-      setState("error");
-    }
-  }, [id, queryClient]);
-
-  const queue = useCallback(
-    (editor: Editor) => {
-      pending.current = editor.getJSON() as Record<string, unknown>;
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => void flush(), SAVE_DELAY);
-    },
-    [flush],
-  );
-
-  useEffect(() => () => void flush(), [flush]);
-  return { state, savedAt, queue, flush };
-}
-
 function PageBody({
   doc,
   onRename,
@@ -94,7 +42,7 @@ function PageBody({
   const format = useFormatter();
   const [title, setTitle] = useState(doc.title);
   const [linkOpen, setLinkOpen] = useState(false);
-  const { state, savedAt, queue, flush } = useBodySave(doc.id, doc.updatedAt);
+  const { state, savedAt, queue, flush, receive } = useBodySave(doc);
   const editor = useDocumentTiptap({
     content: doc.content,
     placeholder: t("placeholder"),
@@ -103,6 +51,9 @@ function PageBody({
     variant: "notebook",
     extensions: NOTEBOOK_EXTENSIONS,
   });
+  useEffect(() => {
+    if (editor) receive(editor, doc);
+  }, [editor, doc, receive]);
   const router = useRouter();
   const createPage = useCreatePage();
   const untitled = t("untitled");
@@ -238,7 +189,7 @@ export function NotebookPaper({
   onOpenSource: (source: SourceAttrs) => void;
 }) {
   const t = useTranslations("notebook.page");
-  const { data, isPending, isError, refetch } = useMyDocument(id);
+  const { data, isPending, isError, refetch } = useMyDocument(id, "always");
   return (
     <div className="background-texture relative min-h-[60svh] rounded-b-2xl border border-foreground bg-light px-5 py-8 dark:bg-dark book:bg-sepia md:px-12 md:py-12">
       {isPending ? (

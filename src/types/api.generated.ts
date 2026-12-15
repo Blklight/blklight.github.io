@@ -1883,6 +1883,8 @@ export interface paths {
                         categoryId?: string | null;
                         tags?: string[];
                         organizationId?: string | null;
+                        /** Format: date-time */
+                        baseUpdatedAt?: string;
                     };
                 };
             };
