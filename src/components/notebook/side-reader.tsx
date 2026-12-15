@@ -81,23 +81,39 @@ export function SideReader({
   );
   useTextHighlights(root, marks, version);
   const [lost, setLost] = useState(false);
-  const scrolled = useRef(false);
+  /** The reader moved on their own: the passage stops pulling them back. */
+  const moved = useRef(false);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: retry when the body renders
   useEffect(() => {
-    if (!root || !doc.data || scrolled.current) return;
-    const range = rangeFromQuote(root, anchor);
-    setLost(!range);
-    if (!range) return;
-    scrolled.current = true;
-    const scroller = root.closest<HTMLElement>("[data-reader-scroll]");
-    if (!scroller) return;
-    const top =
-      range.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-    scroller.scrollTo({
-      top: scroller.scrollTop + top - scroller.clientHeight / 3,
-      behavior: "smooth",
-    });
+    const scroller = root?.closest<HTMLElement>("[data-reader-scroll]");
+    if (!root || !scroller || !doc.data) return;
+    const toPassage = () => {
+      const range = rangeFromQuote(root, anchor);
+      setLost(!range);
+      if (!range || moved.current) return;
+      const top =
+        range.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top;
+      scroller.scrollTo({
+        top: scroller.scrollTop + top - scroller.clientHeight / 3,
+        behavior: "smooth",
+      });
+    };
+    const stop = () => {
+      moved.current = true;
+    };
+    toPassage();
+    // Images above the passage push it down as they load.
+    const observer = new ResizeObserver(toPassage);
+    observer.observe(root);
+    const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    for (const event of events)
+      scroller.addEventListener(event, stop, { passive: true });
+    return () => {
+      observer.disconnect();
+      for (const event of events) scroller.removeEventListener(event, stop);
+    };
   }, [root, doc.data, version, anchor]);
 
   const design = doc.data ? deriveReadDesign(doc.data) : null;
