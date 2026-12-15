@@ -6,6 +6,7 @@ import Suggestion, { type SuggestionProps } from "@tiptap/suggestion";
 import { FileText, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
+import { EDITOR_MENU } from "@/components/escrever/editor-menu";
 import { linkChoices, titleIn } from "@/features/notebook/link-text";
 import {
   createPageLink,
@@ -128,7 +129,10 @@ export function PageLinkMenu() {
     <div
       role="listbox"
       aria-label={t("menu")}
-      className="fixed z-50 max-h-80 w-72 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-md border-2 border-foreground bg-popover p-1.5 font-sans text-popover-foreground shadow-[0_8px_24px_-12px_rgb(0_0_0/0.45)]"
+      className={cn(
+        EDITOR_MENU,
+        "fixed z-50 max-h-80 w-72 max-w-[calc(100vw-1rem)] overflow-y-auto",
+      )}
       style={{
         left: Math.max(8, Math.min(rect.left, window.innerWidth - 296)),
         ...(below
@@ -137,7 +141,7 @@ export function PageLinkMenu() {
       }}
     >
       {menu.choices.length === 0 && (
-        <p className="px-2 py-1.5 text-sm text-muted-foreground">{t("none")}</p>
+        <p className="px-2 py-1.5 text-muted-foreground">{t("none")}</p>
       )}
       {menu.choices.map((choice, i) => {
         const creating = "create" in choice;
@@ -151,7 +155,7 @@ export function PageLinkMenu() {
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => pick(choice)}
             className={cn(
-              "flex w-full items-center gap-3 rounded-sm px-2 py-1.5 text-left text-sm outline-none hover:bg-secondary [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
+              "flex w-full items-center gap-3 rounded-xs px-2 py-1.5 text-left outline-none hover:bg-secondary [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
               menu.index === i && "bg-secondary",
             )}
           >
@@ -160,7 +164,7 @@ export function PageLinkMenu() {
               {creating ? t("create", { title: choice.create }) : choice.title}
             </span>
             {parent && (
-              <span className="max-w-24 truncate text-xs text-muted-foreground">
+              <span className="max-w-24 truncate text-muted-foreground">
                 {parent}
               </span>
             )}

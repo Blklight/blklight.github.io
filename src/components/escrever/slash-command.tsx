@@ -8,6 +8,8 @@ import { useSyncExternalStore } from "react";
 import { MESSAGES } from "@/i18n/active-messages";
 import type ptBr from "@/i18n/messages/pt-br.json";
 import { foldText } from "@/lib/fold-text";
+import { cn } from "@/lib/utils";
+import { EDITOR_MENU, menuRoom } from "./editor-menu";
 import {
   type Block,
   type BlockGroup,
@@ -141,14 +143,18 @@ export function SlashMenu() {
   );
   if (!menu.rect || !menu.pick) return null;
   const pick = menu.pick;
-  const below = window.innerHeight - menu.rect.bottom > 340;
+  const { below, maxHeight } = menuRoom(menu.rect);
   return (
     <div
       role="listbox"
       aria-label={t("insert")}
-      className="fixed z-50 w-56 max-h-80 overflow-y-auto rounded-md border-2 border-foreground bg-popover p-1.5 text-popover-foreground shadow-[0_8px_24px_-12px_rgb(0_0_0/0.45)]"
+      className={cn(
+        EDITOR_MENU,
+        "fixed z-50 max-w-[calc(100vw-1rem)] overflow-y-auto",
+      )}
       style={{
-        left: menu.rect.left,
+        maxHeight,
+        left: Math.max(8, Math.min(menu.rect.left, window.innerWidth - 424)),
         ...(below
           ? { top: menu.rect.bottom + 6 }
           : { bottom: window.innerHeight - menu.rect.top + 6 }),

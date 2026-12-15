@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import type { PaperColors } from "@/components/document/types";
 import { BlockHandle } from "@/components/escrever/block-handle";
 import {
+  type BlockGroup,
   CONTRACT_INSERT_GROUPS,
   CONTRACT_TEXT_BLOCKS,
   EditorBlockMenu,
@@ -27,6 +28,7 @@ export function EditorArea({
   contractParties,
   onShowLinkModal,
   handleSkip,
+  insertGroups,
   children,
 }: {
   editor: Editor;
@@ -38,6 +40,8 @@ export function EditorArea({
   onShowLinkModal: () => void;
   /** Blocks the grip leaves to another layer (a notebook's cells). */
   handleSkip?: (node: PMNode) => boolean;
+  /** What the "+" offers; a document's blocks when left out. */
+  insertGroups?: BlockGroup[];
   /** Layers drawn over the editor while writing (a notebook's cells). */
   children?: ReactNode;
 }) {
@@ -63,7 +67,7 @@ export function EditorArea({
           <EditorBubbleMenu editor={editor} onShowLinkModal={onShowLinkModal} />
           <EditorBlockMenu
             editor={editor}
-            groups={isContract ? CONTRACT_INSERT_GROUPS : undefined}
+            groups={isContract ? CONTRACT_INSERT_GROUPS : insertGroups}
           />
           <BlockHandle
             editor={editor}

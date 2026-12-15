@@ -42,6 +42,8 @@ export {
   TEXT_BLOCKS,
 } from "./editor-blocks";
 
+import { EDITOR_MENU, menuRoom } from "./editor-menu";
+
 const PANEL =
   "flex items-center gap-0.5 rounded-md border-2 border-foreground bg-popover text-popover-foreground p-1 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.45)]";
 
@@ -218,25 +220,35 @@ export function InsertMenuList({
   const t = useTranslations("blocks");
   if (groups.length === 0) {
     return (
-      <p className="px-2 py-1.5 text-sm text-muted-foreground">{t("none")}</p>
+      <p className="w-52 px-2 py-1.5 text-muted-foreground">{t("none")}</p>
     );
   }
+  const long = groups.flatMap((group) => group.blocks).length > 7;
   return (
-    <div className="flex flex-col">
+    // Columns, not a grid: the arrow keys go down one and then the other.
+    <div
+      className={
+        long ? "w-[25rem] max-w-full columns-2 gap-2" : "w-52 max-w-full"
+      }
+    >
       {groups.map((group) => (
-        <div key={group.id} className="flex flex-col py-1 first:pt-0 last:pb-0">
+        <div key={group.id} className="flex break-inside-avoid flex-col pb-2">
           <p className="px-2 pb-1 font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">
             {t(`groups.${group.id}`)}
           </p>
           {group.blocks.map((block) => (
             <button
               key={block.id}
+              ref={(el) => {
+                if (selected === block)
+                  el?.scrollIntoView({ block: "nearest" });
+              }}
               type="button"
               aria-current={selected === block ? "true" : undefined}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => onPick(block)}
               className={cn(
-                "flex items-center gap-3 rounded-sm px-2 py-1.5 text-left text-sm outline-none hover:bg-secondary focus-visible:bg-secondary [&_svg]:size-4 [&_svg]:text-muted-foreground",
+                "flex items-center gap-3 rounded-xs px-2 py-1.5 text-left outline-none hover:bg-secondary focus-visible:bg-secondary [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
                 selected === block && "bg-secondary",
               )}
             >
@@ -264,8 +276,7 @@ export function EditorBlockMenu({
 }) {
   const t = useTranslations("blocks");
   const [open, setOpen] = useState(false);
-  // Open upward when the line is too close to the bottom of the screen.
-  const [upward, setUpward] = useState(false);
+  const [room, setRoom] = useState({ below: true, maxHeight: 0 });
   const [spot, setSpot] = useState<{ top: number; left: number } | null>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
   const line = useEditorState({
@@ -327,12 +338,11 @@ export function EditorBlockMenu({
         aria-expanded={open}
         onMouseDown={(event) => event.preventDefault()}
         onClick={(event) => {
-          const rect = event.currentTarget.getBoundingClientRect();
-          setUpward(window.innerHeight - rect.bottom < 360);
+          setRoom(menuRoom(event.currentTarget.getBoundingClientRect()));
           setOpen((value) => !value);
         }}
         className={cn(
-          "absolute right-2 top-0 -translate-y-1/2 size-7 inline-flex items-center justify-center rounded-xs border-2 border-foreground bg-background text-foreground transition-[background-color,color] hover:bg-foreground hover:text-background outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2",
+          "absolute right-2 top-0 -translate-y-1/2 size-7 inline-flex items-center justify-center rounded-xs text-muted-foreground transition-colors hover:bg-foreground hover:text-background outline-none focus-visible:ring-2 focus-visible:ring-foreground",
           open && "bg-foreground text-background",
         )}
       >
@@ -341,10 +351,11 @@ export function EditorBlockMenu({
       {open && (
         <div
           className={cn(
-            PANEL,
-            "absolute -left-9 flex-col items-stretch w-56 max-h-80 overflow-y-auto p-1.5 gap-0",
-            upward ? "bottom-5" : "top-5",
+            EDITOR_MENU,
+            "absolute -left-9 w-max max-w-[calc(100vw-1rem)] overflow-y-auto",
+            room.below ? "top-5" : "bottom-5",
           )}
+          style={{ maxHeight: room.maxHeight }}
         >
           <InsertMenuList
             groups={groups}

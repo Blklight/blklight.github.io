@@ -96,7 +96,10 @@ export const TEXT_BLOCKS: Block[] = [
   {
     id: "romanList",
     icon: (
-      <span aria-hidden className="font-serif text-sm font-bold leading-none">
+      <span
+        aria-hidden
+        className="w-4 shrink-0 text-center font-serif text-sm font-bold leading-none"
+      >
         I.
       </span>
     ),

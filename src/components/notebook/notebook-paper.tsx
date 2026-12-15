@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { EditorArea } from "@/components/escrever/editor/editor-area";
+import { NOTEBOOK_INSERT_GROUPS } from "@/components/escrever/editor-blocks";
 import { LinkModal } from "@/components/escrever/modals";
 import { useDocumentTiptap } from "@/components/escrever/use-document-tiptap";
 import { useCreateDocument, useMyDocument } from "@/features/documents/queries";
@@ -212,6 +213,7 @@ function PageBody({
             contractParties={[]}
             onShowLinkModal={() => setLinkOpen(true)}
             handleSkip={isCell}
+            insertGroups={NOTEBOOK_INSERT_GROUPS}
           >
             <CellLayer editor={editor} />
             <PageLinkMenu />
