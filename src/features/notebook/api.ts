@@ -7,6 +7,7 @@ import type {
   NotebookPage,
   PageEdge,
   ReadingGroup,
+  SearchHit,
 } from "./types";
 
 type CreatePageBody =
@@ -26,6 +27,11 @@ export const getLinks = (): Promise<PageEdge[]> =>
 export const getBacklinks = (id: string): Promise<Backlink[]> =>
   apiClient
     .get<ApiResponse<Backlink[]>>(`/api/v1/notebook/pages/${id}/backlinks`)
+    .then(unwrap);
+
+export const searchPages = (q: string): Promise<SearchHit[]> =>
+  apiClient
+    .get<ApiResponse<SearchHit[]>>("/api/v1/notebook/search", { params: { q } })
     .then(unwrap);
 
 export const getReading = (): Promise<ReadingGroup[]> =>

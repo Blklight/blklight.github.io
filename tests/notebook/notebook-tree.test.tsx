@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
@@ -37,7 +38,9 @@ const renderTree = (
   };
   render(
     <NextIntlClientProvider locale="pt-br" messages={ptBr}>
-      <NotebookTree pages={PAGES} selected="ref" {...handlers} {...props} />
+      <QueryClientProvider client={new QueryClient()}>
+        <NotebookTree pages={PAGES} selected="ref" {...handlers} {...props} />
+      </QueryClientProvider>
     </NextIntlClientProvider>,
   );
   return handlers;

@@ -1,7 +1,7 @@
 "use client";
 
 import type { Node as PMNode } from "@tiptap/pm/model";
-import { Clock } from "lucide-react";
+import { Clock, Newspaper } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -9,10 +9,11 @@ import { toast } from "sonner";
 import { EditorArea } from "@/components/escrever/editor/editor-area";
 import { LinkModal } from "@/components/escrever/modals";
 import { useDocumentTiptap } from "@/components/escrever/use-document-tiptap";
-import { useMyDocument } from "@/features/documents/queries";
+import { useCreateDocument, useMyDocument } from "@/features/documents/queries";
 import { cellKind, NotebookCells } from "@/features/notebook/cells";
 import { useCreatePage, useNotebookTree } from "@/features/notebook/queries";
 import type { SourceAttrs } from "@/features/notebook/source-node";
+import { toArticle } from "@/features/notebook/to-article";
 import { useBodySave } from "@/features/notebook/use-body-save";
 import { cn } from "@/lib/utils";
 import type { MyDocumentDetail } from "@/types/api.types";
@@ -105,6 +106,21 @@ function PageBody({
     else setTitle(doc.title);
   };
 
+  const createArticle = useCreateDocument();
+  const turnIntoArticle = async () => {
+    if (!editor) return;
+    try {
+      const article = await createArticle.mutateAsync({
+        type: "article",
+        title: title.trim() || untitled,
+        content: toArticle(editor.getJSON(), pages ?? [], t("output")),
+      });
+      router.push(`/edit/${article.id}`);
+    } catch {
+      toast.error(t("articleError"));
+    }
+  };
+
   const stamp =
     state === "saving"
       ? t("saving")
@@ -134,14 +150,31 @@ function PageBody({
     </span>
   );
 
+  const articleButton = (
+    <button
+      type="button"
+      disabled={!editor || createArticle.isPending}
+      title={t("articleHint")}
+      onClick={() => void turnIntoArticle()}
+      className={cn(
+        LABEL,
+        "inline-flex items-center gap-1.5 rounded-xs border border-foreground/20 bg-background/80 px-2 py-1 hover:border-foreground focus-visible:outline-2 focus-visible:outline-foreground disabled:opacity-50",
+      )}
+    >
+      <Newspaper aria-hidden className="size-3" />
+      {t("article")}
+    </button>
+  );
+
   return (
     <>
-      <div className="absolute top-4 right-4 hidden md:flex">
+      <div className="absolute top-4 right-4 hidden gap-2 md:flex">
+        {articleButton}
         <span className="rounded-xs border border-foreground/20 bg-background/80 px-2 py-1 backdrop-blur-sm">
           {status}
         </span>
       </div>
-      <h1 className="md:max-w-[calc(100%-12rem)]">
+      <h1 className="md:pt-6">
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -161,9 +194,10 @@ function PageBody({
           className="w-full bg-transparent font-serif text-4xl leading-[1.05] outline-none placeholder:text-muted-foreground/60 md:text-5xl"
         />
       </h1>
-      <p className="mt-3 md:hidden" aria-live="polite">
-        {status}
-      </p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 md:hidden">
+        <p aria-live="polite">{status}</p>
+        {articleButton}
+      </div>
       <p className="sr-only" aria-live="polite">
         {state === "saved" ? "" : stamp}
       </p>

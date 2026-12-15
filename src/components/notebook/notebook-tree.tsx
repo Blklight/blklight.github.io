@@ -27,6 +27,7 @@ import {
 } from "@/features/notebook/tree-model";
 import type { NotebookPage } from "@/features/notebook/types";
 import { cn } from "@/lib/utils";
+import { PageSearch } from "./page-search";
 
 type Props = {
   pages: NotebookPage[];
@@ -250,7 +251,9 @@ export function NotebookTree({
           <span>{t("count", { count: pages.length })}</span>
         </p>
       </header>
-      <ul aria-label={t("label")}>{rows(null, 0)}</ul>
+      <PageSearch selected={selected} onSelect={onSelect}>
+        <ul aria-label={t("label")}>{rows(null, 0)}</ul>
+      </PageSearch>
       <AlertDialog
         open={!!archiving}
         onOpenChange={(o) => !o && setArchiving(undefined)}

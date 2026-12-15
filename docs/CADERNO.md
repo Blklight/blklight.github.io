@@ -1,0 +1,46 @@
+# Caderno: decisões e estado
+
+Branch `feat/notebook` no front e na API. Atualizado em 2026-12-15. O que falta e o que não foi conferido fica em `docs/PENDENCIAS.md`, nas seções "Caderno".
+
+O Caderno (`/notebook`) é o espaço privado de estudo de cada pessoa. Ele junta quatro referências: a árvore de páginas do Notion, as ligações do Obsidian, as células do Jupyter e as fontes do un.ms/research.
+
+## Decisões do dono
+
+- Cada página é um documento privado do tipo `page`, no mesmo editor dos artigos. Nunca é publicada e não aparece no feed, no perfil nem em `/[usuario]/[slug]`.
+- Código não é executado. O resultado é colado na saída do bloco.
+- A árvore usa o visual do sumário do dossiê, a subpágina é um cartão e os blocos que não são texto viram células.
+- As gavetas laterais abrem só pelas abas na borda da tela.
+
+## Modelo (API, `src/features/notebook`, migrações `0050` e `0051`)
+
+- `notebook_pages`: uma linha por página, com `parent_id`, `position` e `archived_at`. O dono é o autor do documento.
+- `document_links`: as ligações `[[ ]]`, refeitas a cada salvamento do texto. Só valem entre páginas do mesmo autor.
+- O conteúdo salva por `PATCH /documents/:id`. O caderno manda `baseUpdatedAt`, e a API responde 409 se a página mudou desde então. O editor junta no fim os blocos que faltam e salva de novo.
+
+| Rota em `/api/v1/notebook` | Para quê |
+|---|---|
+| `GET /tree`, `POST /pages`, `PATCH /pages/:id/move`, `PATCH /pages/:id/archive` | Árvore |
+| `GET /links`, `GET /pages/:id/backlinks` | Grafo e aba Ligações |
+| `POST /pages/:id/sources` | Guardar um trecho, com comentário opcional |
+| `GET /reading` | Notas de leitura, por documento |
+| `GET /documents/:id` | Endereço atual de um documento citado |
+| `GET /search?q=` | Busca no título e no texto, sem acento |
+
+## Front (`src/features/notebook`, `src/components/notebook`)
+
+- **Nós do editor que só o caderno tem:** `subpage`, `note`, `source`, `pageLink`. O bloco de código ganha os atributos `output` e `outputImage`. Os artigos não conhecem nenhum deles.
+- **O que o texto guarda:** subpágina e ligação guardam só o id, e o título vem da árvore. A fonte guarda uma cópia do título e do trecho, e acha o documento pelo id.
+- **Teclado:** `Esc` seleciona a célula, `↑`/`↓` andam, `Enter` entra, `Alt+↑/↓` move, `Ctrl+Enter` abre a saída do código, `/` insere um bloco e `[[` liga a uma página.
+- **Virar artigo** (`to-article.ts`) cria um rascunho com uma cópia da página, que continua privada:
+  - nota e fonte viram citação, e a fonte leva o link do documento;
+  - a saída do código vira bloco de código e imagem;
+  - ligação vira texto simples;
+  - subpágina sai, porque o leitor não poderia abri-la.
+
+Um nó novo do caderno precisa entrar em `to-article.ts` e, se guardar texto em atributos, em `WRITTEN` de `notebook.search.ts` na API.
+
+## Fora da primeira versão
+
+Compartilhar páginas, bancos de dados do Notion, modelos, uso offline, exportar e executar código. As tabelas antigas `canvas`, `notes`, `journals` e `highlights` da API não são usadas.
+
+"Páginas relacionadas" pelo `/memory/related` também ficou fora: mandaria o texto de páginas privadas ao Gemini. Precisa de decisão do dono.

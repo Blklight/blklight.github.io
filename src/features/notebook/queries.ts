@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { updateDocument } from "@/features/documents/api";
 import { documentKeys } from "@/features/documents/queries";
 import * as api from "./api";
@@ -24,6 +29,19 @@ export const useBacklinks = (id: string) =>
     queryKey: notebookKeys.backlinks(id),
     queryFn: () => api.getBacklinks(id),
   });
+
+/** Pages with the text in the title or body, from two letters on; the last results stay while the next ones load. */
+export const usePageSearch = (q: string, enabled = true) => {
+  const searching = enabled && q.length >= 2;
+  const query = useQuery({
+    queryKey: [...notebookKeys.all, "search", q],
+    queryFn: () => api.searchPages(q.slice(0, 100)),
+    enabled: searching,
+    staleTime: 10_000,
+    placeholderData: keepPreviousData,
+  });
+  return { ...query, searching };
+};
 
 /** Notes are taken elsewhere, so this asks again each time it is opened. */
 export const useReading = () =>

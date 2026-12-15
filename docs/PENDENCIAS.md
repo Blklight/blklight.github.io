@@ -245,7 +245,7 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
 - O modo célula do plano (margem numerada e teclado) já tinha vindo na fase 1 e vale sempre, sem botão de ligar.
 - **Não conferido:** colar imagem na saída, tema sépia e toque.
 - **Limites conhecidos:**
-  - Só o caderno tem saída. "Virar artigo" (fase 5) precisa converter a saída em bloco, senão ela se perde.
+  - Só o caderno tem saída. O "Virar artigo" a converte em blocos comuns.
   - Nada é executado: o resultado é colado à mão.
 
 ### Caderno, fase 4: fontes (2026-12-15, mesma branch, não mergeado)
@@ -259,7 +259,16 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
   - Notas soltas do dossiê, sem documento, não aparecem em "Notas de leitura".
   - A página lista as 1000 notas mais novas, sem paginação, e leva uma nota por vez.
   - Se o documento saiu do ar ou ficou privado, as notas continuam lá, mas sem título e sem "Levar ao caderno".
-- **Próximo:** fase 5 (busca no CommandBar e na árvore, "Virar artigo", `docs/CADERNO.md`).
+
+### Caderno, fase 5: busca e "Virar artigo" (2026-12-15, mesma branch, não mergeado)
+
+- **Feito:** busca no topo da árvore e no CommandBar (`⌘K`), no título e no texto, sem acento. Botão "Virar artigo" na página. Decisões em `docs/CADERNO.md`.
+- **Não conferido:** tema sépia, toque e leitor de tela.
+- **Limites conhecidos:**
+  - A busca lê todas as páginas do autor a cada pedido. Acima de umas 1000 páginas, trocar por índice de texto no Postgres.
+  - "Virar artigo" sempre cria um rascunho novo; clicar duas vezes em momentos diferentes cria dois.
+- **Decisão do dono:** "Páginas relacionadas" (`/memory/related`) mandaria páginas privadas ao Gemini. Não foi feito.
+- **Próximo:** as cinco fases estão prontas. Falta revisar, abrir os PRs (front e API) e rodar as migrações `0050` e `0051` nos outros ambientes.
 
 ### Retomar aqui (2026-12-09)
 

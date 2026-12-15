@@ -125,7 +125,9 @@
     "themeDark": "Dark theme",
     "themeBook": "Book theme",
     "themeBookHint": "Sepia paper for long reading",
-    "themeSystem": "System theme"
+    "themeSystem": "System theme",
+    "notebook": "Notebook",
+    "notebookHint": "Your private pages"
   },
   "documentStatus": {
     "draft": "Draft",
@@ -2700,7 +2702,11 @@
       "edited": "Edited {when}",
       "loading": "Loading the page",
       "loadError": "Couldn't open the page.",
-      "createError": "The page was not created. Its name stayed in the text."
+      "createError": "The page was not created. Its name stayed in the text.",
+      "article": "Turn into article",
+      "articleHint": "Creates an article draft with a copy of this page. The page stays private.",
+      "articleError": "The article could not be created.",
+      "output": "Output"
     },
     "outline": {
       "label": "Page outline",
@@ -2810,6 +2816,15 @@
       "loading": "Loading…",
       "error": "The notes could not be loaded. Try again",
       "empty": "Nothing marked yet. Turn the marker on while reading an article: what you mark or comment shows up here."
+    },
+    "search": {
+      "label": "Search the notebook",
+      "clear": "Clear the search",
+      "results": "Pages found",
+      "found": "{count, plural, one {# page found} other {# pages found}}",
+      "none": "No page has that text.",
+      "loading": "Searching…",
+      "error": "The search failed. Try again."
     }
   }
 }

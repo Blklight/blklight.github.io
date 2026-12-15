@@ -125,7 +125,9 @@
     "themeDark": "Tema escuro",
     "themeBook": "Tema livro",
     "themeBookHint": "Papel sépia para leitura longa",
-    "themeSystem": "Tema do sistema"
+    "themeSystem": "Tema do sistema",
+    "notebook": "Caderno",
+    "notebookHint": "Suas páginas privadas"
   },
   "documentStatus": {
     "draft": "Rascunho",
@@ -2700,7 +2702,11 @@
       "edited": "Editada {when}",
       "loading": "Carregando a página",
       "loadError": "Não foi possível abrir a página.",
-      "createError": "A página não foi criada. O nome ficou no texto."
+      "createError": "A página não foi criada. O nome ficou no texto.",
+      "article": "Virar artigo",
+      "articleHint": "Cria um rascunho de artigo com uma cópia desta página. A página continua privada.",
+      "articleError": "Não deu para criar o artigo.",
+      "output": "Saída"
     },
     "outline": {
       "label": "Sumário da página",
@@ -2810,6 +2816,15 @@
       "loading": "Carregando…",
       "error": "Não deu para carregar as notas. Tentar de novo",
       "empty": "Nada marcado ainda. Ligue o marcador ao ler um artigo: o que você marcar ou comentar aparece aqui."
+    },
+    "search": {
+      "label": "Buscar no caderno",
+      "clear": "Limpar a busca",
+      "results": "Páginas encontradas",
+      "found": "{count, plural, one {# página encontrada} other {# páginas encontradas}}",
+      "none": "Nenhuma página com esse texto.",
+      "loading": "Buscando…",
+      "error": "A busca falhou. Tente de novo."
     }
   }
 }

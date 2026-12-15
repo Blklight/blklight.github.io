@@ -42,3 +42,10 @@ export interface ReadingGroup {
   document: DocumentRef | null;
   notes: ReadingNote[];
 }
+
+export interface SearchHit {
+  id: string;
+  title: string;
+  /** Text around the match; null when only the title has it. */
+  excerpt: string | null;
+}
