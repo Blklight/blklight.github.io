@@ -99,8 +99,8 @@ export function EdgeDrawer({
           className={cn(
             skin,
             "relative flex items-center gap-1.5 px-2 py-0.5 font-mono text-[0.65rem] leading-4 uppercase tracking-wider outline-none [writing-mode:vertical-rl] focus-visible:underline md:px-2 md:py-4 md:text-xs [&_svg]:size-3 md:[&_svg]:size-3.5",
-            // Slim on a phone: the finger gets the paper's empty margin too.
-            "max-md:before:absolute max-md:before:inset-y-0 max-md:before:-inset-x-3",
+            // Slim on a phone: the finger gets the paper's empty margin too. The writing is vertical, so y is sideways.
+            "max-md:before:absolute max-md:before:-inset-y-3 max-md:before:inset-x-0",
             left && "rotate-180",
           )}
         >
