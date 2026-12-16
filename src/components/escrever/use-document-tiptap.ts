@@ -1,4 +1,4 @@
-import type { Content, Editor } from "@tiptap/core";
+import type { Content, Editor, Extensions } from "@tiptap/core";
 import Highlight from "@tiptap/extension-highlight";
 import ImageExtension from "@tiptap/extension-image";
 import LinkExtension from "@tiptap/extension-link";
@@ -12,6 +12,7 @@ import { CodeBlockWithLanguage } from "@/components/escrever/code-block-view";
 import {
   BOOK_INSERT_GROUPS,
   CONTRACT_INSERT_GROUPS,
+  NOTEBOOK_INSERT_GROUPS,
 } from "@/components/escrever/editor-toolbar";
 import {
   imageFiles,
@@ -33,10 +34,13 @@ export function useDocumentTiptap({
   onUpdate,
   className = "focus:outline-none min-h-[50vh] text-foreground",
   variant = "document",
+  extensions = [],
 }: {
   content?: Content | null;
   /** A book section offers only the blocks a book page takes; every extension stays loaded so older text keeps its nodes. */
-  variant?: "document" | "book" | "contract";
+  variant?: "document" | "book" | "contract" | "notebook";
+  /** Nodes and behaviour only this editor needs (a notebook page's subpages and cells). Read once. */
+  extensions?: Extensions;
   /** Read on each render, so a language switch shows without rebuilding the editor. */
   placeholder: string;
   onUpdate?: (editor: Editor) => void;
@@ -52,7 +56,8 @@ export function useDocumentTiptap({
   onUpdateRef.current = onUpdate;
 
   return useEditor({
-    immediatelyRender: false,
+    // The notebook only renders in the browser: its text is there on the first paint, with no empty frame.
+    immediatelyRender: variant === "notebook",
     content: content ?? undefined,
     extensions: [
       StarterKit.configure({
@@ -82,7 +87,10 @@ export function useDocumentTiptap({
         ? SlashCommand.configure({ groups: BOOK_INSERT_GROUPS })
         : variant === "contract"
           ? SlashCommand.configure({ groups: CONTRACT_INSERT_GROUPS })
-          : SlashCommand,
+          : variant === "notebook"
+            ? SlashCommand.configure({ groups: NOTEBOOK_INSERT_GROUPS })
+            : SlashCommand,
+      ...extensions,
     ],
     editorProps: {
       attributes: { class: className },

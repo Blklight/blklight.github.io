@@ -203,6 +203,95 @@ Falta:
 - **Labs só em desenvolvimento (2026-12-14):** as páginas de `src/app/lab` são `page.dev.tsx`, como o `/components`. `next.config.ts` só lê `*.dev.tsx` fora do build de produção, então `/lab` não existe em produção. O `layout.tsx` do lab continua normal: com ele também em `.dev.tsx`, o build quebrava ao checar os tipos que o servidor de dev gera em `.next/dev/types`.
 - **Depois:** o Caderno, ferramenta pessoal de estudo que junta Notion, Obsidian, Jupyter e un.ms/research. Plano aprovado em 2026-12-13 (`~/.claude/plans/tem-alguns-itens-importantes-*`). Próximo item, agora que o ajuste de UI foi feito.
 
+### Caderno, fase 1 (2026-12-14, branch `feat/notebook` nos dois repos, mergeado em 2026-12-16)
+
+Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica em `/lab/notebook`.
+
+- **Feito:**
+  - API: tipo `page`, tabela `notebook_pages`, árvore, mover, arquivar e `POST /notebook/pages/:id/sources`.
+  - Front em `/notebook`: árvore na gaveta da esquerda e abas dos documentos abertos.
+  - Editor com salvamento automático e células (marca na margem, alça, menu e atalhos estilo Jupyter).
+  - Blocos: subpágina, nota colorida e fonte.
+  - "Abrir no trecho" em duas colunas, e a gaveta da direita com Anotações e Sumário.
+  - "Enviar ao caderno" no leitor de artigos.
+- **Não conferido:**
+  - arrastar células por toque;
+  - tema sépia;
+  - nota e fonte no celular;
+  - a margem com marca e alça, que some abaixo de `md`.
+- **Limites conhecidos:**
+  - Duas abas na mesma página: cada salvamento diz de que versão partiu (`baseUpdatedAt`) e a API recusa com 409 se a página mudou. O editor então junta no fim os blocos que faltam. Se as duas abas mudaram o mesmo parágrafo, ficam as duas versões. Um bloco apagado na outra aba volta. Só o caderno usa isso; os outros editores continuam sobrescrevendo.
+  - A fonte guarda uma cópia do título e do autor, e um documento renomeado a deixa com o título antigo. O "Abrir no trecho" já acha o documento pelo id, mesmo com outro slug.
+  - Com o marcador ligado, a barra "Marcar/Comentar" e a lista "Guardar em" podem se sobrepor quando a lista abre para cima.
+- **Falta:**
+  - Execução de código (fase Jupyter).
+  - Os itens da seção "Lab — o que falta" do plano: `a`/`b`/`dd`, `?`, `+` entre blocos, fixar gavetas, abas no leitor ao lado.
+
+### Caderno, fase 2: ligações (2026-12-15, mesma branch, mergeado em 2026-12-16)
+
+- **Feito:**
+  - API: `document_links` (migração `0051`), refeita a cada salvamento do texto. Rotas `GET /notebook/links` e `GET /notebook/pages/:id/backlinks`.
+  - `[[` lista as páginas e cria uma nova, ao lado da aberta, quando o nome não existe. `[[Título]]` digitado inteiro também liga. Só o id fica no texto, então renomear atualiza o rótulo.
+  - Prévia ao passar o mouse, aba Ligações na gaveta da direita e grafo em `/notebook/graph` (botão no topo da árvore).
+- **Não conferido:** tema sépia, toque e leitor de tela.
+- **Limites conhecidos:**
+  - A prévia só abre com mouse ou foco. No toque, o clique abre a página.
+  - O grafo mostra só as ligações `[[ ]]`, não a hierarquia da árvore, e não tem zoom. Foi testado com 200 páginas; acima disso, avaliar `d3-force`.
+  - Arquivar uma página deixa "página removida" no lugar da ligação.
+
+### Caderno, fase 3: saída do código (2026-12-15, mesma branch, mergeado em 2026-12-16)
+
+- **Feito:** o bloco de código do caderno ganhou uma saída, com texto, imagem ou os dois. Abre com `Ctrl+Enter` no código ou pelo menu da célula; `Esc` volta a selecionar a célula. A saída faz parte do bloco, então move, duplica e apaga junto com o código. O "Visual de erro" do bloco também pinta a saída.
+- O modo célula do plano (margem numerada e teclado) já tinha vindo na fase 1 e vale sempre, sem botão de ligar.
+- **Não conferido:** colar imagem na saída, tema sépia e toque.
+- **Limites conhecidos:**
+  - Só o caderno tem saída. O "Virar artigo" a converte em blocos comuns.
+  - Nada é executado: o resultado é colado à mão.
+
+### Caderno, fase 4: fontes (2026-12-15, mesma branch, mergeado em 2026-12-16)
+
+- **Feito:**
+  - Aba Fontes na gaveta da direita: os documentos citados na página, com os trechos de cada um. O título abre o documento ao lado.
+  - Página `/notebook/reading` ("Notas de leitura", botão no topo da árvore): tudo o que a pessoa marcou ou comentou em documentos, por documento. "Levar ao caderno" cria a fonte e, se houver comentário, uma nota logo abaixo.
+  - API: `GET /notebook/reading`, `GET /notebook/documents/:id` e `comment` em `POST /notebook/pages/:id/sources`.
+- **Não conferido:** tema sépia, toque, e notas tiradas pelo dossiê (o teste usou notas criadas pela API).
+- **Limites conhecidos:**
+  - Notas soltas do dossiê, sem documento, não aparecem em "Notas de leitura".
+  - A página lista as 1000 notas mais novas, sem paginação, e leva uma nota por vez.
+  - Se o documento saiu do ar ou ficou privado, as notas continuam lá, mas sem título e sem "Levar ao caderno".
+
+### Caderno, fase 5: busca e "Virar artigo" (2026-12-15, mesma branch, mergeado em 2026-12-16)
+
+- **Feito:** busca no topo da árvore e no CommandBar (`⌘K`), no título e no texto, sem acento. Botão "Virar artigo" na página. Decisões em `docs/CADERNO.md`.
+- **Não conferido:** tema sépia, toque e leitor de tela.
+- **Limites conhecidos:**
+  - A busca lê todas as páginas do autor a cada pedido. Acima de umas 1000 páginas, trocar por índice de texto no Postgres.
+  - "Virar artigo" sempre cria um rascunho novo; clicar duas vezes em momentos diferentes cria dois.
+- **Decisão do dono:** "Páginas relacionadas" (`/memory/related`) mandaria páginas privadas ao Gemini. Não foi feito.
+- **Próximo:** as cinco fases estão prontas. Falta revisar, abrir os PRs (front e API) e rodar as migrações `0050` e `0051` nos outros ambientes.
+
+### Caderno como app da plataforma (2026-12-16, mesma branch, mergeado em 2026-12-16)
+
+- App `notebook` no catálogo, com card no onboarding e em `/account/apps`. A API barra as rotas do caderno sem ele; quem já tinha páginas continua com acesso.
+- Conferido no navegador com a conta de onboarding: escolher o card, entrar no Caderno, desativar e ver a tela de ativação.
+- Caderno vazio oferece "Começar com um exemplo", e `/notebook/archived` restaura ou exclui de vez as páginas arquivadas.
+- Antes do deploy: rodar a migração `0052` junto com `0050` e `0051`, e a API antes do front.
+- Conferido com toque simulado (Pixel 7, 2026-12-16): abrir, escrever, criar, renomear, mover e arquivar páginas, mover nota, menu do código, criar e seguir ligação, excluir.
+- Não conferido: temas escuro e sépia do card; aparelho de verdade (teclado na tela, arrastar com o dedo, seleção de texto para "Enviar ao caderno") e iPhone/Safari.
+
+**Pendências do Caderno** (não impedem o lançamento):
+- Exportar o caderno, por exemplo em Markdown.
+- Abas no leitor ao lado, para vários documentos.
+- Atalhos: `a`/`b` (inserir acima/abaixo), `dd` (apagar) e `?` (folha de atalhos).
+- Zoom no grafo.
+- Teste com leitor de tela.
+- Busca por índice do Postgres quando alguém passar de umas 1000 páginas.
+- Imagens de páginas excluídas continuam no armazenamento, com endereço público difícil de adivinhar. Apagar na limpeza de imagens sem uso, que ainda não existe (tabela `uploads`).
+
+**Futuro do Caderno** (dono, 2026-12-16):
+- "Páginas relacionadas": exige decidir se páginas privadas podem ir ao Gemini.
+- Executar código de verdade.
+
 ### Retomar aqui (2026-12-09)
 
 **Contratos em `main`:** v1 (front #48, API #19), documento genérico (#49, #20), signatários (#50, #21) e selo com QR e folha de registro (#51, #22). Decisões em `docs/CONTRATOS.md`.

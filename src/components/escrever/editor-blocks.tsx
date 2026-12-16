@@ -4,6 +4,7 @@ import {
   CalendarDays,
   CalendarRange,
   FileCode2,
+  FileText,
   Heading1,
   Heading2,
   Heading3,
@@ -19,6 +20,7 @@ import {
   Quote,
   Signature,
   Stamp,
+  StickyNote,
 } from "lucide-react";
 import type { Messages } from "next-intl";
 import type { ReactNode } from "react";
@@ -94,7 +96,10 @@ export const TEXT_BLOCKS: Block[] = [
   {
     id: "romanList",
     icon: (
-      <span aria-hidden className="font-serif text-sm font-bold leading-none">
+      <span
+        aria-hidden
+        className="w-4 shrink-0 text-center font-serif text-sm font-bold leading-none"
+      >
         I.
       </span>
     ),
@@ -254,3 +259,44 @@ export const BOOK_INSERT_GROUPS: BlockGroup[] = [
 export const BOOK_TEXT_BLOCKS: Block[] = (
   ["paragraph", "heading2", "heading3", "blockquote"] as const
 ).map(byId);
+
+/** A child page of the open notebook page, as a card. The notebook page sets how it is created. */
+const SUBPAGE_BLOCK: Block = {
+  id: "subpage",
+  icon: <FileText />,
+  run: (e) => {
+    const create = e.storage.subpage?.create;
+    if (!create) return;
+    void create().then((pageId) => {
+      if (pageId)
+        e.chain()
+          .focus()
+          .insertContent({ type: "subpage", attrs: { pageId } })
+          .run();
+    });
+  },
+};
+
+/** A note of one's own, in yellow paper; the color changes in the cell menu. */
+const NOTE_BLOCK: Block = {
+  id: "note",
+  icon: <StickyNote />,
+  run: (e) =>
+    e
+      .chain()
+      .focus()
+      .insertContent({
+        type: "note",
+        attrs: { color: "amarelo" },
+        content: [{ type: "paragraph" }],
+      })
+      .run(),
+};
+
+/** A notebook page's blocks: the document's, plus a note and a subpage. */
+export const NOTEBOOK_INSERT_GROUPS: BlockGroup[] = INSERT_GROUPS.map(
+  (group) =>
+    group.id === "blocks"
+      ? { ...group, blocks: [...group.blocks, NOTE_BLOCK, SUBPAGE_BLOCK] }
+      : group,
+);

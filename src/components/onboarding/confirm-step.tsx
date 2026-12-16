@@ -1,10 +1,12 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Badge } from "@/components/badge";
+import { appKeys } from "@/features/apps/queries";
 import { apiClient } from "@/lib/api-client";
 import { useAuthStore } from "@/store/useAuthStore";
 import type { ApiResponse, PlatformApp } from "@/types/api.types";
@@ -48,6 +50,7 @@ export const ConfirmStep = ({
 }: Props) => {
   const t = useTranslations("onboarding");
   const router = useRouter();
+  const queryClient = useQueryClient();
   const setUser = useAuthStore((state) => state.setUser);
   const [phase, setPhase] = useState<Phase>("review");
   const describeError = (cause: unknown) =>
@@ -56,10 +59,13 @@ export const ConfirmStep = ({
   const tasks: SetupTask[] = [
     {
       label: t("taskActivating", { count: apps.length }),
-      run: () =>
-        apiClient.post<ApiResponse<null>>("/api/v1/platform-apps/me", {
+      run: async () => {
+        await apiClient.post<ApiResponse<null>>("/api/v1/platform-apps/me", {
           apps: apps.map((a) => a.slug),
-        }),
+        });
+        // The navbar may already have read the empty list on another screen.
+        await queryClient.invalidateQueries({ queryKey: appKeys.mine });
+      },
     },
     {
       label: t("taskProfile"),

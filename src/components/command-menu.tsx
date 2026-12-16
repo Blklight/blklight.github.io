@@ -12,6 +12,7 @@ import {
   Monitor,
   Moon,
   Newspaper,
+  NotebookPen,
   PenLine,
   Rss,
   Search,
@@ -25,17 +26,22 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
 import {
-  type ReactNode,
-  useDeferredValue,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+  type Entry,
+  entryFilter,
+  Group,
+  Row,
+  TILE_INK,
+  TILE_NOTEBOOK,
+} from "@/components/command-menu-parts";
+import { CommandNotebook } from "@/components/command-notebook";
 import { typeKey, typeTheme } from "@/components/feed/cards/card-theme";
 import { Kbd } from "@/components/ui/kbd";
+import { useHasApp } from "@/features/apps/queries";
 import { getPublicFeed } from "@/features/documents/api";
 import { kindByType } from "@/features/documents/document-kinds";
+import { useNotebookTree, usePageSearch } from "@/features/notebook/queries";
 import { routeCrumbs } from "@/lib/route-crumbs";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -44,71 +50,6 @@ import {
   LANGUAGES,
   useLanguageStore,
 } from "@/store/useLanguageStore";
-
-interface Entry {
-  id: string;
-  title: string;
-  hint?: string;
-  icon: ReactNode;
-  /** Icon tile colors. */
-  tile: string;
-  keywords?: string[];
-  run: () => void;
-}
-
-const TILE_INK = "bg-foreground text-background";
-
-function Row({ entry }: { entry: Entry }) {
-  return (
-    <Command.Item
-      value={entry.id}
-      keywords={[entry.title, ...(entry.keywords ?? [])]}
-      onSelect={entry.run}
-      className="group/item flex items-center gap-3 px-3 py-2 rounded-xs cursor-pointer outline-none data-[selected=true]:bg-foreground/[0.06]"
-    >
-      <span
-        className={cn(
-          "size-8 shrink-0 rounded-xs border border-dark/30 flex items-center justify-center [&_svg]:size-4",
-          entry.tile,
-        )}
-      >
-        {entry.icon}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium">
-          {entry.title}
-        </span>
-        {entry.hint && (
-          <span className="block truncate text-xs text-muted-foreground">
-            {entry.hint}
-          </span>
-        )}
-      </span>
-      <ArrowRight className="size-4 shrink-0 opacity-0 -translate-x-1 transition-[opacity,translate] group-data-[selected=true]/item:opacity-100 group-data-[selected=true]/item:translate-x-0" />
-    </Command.Item>
-  );
-}
-
-function Group({
-  heading,
-  forceMount,
-  children,
-}: {
-  heading: string;
-  /** Keep remote results visible; cmdk only counts items it filtered itself. */
-  forceMount?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <Command.Group
-      heading={heading}
-      forceMount={forceMount}
-      className="px-2 pb-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground"
-    >
-      {children}
-    </Command.Group>
-  );
-}
 
 /**
  * Command bar in the navbar: reads like a browser address bar (the current
@@ -124,9 +65,6 @@ export function CommandBar({ className }: { className?: string }) {
   const setLanguage = useLanguageStore((s) => s.setLanguage);
   const router = useRouter();
   const pathname = usePathname();
-  const crumbs = routeCrumbs(pathname).map((crumb) =>
-    "key" in crumb ? tRoute(crumb.key) : crumb.text,
-  );
   const { setTheme } = useTheme();
   const reduceMotion = useReducedMotion();
   const user = useAuthStore((s) => s.user);
@@ -174,6 +112,34 @@ export function CommandBar({ className }: { className?: string }) {
     staleTime: 30_000,
   });
 
+  const hasNotebook =
+    useHasApp("notebook", isAuthenticated) === true && isAuthenticated;
+  const pageId = pathname.match(/^\/notebook\/([^/]+)$/)?.[1];
+  const tree = useNotebookTree(hasNotebook && !!pageId);
+  const pageTitle = tree.data?.find((page) => page.id === pageId)?.title;
+  const crumbs = [
+    ...routeCrumbs(pathname).map((crumb) =>
+      "key" in crumb ? tRoute(crumb.key) : crumb.text,
+    ),
+    ...(pageTitle ? [pageTitle] : []),
+  ];
+  const notebook = usePageSearch(q, open && hasNotebook);
+  const pages = (notebook.searching && notebook.data) || [];
+
+  // cmdk picks the marked row before server results arrive, leaving none or a random one:
+  // keep it on the first row until the person moves it.
+  const [marked, setMarked] = useState("");
+  const movedFor = useRef<string | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the rows change with the results
+  useEffect(() => {
+    if (!open || movedFor.current === q) return;
+    const frame = requestAnimationFrame(() => {
+      const first = rootRef.current?.querySelector<HTMLElement>("[cmdk-item]");
+      setMarked(first?.dataset.value ?? "");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, q, docs.data, notebook.data]);
+
   const go = (href: string) => () => {
     close();
     router.push(href);
@@ -212,6 +178,19 @@ export function CommandBar({ className }: { className?: string }) {
               run: go(`/write/${kind.slug}`),
             };
           }),
+          ...(hasNotebook
+            ? [
+                {
+                  id: "notebook",
+                  title: t("notebook"),
+                  hint: t("notebookHint"),
+                  icon: <NotebookPen />,
+                  tile: TILE_NOTEBOOK,
+                  keywords: ["caderno", "notas", "páginas"],
+                  run: go("/notebook"),
+                },
+              ]
+            : []),
           {
             id: "dashboard",
             title: "Dashboard",
@@ -345,8 +324,15 @@ export function CommandBar({ className }: { className?: string }) {
     <div ref={rootRef} className={cn("relative w-full", className)}>
       <Command
         loop
+        filter={entryFilter}
+        value={marked}
+        onValueChange={setMarked}
         label={t("label")}
+        onPointerMove={() => {
+          movedFor.current = q;
+        }}
         onKeyDown={(e) => {
+          if (e.key.startsWith("Arrow")) movedFor.current = q;
           if (e.key === "Escape") {
             e.preventDefault();
             close();
@@ -400,11 +386,17 @@ export function CommandBar({ className }: { className?: string }) {
               className="absolute inset-x-0 top-full z-[120] mt-0.5 overflow-hidden rounded-xs border border-foreground bg-popover text-popover-foreground background-texture"
             >
               <Command.List className="max-h-[min(60vh,26rem)] overflow-y-auto overscroll-contain py-1">
-                {!docs.data?.items.length && (
+                {!docs.data?.items.length && !pages.length && (
                   <Command.Empty className="px-5 py-10 text-center text-sm text-muted-foreground">
                     {t("empty", { query })}
                   </Command.Empty>
                 )}
+
+                <Group heading={t("goTo")}>
+                  {navigate.map((entry) => (
+                    <Row key={entry.id} entry={entry} />
+                  ))}
+                </Group>
 
                 {q.length >= 2 &&
                   (docs.isFetching || !!docs.data?.items.length) && (
@@ -446,11 +438,11 @@ export function CommandBar({ className }: { className?: string }) {
                     </Group>
                   )}
 
-                <Group heading={t("goTo")}>
-                  {navigate.map((entry) => (
-                    <Row key={entry.id} entry={entry} />
-                  ))}
-                </Group>
+                <CommandNotebook
+                  hits={pages}
+                  onOpen={(id) => go(`/notebook/${id}`)()}
+                />
+
                 <Group heading={t("explore")}>
                   {explore.map((entry) => (
                     <Row key={entry.id} entry={entry} />

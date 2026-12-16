@@ -1,11 +1,13 @@
 "use client";
 
+import type { Node as PMNode } from "@tiptap/pm/model";
 import { NodeSelection } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
 import { Copy, CopyPlus, GripVertical, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { EDITOR_MENU } from "./editor-menu";
 import { type Block, TEXT_BLOCKS } from "./editor-toolbar";
 
 interface Hovered {
@@ -15,7 +17,7 @@ interface Hovered {
 }
 
 const ITEM =
-  "flex w-full items-center gap-3 rounded-sm px-2 py-1.5 text-left text-sm outline-none hover:bg-secondary focus-visible:bg-secondary [&_svg]:size-4 [&_svg]:text-muted-foreground";
+  "flex w-full items-center gap-3 rounded-xs px-2 py-1.5 text-left outline-none hover:bg-secondary focus-visible:bg-secondary [&_svg]:size-4 [&_svg]:text-muted-foreground";
 
 /**
  * Grip on the left of the hovered block. Drag it to move the block; click it
@@ -25,10 +27,13 @@ const ITEM =
 export function BlockHandle({
   editor,
   blocks = TEXT_BLOCKS,
+  skip,
 }: {
   editor: Editor;
   /** The "turn into" choices. */
   blocks?: Block[];
+  /** Blocks that bring their own handle (a notebook's cells). */
+  skip?: (node: PMNode) => boolean;
 }) {
   const t = useTranslations("blocks");
   const [hovered, setHovered] = useState<Hovered | null>(null);
@@ -53,7 +58,12 @@ export function BlockHandle({
       const node = editor.state.doc.nodeAt(pos);
       const el = editor.view.nodeDOM(pos);
       // Empty lines belong to the "+".
-      if (!node || node.content.size === 0 || !(el instanceof HTMLElement)) {
+      if (
+        !node ||
+        node.content.size === 0 ||
+        skip?.(node) ||
+        !(el instanceof HTMLElement)
+      ) {
         setHovered(null);
         return;
       }
@@ -77,7 +87,7 @@ export function BlockHandle({
       wrapper.removeEventListener("mousemove", onMove);
       wrapper.removeEventListener("mouseleave", onLeave);
     };
-  }, [editor, menu]);
+  }, [editor, menu, skip]);
 
   useEffect(() => {
     if (!menu) return;
@@ -116,7 +126,11 @@ export function BlockHandle({
   return (
     <div
       ref={rootRef}
-      className="absolute z-20 -left-9 hidden -translate-y-1/2 pr-4 md:block"
+      // Open, it goes over the cells' marks in the margin, which are drawn later.
+      className={cn(
+        "absolute -left-9 hidden -translate-y-1/2 pr-4 md:block",
+        menu ? "z-40" : "z-20",
+      )}
       style={{ top: hovered.top }}
     >
       <button
@@ -150,7 +164,7 @@ export function BlockHandle({
         <div
           role="menu"
           aria-label={t("options")}
-          className="absolute top-8 left-0 z-30 w-56 rounded-md border-2 border-foreground bg-popover p-1.5 text-popover-foreground shadow-[0_8px_24px_-12px_rgb(0_0_0/0.45)]"
+          className={cn(EDITOR_MENU, "absolute top-8 left-0 z-30 w-56")}
         >
           <p className="px-2 pb-1 font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">
             {t("turnInto")}

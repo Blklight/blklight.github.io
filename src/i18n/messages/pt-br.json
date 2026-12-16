@@ -15,7 +15,9 @@
     "feed": "Feed",
     "feedHint": "O que foi publicado",
     "write": "Escrever",
-    "writeHint": "Começar um texto"
+    "writeHint": "Começar um texto",
+    "notebook": "Caderno",
+    "notebookHint": "Suas páginas privadas"
   },
   "auth": {
     "signIn": "Entrar",
@@ -123,7 +125,9 @@
     "themeDark": "Tema escuro",
     "themeBook": "Tema livro",
     "themeBookHint": "Papel sépia para leitura longa",
-    "themeSystem": "Tema do sistema"
+    "themeSystem": "Tema do sistema",
+    "notebook": "Caderno",
+    "notebookHint": "Suas páginas privadas"
   },
   "documentStatus": {
     "draft": "Rascunho",
@@ -776,6 +780,15 @@
       "feature2": "Assinatura por link, com código por e-mail",
       "feature3": "Selo verificável em cada via",
       "idealFor": "quem fecha serviços e parcerias"
+    },
+    "notebook": {
+      "name": "Caderno",
+      "tagline": "Estudo",
+      "description": "Páginas privadas de estudo, ligadas entre si.",
+      "feature1": "Páginas dentro de páginas",
+      "feature2": "Trechos do que você lê, com a fonte",
+      "feature3": "Código, saídas e notas",
+      "idealFor": "TCC, pesquisa e estudo de longo prazo"
     }
   },
   "upload": {
@@ -834,12 +847,14 @@
       "image": "Imagem",
       "rule": "Linha",
       "divider": "Divisória",
-      "romanList": "Lista em romanos (I, II, III)",
-      "dateBlank": "Data em branco (__/__/____)",
-      "dateLong": "Data de hoje por extenso",
+      "romanList": "Lista em romanos",
+      "dateBlank": "Data em branco",
+      "dateLong": "Data de hoje",
       "signPlatform": "Assinatura na plataforma",
       "signExternal": "Assinatura externa (gov.br)",
-      "signHandwritten": "Assinatura à mão"
+      "signHandwritten": "Assinatura à mão",
+      "subpage": "Página",
+      "note": "Nota"
     },
     "groups": {
       "text": "Texto",
@@ -1290,7 +1305,8 @@
     "bookNotFound": "Livro não encontrado",
     "bookDescription": "Livro de {author} no Blklight.",
     "contractsTitle": "Contratos · Blklight",
-    "invoiceCalculatorTitle": "Calculadora · Faturas · Blklight"
+    "invoiceCalculatorTitle": "Calculadora · Faturas · Blklight",
+    "notebookTitle": "Caderno · Blklight"
   },
   "invoices": {
     "doc": {
@@ -2166,7 +2182,11 @@
     "privacy": "Privacidade",
     "security": "Segurança",
     "preferences": "Preferências",
-    "profile": "Perfil"
+    "profile": "Perfil",
+    "notebook": "Caderno",
+    "graph": "Grafo",
+    "reading": "Notas de leitura",
+    "archived": "Páginas arquivadas"
   },
   "reader": {
     "readingTime": "{minutes} min de leitura",
@@ -2210,7 +2230,13 @@
     "start": "Começar na linha",
     "lineNumbers": "Números de linha",
     "caption": "Legenda",
-    "errorLook": "Visual de erro"
+    "errorLook": "Visual de erro",
+    "output": "Saída",
+    "outputPlaceholder": "Cole aqui o resultado: texto ou imagem",
+    "outputAddImage": "Pôr uma imagem na saída",
+    "outputImage": "Imagem da saída do código",
+    "outputRemoveImage": "Tirar a imagem",
+    "outputRemove": "Tirar a saída"
   },
   "contracts": {
     "fields": {
@@ -2634,5 +2660,229 @@
     "jobKind": "Trabalho",
     "badgeCaption": "Seu crachá, como os outros veem.",
     "badgeSoon": "Modelos em breve"
+  },
+  "notebook": {
+    "app": {
+      "eyebrow": "App Caderno",
+      "title": "Ative o app para usar o caderno",
+      "lead": "O Caderno guarda páginas privadas de estudo, ligadas entre si e ao que você lê. Se você já tinha páginas, elas continuam guardadas.",
+      "cta": "Ir para Apps",
+      "loading": "Carregando…"
+    },
+    "untitled": "Sem título",
+    "loading": "Carregando o caderno",
+    "loadError": "Não foi possível carregar o caderno.",
+    "retry": "Tentar de novo",
+    "empty": {
+      "title": "Caderno vazio",
+      "body": "Crie a primeira página. Dentro dela cabem outras páginas, texto e código. Tudo aqui é privado.",
+      "action": "Nova página",
+      "example": "Começar com um exemplo",
+      "exampleBusy": "Criando o exemplo…",
+      "exampleError": "O exemplo não foi criado. Tente de novo.",
+      "archived": "Ver páginas arquivadas"
+    },
+    "missing": {
+      "title": "Página não encontrada",
+      "body": "Ela pode ter sido arquivada ou não ser sua.",
+      "action": "Voltar ao caderno"
+    },
+    "drawers": {
+      "pages": "Páginas",
+      "outline": "Anotações"
+    },
+    "tabs": {
+      "label": "Documentos abertos",
+      "private": "Privado",
+      "untitled": "Sem título",
+      "close": "Fechar {title}"
+    },
+    "tree": {
+      "label": "Páginas do caderno",
+      "title": "Caderno",
+      "private": "Privado",
+      "count": "{count, plural, one {# página} other {# páginas}}",
+      "add": "Nova página",
+      "addInside": "Nova página dentro de {title}",
+      "archive": "Arquivar {title}",
+      "expand": "Expandir",
+      "collapse": "Recolher",
+      "titleLabel": "Título da página",
+      "untitled": "Sem título",
+      "archiveTitle": "Arquivar “{title}”?",
+      "archiveBody": "A página e as que estão dentro dela saem do caderno. Dá para trazer de volta em Páginas arquivadas.",
+      "archiveAction": "Arquivar",
+      "cancel": "Cancelar",
+      "graph": "Ver o grafo das ligações",
+      "reading": "Notas de leitura",
+      "archived": "Páginas arquivadas",
+      "menu": "Opções de {title}",
+      "addChild": "Nova página dentro",
+      "rename": "Renomear",
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
+      "moveInside": "Colocar dentro de “{title}”",
+      "moveOut": "Tirar de “{title}”"
+    },
+    "page": {
+      "placeholder": "Escreva, ou digite / para inserir um bloco",
+      "titleLabel": "Título da página",
+      "untitled": "Sem título",
+      "saving": "Salvando…",
+      "saveError": "Não salvou",
+      "retry": "Tentar de novo",
+      "edited": "Editada {when}",
+      "loading": "Carregando a página",
+      "loadError": "Não foi possível abrir a página.",
+      "createError": "A página não foi criada. O nome ficou no texto.",
+      "article": "Virar artigo",
+      "articleHint": "Cria um rascunho de artigo com uma cópia desta página. A página continua privada.",
+      "articleError": "Não deu para criar o artigo.",
+      "output": "Saída",
+      "fontShort": "Tipografia",
+      "font": "Tipografia: {name}",
+      "fontHint": "Muda a tipografia do caderno só neste aparelho"
+    },
+    "outline": {
+      "label": "Sumário da página",
+      "title": "Sumário",
+      "count": "{count, plural, =0 {Nenhum título} one {# título} other {# títulos}}",
+      "empty": "Os títulos da página aparecem aqui."
+    },
+    "subpage": {
+      "gone": "Página arquivada ou removida",
+      "untitled": "Sem título",
+      "inside": "{count, plural, one {# página dentro} other {# páginas dentro}}",
+      "edited": "editada {when}"
+    },
+    "cells": {
+      "kinds": {
+        "code": "Código",
+        "quote": "Citação",
+        "image": "Imagem",
+        "rule": "Linha",
+        "subpage": "Subpágina",
+        "note": "Nota",
+        "source": "Fonte"
+      },
+      "announce": "{kind}, célula {index} de {total}",
+      "grip": "Arrastar {kind}",
+      "gripHint": "Arraste para mover · Alt+↑/↓",
+      "menu": "Ações de {kind}",
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
+      "duplicate": "Duplicar",
+      "delete": "Apagar",
+      "noteBelow": "Nota abaixo",
+      "color": "Cor",
+      "colors": {
+        "amarelo": "Amarelo",
+        "laranja": "Laranja",
+        "magenta": "Magenta",
+        "azul": "Azul",
+        "violeta": "Violeta"
+      },
+      "output": "Saída"
+    },
+    "note": {
+      "placeholder": "Nota",
+      "title": "Título da nota"
+    },
+    "source": {
+      "open": "Abrir no trecho",
+      "openPage": "Abrir página",
+      "reading": "Lendo ao lado",
+      "readingLabel": "Lendo {title}",
+      "close": "Fechar leitura",
+      "loading": "Abrindo o documento",
+      "error": "Não foi possível abrir o documento.",
+      "lost": "Trecho não encontrado: o documento mudou desde que foi guardado."
+    },
+    "context": {
+      "label": "Contexto da página",
+      "notes": "Anotações",
+      "outline": "Sumário",
+      "empty": "As notas e fontes desta página aparecem aqui.",
+      "links": "Ligações",
+      "sources": "Fontes"
+    },
+    "send": {
+      "action": "Enviar ao caderno",
+      "choose": "Guardar em",
+      "loading": "Carregando páginas",
+      "newPage": "Nova página",
+      "sent": "Trecho guardado em {page}",
+      "open": "Abrir",
+      "error": "Não foi possível guardar o trecho.",
+      "tooLong": "Trecho longo demais: até 2000 caracteres."
+    },
+    "link": {
+      "menu": "Ligar a uma página",
+      "none": "Nenhuma página com esse nome.",
+      "create": "Criar “{title}”",
+      "gone": "página removida",
+      "untitled": "Sem título",
+      "loading": "Carregando…",
+      "blank": "Página ainda em branco.",
+      "previewError": "Não deu para abrir a prévia.",
+      "noLinks": "Nenhuma página aponta para esta. Digite [[ em outra página para ligar as duas.",
+      "linksError": "Não deu para carregar as ligações. Tentar de novo"
+    },
+    "graph": {
+      "title": "Grafo",
+      "back": "Caderno",
+      "count": "{pages, plural, one {# página} other {# páginas}} · {links, plural, one {# ligação} other {# ligações}}",
+      "page": "{title}, {count, plural, one {# ligação} other {# ligações}}",
+      "untitled": "Sem título",
+      "loading": "Carregando…",
+      "empty": "Nenhuma página está ligada ainda. Digite [[ no texto de uma página para apontar para outra.",
+      "error": "Não deu para carregar o grafo. Tentar de novo"
+    },
+    "sources": {
+      "empty": "Os documentos citados nesta página aparecem aqui. Selecione um trecho em um artigo e escolha “Enviar ao caderno”.",
+      "passages": "{count, plural, one {# trecho} other {# trechos}}"
+    },
+    "reading": {
+      "title": "Notas de leitura",
+      "back": "Caderno",
+      "notes": "{count, plural, one {# nota} other {# notas}}",
+      "unavailable": "Documento indisponível",
+      "file": "Levar ao caderno",
+      "loading": "Carregando…",
+      "error": "Não deu para carregar as notas. Tentar de novo",
+      "empty": "Nada marcado ainda. Ligue o marcador ao ler um artigo: o que você marcar ou comentar aparece aqui."
+    },
+    "search": {
+      "label": "Buscar no caderno",
+      "clear": "Limpar a busca",
+      "results": "Páginas encontradas",
+      "found": "{count, plural, one {# página encontrada} other {# páginas encontradas}}",
+      "none": "Nenhuma página com esse texto.",
+      "loading": "Buscando…",
+      "error": "A busca falhou. Tente de novo."
+    },
+    "archived": {
+      "title": "Páginas arquivadas",
+      "back": "Caderno",
+      "when": "Arquivada em {date}",
+      "inside": "{count, plural, one {# página dentro} other {# páginas dentro}}",
+      "goesTo": "volta para “{title}”",
+      "restore": "Restaurar",
+      "restoreTitle": "Restaurar {title}",
+      "restored": "“{title}” voltou ao caderno.",
+      "open": "Abrir",
+      "restoreError": "A página não foi restaurada. Tente de novo.",
+      "loading": "Carregando…",
+      "error": "Não deu para carregar as páginas. Tentar de novo",
+      "empty": "Nenhuma página arquivada. O que você arquivar no caderno fica aqui até ser restaurado ou excluído.",
+      "delete": "Excluir",
+      "deleteLabel": "Excluir {title} para sempre",
+      "deleteTitle": "Excluir “{title}” para sempre?",
+      "deleteBody": "{count, plural, =0 {A página será apagada.} one {A página e a que saiu junto com ela serão apagadas.} other {A página e as # que saíram junto com ela serão apagadas.}} Não dá para desfazer.",
+      "deleteAction": "Excluir para sempre",
+      "cancel": "Cancelar",
+      "deleted": "“{title}” foi excluída.",
+      "deleteError": "A página não foi excluída. Tente de novo."
+    }
   }
 }

@@ -1,4 +1,5 @@
 import {
+  type keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -62,10 +63,18 @@ export const useFeed = (params?: FeedQuery) =>
  * documentKeys.detail(id), so mutations that write the same key share this
  * cache entry.
  */
-export const useMyDocument = (id: string) =>
+/** `refetch: "always"` asks again on opening and on coming back to the window, for a document edited in several places. */
+export const useMyDocument = (
+  id: string,
+  refetch: true | "always" = true,
+  placeholderData?: typeof keepPreviousData,
+) =>
   useQuery({
+    placeholderData,
     queryKey: documentKeys.detail(id),
     queryFn: () => getMyDocumentById(id),
+    refetchOnMount: refetch,
+    refetchOnWindowFocus: refetch,
   });
 
 export const useCreateDocument = () => {

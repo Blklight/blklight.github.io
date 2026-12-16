@@ -58,7 +58,7 @@ export function useToggleApp() {
 }
 
 /** null while loading; the API is the real gate (403 APP_NOT_ACTIVE). */
-export function useHasApp(slug: string): boolean | null {
-  const mine = useMyApps();
+export function useHasApp(slug: string, enabled = true): boolean | null {
+  const mine = useMyApps(enabled);
   return mine.data ? mine.data.some((a) => a.slug === slug) : null;
 }

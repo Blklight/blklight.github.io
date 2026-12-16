@@ -15,7 +15,9 @@
     "feed": "Feed",
     "feedHint": "What was published",
     "write": "Write",
-    "writeHint": "Start a text"
+    "writeHint": "Start a text",
+    "notebook": "Notebook",
+    "notebookHint": "Your private pages"
   },
   "auth": {
     "signIn": "Sign in",
@@ -123,7 +125,9 @@
     "themeDark": "Dark theme",
     "themeBook": "Book theme",
     "themeBookHint": "Sepia paper for long reading",
-    "themeSystem": "System theme"
+    "themeSystem": "System theme",
+    "notebook": "Notebook",
+    "notebookHint": "Your private pages"
   },
   "documentStatus": {
     "draft": "Draft",
@@ -776,6 +780,15 @@
       "feature2": "Signing by link, with an emailed code",
       "feature3": "A verifiable seal on every copy",
       "idealFor": "closing services and partnerships"
+    },
+    "notebook": {
+      "name": "Notebook",
+      "tagline": "Study",
+      "description": "Private study pages, linked to each other.",
+      "feature1": "Pages inside pages",
+      "feature2": "Passages from what you read, with the source",
+      "feature3": "Code, outputs and notes",
+      "idealFor": "theses, research and long-term study"
     }
   },
   "upload": {
@@ -834,12 +847,14 @@
       "image": "Image",
       "rule": "Divider",
       "divider": "Divider",
-      "romanList": "Roman numeral list (I, II, III)",
-      "dateBlank": "Blank date (__/__/____)",
-      "dateLong": "Today's date in full",
+      "romanList": "Roman list",
+      "dateBlank": "Blank date",
+      "dateLong": "Today's date",
       "signPlatform": "Platform signature",
       "signExternal": "External signature (gov.br)",
-      "signHandwritten": "Handwritten signature"
+      "signHandwritten": "Handwritten signature",
+      "subpage": "Page",
+      "note": "Note"
     },
     "groups": {
       "text": "Text",
@@ -1290,7 +1305,8 @@
     "bookNotFound": "Book not found",
     "bookDescription": "A book by {author} on Blklight.",
     "contractsTitle": "Contracts · Blklight",
-    "invoiceCalculatorTitle": "Calculator · Invoices · Blklight"
+    "invoiceCalculatorTitle": "Calculator · Invoices · Blklight",
+    "notebookTitle": "Notebook · Blklight"
   },
   "invoices": {
     "doc": {
@@ -2166,7 +2182,11 @@
     "privacy": "Privacy",
     "security": "Security",
     "preferences": "Preferences",
-    "profile": "Profile"
+    "profile": "Profile",
+    "notebook": "Notebook",
+    "graph": "Graph",
+    "reading": "Reading notes",
+    "archived": "Archived pages"
   },
   "reader": {
     "readingTime": "{minutes} min read",
@@ -2210,7 +2230,13 @@
     "start": "Start at line",
     "lineNumbers": "Line numbers",
     "caption": "Caption",
-    "errorLook": "Error look"
+    "errorLook": "Error look",
+    "output": "Output",
+    "outputPlaceholder": "Paste the result here: text or an image",
+    "outputAddImage": "Add an image to the output",
+    "outputImage": "Image of the code's output",
+    "outputRemoveImage": "Remove the image",
+    "outputRemove": "Remove the output"
   },
   "contracts": {
     "fields": {
@@ -2634,5 +2660,229 @@
     "jobKind": "Job",
     "badgeCaption": "Your badge, as others see it.",
     "badgeSoon": "More models soon"
+  },
+  "notebook": {
+    "app": {
+      "eyebrow": "Notebook app",
+      "title": "Activate the app to use the notebook",
+      "lead": "The Notebook keeps private study pages, linked to each other and to what you read. If you already had pages, they are still there.",
+      "cta": "Go to Apps",
+      "loading": "Loading…"
+    },
+    "untitled": "Untitled",
+    "loading": "Loading the notebook",
+    "loadError": "Couldn't load the notebook.",
+    "retry": "Try again",
+    "empty": {
+      "title": "Empty notebook",
+      "body": "Create the first page. Other pages, text and code fit inside it. Everything here is private.",
+      "action": "New page",
+      "example": "Start with an example",
+      "exampleBusy": "Creating the example…",
+      "exampleError": "The example was not created. Try again.",
+      "archived": "See archived pages"
+    },
+    "missing": {
+      "title": "Page not found",
+      "body": "It may have been archived, or it isn't yours.",
+      "action": "Back to the notebook"
+    },
+    "drawers": {
+      "pages": "Pages",
+      "outline": "Notes"
+    },
+    "tabs": {
+      "label": "Open documents",
+      "private": "Private",
+      "untitled": "Untitled",
+      "close": "Close {title}"
+    },
+    "tree": {
+      "label": "Notebook pages",
+      "title": "Notebook",
+      "private": "Private",
+      "count": "{count, plural, one {# page} other {# pages}}",
+      "add": "New page",
+      "addInside": "New page inside {title}",
+      "archive": "Archive {title}",
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "titleLabel": "Page title",
+      "untitled": "Untitled",
+      "archiveTitle": "Archive “{title}”?",
+      "archiveBody": "The page and the ones inside it leave the notebook. You can bring them back from Archived pages.",
+      "archiveAction": "Archive",
+      "cancel": "Cancel",
+      "graph": "See the graph of links",
+      "reading": "Reading notes",
+      "archived": "Archived pages",
+      "menu": "Options for {title}",
+      "addChild": "New page inside",
+      "rename": "Rename",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "moveInside": "Put inside “{title}”",
+      "moveOut": "Take out of “{title}”"
+    },
+    "page": {
+      "placeholder": "Write, or type / to insert a block",
+      "titleLabel": "Page title",
+      "untitled": "Untitled",
+      "saving": "Saving…",
+      "saveError": "Not saved",
+      "retry": "Try again",
+      "edited": "Edited {when}",
+      "loading": "Loading the page",
+      "loadError": "Couldn't open the page.",
+      "createError": "The page was not created. Its name stayed in the text.",
+      "article": "Turn into article",
+      "articleHint": "Creates an article draft with a copy of this page. The page stays private.",
+      "articleError": "The article could not be created.",
+      "output": "Output",
+      "fontShort": "Font",
+      "font": "Text font: {name}",
+      "fontHint": "Changes the notebook font on this device only"
+    },
+    "outline": {
+      "label": "Page outline",
+      "title": "Outline",
+      "count": "{count, plural, =0 {No headings} one {# heading} other {# headings}}",
+      "empty": "The page's headings show up here."
+    },
+    "subpage": {
+      "gone": "Page archived or removed",
+      "untitled": "Untitled",
+      "inside": "{count, plural, one {# page inside} other {# pages inside}}",
+      "edited": "edited {when}"
+    },
+    "cells": {
+      "kinds": {
+        "code": "Code",
+        "quote": "Quote",
+        "image": "Image",
+        "rule": "Rule",
+        "subpage": "Subpage",
+        "note": "Note",
+        "source": "Source"
+      },
+      "announce": "{kind}, cell {index} of {total}",
+      "grip": "Drag {kind}",
+      "gripHint": "Drag to move · Alt+↑/↓",
+      "menu": "{kind} actions",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "duplicate": "Duplicate",
+      "delete": "Delete",
+      "noteBelow": "Note below",
+      "color": "Color",
+      "colors": {
+        "amarelo": "Yellow",
+        "laranja": "Orange",
+        "magenta": "Magenta",
+        "azul": "Blue",
+        "violeta": "Violet"
+      },
+      "output": "Output"
+    },
+    "note": {
+      "placeholder": "Note",
+      "title": "Note title"
+    },
+    "source": {
+      "open": "Open at passage",
+      "openPage": "Open page",
+      "reading": "Reading beside",
+      "readingLabel": "Reading {title}",
+      "close": "Close reading",
+      "loading": "Opening the document",
+      "error": "The document could not be opened.",
+      "lost": "Passage not found: the document changed since it was filed."
+    },
+    "context": {
+      "label": "Page context",
+      "notes": "Notes",
+      "outline": "Outline",
+      "empty": "This page's notes and sources show up here.",
+      "links": "Links",
+      "sources": "Sources"
+    },
+    "send": {
+      "action": "Send to notebook",
+      "choose": "File in",
+      "loading": "Loading pages",
+      "newPage": "New page",
+      "sent": "Passage filed in {page}",
+      "open": "Open",
+      "error": "The passage could not be filed.",
+      "tooLong": "Passage too long: up to 2000 characters."
+    },
+    "link": {
+      "menu": "Link to a page",
+      "none": "No page with that name.",
+      "create": "Create “{title}”",
+      "gone": "removed page",
+      "untitled": "Untitled",
+      "loading": "Loading…",
+      "blank": "This page is still blank.",
+      "previewError": "The preview could not be opened.",
+      "noLinks": "No page links here yet. Type [[ on another page to connect the two.",
+      "linksError": "The links could not be loaded. Try again"
+    },
+    "graph": {
+      "title": "Graph",
+      "back": "Notebook",
+      "count": "{pages, plural, one {# page} other {# pages}} · {links, plural, one {# link} other {# links}}",
+      "page": "{title}, {count, plural, one {# link} other {# links}}",
+      "untitled": "Untitled",
+      "loading": "Loading…",
+      "empty": "No pages are linked yet. Type [[ in a page's text to point to another one.",
+      "error": "The graph could not be loaded. Try again"
+    },
+    "sources": {
+      "empty": "The documents this page cites show up here. Select a passage in an article and choose “Send to notebook”.",
+      "passages": "{count, plural, one {# passage} other {# passages}}"
+    },
+    "reading": {
+      "title": "Reading notes",
+      "back": "Notebook",
+      "notes": "{count, plural, one {# note} other {# notes}}",
+      "unavailable": "Document unavailable",
+      "file": "File in notebook",
+      "loading": "Loading…",
+      "error": "The notes could not be loaded. Try again",
+      "empty": "Nothing marked yet. Turn the marker on while reading an article: what you mark or comment shows up here."
+    },
+    "search": {
+      "label": "Search the notebook",
+      "clear": "Clear the search",
+      "results": "Pages found",
+      "found": "{count, plural, one {# page found} other {# pages found}}",
+      "none": "No page has that text.",
+      "loading": "Searching…",
+      "error": "The search failed. Try again."
+    },
+    "archived": {
+      "title": "Archived pages",
+      "back": "Notebook",
+      "when": "Archived on {date}",
+      "inside": "{count, plural, one {# page inside} other {# pages inside}}",
+      "goesTo": "goes back to “{title}”",
+      "restore": "Restore",
+      "restoreTitle": "Restore {title}",
+      "restored": "“{title}” is back in the notebook.",
+      "open": "Open",
+      "restoreError": "The page was not restored. Try again.",
+      "loading": "Loading…",
+      "error": "The pages could not be loaded. Try again",
+      "empty": "No archived pages. What you archive in the notebook stays here until you restore or delete it.",
+      "delete": "Delete",
+      "deleteLabel": "Delete {title} for good",
+      "deleteTitle": "Delete “{title}” for good?",
+      "deleteBody": "{count, plural, =0 {The page will be erased.} one {The page and the one archived with it will be erased.} other {The page and the # archived with it will be erased.}} This cannot be undone.",
+      "deleteAction": "Delete for good",
+      "cancel": "Cancel",
+      "deleted": "“{title}” was deleted.",
+      "deleteError": "The page was not deleted. Try again."
+    }
   }
 }

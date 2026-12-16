@@ -15,7 +15,9 @@
     "feed": "Feed",
     "feedHint": "Lo que se publicó",
     "write": "Escribir",
-    "writeHint": "Empezar un texto"
+    "writeHint": "Empezar un texto",
+    "notebook": "Cuaderno",
+    "notebookHint": "Tus páginas privadas"
   },
   "auth": {
     "signIn": "Iniciar sesión",
@@ -123,7 +125,9 @@
     "themeDark": "Tema oscuro",
     "themeBook": "Tema libro",
     "themeBookHint": "Papel sepia para lecturas largas",
-    "themeSystem": "Tema del sistema"
+    "themeSystem": "Tema del sistema",
+    "notebook": "Cuaderno",
+    "notebookHint": "Tus páginas privadas"
   },
   "documentStatus": {
     "draft": "Borrador",
@@ -776,6 +780,15 @@
       "feature2": "Firma por enlace, con código por correo",
       "feature3": "Sello verificable en cada copia",
       "idealFor": "quien cierra servicios y alianzas"
+    },
+    "notebook": {
+      "name": "Cuaderno",
+      "tagline": "Estudio",
+      "description": "Páginas privadas de estudio, enlazadas entre sí.",
+      "feature1": "Páginas dentro de páginas",
+      "feature2": "Fragmentos de lo que lees, con la fuente",
+      "feature3": "Código, salidas y notas",
+      "idealFor": "tesis, investigación y estudio a largo plazo"
     }
   },
   "upload": {
@@ -834,12 +847,14 @@
       "image": "Imagen",
       "rule": "Línea",
       "divider": "Divisoria",
-      "romanList": "Lista en romanos (I, II, III)",
-      "dateBlank": "Fecha en blanco (__/__/____)",
-      "dateLong": "Fecha de hoy completa",
+      "romanList": "Lista en romanos",
+      "dateBlank": "Fecha en blanco",
+      "dateLong": "Fecha de hoy",
       "signPlatform": "Firma en la plataforma",
       "signExternal": "Firma externa (gov.br)",
-      "signHandwritten": "Firma a mano"
+      "signHandwritten": "Firma a mano",
+      "subpage": "Página",
+      "note": "Nota"
     },
     "groups": {
       "text": "Texto",
@@ -1290,7 +1305,8 @@
     "bookNotFound": "Libro no encontrado",
     "bookDescription": "Libro de {author} en Blklight.",
     "contractsTitle": "Contratos · Blklight",
-    "invoiceCalculatorTitle": "Calculadora · Facturas · Blklight"
+    "invoiceCalculatorTitle": "Calculadora · Facturas · Blklight",
+    "notebookTitle": "Cuaderno · Blklight"
   },
   "invoices": {
     "doc": {
@@ -2166,7 +2182,11 @@
     "privacy": "Privacidad",
     "security": "Seguridad",
     "preferences": "Preferencias",
-    "profile": "Perfil"
+    "profile": "Perfil",
+    "notebook": "Cuaderno",
+    "graph": "Grafo",
+    "reading": "Notas de lectura",
+    "archived": "Páginas archivadas"
   },
   "reader": {
     "readingTime": "{minutes} min de lectura",
@@ -2210,7 +2230,13 @@
     "start": "Empezar en la línea",
     "lineNumbers": "Números de línea",
     "caption": "Leyenda",
-    "errorLook": "Aspecto de error"
+    "errorLook": "Aspecto de error",
+    "output": "Salida",
+    "outputPlaceholder": "Pega aquí el resultado: texto o imagen",
+    "outputAddImage": "Poner una imagen en la salida",
+    "outputImage": "Imagen de la salida del código",
+    "outputRemoveImage": "Quitar la imagen",
+    "outputRemove": "Quitar la salida"
   },
   "contracts": {
     "fields": {
@@ -2634,5 +2660,229 @@
     "jobKind": "Trabajo",
     "badgeCaption": "Tu credencial, como la ven los demás.",
     "badgeSoon": "Modelos pronto"
+  },
+  "notebook": {
+    "app": {
+      "eyebrow": "App Cuaderno",
+      "title": "Activa la app para usar el cuaderno",
+      "lead": "El Cuaderno guarda páginas privadas de estudio, enlazadas entre sí y con lo que lees. Si ya tenías páginas, siguen guardadas.",
+      "cta": "Ir a Apps",
+      "loading": "Cargando…"
+    },
+    "untitled": "Sin título",
+    "loading": "Cargando el cuaderno",
+    "loadError": "No se pudo cargar el cuaderno.",
+    "retry": "Intentar de nuevo",
+    "empty": {
+      "title": "Cuaderno vacío",
+      "body": "Crea la primera página. Dentro caben otras páginas, texto y código. Todo aquí es privado.",
+      "action": "Nueva página",
+      "example": "Empezar con un ejemplo",
+      "exampleBusy": "Creando el ejemplo…",
+      "exampleError": "El ejemplo no se creó. Inténtalo de nuevo.",
+      "archived": "Ver páginas archivadas"
+    },
+    "missing": {
+      "title": "Página no encontrada",
+      "body": "Puede haber sido archivada o no ser tuya.",
+      "action": "Volver al cuaderno"
+    },
+    "drawers": {
+      "pages": "Páginas",
+      "outline": "Notas"
+    },
+    "tabs": {
+      "label": "Documentos abiertos",
+      "private": "Privado",
+      "untitled": "Sin título",
+      "close": "Cerrar {title}"
+    },
+    "tree": {
+      "label": "Páginas del cuaderno",
+      "title": "Cuaderno",
+      "private": "Privado",
+      "count": "{count, plural, one {# página} other {# páginas}}",
+      "add": "Nueva página",
+      "addInside": "Nueva página dentro de {title}",
+      "archive": "Archivar {title}",
+      "expand": "Expandir",
+      "collapse": "Contraer",
+      "titleLabel": "Título de la página",
+      "untitled": "Sin título",
+      "archiveTitle": "¿Archivar “{title}”?",
+      "archiveBody": "La página y las que están dentro de ella salen del cuaderno. Puedes traerlas de vuelta desde Páginas archivadas.",
+      "archiveAction": "Archivar",
+      "cancel": "Cancelar",
+      "graph": "Ver el grafo de enlaces",
+      "reading": "Notas de lectura",
+      "archived": "Páginas archivadas",
+      "menu": "Opciones de {title}",
+      "addChild": "Nueva página dentro",
+      "rename": "Cambiar nombre",
+      "moveUp": "Mover hacia arriba",
+      "moveDown": "Mover hacia abajo",
+      "moveInside": "Poner dentro de “{title}”",
+      "moveOut": "Sacar de “{title}”"
+    },
+    "page": {
+      "placeholder": "Escribe, o teclea / para insertar un bloque",
+      "titleLabel": "Título de la página",
+      "untitled": "Sin título",
+      "saving": "Guardando…",
+      "saveError": "No se guardó",
+      "retry": "Intentar de nuevo",
+      "edited": "Editada {when}",
+      "loading": "Cargando la página",
+      "loadError": "No se pudo abrir la página.",
+      "createError": "La página no se creó. El nombre quedó en el texto.",
+      "article": "Convertir en artículo",
+      "articleHint": "Crea un borrador de artículo con una copia de esta página. La página sigue siendo privada.",
+      "articleError": "No se pudo crear el artículo.",
+      "output": "Salida",
+      "fontShort": "Tipografía",
+      "font": "Tipografía del texto: {name}",
+      "fontHint": "Cambia la tipografía del cuaderno solo en este dispositivo"
+    },
+    "outline": {
+      "label": "Sumario de la página",
+      "title": "Sumario",
+      "count": "{count, plural, =0 {Ningún título} one {# título} other {# títulos}}",
+      "empty": "Los títulos de la página aparecen aquí."
+    },
+    "subpage": {
+      "gone": "Página archivada o eliminada",
+      "untitled": "Sin título",
+      "inside": "{count, plural, one {# página dentro} other {# páginas dentro}}",
+      "edited": "editada {when}"
+    },
+    "cells": {
+      "kinds": {
+        "code": "Código",
+        "quote": "Cita",
+        "image": "Imagen",
+        "rule": "Línea",
+        "subpage": "Subpágina",
+        "note": "Nota",
+        "source": "Fuente"
+      },
+      "announce": "{kind}, celda {index} de {total}",
+      "grip": "Arrastrar {kind}",
+      "gripHint": "Arrastra para mover · Alt+↑/↓",
+      "menu": "Acciones de {kind}",
+      "moveUp": "Mover arriba",
+      "moveDown": "Mover abajo",
+      "duplicate": "Duplicar",
+      "delete": "Eliminar",
+      "noteBelow": "Nota abajo",
+      "color": "Color",
+      "colors": {
+        "amarelo": "Amarillo",
+        "laranja": "Naranja",
+        "magenta": "Magenta",
+        "azul": "Azul",
+        "violeta": "Violeta"
+      },
+      "output": "Salida"
+    },
+    "note": {
+      "placeholder": "Nota",
+      "title": "Título de la nota"
+    },
+    "source": {
+      "open": "Abrir en el fragmento",
+      "openPage": "Abrir página",
+      "reading": "Leyendo al lado",
+      "readingLabel": "Leyendo {title}",
+      "close": "Cerrar lectura",
+      "loading": "Abriendo el documento",
+      "error": "No se pudo abrir el documento.",
+      "lost": "Fragmento no encontrado: el documento cambió desde que se guardó."
+    },
+    "context": {
+      "label": "Contexto de la página",
+      "notes": "Notas",
+      "outline": "Índice",
+      "empty": "Las notas y fuentes de esta página aparecen aquí.",
+      "links": "Enlaces",
+      "sources": "Fuentes"
+    },
+    "send": {
+      "action": "Enviar al cuaderno",
+      "choose": "Guardar en",
+      "loading": "Cargando páginas",
+      "newPage": "Nueva página",
+      "sent": "Fragmento guardado en {page}",
+      "open": "Abrir",
+      "error": "No se pudo guardar el fragmento.",
+      "tooLong": "Fragmento demasiado largo: hasta 2000 caracteres."
+    },
+    "link": {
+      "menu": "Enlazar una página",
+      "none": "Ninguna página con ese nombre.",
+      "create": "Crear “{title}”",
+      "gone": "página eliminada",
+      "untitled": "Sin título",
+      "loading": "Cargando…",
+      "blank": "La página aún está en blanco.",
+      "previewError": "No se pudo abrir la vista previa.",
+      "noLinks": "Ninguna página apunta a esta. Escribe [[ en otra página para enlazarlas.",
+      "linksError": "No se pudieron cargar los enlaces. Reintentar"
+    },
+    "graph": {
+      "title": "Grafo",
+      "back": "Cuaderno",
+      "count": "{pages, plural, one {# página} other {# páginas}} · {links, plural, one {# enlace} other {# enlaces}}",
+      "page": "{title}, {count, plural, one {# enlace} other {# enlaces}}",
+      "untitled": "Sin título",
+      "loading": "Cargando…",
+      "empty": "Aún no hay páginas enlazadas. Escribe [[ en el texto de una página para apuntar a otra.",
+      "error": "No se pudo cargar el grafo. Reintentar"
+    },
+    "sources": {
+      "empty": "Los documentos citados en esta página aparecen aquí. Selecciona un pasaje en un artículo y elige “Enviar al cuaderno”.",
+      "passages": "{count, plural, one {# pasaje} other {# pasajes}}"
+    },
+    "reading": {
+      "title": "Notas de lectura",
+      "back": "Cuaderno",
+      "notes": "{count, plural, one {# nota} other {# notas}}",
+      "unavailable": "Documento no disponible",
+      "file": "Llevar al cuaderno",
+      "loading": "Cargando…",
+      "error": "No se pudieron cargar las notas. Reintentar",
+      "empty": "Nada marcado aún. Activa el marcador al leer un artículo: lo que marques o comentes aparece aquí."
+    },
+    "search": {
+      "label": "Buscar en el cuaderno",
+      "clear": "Limpiar la búsqueda",
+      "results": "Páginas encontradas",
+      "found": "{count, plural, one {# página encontrada} other {# páginas encontradas}}",
+      "none": "Ninguna página tiene ese texto.",
+      "loading": "Buscando…",
+      "error": "La búsqueda falló. Inténtalo de nuevo."
+    },
+    "archived": {
+      "title": "Páginas archivadas",
+      "back": "Cuaderno",
+      "when": "Archivada el {date}",
+      "inside": "{count, plural, one {# página dentro} other {# páginas dentro}}",
+      "goesTo": "vuelve a “{title}”",
+      "restore": "Restaurar",
+      "restoreTitle": "Restaurar {title}",
+      "restored": "“{title}” volvió al cuaderno.",
+      "open": "Abrir",
+      "restoreError": "La página no se restauró. Inténtalo de nuevo.",
+      "loading": "Cargando…",
+      "error": "No se pudieron cargar las páginas. Reintentar",
+      "empty": "No hay páginas archivadas. Lo que archives en el cuaderno queda aquí hasta que lo restaures o lo elimines.",
+      "delete": "Eliminar",
+      "deleteLabel": "Eliminar {title} para siempre",
+      "deleteTitle": "¿Eliminar “{title}” para siempre?",
+      "deleteBody": "{count, plural, =0 {La página se borrará.} one {La página y la que se archivó con ella se borrarán.} other {La página y las # que se archivaron con ella se borrarán.}} No se puede deshacer.",
+      "deleteAction": "Eliminar para siempre",
+      "cancel": "Cancelar",
+      "deleted": "“{title}” se eliminó.",
+      "deleteError": "La página no se eliminó. Inténtalo de nuevo."
+    }
   }
 }

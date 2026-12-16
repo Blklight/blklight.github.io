@@ -3,6 +3,7 @@ import {
   Code,
   FileSignature,
   type LucideIcon,
+  NotebookPen,
   PenTool,
   ReceiptText,
   StickyNote,
@@ -72,6 +73,14 @@ const META: Record<string, Meta> = {
     available: true,
     href: "/write",
     accent: ACCENTS.blklight,
+    pairsWith: ["notebook"],
+  },
+  notebook: {
+    icon: NotebookPen,
+    available: true,
+    href: "/notebook",
+    accent: ACCENTS.bluesky,
+    pairsWith: ["publisher"],
   },
   reader: {
     icon: BookOpen,
