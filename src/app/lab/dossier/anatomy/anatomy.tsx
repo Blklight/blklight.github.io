@@ -10,12 +10,14 @@ import { DossierCover, DossierProgress } from "@/components/dossier/dossier-cove
 import { BodySkeleton } from "@/components/dossier/dossier-focus";
 import { DossierIndexDrawer } from "@/components/dossier/dossier-index-drawer";
 import { DossierSheet } from "@/components/dossier/dossier-sheet";
-import { DossierSidebar, INDEX_W } from "@/components/dossier/dossier-sidebar";
+import { type DockState, DossierDock } from "@/components/dossier/dossier-dock";
+import { DossierSidebar, IndexTab } from "@/components/dossier/dossier-sidebar";
 import { DossierStamp } from "@/components/dossier/dossier-stamp";
 import { DossierTabs, Ear } from "@/components/dossier/dossier-tabs";
 import "@/components/dossier/dossier.css";
 import {
   BOARD_EAR_SLOTS,
+  INDEX_W,
   PANEL_GAP_R,
   PANEL_PAD_X,
   PANEL_W,
@@ -217,6 +219,7 @@ const TREE: TreeNode[] = [
           { name: "Ear", href: "#ear" },
           { name: "DossierTabs", href: "#tabs" },
           { name: "DossierSidebar", href: "#sidebar" },
+          { name: "DossierDock", href: "#dock" },
           { name: "DossierIndexDrawer", href: "#drawer" },
         ],
       },
@@ -333,6 +336,7 @@ function BoardLauncher() {
 
 export function DossierAnatomy() {
   const [drawer, setDrawer] = useState(false);
+  const [dock, setDock] = useState<DockState>("tab");
   const flags = dossier.sheets.map((_, i) => i < 5);
   const first = dossier.sheets[0];
   const second = dossier.sheets[1];
@@ -523,11 +527,29 @@ export function DossierAnatomy() {
             file="src/components/dossier/dossier-sidebar.tsx"
             props={["code", "status?", "sections", "sheets", "currentIndex", "readIds", "expandCurrent?", "onSelect"]}
           >
-            <Variant label="Folheando" className={INDEX_W}>
+            <Variant label="Na capa, com a aba" className="relative mr-10" style={{ width: INDEX_W }}>
               {sidebar(false)}
+              <IndexTab />
             </Variant>
-            <Variant label="Lendo (títulos do atual)" className={INDEX_W}>
+            <Variant label="Lendo (títulos do atual)" style={{ width: INDEX_W }}>
               {sidebar(true)}
+            </Variant>
+          </Specimen>
+          <Specimen
+            id="dock"
+            name="DossierDock"
+            file="src/components/dossier/dossier-dock.tsx"
+            props={["state", "onToggle?", "onDismiss?", "className?", "children"]}
+            note="Na borda esquerda da tela depois da primeira folha virada. Recolhido mostra só a aba; aberto cobre a pasta, ou fica ao lado dela em telas largas. Clique na aba."
+          >
+            <Variant label={dock === "open" ? "Aberto" : "Recolhido"} className="relative h-[30rem] w-[24rem] overflow-hidden border border-foreground/20">
+              <DossierDock
+                state={dock}
+                onToggle={() => setDock((d) => (d === "open" ? "tab" : "open"))}
+                className="absolute top-2 bottom-2"
+              >
+                {sidebar(false)}
+              </DossierDock>
             </Variant>
           </Specimen>
           <Specimen
@@ -545,7 +567,7 @@ export function DossierAnatomy() {
               Abrir a gaveta
             </button>
             <DossierIndexDrawer open={drawer} onOpenChange={setDrawer}>
-              <div className={cn(INDEX_W, "h-full")}>{sidebar(true)}</div>
+              {sidebar(true)}
             </DossierIndexDrawer>
           </Specimen>
         </Group>

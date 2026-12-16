@@ -31,6 +31,10 @@ export const SHEET_BOTTOM = 64;
 /** Board ears keep one size: the first of five slots. */
 export const BOARD_EAR_SLOTS = 5;
 
+/** The index: its paper, and the tab on its right edge that pulls it out once it is put away. */
+export const INDEX_W = 288;
+export const INDEX_TAB_W = 34;
+
 /** Vertical slot of ear `i` out of `total`, as percentages of the board height. */
 export function earSlot(i: number, total: number) {
   const top = 4;

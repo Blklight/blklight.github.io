@@ -58,15 +58,14 @@ export function BodySkeleton({ sheet }: { sheet: DossierSheetData }) {
 
 /**
  * Reading mode: the document in the page flow (the page scrolls), centered
- * like an article (same 720px paper); the index is pinned to the screen's left
- * edge under the navbar. Not a dialog.
+ * like an article (same 720px paper), leaving the left column to the index.
+ * Not a dialog.
  * `bodyPromise` must be stable per sheet (cached loader), since `use()` suspends on it.
  */
 export function DossierFocus({
   sheet,
   bodyPromise,
   renderDocument,
-  sidebar,
   onClose,
   onOpenIndex,
   aside,
@@ -75,7 +74,6 @@ export function DossierFocus({
   sheet: DossierSheetData;
   bodyPromise: Promise<DossierBody>;
   renderDocument: (parts: { title: ReactNode; body: ReactNode }) => ReactNode;
-  sidebar: ReactNode;
   onClose: () => void;
   /** Small screens: opens the index drawer. */
   onOpenIndex: () => void;
@@ -94,11 +92,8 @@ export function DossierFocus({
 
   return (
     <div className="relative z-10 grid gap-8 pb-24 lg:grid-cols-[minmax(20rem,1fr)_45rem_minmax(0,1fr)]">
-      <aside className="hidden lg:block">
-        <div className="fixed top-[calc(3.5625rem+0.5rem)] bottom-4 left-4 z-20">
-          {sidebar}
-        </div>
-      </aside>
+      {/* The index's column: the dossier pins it there (DossierDock). */}
+      <div aria-hidden className="hidden lg:block" />
       <div className="min-w-0 px-4 lg:px-0">
         <div className="sticky top-12 z-20 flex justify-between pt-6 pb-3 lg:top-[3.5625rem] lg:justify-end">
           <button

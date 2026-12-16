@@ -12,8 +12,10 @@ import {
   useDossierState,
 } from "@/features/dossier/use-dossier-state";
 import { cn } from "@/lib/utils";
-import { DossierCover, DossierProgress } from "./dossier-cover";
+import { CoverInside } from "./cover-inside";
+import { DossierCover } from "./dossier-cover";
 import "./dossier.css";
+import { DossierDock } from "./dossier-dock";
 import { DossierFocus } from "./dossier-focus";
 import { DossierIndexDrawer } from "./dossier-index-drawer";
 import { DossierSheet } from "./dossier-sheet";
@@ -22,7 +24,6 @@ import { DossierStack } from "./dossier-stack";
 import { DossierTabs, Ear } from "./dossier-tabs";
 import {
   BOARD_EAR_SLOTS,
-  COVER_PAD_X,
   EAR_W,
   LAYER,
   PANEL_PAD_X,
@@ -160,6 +161,17 @@ export function Dossier<T>({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  /** The reader's choice; until there is one, it stays open where it fits. */
+  const [dockOpen, setDockOpen] = useState<boolean>();
+  const roomy = !!fit?.roomy;
+  const inCover = pileIndex === 0;
+  const dock =
+    focused || (isOpen && !inCover && (dockOpen ?? roomy))
+      ? "open"
+      : isOpen && !inCover
+        ? "tab"
+        : "away";
+
   const index = (
     <DossierSidebar
       code={cover.code}
@@ -171,13 +183,9 @@ export function Dossier<T>({
       expandCurrent={!!focused}
       onSelect={(i) => {
         setIndexOpen(false);
+        if (!roomy) setDockOpen(undefined);
         (focused ? focus : goTo)(i);
       }}
-      className={cn(
-        "h-full",
-        focused &&
-          "shadow-[0_24px_48px_-16px_rgb(0_0_0/0.5),0_6px_14px_rgb(0_0_0/0.18)]",
-      )}
     />
   );
   const pageLabel =
@@ -416,23 +424,9 @@ export function Dossier<T>({
                       aria-hidden={isOpen ? undefined : true}
                       inert={isOpen ? undefined : true}
                     >
-                      <div className="dossier-board-inside absolute inset-0 overflow-hidden">
-                        <DossierProgress
-                          readFlags={readFlags}
-                          className="absolute top-3 opacity-80"
-                          style={{ left: COVER_PAD_X, right: COVER_PAD_X }}
-                        />
-                        <div
-                          className="absolute h-[calc(100%-11rem)] -rotate-[0.6deg]"
-                          style={{ top: SHEET_TOP + 48, left: COVER_PAD_X }}
-                        >
-                          {index}
-                        </div>
-                        <div
-                          aria-hidden
-                          className="dossier-board pointer-events-none absolute inset-x-0 bottom-0 h-40 shadow-[0_-6px_14px_rgb(0_0_0/0.35)] [clip-path:polygon(0_45%,58%_0,100%_38%,100%_100%,0_100%)]"
-                        />
-                      </div>
+                      <CoverInside readFlags={readFlags} indexHere={inCover}>
+                        {index}
+                      </CoverInside>
                       <Ear
                         slot={0}
                         total={BOARD_EAR_SLOTS}
@@ -464,8 +458,19 @@ export function Dossier<T>({
           onOpenIndex={() => setIndexOpen(true)}
           actions={renderActions?.(focused)}
           aside={renderAside ? (root) => renderAside(focused, root) : undefined}
-          sidebar={index}
         />
+      )}
+      {(focused || !single) && (
+        <DossierDock
+          state={dock}
+          onToggle={focused ? undefined : () => setDockOpen(dock !== "open")}
+          onDismiss={
+            focused || roomy ? undefined : () => setDockOpen(undefined)
+          }
+          className={cn(focused && "hidden lg:block")}
+        >
+          {index}
+        </DossierDock>
       )}
       <DossierIndexDrawer open={indexOpen} onOpenChange={setIndexOpen}>
         {index}

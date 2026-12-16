@@ -10,6 +10,9 @@ const data = trailToDossier(TRAIL_REACT, ARTICLES_BY_ID);
 // jsdom has no element scrolling; the index scrolls its current row into view.
 Element.prototype.scrollTo ??= () => {};
 
+// jsdom lays nothing out: a stage wide enough for the spread, not for the index beside it.
+Element.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 1400, 808);
+
 function setup() {
   renderWithIntl(
     <Dossier
@@ -78,10 +81,39 @@ describe("Dossier navigation", () => {
     const index = screen.getByRole("navigation", { name: "Sumário" });
     fireEvent.click(within(index).getByRole("button", { name: /^3\./ }));
     expect(page()).toHaveTextContent("Doc. 03 de 12");
-    expect(within(index).getByRole("button", { name: /^3\./ })).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Sumário" }));
+    const docked = screen.getByRole("navigation", { name: "Sumário" });
+    expect(
+      within(docked).getByRole("button", { name: /^3\./ }),
+    ).toHaveAttribute("aria-current", "true");
+  });
+
+  it("moves the index to the side of the screen once a sheet covers its place", () => {
+    setup();
+    const tab = () => screen.queryByRole("button", { name: "Sumário" });
+    const index = () =>
+      screen.queryAllByRole("navigation", { name: "Sumário" });
+    expect(index()).toHaveLength(1);
+    expect(tab()).toBeNull();
+
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(index()).toHaveLength(0);
+    expect(tab()).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(tab() as HTMLElement);
+    expect(index()).toHaveLength(1);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(index()).toHaveLength(0);
+    expect(tab()).toHaveFocus();
+
+    fireEvent.click(tab() as HTMLElement);
+    fireEvent.click(within(index()[0]).getByRole("button", { name: /^5\./ }));
+    expect(page()).toHaveTextContent("Doc. 05 de 12");
+    expect(index()).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "01 Fundamentos" }));
+    expect(index()).toHaveLength(1);
+    expect(tab()).toBeNull();
   });
 
   it("from the notes, the cover ear turns the pile back, then closes", () => {

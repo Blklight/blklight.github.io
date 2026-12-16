@@ -1779,6 +1779,7 @@
     "signInToAnnotate": "Inicia sesión para marcar pasajes, tomar notas y guardar tu progreso.",
     "signIn": "Iniciar sesión",
     "previewNotes": "Vista previa del autor: notas y progreso desactivados.",
+    "index": "Índice",
     "backToSheet": "Volver al documento {number}: {title}",
     "read": "Leído"
   },

@@ -1779,6 +1779,7 @@
     "signInToAnnotate": "Sign in to mark passages, take notes and keep your progress.",
     "signIn": "Sign in",
     "previewNotes": "Author's preview: notes and progress are off.",
+    "index": "Contents",
     "backToSheet": "Back to document {number}: {title}",
     "read": "Read"
   },
