@@ -335,6 +335,11 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
 
 **Dossiê, estética (com o dono).** A anatomia está em `/lab/dossier/anatomy`. Já registrado em `docs/DOSSIE-PLANO.md`: orelhas, abas, capa, lombada impressa, vinco da pasta e timing do vinco (250 ms ao abrir, 150 ms ao fechar).
 
+**Dossiê, folhear como em um livro** (branch `feat/dossier-paging`, 2026-12-16). Decisões em `docs/DOSSIE-PLANO.md`, item 5. Em aberto:
+- não conferidos: toque em aparelho real, Safari e Firefox, leitor de tela;
+- textos antigos do dossiê ainda fixos em português ("Anterior", "Próxima", "Abrir documento", "Progresso"); só os novos estão no i18n;
+- em papel com cor de texto clara que não seja `#FFFFFF`, o resumo sai escuro e quase some (`getMutedTextColor`); vale também para a página pública.
+
 **Estante (`src/components/binding/shelf.tsx`, `/[username]/trails`).**
 - Feito:
   - o volume puxado cresce a partir do meio da lombada (até 1,5×, limitado pela navbar e pelo fim da janela);

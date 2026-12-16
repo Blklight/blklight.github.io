@@ -10,9 +10,10 @@ const STEP = 1.5;
 const VELOCITY_WINDOW = 100;
 const FLICK_VELOCITY = 0.3;
 
-/* One function list for every state, so transitions interpolate cleanly. */
-const place = (depth: number, turn: number) =>
-  `translate(${(turn < -90 ? -1 : 1) * depth * STEP}px, ${depth * STEP}px) perspective(2800px) rotateY(${turn}deg)`;
+const turnTo = (deg: number) => `perspective(2800px) rotateY(${deg}deg)`;
+/** Apart from the turn: a sheet sinking in its pile must not restart the turn it is in. */
+const offset = (depth: number, deg: number) =>
+  `${(deg < -90 ? -1 : 1) * depth * STEP}px ${depth * STEP}px`;
 
 const SHADOW = {
   top: "0 1px 1px rgb(0 0 0 / 0.2), 4px 8px 18px -4px rgb(0 0 0 / 0.35)",
@@ -167,10 +168,8 @@ export function DossierStack<T>({
             ? Math.max(0, pose.depth - progress)
             : pose.depth;
         const turn = held ? dragTurn : turned ? -180 : 0;
-        const zOf = (isTurned: boolean, at: number) =>
-          isTurned
-            ? LAYER.turned + i
-            : Math.max(LAYER.board + 1, LAYER.pile - (i - at));
+        const zOf = (isTurned: boolean) =>
+          isTurned ? LAYER.turned + i : LAYER.pile - i;
         const live = top || i === index - 1;
         return (
           <div
@@ -180,11 +179,12 @@ export function DossierStack<T>({
             className="absolute inset-0 [transform-style:preserve-3d] motion-reduce:!transition-none"
             style={
               {
-                "--from": place(pose.depth, wasTurned ? -180 : 0),
-                "--from-z": zOf(wasTurned, from),
-                "--to-z": zOf(turned, index),
-                zIndex: zOf(turn < -90, index),
-                transform: place(depth, turn),
+                "--from": turnTo(wasTurned ? -180 : 0),
+                "--from-z": zOf(wasTurned),
+                "--to-z": zOf(turned),
+                zIndex: zOf(turn < -90),
+                translate: offset(depth, turn),
+                transform: turnTo(turn),
                 transformOrigin: turnOrigin,
                 animation: reduce
                   ? live && from !== index
@@ -195,7 +195,7 @@ export function DossierStack<T>({
                     : undefined,
                 transition: dragging
                   ? "none"
-                  : `transform ${TURN_MS}ms ${EASE}, z-index 0s ${EDGE_MS}ms`,
+                  : `transform ${TURN_MS}ms ${EASE}, translate ${TURN_MS}ms ${EASE}, z-index 0s ${EDGE_MS}ms`,
               } as CSSProperties
             }
           >

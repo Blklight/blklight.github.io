@@ -44,18 +44,19 @@ export function earSlot(i: number, total: number) {
 }
 
 /**
- * Stacking order inside the folder, bottom to top.
+ * Stacking order inside the folder, bottom to top. A sheet's place in each
+ * pile depends only on its own index, so paging never restacks the others.
  */
 export const LAYER = {
   board: 1,
   earUnder: 5,
-  /** Top sheet of the pile; each sheet below it is one less. */
-  pile: 20,
-  earActive: 25,
-  nav: 30,
-  cover: 50,
+  /** First sheet of the pile; each one after it is one less. */
+  pile: 1000,
+  earActive: 1001,
+  nav: 1002,
+  cover: 1003,
   /** Section ears turned with the pile, just under the turned sheets. */
-  earTurned: 59,
-  /** Turned sheets, one more per sheet. */
-  turned: 60,
+  earTurned: 1004,
+  /** First turned sheet; each one after it is one more. */
+  turned: 1005,
 } as const;

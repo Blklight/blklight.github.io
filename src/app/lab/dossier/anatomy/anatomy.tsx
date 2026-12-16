@@ -19,6 +19,7 @@ import "@/components/dossier/dossier.css";
 import {
   BOARD_EAR_SLOTS,
   INDEX_W,
+  LAYER,
   PANEL_GAP_R,
   PANEL_PAD_X,
   PANEL_W,
@@ -97,7 +98,7 @@ function Region({
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute z-40 border border-dashed border-foreground"
+      className="pointer-events-none absolute z-[1010] border border-dashed border-foreground"
       style={{ left, width, top: NAV_TOP, bottom: SHEET_BOTTOM + 12 }}
     >
       <span
@@ -126,14 +127,14 @@ function TabsPlate({
     ? dossier.sections.map((s) => ({ ...s, title: "Desempenho, medição e otimização" }))
     : dossier.sections;
   return (
-    <div className="relative" style={{ width: PANEL_W + TAB_NUM_W + 8, height: BOARD_H }}>
+    <div className="relative isolate" style={{ width: PANEL_W + TAB_NUM_W + 8, height: BOARD_H }}>
       <div className="dossier-board-inside absolute inset-y-0 left-0" style={{ width: PANEL_W }} />
       <div
         className={cn(
           "absolute",
           withSheet ? "bg-card shadow-md" : "border border-dashed border-light/60",
         )}
-        style={{ top: SHEET_TOP, bottom: SHEET_BOTTOM, left: PANEL_PAD_X, width: SHEET_W, zIndex: 20 }}
+        style={{ top: SHEET_TOP, bottom: SHEET_BOTTOM, left: PANEL_PAD_X, width: SHEET_W, zIndex: LAYER.pile }}
       >
         {!withSheet && (
           <span className="absolute top-2 left-2 font-mono text-[0.6rem] uppercase tracking-widest text-light/70">
@@ -541,14 +542,14 @@ export function DossierAnatomy() {
               <TabsPlate withSheet longTitle />
             </Variant>
             <Variant label="Viradas: duas seções passadas à esquerda" className="h-auto">
-              <div className="relative" style={{ width: PANEL_W * 2 + TAB_NUM_W * 2, height: BOARD_H }}>
+              <div className="relative isolate" style={{ width: PANEL_W * 2 + TAB_NUM_W * 2, height: BOARD_H }}>
                 <div className="absolute inset-y-0" style={{ left: PANEL_W + TAB_NUM_W, width: PANEL_W }}>
                   <div className="dossier-board-inside absolute inset-y-0" style={{ left: -PANEL_W, width: PANEL_W * 2 }} />
                   {[-PANEL_PAD_X - SHEET_W, PANEL_PAD_X].map((left) => (
                     <div
                       key={left}
                       className="absolute bg-card shadow-md"
-                      style={{ top: SHEET_TOP, bottom: SHEET_BOTTOM, left, width: SHEET_W, zIndex: left < 0 ? 60 : 20 }}
+                      style={{ top: SHEET_TOP, bottom: SHEET_BOTTOM, left, width: SHEET_W, zIndex: left < 0 ? LAYER.turned : LAYER.pile }}
                     />
                   ))}
                   <DossierTabs sections={dossier.sections} activeSectionId={dossier.sections[2].id} passed={2} onSection={noop} />

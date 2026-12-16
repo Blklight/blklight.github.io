@@ -42,7 +42,7 @@ Rota nova `/lab/dossier/anatomy`: cada peça do dossiê isolada, identificada e 
 - **Grupos:**
   - Pasta: `DossierCover`, `DossierProgress`, `DossierStamp`.
   - Navegação: `Ear`/`DossierTabs`, `DossierSidebar`, `DossierIndexDrawer`.
-  - Folhas: `DossierStack`, `DossierSheet`, `ArticleCard`, `DocumentPaper` (grãos de `PAPER_GRAINS`).
+  - Folhas: `DossierStack`, `DossierSheet`, `ArticleCard`, `BlklightPaper` (grãos de `PAPER_GRAINS`).
   - Leitura: `DossierFocus` (corpo e skeleton).
   - Anotações: `NotePaper`, `MarkerToggle`, `ReadingNotes`, `NotesPocket` (pilha), `NotesBoard` (cartão do quadro).
 - **Controles da página:** tema (claro, escuro, livro) e largura (390, 768, 1440) para cada prancha.
@@ -181,6 +181,18 @@ Ordem combinada: 1) editor no formato do Sumário; 2) separar livro × dossiê (
 - Fileira de lombadas (botões), no perfil ou em rota própria. Primeiro clique gira a lombada para a capa (o mesmo `DossierCover`); segundo clique, ou Enter, abre a trilha. Continuidade lombada → capa → pasta aberta com View Transition ou elemento compartilhado.
 - **API:** listagem por autor com código, cores das abas, número de documentos e `kind`; hoje os cartões de livro não trazem código nem cores.
 - **Acessibilidade:** cada lombada é um botão com nome completo ("TRL-001 · Desenho do zero · 7 documentos"); setas do teclado percorrem a estante; com movimento reduzido, troca suave em vez de giro. No celular, a estante rola na horizontal.
+
+#### 5. Folhear como em um livro
+
+**Estado (2026-12-16, branch `feat/dossier-paging`):** feito, só no front. Decisões do dono:
+
+- **Virada:** a folha vira da direita para a esquerda e fica de costas sobre a capa. O verso (`SheetBack`) é quase liso: número, título pequeno e carimbo "Lido"; clicar nele volta uma folha. Arrastar vira a folha com o ponteiro.
+- **Medidas:** folha de 520px (era 600) e pasta de 550px. O corpo da folha resumo ganhou padding; timbre e rodapé mantêm a largura. Na estante, a capa da trilha segue a pasta; a do livro continua com 630px.
+- **Crachá:** saiu de dentro da capa.
+- **Abas das seções:** sempre 4 posições de mesmo tamanho; com mais seções, elas se revezam. A faixa do título é um retângulo de 54px com até duas linhas, e só a ponta do número é cortada. Quando todas as folhas da seção viram, a aba vira junto; clicar nela volta para a seção.
+- **Sumário:** ganhou uma aba à direita. Na primeira folha fica na capa; depois vai para a borda esquerda da tela (`DossierDock`), só com a aba para fora. A partir de uns 1900px de largura cabe aberto ao lado da pasta e já entra aberto. No celular continua em gaveta.
+- **Abrir e fechar no meio:** a capa abre e só então as folhas viram até o documento; para fechar, as folhas voltam primeiro (`useFolderMotion`).
+- **Documento aberto:** usa o mesmo papel da página pública, com o design do autor (`OpenDocument`). As folhas da pasta continuam no papel da plataforma, que passou de `DocumentPaper` para `BlklightPaper`.
 
 ### Depois
 
