@@ -13,7 +13,15 @@ const DIP = `url("data:image/svg+xml,${encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 40' preserveAspectRatio='none'><path d='M0 0C28 0 28 40 56 40H0Z'/></svg>",
 )}")`;
 
-export function Dip({ side, on }: { side: "left" | "right"; on: boolean }) {
+export function Dip({
+  side,
+  on,
+  className,
+}: {
+  side: "left" | "right";
+  on: boolean;
+  className?: string;
+}) {
   return (
     <span
       aria-hidden
@@ -21,6 +29,7 @@ export function Dip({ side, on }: { side: "left" | "right"; on: boolean }) {
         "absolute inset-y-0",
         on ? cn("w-8 sm:w-14", INK) : cn("w-6 sm:w-12", SHUT),
         side === "left" ? "right-full -scale-x-100" : "left-full",
+        className,
       )}
       style={{
         maskImage: DIP,

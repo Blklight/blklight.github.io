@@ -3,9 +3,15 @@
 import { Lock, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
-import { Dip, INK, SHUT } from "@/components/profile/folder-tabs";
+import { Dip, INK } from "@/components/profile/folder-tabs";
 import type { NotebookPage } from "@/features/notebook/types";
 import { cn } from "@/lib/utils";
+
+// Darker than the profile's shut tabs: these lie on the desk, not on the paper.
+const SHUT =
+  "bg-[color-mix(in_oklch,var(--foreground)_24%,var(--background))] text-foreground/80";
+// Open and shut tabs are the same size here: only the color tells them apart, so nothing jumps on a switch.
+const DIP = "w-8 transition-colors duration-200 sm:w-14";
 
 /** Open documents as folder tabs; the first sits square on the left, like the editor's. Each carries the private lock. */
 export function DocTabs({
@@ -31,7 +37,7 @@ export function DocTabs({
       ref={listRef}
       role="tablist"
       aria-label={t("label")}
-      className="flex items-end gap-10 overflow-x-auto pr-12 [scrollbar-width:none] sm:gap-14"
+      className="flex items-end gap-10 overflow-x-auto pr-14 [scrollbar-width:none] sm:gap-14"
     >
       {docs.map((doc, i) => {
         const on = doc.id === current;
@@ -40,13 +46,16 @@ export function DocTabs({
             key={doc.id}
             data-tab={doc.id}
             className={cn(
-              "group relative flex shrink-0 items-center gap-1.5",
+              // The scroll margin keeps the curve in view when the row scrolls to a tab.
+              "group relative flex h-10 shrink-0 scroll-mx-8 items-center gap-1.5 transition-colors duration-200 sm:scroll-mx-14",
               i === 0 && "rounded-tl-xl pl-4",
               i > 0 && "pl-1",
-              on ? cn("z-1 h-10", INK) : cn("h-8", SHUT),
+              on ? cn("z-1", INK) : SHUT,
             )}
           >
-            {i > 0 && <Dip side="left" on={on} />}
+            {i > 0 && (
+              <Dip side="left" on={on} className={cn(DIP, !on && SHUT)} />
+            )}
             <Lock
               aria-label={t("private")}
               className="relative size-3 shrink-0 opacity-70"
@@ -78,7 +87,7 @@ export function DocTabs({
                 <X className="size-3" />
               </button>
             )}
-            <Dip side="right" on={on} />
+            <Dip side="right" on={on} className={cn(DIP, !on && SHUT)} />
           </div>
         );
       })}

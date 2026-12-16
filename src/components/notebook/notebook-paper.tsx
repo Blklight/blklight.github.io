@@ -39,6 +39,9 @@ const NOTEBOOK_EXTENSIONS = [
 const isCell = (node: PMNode) => !!cellKind(node);
 
 const LABEL = "font-mono text-xs uppercase tracking-widest";
+// The text of a page fades in on the still paper. Opacity only: the cells measure their place as they mount.
+const ARRIVE =
+  "animate-in fade-in duration-250 ease-linear motion-reduce:animate-none";
 const CHIP = cn(
   LABEL,
   "inline-flex items-center gap-1.5 rounded-xs border border-foreground/20 bg-background/80 px-2 py-1 hover:border-foreground focus-visible:outline-2 focus-visible:outline-foreground disabled:opacity-50",
@@ -181,8 +184,9 @@ function PageBody({
           {status}
         </span>
       </div>
-      <h1 className="md:pt-6">
+      <h1 className={cn("md:pt-6", ARRIVE)}>
         <textarea
+          data-doc-title
           rows={1}
           value={title}
           onChange={(e) => setTitle(e.target.value.replace(/\s*\n\s*/g, " "))}
@@ -216,7 +220,7 @@ function PageBody({
       <p className="sr-only" aria-live="polite">
         {state === "saved" ? "" : stamp}
       </p>
-      <div className={cn("mt-4", font.family)}>
+      <div className={cn("mt-4", font.family, ARRIVE)}>
         {editor && (
           <EditorArea
             editor={editor}

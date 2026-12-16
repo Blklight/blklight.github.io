@@ -194,7 +194,10 @@ export function NotebookShell() {
     );
 
   return (
-    <div style={{ "--notebook-top": `${chrome.top}px` } as CSSProperties}>
+    <div
+      className="reader-desk"
+      style={{ "--notebook-top": `${chrome.top}px` } as CSSProperties}
+    >
       <div ref={chrome.ref}>
         <Navbar />
       </div>
