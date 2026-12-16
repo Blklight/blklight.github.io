@@ -1,6 +1,6 @@
 # Caderno: decisões e estado
 
-Branch `feat/notebook` no front e na API. Atualizado em 2026-12-16. O que falta e o que não foi conferido fica em `docs/PENDENCIAS.md`, nas seções "Caderno".
+Em `main` no front e na API desde 2026-12-16. O que falta e o que não foi conferido fica em `docs/PENDENCIAS.md`, nas seções "Caderno".
 
 O Caderno (`/notebook`) é o espaço privado de estudo de cada pessoa. Ele junta quatro referências: a árvore de páginas do Notion, as ligações do Obsidian, as células do Jupyter e as fontes do un.ms/research.
 

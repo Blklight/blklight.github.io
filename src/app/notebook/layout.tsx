@@ -16,7 +16,9 @@ export default function NotebookLayout({
   return (
     <RequireAuth>
       <GatedPage slug="notebook" copy="notebook.app">
-        {children}
+        <div className="reader-desk min-h-dvh lg:min-h-[calc(100dvh-1.125rem)]">
+          {children}
+        </div>
       </GatedPage>
     </RequireAuth>
   );

@@ -203,7 +203,7 @@ Falta:
 - **Labs só em desenvolvimento (2026-12-14):** as páginas de `src/app/lab` são `page.dev.tsx`, como o `/components`. `next.config.ts` só lê `*.dev.tsx` fora do build de produção, então `/lab` não existe em produção. O `layout.tsx` do lab continua normal: com ele também em `.dev.tsx`, o build quebrava ao checar os tipos que o servidor de dev gera em `.next/dev/types`.
 - **Depois:** o Caderno, ferramenta pessoal de estudo que junta Notion, Obsidian, Jupyter e un.ms/research. Plano aprovado em 2026-12-13 (`~/.claude/plans/tem-alguns-itens-importantes-*`). Próximo item, agora que o ajuste de UI foi feito.
 
-### Caderno, fase 1 (2026-12-14, branch `feat/notebook` nos dois repos, não mergeado)
+### Caderno, fase 1 (2026-12-14, branch `feat/notebook` nos dois repos, mergeado em 2026-12-16)
 
 Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica em `/lab/notebook`.
 
@@ -227,7 +227,7 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
   - Execução de código (fase Jupyter).
   - Os itens da seção "Lab — o que falta" do plano: `a`/`b`/`dd`, `?`, `+` entre blocos, fixar gavetas, abas no leitor ao lado.
 
-### Caderno, fase 2: ligações (2026-12-15, mesma branch, não mergeado)
+### Caderno, fase 2: ligações (2026-12-15, mesma branch, mergeado em 2026-12-16)
 
 - **Feito:**
   - API: `document_links` (migração `0051`), refeita a cada salvamento do texto. Rotas `GET /notebook/links` e `GET /notebook/pages/:id/backlinks`.
@@ -239,7 +239,7 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
   - O grafo mostra só as ligações `[[ ]]`, não a hierarquia da árvore, e não tem zoom. Foi testado com 200 páginas; acima disso, avaliar `d3-force`.
   - Arquivar uma página deixa "página removida" no lugar da ligação.
 
-### Caderno, fase 3: saída do código (2026-12-15, mesma branch, não mergeado)
+### Caderno, fase 3: saída do código (2026-12-15, mesma branch, mergeado em 2026-12-16)
 
 - **Feito:** o bloco de código do caderno ganhou uma saída, com texto, imagem ou os dois. Abre com `Ctrl+Enter` no código ou pelo menu da célula; `Esc` volta a selecionar a célula. A saída faz parte do bloco, então move, duplica e apaga junto com o código. O "Visual de erro" do bloco também pinta a saída.
 - O modo célula do plano (margem numerada e teclado) já tinha vindo na fase 1 e vale sempre, sem botão de ligar.
@@ -248,7 +248,7 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
   - Só o caderno tem saída. O "Virar artigo" a converte em blocos comuns.
   - Nada é executado: o resultado é colado à mão.
 
-### Caderno, fase 4: fontes (2026-12-15, mesma branch, não mergeado)
+### Caderno, fase 4: fontes (2026-12-15, mesma branch, mergeado em 2026-12-16)
 
 - **Feito:**
   - Aba Fontes na gaveta da direita: os documentos citados na página, com os trechos de cada um. O título abre o documento ao lado.
@@ -260,7 +260,7 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
   - A página lista as 1000 notas mais novas, sem paginação, e leva uma nota por vez.
   - Se o documento saiu do ar ou ficou privado, as notas continuam lá, mas sem título e sem "Levar ao caderno".
 
-### Caderno, fase 5: busca e "Virar artigo" (2026-12-15, mesma branch, não mergeado)
+### Caderno, fase 5: busca e "Virar artigo" (2026-12-15, mesma branch, mergeado em 2026-12-16)
 
 - **Feito:** busca no topo da árvore e no CommandBar (`⌘K`), no título e no texto, sem acento. Botão "Virar artigo" na página. Decisões em `docs/CADERNO.md`.
 - **Não conferido:** tema sépia, toque e leitor de tela.
@@ -270,7 +270,7 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
 - **Decisão do dono:** "Páginas relacionadas" (`/memory/related`) mandaria páginas privadas ao Gemini. Não foi feito.
 - **Próximo:** as cinco fases estão prontas. Falta revisar, abrir os PRs (front e API) e rodar as migrações `0050` e `0051` nos outros ambientes.
 
-### Caderno como app da plataforma (2026-12-16, mesma branch, não mergeado)
+### Caderno como app da plataforma (2026-12-16, mesma branch, mergeado em 2026-12-16)
 
 - App `notebook` no catálogo, com card no onboarding e em `/account/apps`. A API barra as rotas do caderno sem ele; quem já tinha páginas continua com acesso.
 - Conferido no navegador com a conta de onboarding: escolher o card, entrar no Caderno, desativar e ver a tela de ativação.

@@ -82,16 +82,29 @@ function PageBody({
   useEffect(() => {
     if (!editor) return;
     editor.storage.subpage.create = async () => {
-      const page = await createPage.mutateAsync({
-        title: untitled,
-        parentId: doc.id,
-      });
-      return page.id;
+      try {
+        const page = await createPage.mutateAsync({
+          title: untitled,
+          parentId: doc.id,
+        });
+        return page.id;
+      } catch {
+        toast.error(createError);
+        return undefined;
+      }
     };
     editor.storage.subpage.open = (pageId) =>
       router.push(`/notebook/${pageId}`);
     editor.storage.source.open = onOpenSource;
-  }, [editor, createPage.mutateAsync, untitled, doc.id, router, onOpenSource]);
+  }, [
+    editor,
+    createPage.mutateAsync,
+    untitled,
+    createError,
+    doc.id,
+    router,
+    onOpenSource,
+  ]);
 
   // So does `[[`: it reads the tree, and a new name becomes a page beside this one.
   const { data: pages } = useNotebookTree();
