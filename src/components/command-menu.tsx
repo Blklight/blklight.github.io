@@ -36,6 +36,7 @@ import {
 import { CommandNotebook } from "@/components/command-notebook";
 import { typeKey, typeTheme } from "@/components/feed/cards/card-theme";
 import { Kbd } from "@/components/ui/kbd";
+import { useHasApp } from "@/features/apps/queries";
 import { getPublicFeed } from "@/features/documents/api";
 import { kindByType } from "@/features/documents/document-kinds";
 import { usePageSearch } from "@/features/notebook/queries";
@@ -112,7 +113,9 @@ export function CommandBar({ className }: { className?: string }) {
     staleTime: 30_000,
   });
 
-  const notebook = usePageSearch(q, open && isAuthenticated);
+  const hasNotebook =
+    useHasApp("notebook", isAuthenticated) === true && isAuthenticated;
+  const notebook = usePageSearch(q, open && hasNotebook);
   const pages = (notebook.searching && notebook.data) || [];
 
   const go = (href: string) => () => {
@@ -153,15 +156,19 @@ export function CommandBar({ className }: { className?: string }) {
               run: go(`/write/${kind.slug}`),
             };
           }),
-          {
-            id: "notebook",
-            title: t("notebook"),
-            hint: t("notebookHint"),
-            icon: <NotebookPen />,
-            tile: TILE_INK,
-            keywords: ["caderno", "notas", "páginas"],
-            run: go("/notebook"),
-          },
+          ...(hasNotebook
+            ? [
+                {
+                  id: "notebook",
+                  title: t("notebook"),
+                  hint: t("notebookHint"),
+                  icon: <NotebookPen />,
+                  tile: TILE_INK,
+                  keywords: ["caderno", "notas", "páginas"],
+                  run: go("/notebook"),
+                },
+              ]
+            : []),
           {
             id: "dashboard",
             title: "Dashboard",

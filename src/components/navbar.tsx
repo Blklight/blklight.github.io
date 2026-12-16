@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
+import { useHasApp } from "@/features/apps/queries";
 import { useCurrentProfile } from "@/features/profile/queries";
 import { logout } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,8 @@ export const Navbar = () => {
 
   const { data: profile } = useCurrentProfile(isAuthenticated);
 
+  const hasNotebook = useHasApp("notebook", isAuthenticated) === true;
+
   const displayName = profile?.displayName ?? user?.username ?? "";
 
   const handleLogout = async () => {
@@ -60,7 +63,7 @@ export const Navbar = () => {
       label: t("notebook"),
       hint: t("notebookHint"),
       icon: NotebookPen,
-      show: isAuthenticated,
+      show: isAuthenticated && hasNotebook,
     },
   ].filter((l) => l.show);
   const isActive = (href: string) =>

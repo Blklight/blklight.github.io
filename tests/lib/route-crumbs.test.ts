@@ -23,6 +23,7 @@ describe("routeCrumbs", () => {
       "/contracts/rkw3cg2bg4vk7uiiasdmlb68/edit",
       [{ key: "contracts" }, { key: "edit" }],
     ],
+    ["/notebook/u9b4q5ipw9yoqk5f8jlte58f", [{ key: "notebook" }]],
     ["/contracts/new", [{ key: "contracts" }, { key: "new" }]],
     [`/f/${"ab12".repeat(16)}`, [{ key: "f" }]],
   ])("%s", (path, crumbs) => {

@@ -16,7 +16,7 @@ import {
 import { useHasApp } from "@/features/apps/queries";
 import { cn } from "@/lib/utils";
 
-type AppCopy = "invoices.app" | "contracts.app";
+export type AppCopy = "invoices.app" | "contracts.app" | "notebook.app";
 
 /** A platform app's screens: without `slug` active, point to the apps page. */
 export function AppGate({

@@ -10,6 +10,7 @@ export const ROUTE_KEYS = [
   "apps",
   "invoices",
   "contracts",
+  "notebook",
   "new",
   "c",
   "clients",
@@ -55,6 +56,7 @@ const KEYS = new Set<string>(ROUTE_KEYS);
 // The dynamic segment after these is an id (cuid, UUID or token), never shown.
 const ID_PARENTS = new Set([
   "contracts",
+  "notebook",
   "edit",
   "book",
   "trail",

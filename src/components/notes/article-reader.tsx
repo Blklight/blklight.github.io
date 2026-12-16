@@ -2,6 +2,7 @@
 
 import { type ReactNode, useState } from "react";
 import { SendToNotebook } from "@/components/notebook/send-to-notebook";
+import { useHasApp } from "@/features/apps/queries";
 import { useRemoteNotes } from "@/features/dossier/use-remote-notes";
 import { useSignedIn } from "@/hooks/use-signed-in";
 import { MarkerToggle } from "./marker-toggle";
@@ -44,6 +45,7 @@ export function ArticleReader({
   children: ReactNode;
 }) {
   const signedIn = useSignedIn();
+  const hasNotebook = useHasApp("notebook", signedIn === true);
   const notes = useRemoteNotes(signedIn ? { documentId } : null);
   const [root, setRoot] = useState<HTMLElement | null>(null);
 
@@ -65,7 +67,9 @@ export function ArticleReader({
         </div>
         <div className="pb-3 pr-16 sm:pr-36">{actions}</div>
         <div ref={setRoot}>{children}</div>
-        {signedIn && source && <SendToNotebook root={root} {...source} />}
+        {signedIn && hasNotebook && source && (
+          <SendToNotebook root={root} {...source} />
+        )}
         {after}
       </div>
 

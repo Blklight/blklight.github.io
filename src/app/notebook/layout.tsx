@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { RequireAuth } from "@/components/require-auth";
+import { GatedPage } from "@/features/apps/components/gated-page";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -12,5 +13,11 @@ export default function NotebookLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <RequireAuth>{children}</RequireAuth>;
+  return (
+    <RequireAuth>
+      <GatedPage slug="notebook" copy="notebook.app">
+        {children}
+      </GatedPage>
+    </RequireAuth>
+  );
 }

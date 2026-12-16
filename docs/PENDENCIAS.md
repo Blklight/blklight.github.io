@@ -270,6 +270,13 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
 - **Decisão do dono:** "Páginas relacionadas" (`/memory/related`) mandaria páginas privadas ao Gemini. Não foi feito.
 - **Próximo:** as cinco fases estão prontas. Falta revisar, abrir os PRs (front e API) e rodar as migrações `0050` e `0051` nos outros ambientes.
 
+### Caderno como app da plataforma (2026-12-16, mesma branch, não mergeado)
+
+- App `notebook` no catálogo, com card no onboarding e em `/account/apps`. A API barra as rotas do caderno sem ele; quem já tinha páginas continua com acesso.
+- Conferido no navegador com a conta de onboarding: escolher o card, entrar no Caderno, desativar e ver a tela de ativação.
+- Antes do deploy: rodar a migração `0052` junto com `0050` e `0051`, e a API antes do front.
+- Não conferido: temas escuro e sépia do card, celular de verdade (só a largura de 390px).
+
 ### Retomar aqui (2026-12-09)
 
 **Contratos em `main`:** v1 (front #48, API #19), documento genérico (#49, #20), signatários (#50, #21) e selo com QR e folha de registro (#51, #22). Decisões em `docs/CONTRATOS.md`.

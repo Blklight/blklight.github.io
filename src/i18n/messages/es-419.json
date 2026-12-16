@@ -780,6 +780,15 @@
       "feature2": "Firma por enlace, con código por correo",
       "feature3": "Sello verificable en cada copia",
       "idealFor": "quien cierra servicios y alianzas"
+    },
+    "notebook": {
+      "name": "Cuaderno",
+      "tagline": "Estudio",
+      "description": "Páginas privadas de estudio, enlazadas entre sí.",
+      "feature1": "Páginas dentro de páginas",
+      "feature2": "Fragmentos de lo que lees, con la fuente",
+      "feature3": "Código, salidas y notas",
+      "idealFor": "tesis, investigación y estudio a largo plazo"
     }
   },
   "upload": {
@@ -2173,7 +2182,8 @@
     "privacy": "Privacidad",
     "security": "Seguridad",
     "preferences": "Preferencias",
-    "profile": "Perfil"
+    "profile": "Perfil",
+    "notebook": "Cuaderno"
   },
   "reader": {
     "readingTime": "{minutes} min de lectura",
@@ -2649,6 +2659,13 @@
     "badgeSoon": "Modelos pronto"
   },
   "notebook": {
+    "app": {
+      "eyebrow": "App Cuaderno",
+      "title": "Activa la app para usar el cuaderno",
+      "lead": "El Cuaderno guarda páginas privadas de estudio, enlazadas entre sí y con lo que lees. Si ya tenías páginas, siguen guardadas.",
+      "cta": "Ir a Apps",
+      "loading": "Cargando…"
+    },
     "untitled": "Sin título",
     "loading": "Cargando el cuaderno",
     "loadError": "No se pudo cargar el cuaderno.",

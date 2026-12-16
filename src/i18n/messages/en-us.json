@@ -780,6 +780,15 @@
       "feature2": "Signing by link, with an emailed code",
       "feature3": "A verifiable seal on every copy",
       "idealFor": "closing services and partnerships"
+    },
+    "notebook": {
+      "name": "Notebook",
+      "tagline": "Study",
+      "description": "Private study pages, linked to each other.",
+      "feature1": "Pages inside pages",
+      "feature2": "Passages from what you read, with the source",
+      "feature3": "Code, outputs and notes",
+      "idealFor": "theses, research and long-term study"
     }
   },
   "upload": {
@@ -2173,7 +2182,8 @@
     "privacy": "Privacy",
     "security": "Security",
     "preferences": "Preferences",
-    "profile": "Profile"
+    "profile": "Profile",
+    "notebook": "Notebook"
   },
   "reader": {
     "readingTime": "{minutes} min read",
@@ -2649,6 +2659,13 @@
     "badgeSoon": "More models soon"
   },
   "notebook": {
+    "app": {
+      "eyebrow": "Notebook app",
+      "title": "Activate the app to use the notebook",
+      "lead": "The Notebook keeps private study pages, linked to each other and to what you read. If you already had pages, they are still there.",
+      "cta": "Go to Apps",
+      "loading": "Loading…"
+    },
     "untitled": "Untitled",
     "loading": "Loading the notebook",
     "loadError": "Couldn't load the notebook.",

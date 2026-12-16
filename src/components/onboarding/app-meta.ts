@@ -3,6 +3,7 @@ import {
   Code,
   FileSignature,
   type LucideIcon,
+  NotebookPen,
   PenTool,
   ReceiptText,
   StickyNote,
@@ -63,6 +64,12 @@ const ACCENTS = {
     badge: "bg-magenta-400 border-magenta-400",
     paper: "bg-magenta-300",
   },
+  yellow: {
+    text: "text-cyber-yellow-700 dark:text-cyber-yellow-400",
+    inverted: "text-cyber-yellow-400 dark:text-cyber-yellow-700",
+    badge: "bg-cyber-yellow-400 border-cyber-yellow-400",
+    paper: "bg-cyber-yellow-300",
+  },
 };
 
 // shortcut: names and copy for known apps live in the `apps.<slug>` messages until the API seed carries localized tagline, category and descriptions.
@@ -72,6 +79,14 @@ const META: Record<string, Meta> = {
     available: true,
     href: "/write",
     accent: ACCENTS.blklight,
+    pairsWith: ["notebook"],
+  },
+  notebook: {
+    icon: NotebookPen,
+    available: true,
+    href: "/notebook",
+    accent: ACCENTS.yellow,
+    pairsWith: ["publisher"],
   },
   reader: {
     icon: BookOpen,

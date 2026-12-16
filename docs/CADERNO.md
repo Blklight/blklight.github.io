@@ -1,6 +1,6 @@
 # Caderno: decisões e estado
 
-Branch `feat/notebook` no front e na API. Atualizado em 2026-12-15. O que falta e o que não foi conferido fica em `docs/PENDENCIAS.md`, nas seções "Caderno".
+Branch `feat/notebook` no front e na API. Atualizado em 2026-12-16. O que falta e o que não foi conferido fica em `docs/PENDENCIAS.md`, nas seções "Caderno".
 
 O Caderno (`/notebook`) é o espaço privado de estudo de cada pessoa. Ele junta quatro referências: a árvore de páginas do Notion, as ligações do Obsidian, as células do Jupyter e as fontes do un.ms/research.
 
@@ -9,13 +9,16 @@ O Caderno (`/notebook`) é o espaço privado de estudo de cada pessoa. Ele junta
 - Cada página é um documento privado do tipo `page`, no mesmo editor dos artigos. Nunca é publicada e não aparece no feed, no perfil nem em `/[usuario]/[slug]`.
 - Código não é executado. O resultado é colado na saída do bloco.
 - A árvore usa o visual do sumário do dossiê, a subpágina é um cartão e os blocos que não são texto viram células.
+- É um app da plataforma (`notebook`, aberto): cada pessoa ativa no onboarding ou em `/account/apps`. Desativar esconde o Caderno e guarda as páginas.
 - As gavetas laterais abrem só pelas abas na borda da tela.
 
-## Modelo (API, `src/features/notebook`, migrações `0050` e `0051`)
+## Modelo (API, `src/features/notebook`, migrações `0050` a `0052`)
 
 - `notebook_pages`: uma linha por página, com `parent_id`, `position` e `archived_at`. O dono é o autor do documento.
 - `document_links`: as ligações `[[ ]]`, refeitas a cada salvamento do texto. Só valem entre páginas do mesmo autor.
 - O conteúdo salva por `PATCH /documents/:id`. O caderno manda `baseUpdatedAt`, e a API responde 409 se a página mudou desde então. O editor junta no fim os blocos que faltam e salva de novo.
+
+Sem o app ativo, todas as rotas abaixo respondem 403 `APP_NOT_ACTIVE`. A migração `0052` cria o app e o ativa para quem já tem páginas.
 
 | Rota em `/api/v1/notebook` | Para quê |
 |---|---|
@@ -28,6 +31,7 @@ O Caderno (`/notebook`) é o espaço privado de estudo de cada pessoa. Ele junta
 
 ## Front (`src/features/notebook`, `src/components/notebook`)
 
+- **Acesso:** `GatedPage` no layout mostra como ativar o app. Sem ele, o menu, a barra de comandos e o "Enviar ao caderno" não aparecem.
 - **Nós do editor que só o caderno tem:** `subpage`, `note`, `source`, `pageLink`. O bloco de código ganha os atributos `output` e `outputImage`. Os artigos não conhecem nenhum deles.
 - **O que o texto guarda:** subpágina e ligação guardam só o id, e o título vem da árvore. A fonte guarda uma cópia do título e do trecho, e acha o documento pelo id.
 - **Teclado:** `Esc` seleciona a célula, `↑`/`↓` andam, `Enter` entra, `Alt+↑/↓` move, `Ctrl+Enter` abre a saída do código, `/` insere um bloco e `[[` liga a uma página.
