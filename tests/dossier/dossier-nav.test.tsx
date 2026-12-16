@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Dossier } from "@/components/dossier/dossier";
 import { ARTICLES_BY_ID, TRAIL_REACT } from "@/features/dossier/mock";
 import { trailToDossier } from "@/features/dossier/trail-adapter";
+import { renderWithIntl } from "../utils/render";
 
 const data = trailToDossier(TRAIL_REACT, ARTICLES_BY_ID);
 
@@ -10,7 +11,7 @@ const data = trailToDossier(TRAIL_REACT, ARTICLES_BY_ID);
 Element.prototype.scrollTo ??= () => {};
 
 function setup() {
-  render(
+  renderWithIntl(
     <Dossier
       cover={data.cover}
       sections={data.sections}
@@ -47,6 +48,28 @@ describe("Dossier navigation", () => {
     fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(page()).toHaveTextContent("Doc. 02 de 12");
     fireEvent.keyDown(window, { key: "ArrowLeft" });
+    expect(page()).toHaveTextContent("Doc. 01 de 12");
+  });
+
+  it("turns the last sheet back from its other side", () => {
+    setup();
+    expect(
+      screen.queryByRole("button", { name: /^Voltar ao documento/ }),
+    ).toBeNull();
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    fireEvent.click(
+      screen.getByRole("button", { name: /^Voltar ao documento 02/ }),
+    );
+    expect(page()).toHaveTextContent("Doc. 02 de 12");
+  });
+
+  it("goes back to a turned section from its ear", () => {
+    setup();
+    fireEvent.click(
+      screen.getByRole("button", { name: "02 Estado e efeitos" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "01 Fundamentos" }));
     expect(page()).toHaveTextContent("Doc. 01 de 12");
   });
 

@@ -1778,7 +1778,9 @@
     "subtitle": "Ruta · {count, plural, one {# documento} other {# documentos}}",
     "signInToAnnotate": "Inicia sesión para marcar pasajes, tomar notas y guardar tu progreso.",
     "signIn": "Iniciar sesión",
-    "previewNotes": "Vista previa del autor: notas y progreso desactivados."
+    "previewNotes": "Vista previa del autor: notas y progreso desactivados.",
+    "backToSheet": "Volver al documento {number}: {title}",
+    "read": "Leído"
   },
   "notes": {
     "saveError": "No se pudo guardar la nota. Inténtalo de nuevo."

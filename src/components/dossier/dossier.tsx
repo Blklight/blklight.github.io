@@ -33,7 +33,9 @@ import {
   SINGLE_W,
   SPREAD_W,
 } from "./geometry";
+import { SheetBack } from "./sheet-back";
 import { useFit } from "./use-fit";
+import { useFolderMotion } from "./use-folder-motion";
 
 export interface DossierCardContext {
   index: number;
@@ -99,6 +101,13 @@ export function Dossier<T>({
   const sheet = sheets[state.index];
   const isOpen = state.mode !== "closed";
   const focused = state.mode === "focus" && sheet ? sheet : undefined;
+  const { coverOpen, pileIndex } = useFolderMotion(isOpen, state.index);
+  /** Sections, from the first, whose sheets are all turned. */
+  const firstAhead = sections.findIndex((sec) =>
+    sheets.some((s, i) => s.sectionId === sec.id && i >= pileIndex),
+  );
+  const passed =
+    pileIndex === 0 ? 0 : firstAhead < 0 ? sections.length : firstAhead;
   const readFlags = sheets.map((s) => readIds.has(s.id));
 
   const focus = (index: number) => {
@@ -238,7 +247,7 @@ export function Dossier<T>({
                   left: single ? -(PANEL_W + spineW) : EAR_W,
                   width: PANEL_W * 2 + spineW,
                   transform:
-                    isOpen || single
+                    coverOpen || single
                       ? "none"
                       : `translateX(${-(PANEL_W + spineW) / 2}px)`,
                 }}
@@ -249,7 +258,7 @@ export function Dossier<T>({
                     className={cn(
                       "dossier-board-inside absolute inset-y-0 shadow-[inset_6px_0_8px_-4px_rgb(0_0_0/0.45),inset_-6px_0_8px_-4px_rgb(0_0_0/0.45)] transition-opacity motion-reduce:transition-none",
                       // Quick both ways: a long fade showed the crease while the folder moved.
-                      isOpen
+                      coverOpen
                         ? "opacity-100 duration-[250ms]"
                         : "opacity-0 duration-150",
                     )}
@@ -267,9 +276,9 @@ export function Dossier<T>({
                   <DossierTabs
                     sections={sections}
                     activeSectionId={
-                      isOpen && sheet ? sheet.sectionId : undefined
+                      isOpen ? sheets[pileIndex]?.sectionId : undefined
                     }
-                    turned={isOpen && state.index === notesIndex}
+                    passed={passed}
                     doneIds={sections
                       .filter((sec) =>
                         sheets
@@ -303,12 +312,20 @@ export function Dossier<T>({
                   >
                     <DossierStack
                       sheets={sheets}
-                      index={isOpen ? state.index : 0}
+                      index={pileIndex}
                       width={SHEET_W}
                       spine={spineW}
                       onNext={() => dispatch({ type: "next" })}
                       onPrev={() => dispatch({ type: "prev" })}
                       bottom={renderNotes()}
+                      renderBack={(s, i) => (
+                        <SheetBack
+                          index={i}
+                          title={s.title}
+                          read={readIds.has(s.id)}
+                          onBack={() => goTo(i)}
+                        />
+                      )}
                       renderSheet={(s, i) => (
                         <DossierSheet
                           labelledBy={`${uid}-${s.id}`}
@@ -361,7 +378,7 @@ export function Dossier<T>({
                     )}
                     style={{
                       zIndex: LAYER.cover,
-                      transform: isOpen ? "rotateY(-180deg)" : "none",
+                      transform: coverOpen ? "rotateY(-180deg)" : "none",
                       transformOrigin: `${-spineW / 2}px 50%`,
                     }}
                   >
@@ -391,7 +408,7 @@ export function Dossier<T>({
                       <div
                         aria-hidden
                         className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-[900ms]"
-                        style={{ opacity: isOpen ? 0.6 : 0 }}
+                        style={{ opacity: coverOpen ? 0.6 : 0 }}
                       />
                     </div>
                     <div
@@ -402,7 +419,7 @@ export function Dossier<T>({
                       <div className="dossier-board-inside absolute inset-0 overflow-hidden">
                         <DossierProgress
                           readFlags={readFlags}
-                          className="absolute top-5 opacity-80"
+                          className="absolute top-3 opacity-80"
                           style={{ left: COVER_PAD_X, right: COVER_PAD_X }}
                         />
                         <div

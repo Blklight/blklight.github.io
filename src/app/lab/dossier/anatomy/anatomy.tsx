@@ -37,6 +37,7 @@ import { trailToDossier } from "@/features/dossier/trail-adapter";
 import type { Stamp } from "@/features/dossier/types";
 import { useNotesStore } from "@/features/notes/store";
 import type { Annotation } from "@/features/notes/types";
+import { SheetBack } from "@/components/dossier/sheet-back";
 import { cn } from "@/lib/utils";
 import { Group, Specimen, Tree, type TreeNode, Variant } from "./specimen";
 
@@ -107,7 +108,18 @@ function Region({
 }
 
 /** The folder's back at real size: the board, the sheet over it, the dividers at its right edge. */
-function TabsPlate({ withSheet, explode }: { withSheet?: boolean; explode?: boolean }) {
+function TabsPlate({
+  withSheet,
+  explode,
+  longTitle,
+}: {
+  withSheet?: boolean;
+  explode?: boolean;
+  longTitle?: boolean;
+}) {
+  const sections = longTitle
+    ? dossier.sections.map((s) => ({ ...s, title: "Desempenho, medição e otimização" }))
+    : dossier.sections;
   return (
     <div className="relative" style={{ width: PANEL_W + TAB_NUM_W + 8, height: BOARD_H }}>
       <div className="dossier-board-inside absolute inset-y-0 left-0" style={{ width: PANEL_W }} />
@@ -125,15 +137,15 @@ function TabsPlate({ withSheet, explode }: { withSheet?: boolean; explode?: bool
         )}
       </div>
       <DossierTabs
-        sections={dossier.sections}
-        activeSectionId={dossier.sections[1].id}
+        sections={sections}
+        activeSectionId={sections[1].id}
         doneIds={[dossier.sections[0].id]}
         onSection={noop}
       />
       {explode && (
         <>
-          <Region left={PANEL_W - TAB_TEXT_W} width={TAB_TEXT_W} label="título · 40px · sob a folha" labelClassName="-top-12 right-0" />
-          <Region left={PANEL_W} width={TAB_NUM_W} label="número · 34px · fora do papelão" labelClassName="-top-6 left-0" />
+          <Region left={PANEL_W - TAB_TEXT_W} width={TAB_TEXT_W} label={`título · ${TAB_TEXT_W}px · sob a folha`} labelClassName="-top-12 right-0" />
+          <Region left={PANEL_W} width={TAB_NUM_W} label={`número · ${TAB_NUM_W}px · fora do papelão`} labelClassName="-top-6 left-0" />
         </>
       )}
     </div>
@@ -218,6 +230,7 @@ const TREE: TreeNode[] = [
             href: "#sheet",
             children: [{ name: "ArticleCard", href: "#sheet" }],
           },
+          { name: "SheetBack", href: "#sheet-back" },
           { name: "DocumentPaper", href: "#paper" },
         ],
       },
@@ -476,11 +489,29 @@ export function DossierAnatomy() {
             id="tabs"
             name="DossierTabs"
             file="src/components/dossier/dossier-tabs.tsx"
-            props={["sections", "activeSectionId?", "turned?", "doneIds?", "onSection"]}
-            note="Cada divisória é um botão só, em duas partes: a faixa do título (40px) fica sob a borda direita da folha e só aparece na seção atual; o número (34px) sai para fora do papelão. Não são estruturas separadas."
+            props={["sections", "activeSectionId?", "passed?", "doneIds?", "onSection"]}
+            note="Cada divisória é um botão só, em duas partes: a faixa do título, reta, fica sob a borda direita da folha e só aparece na seção atual; o número, cortado na diagonal, sai para fora do papelão. São sempre quatro posições do mesmo tamanho; com mais seções, elas se revezam. Viradas as folhas de uma seção, a divisória vira junto."
           >
             <Variant label="Na pasta" className="h-auto">
               <TabsPlate withSheet />
+            </Variant>
+            <Variant label="Título longo: até duas linhas" className="h-auto">
+              <TabsPlate withSheet longTitle />
+            </Variant>
+            <Variant label="Viradas: duas seções passadas à esquerda" className="h-auto">
+              <div className="relative" style={{ width: PANEL_W * 2 + TAB_NUM_W * 2, height: BOARD_H }}>
+                <div className="absolute inset-y-0" style={{ left: PANEL_W + TAB_NUM_W, width: PANEL_W }}>
+                  <div className="dossier-board-inside absolute inset-y-0" style={{ left: -PANEL_W, width: PANEL_W * 2 }} />
+                  {[-PANEL_PAD_X - SHEET_W, PANEL_PAD_X].map((left) => (
+                    <div
+                      key={left}
+                      className="absolute bg-card shadow-md"
+                      style={{ top: SHEET_TOP, bottom: SHEET_BOTTOM, left, width: SHEET_W, zIndex: left < 0 ? 60 : 20 }}
+                    />
+                  ))}
+                  <DossierTabs sections={dossier.sections} activeSectionId={dossier.sections[2].id} passed={2} onSection={noop} />
+                </div>
+              </div>
             </Variant>
             <Variant label="Explodida: sem a folha por cima" className="h-auto">
               <TabsPlate explode />
@@ -554,6 +585,23 @@ export function DossierAnatomy() {
                   </div>
                 </Variant>
               </div>
+            ))}
+          </Specimen>
+          <Specimen
+            id="sheet-back"
+            name="SheetBack"
+            file="src/components/dossier/sheet-back.tsx"
+            props={["index", "title", "read", "onBack"]}
+            note="O verso da folha, visto à esquerda depois que ela vira. A página inteira é o botão que a traz de volta."
+          >
+            {[false, true].map((read) => (
+              <Variant
+                key={String(read)}
+                label={read ? "Lido" : "Não lido"}
+                style={{ width: SHEET_W, height: BOARD_H - SHEET_TOP - SHEET_BOTTOM }}
+              >
+                <SheetBack index={read ? 1 : 0} title={(read ? second : first).title} read={read} onBack={noop} />
+              </Variant>
             ))}
           </Specimen>
           <Specimen

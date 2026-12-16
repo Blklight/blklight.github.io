@@ -1,24 +1,18 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { type ReactNode, useRef, useState } from "react";
-import { PaperSurface } from "@/features/documents/design/paper-surface";
+import { type CSSProperties, type ReactNode, useRef, useState } from "react";
 import type { DossierSheetData } from "@/features/dossier/types";
-import { PAPER_GRAINS } from "./document-paper";
 import { LAYER, PANEL_PAD_X } from "./geometry";
-import { DEPTH, sheetPose } from "./stack-pose";
+import { EASE, EDGE_MS, sheetPose, TURN_MS } from "./stack-pose";
 
 const STEP = 1.5;
 const VELOCITY_WINDOW = 100;
 const FLICK_VELOCITY = 0.3;
-export const TURN_MS = 520;
-const TUCK_MS = 650;
-export const EASE = "cubic-bezier(.22,.8,.3,1)";
-/** Pages turn on the folder's spine, PANEL_PAD_X left of the sheet. */
 
 /* One function list for every state, so transitions interpolate cleanly. */
-const place = ({ x = 0, y = 0, turn = 0, tilt = 0 }) =>
-  `translate(${x}px, ${y}px) perspective(2800px) rotateY(${turn}deg) rotate(${tilt}deg)`;
+const place = (depth: number, turn: number) =>
+  `translate(${(turn < -90 ? -1 : 1) * depth * STEP}px, ${depth * STEP}px) perspective(2800px) rotateY(${turn}deg)`;
 
 const SHADOW = {
   top: "0 1px 1px rgb(0 0 0 / 0.2), 4px 8px 18px -4px rgb(0 0 0 / 0.35)",
@@ -26,11 +20,12 @@ const SHADOW = {
 };
 
 /**
- * Sheets in a pile, after the tally stack: the top sheet follows the pointer;
- * past a distance or with a flick it is thrown left and slips under the pile
- * (next), or the last one comes back out from under it (prev). Dragging never
- * closes the folder. At `index === sheets.length` (the folder's back, `bottom`)
- * every sheet is turned like a book page and lies face down on the cover.
+ * The folder's sheets, read like a book: going on turns the top sheet on the
+ * spine and leaves it face down on the open cover; going back turns the last
+ * one over again. A drag turns the sheet with the pointer, and past a distance
+ * or with a flick it goes on by itself. Dragging never closes the folder. At
+ * `index === sheets.length` every sheet is turned and the folder's back
+ * (`bottom`) shows.
  */
 export function DossierStack<T>({
   sheets,
@@ -38,6 +33,7 @@ export function DossierStack<T>({
   onNext,
   onPrev,
   renderSheet,
+  renderBack,
   bottom,
   width,
   spine = 0,
@@ -47,6 +43,8 @@ export function DossierStack<T>({
   onNext: () => void;
   onPrev: () => void;
   renderSheet: (sheet: DossierSheetData<T>, index: number) => ReactNode;
+  /** The sheet's other side; only the last one turned takes the pointer. */
+  renderBack: (sheet: DossierSheetData<T>, index: number) => ReactNode;
   bottom: ReactNode;
   /** Unscaled sheet width, for thresholds. */
   width: number;
@@ -65,7 +63,6 @@ export function DossierStack<T>({
   } | null>(null);
   const samples = useRef<Array<[number, number]>>([]);
   const suppressClick = useRef(false);
-  const thrownFrom = useRef(0);
   const [seen, setSeen] = useState({ index, from: index });
   if (seen.index !== index) setSeen({ index, from: seen.index });
   const from = seen.from;
@@ -95,12 +92,14 @@ export function DossierStack<T>({
       Math.sign(velocity) === Math.sign(distance);
     setDx(0);
     if (!commit || !(far || flick)) return;
-    thrownFrom.current = distance;
     if (distance < 0 && canNext) onNext();
     else if (distance > 0 && canPrev) onPrev();
   };
 
-  const progress = Math.min(1, Math.abs(pull) / width);
+  const progress = Math.min(1, Math.abs(pull) / (width * 1.2));
+  /** The sheet under the pointer: the top one going on, the last turned one going back. */
+  const dragged = pull < 0 ? index : pull > 0 ? index - 1 : -1;
+  const dragTurn = pull < 0 ? -180 * progress : -180 * (1 - progress);
 
   return (
     <div
@@ -158,95 +157,72 @@ export function DossierStack<T>({
     >
       <div className="absolute inset-0">{bottom}</div>
       {sheets.map((sheet, i) => {
-        const pose = sheetPose(i, index, from, sheets.length);
-        if (!pose || (reduce && pose.motion === "tuck")) return null;
-        const { top, turned } = pose;
-        const o = i - index;
-        const tucking = pose.motion === "tuck";
-        const untucking = pose.motion === "untuck";
-        const unturning = pose.motion === "unturn";
-        const d = turned || top ? pose.depth : Math.max(0, o - progress);
-        let transform: string;
-        if (turned)
-          transform = place({ x: -d * STEP, y: d * STEP, turn: -180 });
-        else if (top) transform = place({ x: pull, tilt: pull / 40 });
-        else transform = place({ x: d * STEP, y: d * STEP });
-        const tuckVars = tucking
-          ? {
-              "--fx": `${thrownFrom.current}px`,
-              "--fr": `${thrownFrom.current / 40}deg`,
-              "--under": `${DEPTH * STEP}px`,
-            }
-          : untucking
-            ? { "--fx": "0px", "--fr": "0deg", "--under": `${DEPTH * STEP}px` }
-            : unturning
-              ? {
-                  "--turned": place({
-                    x: -(sheets.length - 1 - i) * STEP,
-                    y: (sheets.length - 1 - i) * STEP,
-                    turn: -180,
-                  }),
-                }
-              : {};
+        const pose = sheetPose(i, index, from);
+        if (!pose) return null;
+        const { top, turned, wasTurned, fresh } = pose;
+        const held = i === dragged;
+        // The pile rises as its top sheet leaves.
+        const depth =
+          pull < 0 && i > index
+            ? Math.max(0, pose.depth - progress)
+            : pose.depth;
+        const turn = held ? dragTurn : turned ? -180 : 0;
+        const zOf = (isTurned: boolean, at: number) =>
+          isTurned
+            ? LAYER.turned + i
+            : Math.max(LAYER.board + 1, LAYER.pile - (i - at));
+        const live = top || i === index - 1;
         return (
           <div
             key={sheet.id}
-            aria-hidden={top ? undefined : true}
-            inert={top ? undefined : true}
+            aria-hidden={live ? undefined : true}
+            inert={live ? undefined : true}
             className="absolute inset-0 [transform-style:preserve-3d] motion-reduce:!transition-none"
-            style={{
-              ...tuckVars,
-              zIndex: turned ? LAYER.turned + i : LAYER.pile - o,
-              transform,
-              transformOrigin:
-                turned || from === sheets.length
-                  ? turnOrigin
-                  : top
-                    ? "50% 90%"
-                    : "0 0",
-              animation: reduce
-                ? top && from !== index
-                  ? `dossier-fade 180ms ease-out`
-                  : undefined
-                : tucking
-                  ? `dossier-tuck ${TUCK_MS}ms ${EASE} forwards`
-                  : untucking
-                    ? `dossier-tuck ${TUCK_MS}ms ${EASE} reverse`
-                    : unturning
-                      ? `dossier-unturn ${TURN_MS}ms ${EASE} backwards`
-                      : undefined,
-              // a sheet turned back stays above the cover until it lands
-              transition: dragging
-                ? "none"
-                : `transform ${TURN_MS}ms ${EASE}, z-index 0s ${top && from === sheets.length ? TURN_MS : 0}ms`,
-            }}
+            style={
+              {
+                "--from": place(pose.depth, wasTurned ? -180 : 0),
+                "--from-z": zOf(wasTurned, from),
+                "--to-z": zOf(turned, index),
+                zIndex: zOf(turn < -90, index),
+                transform: place(depth, turn),
+                transformOrigin: turnOrigin,
+                animation: reduce
+                  ? live && from !== index
+                    ? "dossier-fade 180ms ease-out"
+                    : undefined
+                  : fresh
+                    ? `dossier-turn ${TURN_MS}ms ${EASE}`
+                    : undefined,
+                transition: dragging
+                  ? "none"
+                  : `transform ${TURN_MS}ms ${EASE}, z-index 0s ${EDGE_MS}ms`,
+              } as CSSProperties
+            }
           >
             <div
-              className="absolute inset-0 [backface-visibility:hidden]"
+              aria-hidden={top ? undefined : true}
+              inert={top ? undefined : true}
+              className="absolute inset-0 transition-[filter] duration-700 [backface-visibility:hidden]"
               style={{
                 boxShadow: top ? SHADOW.top : SHADOW.under,
-                filter: top ? undefined : `brightness(${1 - d * 0.035})`,
+                filter: top
+                  ? undefined
+                  : `brightness(${1 - (turned ? 0 : depth) * 0.035})`,
               }}
             >
               {renderSheet(sheet, i)}
             </div>
-            <PaperSurface
-              paperColors={null}
-              paperTexture={{ type: "none", opacity: 0 }}
-              textureStyle={{}}
-              grains={PAPER_GRAINS}
-              className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]"
-              contentClassName="h-full"
+            <div
+              aria-hidden={turned ? undefined : true}
+              inert={turned ? undefined : true}
+              className="absolute inset-0 transition-[filter] duration-700 [backface-visibility:hidden] [transform:rotateY(180deg)]"
+              style={{
+                boxShadow: SHADOW.under,
+                filter: `brightness(${1 - (turned ? depth : 0) * 0.035})`,
+              }}
             >
-              <span
-                aria-hidden
-                className="absolute inset-0"
-                style={{
-                  boxShadow: SHADOW.under,
-                  background: `rgb(0 0 0 / ${0.04 + d * 0.03})`,
-                }}
-              />
-            </PaperSurface>
+              {renderBack(sheet, i)}
+            </div>
           </div>
         );
       })}

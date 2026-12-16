@@ -16,7 +16,7 @@ export const EAR_W = 44;
  * Section ear: a title strip over the sheet's right padding (tucked under the
  * pile unless current), then the number outside the board.
  */
-export const TAB_TEXT_W = 40;
+export const TAB_TEXT_W = 54;
 export const TAB_NUM_W = 34;
 /** Room right of the folder for its ears. */
 const RIGHT_W = EAR_W + 8;
@@ -40,8 +40,7 @@ export function earSlot(i: number, total: number) {
 }
 
 /**
- * Stacking order inside the folder, bottom to top. The `dossier-tuck` and
- * `dossier-unturn` keyframes in dossier.css repeat `turned` (60) and 0.
+ * Stacking order inside the folder, bottom to top.
  */
 export const LAYER = {
   board: 1,

@@ -1,40 +1,46 @@
+/** Sheets drawn on each side: the pile's top ones and the last ones turned. */
 export const DEPTH = 6;
 
-export type SheetMotion = "tuck" | "untuck" | "unturn";
+export const TURN_MS = 720;
+export const EASE = "cubic-bezier(.45,.05,.2,1)";
+/** Share of the turn (in time, under `EASE`) after which a sheet is edge-on and changes piles. */
+const EDGE = 0.36;
+/** Stacking changes here: until then a turning sheet belongs to the pile it leaves. */
+export const EDGE_MS = Math.round(TURN_MS * EDGE);
 
 export interface SheetPose {
   top: boolean;
-  /** Face down on the cover's back (the notes are showing). */
+  /** Face down on the cover's back. */
   turned: boolean;
-  /** Distance from the top of its pile (the turned pile counts from its own top). */
+  /** Distance from the top of its pile. */
   depth: number;
-  motion?: SheetMotion;
+  /** Which side it was on before. */
+  wasTurned: boolean;
+  /** Not drawn before: it needs a keyframe to start from where it was. */
+  fresh: boolean;
 }
 
 /**
  * Where sheet `i` sits when `index` is current and `from` was the previous
- * index; `index === count` is the notes page. Returns null when the sheet is
- * not drawn (too deep in a pile).
+ * index: sheets before `index` are turned onto the cover, like a book's read
+ * pages; `index === count` is the notes page, with every sheet turned.
+ * Returns null when the sheet is not drawn (too deep in its pile).
  */
 export function sheetPose(
   i: number,
   index: number,
   from: number,
-  count: number,
 ): SheetPose | null {
-  const o = i - index;
-  const notes = index === count;
-  const turned = notes && o < 0;
-  const top = o === 0;
-  const motion: SheetMotion | undefined =
-    !notes && o === -1 && from === index - 1
-      ? "tuck"
-      : top && from === index + 1 && from < count
-        ? "untuck"
-        : !notes && from === count && o >= 0
-          ? "unturn"
-          : undefined;
-  const drawn = turned ? o >= -DEPTH : o >= 0 && o < DEPTH;
-  if (!drawn && motion !== "tuck") return null;
-  return { top, turned, depth: turned ? -o - 1 : Math.max(0, o), motion };
+  const drawnAt = (at: number) => i - at >= -DEPTH && i - at < DEPTH;
+  // On a jump, the two faces that were showing stay until covered.
+  const leaving = i === from || i === from - 1;
+  if (!drawnAt(index) && !leaving) return null;
+  const turned = i < index;
+  return {
+    top: i === index,
+    turned,
+    depth: Math.min(DEPTH, turned ? index - 1 - i : i - index),
+    wasTurned: i < from,
+    fresh: !drawnAt(from),
+  };
 }

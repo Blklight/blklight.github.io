@@ -70,20 +70,21 @@ export function DossierProgress({
 }) {
   const done = readFlags.filter(Boolean).length;
   return (
-    <div className={cn("space-y-2", className)} style={style}>
-      <div className="flex justify-between font-mono text-[0.65rem] uppercase tracking-[0.2em]">
-        <span>Progresso</span>
-        <span>
-          {done}/{readFlags.length}
-        </span>
-      </div>
+    <div
+      className={cn(
+        "flex items-center gap-3 font-mono text-[0.65rem] uppercase tracking-[0.2em]",
+        className,
+      )}
+      style={style}
+    >
+      <span>Progresso</span>
       <div
         role="progressbar"
         aria-label="Progresso de leitura"
         aria-valuemin={0}
         aria-valuemax={readFlags.length}
         aria-valuenow={done}
-        className="flex gap-1"
+        className="flex flex-1 gap-1"
       >
         {readFlags.map((read, i) => (
           <span
@@ -96,6 +97,9 @@ export function DossierProgress({
           />
         ))}
       </div>
+      <span>
+        {done}/{readFlags.length}
+      </span>
     </div>
   );
 }

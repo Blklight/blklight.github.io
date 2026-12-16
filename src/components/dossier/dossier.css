@@ -33,30 +33,6 @@
     0 1px 0 rgb(255 255 255 / 0.12),
     0 -1px 0 rgb(0 0 0 / 0.6);
 }
-/* A thrown sheet flies off left above the cover, then slips under the pile. */
-@keyframes dossier-tuck {
-  0% {
-    transform: translate(var(--fx, 0px), 0) perspective(2800px) rotateY(0deg)
-      rotate(var(--fr, 0deg));
-    z-index: 60;
-    opacity: 1;
-  }
-  45% {
-    transform: translate(-115%, 0) perspective(2800px) rotateY(0deg)
-      rotate(-12deg);
-    z-index: 60;
-    opacity: 1;
-  }
-  46% {
-    z-index: 0;
-  }
-  100% {
-    transform: translate(var(--under), var(--under)) perspective(2800px)
-      rotateY(0deg) rotate(0deg);
-    z-index: 0;
-    opacity: 0;
-  }
-}
 .dossier-ear-outside {
   background-color: oklch(0.255 0.006 75);
   background-image:
@@ -99,11 +75,20 @@
     background: color-mix(in oklab, currentColor 30%, transparent);
   }
 }
-/* Leaving the notes: the pile turns back from face down on the cover. */
-@keyframes dossier-unturn {
-  from {
-    transform: var(--turned);
-    z-index: 60;
+/* A jump draws sheets that were not there before, some of them turning. They change piles edge-on (EDGE in stack-pose.ts). */
+@keyframes dossier-turn {
+  0% {
+    transform: var(--from);
+    z-index: var(--from-z);
+  }
+  36% {
+    z-index: var(--from-z);
+  }
+  36.1% {
+    z-index: var(--to-z);
+  }
+  100% {
+    z-index: var(--to-z);
   }
 }
 /* Reduced motion: the new top sheet just fades in. */
