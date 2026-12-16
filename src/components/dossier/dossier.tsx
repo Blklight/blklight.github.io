@@ -64,8 +64,6 @@ export interface DossierProps<T> {
   ) => ReactNode;
   /** Reading mode: extra buttons next to "Voltar à pasta". */
   renderActions?: (sheet: DossierSheetData<T>) => ReactNode;
-  /** Pinned next to the index inside the cover (e.g. the reader's badge). */
-  coverAttachment?: ReactNode;
   /**
    * Width of the binding between cover and back: the open cover and turned
    * sheets pivot on its middle. Only its inside (the board's crease) shows,
@@ -90,7 +88,6 @@ export function Dossier<T>({
   renderNotes,
   renderAside,
   renderActions,
-  coverAttachment,
   spineWidth: spineW = 0,
   getBody,
   onFocusChange,
@@ -414,11 +411,6 @@ export function Dossier<T>({
                         >
                           {index}
                         </div>
-                        {coverAttachment && (
-                          <div className="absolute top-32 right-10 rotate-[2.5deg]">
-                            {coverAttachment}
-                          </div>
-                        )}
                         <div
                           aria-hidden
                           className="dossier-board pointer-events-none absolute inset-x-0 bottom-0 h-40 shadow-[0_-6px_14px_rgb(0_0_0/0.35)] [clip-path:polygon(0_45%,58%_0,100%_38%,100%_100%,0_100%)]"

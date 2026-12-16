@@ -60,7 +60,6 @@ export function StudyDossier({
   lastIndex,
   defaultAuthor,
   defaultPublishedAt,
-  coverAttachment,
   stampOf,
   getBody,
   prefetchBody,
@@ -78,7 +77,6 @@ export function StudyDossier({
   /** Author for sheets that don't carry their own. */
   defaultAuthor: Author;
   defaultPublishedAt?: string;
-  coverAttachment?: ReactNode;
   stampOf?: (sheet: Sheet) => Stamp | undefined;
   /** Must return the same promise for the same sheet (cached loader). */
   getBody: (sheet: Sheet) => Promise<DossierBody>;
@@ -124,7 +122,6 @@ export function StudyDossier({
         {...dossier}
         spineWidth={spineWidth("trail", dossier.sheets.length)}
         readIds={readIds}
-        coverAttachment={coverAttachment}
         getBody={getBody}
         initialState={
           initialIndex >= 0

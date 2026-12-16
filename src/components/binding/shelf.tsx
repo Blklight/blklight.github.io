@@ -10,11 +10,12 @@ import {
 } from "react";
 import { DossierCover } from "@/components/dossier/dossier-cover";
 import { Ear } from "@/components/dossier/dossier-tabs";
-import { BOARD_EAR_SLOTS, EAR_W } from "@/components/dossier/geometry";
+import { BOARD_EAR_SLOTS, EAR_W, PANEL_W } from "@/components/dossier/geometry";
 import "@/components/dossier/dossier.css";
 import type { DossierCoverData } from "@/features/dossier/types";
 import { cn } from "@/lib/utils";
 import { BookCover, type BookCoverData } from "./book-cover";
+import { COVER_W as BOOK_COVER_W } from "./cover/style";
 import { Spine, type SpineData } from "./spine";
 
 export interface ShelfItem {
@@ -33,9 +34,10 @@ export interface ShelfItem {
   details?: ReactNode;
 }
 
-/** Real cover size (the folder's board on a 1440×900 screen), scaled to the shelf height. */
-const COVER_W = 630;
+/** Real cover size, scaled to the shelf height: the folder's board on a 1440×900 screen, or a book's. */
 const COVER_H = 808;
+const coverWidth = (item: ShelfItem) =>
+  "code" in item.cover ? PANEL_W : BOOK_COVER_W;
 /** How much bigger the pulled volume shows at most (it comes toward the reader); never taller than the window allows. */
 const MAX_PULL = 1.5;
 /** Kept free above the pulled cover: the navbar, the "Voltar" button and a margin. */
@@ -68,7 +70,7 @@ function Cover({
     <div
       className="relative origin-top-left"
       style={{
-        width: COVER_W,
+        width: coverWidth(item),
         height: COVER_H,
         transform: `scale(${height / COVER_H})`,
       }}
@@ -140,8 +142,6 @@ export function Shelf({
   /** The shelf's single Tab stop (roving tabindex); arrows move it. */
   const [current, setCurrent] = useState(items[0]?.id);
   const listRef = useRef<HTMLUListElement>(null);
-  const coverW = COVER_W * (height / COVER_H);
-  const pulledW = coverW * pullScale;
   const pulledH = height * pullScale;
   /** The cover's ear sticks out on the right at the pulled scale. */
   const earW = EAR_W * (pulledH / COVER_H);
@@ -169,7 +169,8 @@ export function Shelf({
       2 * Math.min(middle - ABOVE_ROOM, window.innerHeight - middle - 16);
     const scale = Math.max(1, Math.min(MAX_PULL, room / height));
     setPullScale(scale);
-    const coverWPulled = coverW * scale;
+    const item = items.find((x) => x.id === id) ?? items[0];
+    const coverWPulled = coverWidth(item) * (height / COVER_H) * scale;
     const span = coverWPulled + EAR_W * ((height * scale) / COVER_H);
     if (ul && li) {
       const center = li.offsetLeft + li.offsetWidth / 2;
@@ -293,6 +294,8 @@ export function Shelf({
         {items.map((item) => {
           const open = selected === item.id;
           const s = item.spineWidth;
+          const coverW = coverWidth(item) * (height / COVER_H);
+          const pulledW = coverW * pullScale;
           const flatLeft = s / 2 + tx - pulledW / 2;
           const flatTop = -(pulledH - height) / 2;
           return (

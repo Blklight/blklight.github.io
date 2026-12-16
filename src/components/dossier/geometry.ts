@@ -3,7 +3,7 @@
  * screen is narrower. The sheet is narrower than the article page, but keeps
  * its padding and type sizes.
  */
-export const SHEET_W = 600;
+export const SHEET_W = 520;
 /** Spine side of the sheet: close to the fold. */
 export const PANEL_PAD_X = 16;
 /** Inset of the content laid on the open cover's back. */
