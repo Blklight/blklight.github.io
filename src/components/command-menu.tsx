@@ -33,6 +33,7 @@ import {
   Group,
   Row,
   TILE_INK,
+  TILE_NOTEBOOK,
 } from "@/components/command-menu-parts";
 import { CommandNotebook } from "@/components/command-notebook";
 import { typeKey, typeTheme } from "@/components/feed/cards/card-theme";
@@ -40,7 +41,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { useHasApp } from "@/features/apps/queries";
 import { getPublicFeed } from "@/features/documents/api";
 import { kindByType } from "@/features/documents/document-kinds";
-import { usePageSearch } from "@/features/notebook/queries";
+import { useNotebookTree, usePageSearch } from "@/features/notebook/queries";
 import { routeCrumbs } from "@/lib/route-crumbs";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -64,9 +65,6 @@ export function CommandBar({ className }: { className?: string }) {
   const setLanguage = useLanguageStore((s) => s.setLanguage);
   const router = useRouter();
   const pathname = usePathname();
-  const crumbs = routeCrumbs(pathname).map((crumb) =>
-    "key" in crumb ? tRoute(crumb.key) : crumb.text,
-  );
   const { setTheme } = useTheme();
   const reduceMotion = useReducedMotion();
   const user = useAuthStore((s) => s.user);
@@ -116,6 +114,15 @@ export function CommandBar({ className }: { className?: string }) {
 
   const hasNotebook =
     useHasApp("notebook", isAuthenticated) === true && isAuthenticated;
+  const pageId = pathname.match(/^\/notebook\/([^/]+)$/)?.[1];
+  const tree = useNotebookTree(hasNotebook && !!pageId);
+  const pageTitle = tree.data?.find((page) => page.id === pageId)?.title;
+  const crumbs = [
+    ...routeCrumbs(pathname).map((crumb) =>
+      "key" in crumb ? tRoute(crumb.key) : crumb.text,
+    ),
+    ...(pageTitle ? [pageTitle] : []),
+  ];
   const notebook = usePageSearch(q, open && hasNotebook);
   const pages = (notebook.searching && notebook.data) || [];
 
@@ -178,7 +185,7 @@ export function CommandBar({ className }: { className?: string }) {
                   title: t("notebook"),
                   hint: t("notebookHint"),
                   icon: <NotebookPen />,
-                  tile: TILE_INK,
+                  tile: TILE_NOTEBOOK,
                   keywords: ["caderno", "notas", "páginas"],
                   run: go("/notebook"),
                 },

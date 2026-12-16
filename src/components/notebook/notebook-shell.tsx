@@ -214,7 +214,9 @@ export function NotebookShell() {
       <main
         className={cn(
           "min-h-[calc(100dvh-4.125rem)] w-full px-4 py-6 md:px-16",
-          reading && page && "lg:grid lg:grid-cols-2 lg:items-start lg:gap-6",
+          reading &&
+            page && // 51rem: the reading page's 48rem paper, plus the desk around it.
+            "lg:grid lg:grid-cols-[minmax(0,1fr)_min(51rem,50%)] lg:items-start lg:gap-6",
         )}
       >
         {body}

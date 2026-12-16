@@ -169,7 +169,7 @@ export function SideReader({
       )}
       <div
         data-reader-scroll
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-6"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3"
       >
         {doc.isPending ? (
           <output
@@ -181,29 +181,31 @@ export function SideReader({
             {t("error")}
           </p>
         ) : (
-          <DocumentPaper
-            document={doc.data}
-            design={design}
-            typeLabel={tk(`${typeKey(doc.data.typeName)}.label`)}
-            titleAs="h2"
-            meta={
-              <p
-                className={cn(LABEL, "mb-4 text-muted-foreground")}
-                style={{ color: design.paperColors?.muted || undefined }}
-              >
-                {source.author}
-              </p>
-            }
-          >
-            <div
-              ref={setRoot}
-              lang="pt-BR"
-              className={cn(design.fontClass, "doc-prose")}
-              style={getPaperProseStyle(design.paperColors)}
+          <div className="mx-auto max-w-[48rem]">
+            <DocumentPaper
+              document={doc.data}
+              design={design}
+              typeLabel={tk(`${typeKey(doc.data.typeName)}.label`)}
+              titleAs="h2"
+              meta={
+                <p
+                  className={cn(LABEL, "mb-4 text-muted-foreground")}
+                  style={{ color: design.paperColors?.muted || undefined }}
+                >
+                  {source.author}
+                </p>
+              }
             >
-              <ClientDocumentParts parts={documentParts(doc.data.content)} />
-            </div>
-          </DocumentPaper>
+              <div
+                ref={setRoot}
+                lang="pt-BR"
+                className={cn(design.fontClass, "doc-prose")}
+                style={getPaperProseStyle(design.paperColors)}
+              >
+                <ClientDocumentParts parts={documentParts(doc.data.content)} />
+              </div>
+            </DocumentPaper>
+          </div>
         )}
       </div>
     </section>

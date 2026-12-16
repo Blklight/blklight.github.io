@@ -28,6 +28,8 @@ export function entryFilter(_id: string, search: string, words: string[] = []) {
 }
 
 export const TILE_INK = "bg-foreground text-background";
+/** The notebook app's color (`app-meta`). */
+export const TILE_NOTEBOOK = "bg-bluesky-400 text-dark";
 
 export function Row({
   entry,

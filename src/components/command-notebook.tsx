@@ -2,7 +2,7 @@
 
 import { FileText } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Group, Row, TILE_INK } from "@/components/command-menu-parts";
+import { Group, Row, TILE_NOTEBOOK } from "@/components/command-menu-parts";
 import type { SearchHit } from "@/features/notebook/types";
 
 const MAX = 5;
@@ -28,7 +28,7 @@ export function CommandNotebook({
             title: hit.title,
             hint: hit.excerpt ?? undefined,
             icon: <FileText />,
-            tile: TILE_INK,
+            tile: TILE_NOTEBOOK,
             run: () => onOpen(hit.id),
           }}
         />
