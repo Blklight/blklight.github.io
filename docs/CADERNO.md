@@ -23,6 +23,7 @@ Sem o app ativo, todas as rotas abaixo respondem 403 `APP_NOT_ACTIVE`. A migraç
 | Rota em `/api/v1/notebook` | Para quê |
 |---|---|
 | `GET /tree`, `POST /pages`, `PATCH /pages/:id/move`, `PATCH /pages/:id/archive` | Árvore |
+| `GET /archived`, `PATCH /pages/:id/restore` | Páginas arquivadas |
 | `GET /links`, `GET /pages/:id/backlinks` | Grafo e aba Ligações |
 | `POST /pages/:id/sources` | Guardar um trecho, com comentário opcional |
 | `GET /reading` | Notas de leitura, por documento |
@@ -35,6 +36,8 @@ Sem o app ativo, todas as rotas abaixo respondem 403 `APP_NOT_ACTIVE`. A migraç
 - **Nós do editor que só o caderno tem:** `subpage`, `note`, `source`, `pageLink`. O bloco de código ganha os atributos `output` e `outputImage`. Os artigos não conhecem nenhum deles.
 - **O que o texto guarda:** subpágina e ligação guardam só o id, e o título vem da árvore. A fonte guarda uma cópia do título e do trecho, e acha o documento pelo id.
 - **Teclado:** `Esc` seleciona a célula, `↑`/`↓` andam, `Enter` entra, `Alt+↑/↓` move, `Ctrl+Enter` abre a saída do código, `/` insere um bloco e `[[` liga a uma página.
+- **Arquivadas** (`/notebook/archived`): uma linha por arquivamento. Restaurar traz a página e as que saíram junto com ela, no fim da lista de onde estava, ou no topo se a página de cima também estiver arquivada.
+- **Caderno de exemplo** (`example.ts`, textos em `example-texts.ts`): o caderno vazio oferece quatro páginas que ensinam a ferramenta, no idioma da interface. São páginas comuns, criadas só quando a pessoa pede.
 - **Virar artigo** (`to-article.ts`) cria um rascunho com uma cópia da página, que continua privada:
   - nota e fonte viram citação, e a fonte leva o link do documento;
   - a saída do código vira bloco de código e imagem;

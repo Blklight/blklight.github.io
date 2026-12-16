@@ -2,6 +2,7 @@ import { apiClient, unwrap } from "@/lib/api-client";
 import type { paths } from "@/types/api.generated";
 import type { ApiResponse } from "@/types/api.types";
 import type {
+  ArchivedPage,
   Backlink,
   DocumentRef,
   NotebookPage,
@@ -59,6 +60,17 @@ export const movePage = (id: string, body: MovePageBody): Promise<void> =>
 export const archivePage = (id: string): Promise<void> =>
   apiClient
     .patch<ApiResponse<null>>(`/api/v1/notebook/pages/${id}/archive`)
+    .then(() => undefined);
+
+export const getArchived = (): Promise<ArchivedPage[]> =>
+  apiClient
+    .get<ApiResponse<ArchivedPage[]>>("/api/v1/notebook/archived")
+    .then(unwrap);
+
+/** Brings the page back with what was archived along with it. */
+export const restorePage = (id: string): Promise<void> =>
+  apiClient
+    .patch<ApiResponse<null>>(`/api/v1/notebook/pages/${id}/restore`)
     .then(() => undefined);
 
 type AddSourceBody =

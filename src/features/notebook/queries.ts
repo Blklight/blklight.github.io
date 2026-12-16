@@ -6,7 +6,9 @@ import {
 } from "@tanstack/react-query";
 import { updateDocument } from "@/features/documents/api";
 import { documentKeys } from "@/features/documents/queries";
+import type { Language } from "@/store/useLanguageStore";
 import * as api from "./api";
+import { EXAMPLE_PAGES, type ExamplePage, exampleBody } from "./example";
 import { childrenOf, type Drop, moveNode, removeBranch } from "./tree-model";
 import type { NotebookPage } from "./types";
 
@@ -132,6 +134,59 @@ export const useCreatePage = () => {
       );
       void queryClient.invalidateQueries({ queryKey: notebookKeys.tree() });
     },
+  });
+};
+
+export const useArchivedPages = () =>
+  useQuery({
+    queryKey: [...notebookKeys.all, "archived"],
+    queryFn: api.getArchived,
+  });
+
+export const useRestorePage = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.restorePage,
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: notebookKeys.all }),
+  });
+};
+
+/** The pages that teach the notebook, in the person's language. Resolves to the first one's id. */
+async function createExample(language: Language): Promise<string> {
+  const { EXAMPLE_TEXTS } = await import("./example-texts");
+  const text = EXAMPLE_TEXTS[language];
+  const ids = {} as Record<ExamplePage, string>;
+  try {
+    // One at a time: the order they are made is their order in the tree.
+    for (const key of EXAMPLE_PAGES) {
+      const page = await api.createPage({
+        title: text.titles[key],
+        parentId: ids.start ?? null,
+      });
+      ids[key] = page.id;
+    }
+    // The bodies link to each other, so they wait for every page to exist.
+    await Promise.all(
+      EXAMPLE_PAGES.map((key) =>
+        updateDocument(ids[key], { content: exampleBody(key, text, ids) }),
+      ),
+    );
+  } catch (error) {
+    // Half an example teaches nothing: take it out so the button can be tried again.
+    if (ids.start) await api.archivePage(ids.start).catch(() => {});
+    throw error;
+  }
+  return ids.start;
+}
+
+export const useCreateExample = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createExample,
+    retry: false,
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: notebookKeys.all }),
   });
 };
 

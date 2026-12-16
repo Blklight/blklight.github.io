@@ -2,6 +2,7 @@
 
 import {
   Archive,
+  ArchiveRestore,
   ChevronRight,
   Highlighter,
   Plus,
@@ -236,6 +237,14 @@ export function NotebookTree({
               className={cn(ACTION, "size-8")}
             >
               <Highlighter className="size-4" />
+            </Link>
+            <Link
+              href="/notebook/archived"
+              aria-label={t("archived")}
+              title={t("archived")}
+              className={cn(ACTION, "size-8")}
+            >
+              <ArchiveRestore className="size-4" />
             </Link>
           </div>
         </div>

@@ -1,11 +1,10 @@
 "use client";
 
-import { ListTree, PanelLeft, Plus } from "lucide-react";
+import { ListTree, PanelLeft } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Navbar } from "@/components/navbar";
-import { ChamferButton } from "@/components/ui/chamfer-button";
 import { useOpenTabs } from "@/features/notebook/open-tabs";
 import {
   useArchivePage,
@@ -20,6 +19,7 @@ import type { NotebookPage } from "@/features/notebook/types";
 import { cn } from "@/lib/utils";
 import { DocTabs } from "./doc-tabs";
 import { EdgeDrawer } from "./edge-drawer";
+import { EmptyNotebook } from "./empty-notebook";
 import { NotebookContext } from "./notebook-context";
 import { NotebookPaper } from "./notebook-paper";
 import { NotebookTree } from "./notebook-tree";
@@ -159,19 +159,7 @@ export function NotebookShell() {
   else if (!pages?.length)
     body = (
       <Centered>
-        <h1 className="font-serif text-3xl">{t("empty.title")}</h1>
-        <p className="max-w-md text-sm text-muted-foreground">
-          {t("empty.body")}
-        </p>
-        <ChamferButton
-          type="button"
-          disabled={create.isPending}
-          onClick={() => add(null)}
-          className="bg-foreground font-mono text-xs uppercase tracking-wider text-background hover:bg-foreground/85"
-        >
-          <Plus className="size-4" />
-          {t("empty.action")}
-        </ChamferButton>
+        <EmptyNotebook adding={create.isPending} onAdd={() => add(null)} />
       </Centered>
     );
   else if (!page)

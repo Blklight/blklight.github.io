@@ -2185,7 +2185,8 @@
     "profile": "Profile",
     "notebook": "Notebook",
     "graph": "Graph",
-    "reading": "Reading notes"
+    "reading": "Reading notes",
+    "archived": "Archived pages"
   },
   "reader": {
     "readingTime": "{minutes} min read",
@@ -2675,7 +2676,11 @@
     "empty": {
       "title": "Empty notebook",
       "body": "Create the first page. Other pages, text and code fit inside it. Everything here is private.",
-      "action": "New page"
+      "action": "New page",
+      "example": "Start with an example",
+      "exampleBusy": "Creating the example…",
+      "exampleError": "The example was not created. Try again.",
+      "archived": "See archived pages"
     },
     "missing": {
       "title": "Page not found",
@@ -2705,11 +2710,12 @@
       "titleLabel": "Page title",
       "untitled": "Untitled",
       "archiveTitle": "Archive “{title}”?",
-      "archiveBody": "The page and the pages inside it leave the notebook.",
+      "archiveBody": "The page and the ones inside it leave the notebook. You can bring them back from Archived pages.",
       "archiveAction": "Archive",
       "cancel": "Cancel",
       "graph": "See the graph of links",
-      "reading": "Reading notes"
+      "reading": "Reading notes",
+      "archived": "Archived pages"
     },
     "page": {
       "placeholder": "Write, or type / to insert a block",
@@ -2844,6 +2850,21 @@
       "none": "No page has that text.",
       "loading": "Searching…",
       "error": "The search failed. Try again."
+    },
+    "archived": {
+      "title": "Archived pages",
+      "back": "Notebook",
+      "when": "Archived on {date}",
+      "inside": "{count, plural, one {# page inside} other {# pages inside}}",
+      "goesTo": "goes back to “{title}”",
+      "restore": "Restore",
+      "restoreTitle": "Restore {title}",
+      "restored": "“{title}” is back in the notebook.",
+      "open": "Open",
+      "restoreError": "The page was not restored. Try again.",
+      "loading": "Loading…",
+      "error": "The pages could not be loaded. Try again",
+      "empty": "No archived pages. What you archive in the notebook stays here until you restore it."
     }
   }
 }

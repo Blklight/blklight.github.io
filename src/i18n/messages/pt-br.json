@@ -2185,7 +2185,8 @@
     "profile": "Perfil",
     "notebook": "Caderno",
     "graph": "Grafo",
-    "reading": "Notas de leitura"
+    "reading": "Notas de leitura",
+    "archived": "Páginas arquivadas"
   },
   "reader": {
     "readingTime": "{minutes} min de leitura",
@@ -2675,7 +2676,11 @@
     "empty": {
       "title": "Caderno vazio",
       "body": "Crie a primeira página. Dentro dela cabem outras páginas, texto e código. Tudo aqui é privado.",
-      "action": "Nova página"
+      "action": "Nova página",
+      "example": "Começar com um exemplo",
+      "exampleBusy": "Criando o exemplo…",
+      "exampleError": "O exemplo não foi criado. Tente de novo.",
+      "archived": "Ver páginas arquivadas"
     },
     "missing": {
       "title": "Página não encontrada",
@@ -2705,11 +2710,12 @@
       "titleLabel": "Título da página",
       "untitled": "Sem título",
       "archiveTitle": "Arquivar “{title}”?",
-      "archiveBody": "A página e as que estão dentro dela saem do caderno.",
+      "archiveBody": "A página e as que estão dentro dela saem do caderno. Dá para trazer de volta em Páginas arquivadas.",
       "archiveAction": "Arquivar",
       "cancel": "Cancelar",
       "graph": "Ver o grafo das ligações",
-      "reading": "Notas de leitura"
+      "reading": "Notas de leitura",
+      "archived": "Páginas arquivadas"
     },
     "page": {
       "placeholder": "Escreva, ou digite / para inserir um bloco",
@@ -2844,6 +2850,21 @@
       "none": "Nenhuma página com esse texto.",
       "loading": "Buscando…",
       "error": "A busca falhou. Tente de novo."
+    },
+    "archived": {
+      "title": "Páginas arquivadas",
+      "back": "Caderno",
+      "when": "Arquivada em {date}",
+      "inside": "{count, plural, one {# página dentro} other {# páginas dentro}}",
+      "goesTo": "volta para “{title}”",
+      "restore": "Restaurar",
+      "restoreTitle": "Restaurar {title}",
+      "restored": "“{title}” voltou ao caderno.",
+      "open": "Abrir",
+      "restoreError": "A página não foi restaurada. Tente de novo.",
+      "loading": "Carregando…",
+      "error": "Não deu para carregar as páginas. Tentar de novo",
+      "empty": "Nenhuma página arquivada. O que você arquivar no caderno fica aqui até ser restaurado."
     }
   }
 }

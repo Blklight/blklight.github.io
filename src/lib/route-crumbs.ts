@@ -13,6 +13,7 @@ export const ROUTE_KEYS = [
   "notebook",
   "graph",
   "reading",
+  "archived",
   "new",
   "c",
   "clients",

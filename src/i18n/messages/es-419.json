@@ -2185,7 +2185,8 @@
     "profile": "Perfil",
     "notebook": "Cuaderno",
     "graph": "Grafo",
-    "reading": "Notas de lectura"
+    "reading": "Notas de lectura",
+    "archived": "Páginas archivadas"
   },
   "reader": {
     "readingTime": "{minutes} min de lectura",
@@ -2675,7 +2676,11 @@
     "empty": {
       "title": "Cuaderno vacío",
       "body": "Crea la primera página. Dentro caben otras páginas, texto y código. Todo aquí es privado.",
-      "action": "Nueva página"
+      "action": "Nueva página",
+      "example": "Empezar con un ejemplo",
+      "exampleBusy": "Creando el ejemplo…",
+      "exampleError": "El ejemplo no se creó. Inténtalo de nuevo.",
+      "archived": "Ver páginas archivadas"
     },
     "missing": {
       "title": "Página no encontrada",
@@ -2705,11 +2710,12 @@
       "titleLabel": "Título de la página",
       "untitled": "Sin título",
       "archiveTitle": "¿Archivar “{title}”?",
-      "archiveBody": "La página y las que están dentro salen del cuaderno.",
+      "archiveBody": "La página y las que están dentro de ella salen del cuaderno. Puedes traerlas de vuelta desde Páginas archivadas.",
       "archiveAction": "Archivar",
       "cancel": "Cancelar",
       "graph": "Ver el grafo de enlaces",
-      "reading": "Notas de lectura"
+      "reading": "Notas de lectura",
+      "archived": "Páginas archivadas"
     },
     "page": {
       "placeholder": "Escribe, o teclea / para insertar un bloque",
@@ -2844,6 +2850,21 @@
       "none": "Ninguna página tiene ese texto.",
       "loading": "Buscando…",
       "error": "La búsqueda falló. Inténtalo de nuevo."
+    },
+    "archived": {
+      "title": "Páginas archivadas",
+      "back": "Cuaderno",
+      "when": "Archivada el {date}",
+      "inside": "{count, plural, one {# página dentro} other {# páginas dentro}}",
+      "goesTo": "vuelve a “{title}”",
+      "restore": "Restaurar",
+      "restoreTitle": "Restaurar {title}",
+      "restored": "“{title}” volvió al cuaderno.",
+      "open": "Abrir",
+      "restoreError": "La página no se restauró. Inténtalo de nuevo.",
+      "loading": "Cargando…",
+      "error": "No se pudieron cargar las páginas. Reintentar",
+      "empty": "No hay páginas archivadas. Lo que archives en el cuaderno queda aquí hasta que lo restaures."
     }
   }
 }

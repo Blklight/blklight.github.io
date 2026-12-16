@@ -274,6 +274,7 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
 
 - App `notebook` no catálogo, com card no onboarding e em `/account/apps`. A API barra as rotas do caderno sem ele; quem já tinha páginas continua com acesso.
 - Conferido no navegador com a conta de onboarding: escolher o card, entrar no Caderno, desativar e ver a tela de ativação.
+- Caderno vazio oferece "Começar com um exemplo", e `/notebook/archived` restaura páginas arquivadas. Não há exclusão definitiva.
 - Antes do deploy: rodar a migração `0052` junto com `0050` e `0051`, e a API antes do front.
 - Não conferido: temas escuro e sépia do card, celular de verdade (só a largura de 390px).
 

@@ -43,6 +43,16 @@ export interface ReadingGroup {
   notes: ReadingNote[];
 }
 
+/** One archiving: the page and how many left with it. */
+export interface ArchivedPage {
+  id: string;
+  title: string;
+  archivedAt: string;
+  inside: number;
+  /** Where it goes back to; null for the top of the notebook. */
+  parent: { id: string; title: string } | null;
+}
+
 export interface SearchHit {
   id: string;
   title: string;
