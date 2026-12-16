@@ -64,7 +64,7 @@ export function ArchivedPages() {
         ) : pages.length === 0 ? (
           <p className="max-w-md text-sm text-muted-foreground">{t("empty")}</p>
         ) : (
-          <ul className="max-w-[56rem] border-t-2 border-foreground">
+          <ul className="max-w-[48rem] border-t-2 border-foreground">
             {pages.map((page) => (
               <li
                 key={page.id}

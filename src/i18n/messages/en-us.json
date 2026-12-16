@@ -2731,7 +2731,10 @@
       "article": "Turn into article",
       "articleHint": "Creates an article draft with a copy of this page. The page stays private.",
       "articleError": "The article could not be created.",
-      "output": "Output"
+      "output": "Output",
+      "fontShort": "Font",
+      "font": "Text font: {name}",
+      "fontHint": "Changes the notebook font on this device only"
     },
     "outline": {
       "label": "Page outline",

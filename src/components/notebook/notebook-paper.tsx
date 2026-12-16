@@ -16,9 +16,11 @@ import { useCreatePage, useNotebookTree } from "@/features/notebook/queries";
 import type { SourceAttrs } from "@/features/notebook/source-node";
 import { toArticle } from "@/features/notebook/to-article";
 import { useBodySave } from "@/features/notebook/use-body-save";
+import { useNotebookFont } from "@/features/notebook/use-notebook-font";
 import { cn } from "@/lib/utils";
 import type { MyDocumentDetail } from "@/types/api.types";
 import { CellLayer } from "./cell-layer";
+import { FontMenu } from "./font-menu";
 import { NoteWithView } from "./note-view";
 import { PageLinkMenu, PageLinkSuggestion } from "./page-link-menu";
 import { PageLinkWithView } from "./page-link-view";
@@ -36,6 +38,10 @@ const NOTEBOOK_EXTENSIONS = [
 const isCell = (node: PMNode) => !!cellKind(node);
 
 const LABEL = "font-mono text-xs uppercase tracking-widest";
+const CHIP = cn(
+  LABEL,
+  "inline-flex items-center gap-1.5 rounded-xs border border-foreground/20 bg-background/80 px-2 py-1 hover:border-foreground focus-visible:outline-2 focus-visible:outline-foreground disabled:opacity-50",
+);
 
 function PageBody({
   doc,
@@ -48,6 +54,7 @@ function PageBody({
 }) {
   const t = useTranslations("notebook.page");
   const format = useFormatter();
+  const { font } = useNotebookFont();
   const [title, setTitle] = useState(doc.title);
   const [linkOpen, setLinkOpen] = useState(false);
   const { state, savedAt, queue, flush, receive } = useBodySave(doc);
@@ -157,10 +164,7 @@ function PageBody({
       disabled={!editor || createArticle.isPending}
       title={t("articleHint")}
       onClick={() => void turnIntoArticle()}
-      className={cn(
-        LABEL,
-        "inline-flex items-center gap-1.5 rounded-xs border border-foreground/20 bg-background/80 px-2 py-1 hover:border-foreground focus-visible:outline-2 focus-visible:outline-foreground disabled:opacity-50",
-      )}
+      className={CHIP}
     >
       <Newspaper aria-hidden className="size-3" />
       {t("article")}
@@ -170,15 +174,17 @@ function PageBody({
   return (
     <>
       <div className="absolute top-4 right-4 hidden gap-2 md:flex">
+        <FontMenu className={CHIP} />
         {articleButton}
         <span className="rounded-xs border border-foreground/20 bg-background/80 px-2 py-1 backdrop-blur-sm">
           {status}
         </span>
       </div>
       <h1 className="md:pt-6">
-        <input
+        <textarea
+          rows={1}
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => setTitle(e.target.value.replace(/\s*\n\s*/g, " "))}
           onBlur={commitTitle}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
@@ -192,23 +198,30 @@ function PageBody({
           aria-label={t("titleLabel")}
           placeholder={t("untitled")}
           maxLength={200}
-          className="w-full bg-transparent font-serif text-4xl leading-[1.05] outline-none placeholder:text-muted-foreground/60 md:text-5xl"
+          className={cn(
+            // An input's text is cut at its line box: room for the descenders of every face.
+            "field-sizing-content block w-full resize-none overflow-hidden bg-transparent text-4xl leading-[1.25] outline-none placeholder:text-muted-foreground/60 md:text-5xl md:leading-[1.25]",
+            font.family,
+          )}
         />
       </h1>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 md:hidden">
         <p aria-live="polite">{status}</p>
-        {articleButton}
+        <div className="flex flex-wrap gap-2">
+          <FontMenu className={CHIP} />
+          {articleButton}
+        </div>
       </div>
       <p className="sr-only" aria-live="polite">
         {state === "saved" ? "" : stamp}
       </p>
-      <div className="mt-6 font-serif">
+      <div className={cn("mt-4", font.family)}>
         {editor && (
           <EditorArea
             editor={editor}
             isDesignMode={false}
             isContract={false}
-            typography="serif"
+            typography={font.id}
             paperColors={null}
             contractParties={[]}
             onShowLinkModal={() => setLinkOpen(true)}

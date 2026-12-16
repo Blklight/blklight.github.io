@@ -2731,7 +2731,10 @@
       "article": "Virar artigo",
       "articleHint": "Cria um rascunho de artigo com uma cópia desta página. A página continua privada.",
       "articleError": "Não deu para criar o artigo.",
-      "output": "Saída"
+      "output": "Saída",
+      "fontShort": "Tipografia",
+      "font": "Tipografia: {name}",
+      "fontHint": "Muda a tipografia do caderno só neste aparelho"
     },
     "outline": {
       "label": "Sumário da página",

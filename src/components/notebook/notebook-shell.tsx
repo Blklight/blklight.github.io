@@ -53,7 +53,7 @@ function useChromeTop() {
 
 function Centered({ children }: { children: React.ReactNode }) {
   return (
-    <div className="background-texture mx-auto flex min-h-[60svh] max-w-[56rem] flex-col items-start justify-center gap-4 border border-dashed border-foreground/40 bg-light px-8 dark:bg-dark book:bg-sepia md:px-12">
+    <div className="background-texture mx-auto flex min-h-[60svh] max-w-[48rem] flex-col items-start justify-center gap-4 border border-dashed border-foreground/40 bg-light px-8 dark:bg-dark book:bg-sepia md:px-12">
       {children}
     </div>
   );
@@ -183,7 +183,7 @@ export function NotebookShell() {
     );
   else
     body = (
-      <article className="mx-auto w-full max-w-[56rem]">
+      <article className="mx-auto w-full max-w-[48rem]">
         <DocTabs docs={docs} current={page.id} onOpen={go} onClose={close} />
         <NotebookPaper
           key={page.id}

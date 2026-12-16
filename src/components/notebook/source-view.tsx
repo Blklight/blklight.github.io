@@ -49,7 +49,7 @@ function SourceView({ node, editor }: NodeViewProps) {
           </>
         }
       >
-        <p className="font-serif text-lg leading-relaxed">“{source.quote}”</p>
+        <p className="text-lg leading-relaxed">“{source.quote}”</p>
       </Filed>
     </NodeViewWrapper>
   );

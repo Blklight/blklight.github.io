@@ -2731,7 +2731,10 @@
       "article": "Convertir en artículo",
       "articleHint": "Crea un borrador de artículo con una copia de esta página. La página sigue siendo privada.",
       "articleError": "No se pudo crear el artículo.",
-      "output": "Salida"
+      "output": "Salida",
+      "fontShort": "Tipografía",
+      "font": "Tipografía del texto: {name}",
+      "fontHint": "Cambia la tipografía del cuaderno solo en este dispositivo"
     },
     "outline": {
       "label": "Sumario de la página",
