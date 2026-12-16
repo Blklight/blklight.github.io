@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { DossierProgress } from "./dossier-cover";
-import { IndexTab } from "./dossier-sidebar";
 import {
   COVER_PAD_X,
   INDEX_TAB_W,
@@ -43,7 +42,6 @@ export function CoverInside({
         }}
       >
         {children}
-        <IndexTab />
       </div>
       <div
         aria-hidden

@@ -20,6 +20,11 @@ const SHADOW = {
   under: "0 1px 1px rgb(0 0 0 / 0.25), 0 2px 4px rgb(0 0 0 / 0.12)",
 };
 
+export interface HeldSheet {
+  index: number;
+  turn: number;
+}
+
 /**
  * The folder's sheets, read like a book: going on turns the top sheet on the
  * spine and leaves it face down on the open cover; going back turns the last
@@ -36,21 +41,32 @@ export function DossierStack<T>({
   renderSheet,
   renderBack,
   bottom,
+  ears,
   width,
   spine = 0,
+  style,
 }: {
   sheets: DossierSheetData<T>[];
   index: number;
   onNext: () => void;
   onPrev: () => void;
-  renderSheet: (sheet: DossierSheetData<T>, index: number) => ReactNode;
+  /** `carriesEar`: the sheet shows its section's ear, which moves along with it. */
+  renderSheet: (
+    sheet: DossierSheetData<T>,
+    index: number,
+    carriesEar: boolean,
+  ) => ReactNode;
   /** The sheet's other side; only the last one turned takes the pointer. */
   renderBack: (sheet: DossierSheetData<T>, index: number) => ReactNode;
   bottom: ReactNode;
+  /** The folder's section ears; `held` is the sheet being dragged and its angle. */
+  ears?: (held?: HeldSheet) => ReactNode;
   /** Unscaled sheet width, for thresholds. */
   width: number;
   /** Spine width: turned sheets pivot on its middle, mirroring onto the open cover. */
   spine?: number;
+  /** The sheets' place in the folder. */
+  style?: CSSProperties;
 }) {
   const turnOrigin = `-${PANEL_PAD_X + spine / 2}px 50%`;
   const [dx, setDx] = useState(0);
@@ -103,129 +119,143 @@ export function DossierStack<T>({
   const dragTurn = pull < 0 ? -180 * progress : -180 * (1 - progress);
 
   return (
-    <div
-      className="relative h-full touch-pan-y select-none"
-      onPointerDown={(e) => {
-        if (
-          (e.target as HTMLElement).closest(
-            "input, textarea, select, form, [data-no-drag]",
+    <>
+      {ears?.(dragged < 0 ? undefined : { index: dragged, turn: dragTurn })}
+      <div
+        className="absolute touch-pan-y select-none"
+        style={style}
+        onPointerDown={(e) => {
+          if (
+            (e.target as HTMLElement).closest(
+              "input, textarea, select, form, [data-no-drag]",
+            )
           )
-        )
-          return;
-        const rect = e.currentTarget.getBoundingClientRect();
-        start.current = {
-          x: e.clientX,
-          y: e.clientY,
-          axis: null,
-          id: e.pointerId,
-          scale: rect.width / e.currentTarget.offsetWidth || 1,
-        };
-        samples.current = [];
-      }}
-      onPointerMove={(e) => {
-        const s = start.current;
-        if (!s) return;
-        const x = (e.clientX - s.x) / s.scale;
-        const y = (e.clientY - s.y) / s.scale;
-        if (!s.axis && (Math.abs(x) > 8 || Math.abs(y) > 8)) {
-          s.axis = Math.abs(x) > Math.abs(y) * 0.8 ? "x" : "y";
-          if (s.axis === "x") {
-            setDragging(true);
-            try {
-              e.currentTarget.setPointerCapture(s.id);
-            } catch {
-              /* pointer already released */
+            return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          start.current = {
+            x: e.clientX,
+            y: e.clientY,
+            axis: null,
+            id: e.pointerId,
+            scale: rect.width / e.currentTarget.offsetWidth || 1,
+          };
+          samples.current = [];
+        }}
+        onPointerMove={(e) => {
+          const s = start.current;
+          if (!s) return;
+          const x = (e.clientX - s.x) / s.scale;
+          const y = (e.clientY - s.y) / s.scale;
+          if (!s.axis && (Math.abs(x) > 8 || Math.abs(y) > 8)) {
+            s.axis = Math.abs(x) > Math.abs(y) * 0.8 ? "x" : "y";
+            if (s.axis === "x") {
+              setDragging(true);
+              try {
+                e.currentTarget.setPointerCapture(s.id);
+              } catch {
+                /* pointer already released */
+              }
             }
           }
-        }
-        if (s.axis === "x") {
-          const now = e.timeStamp;
-          samples.current = [
-            ...samples.current.filter(([t]) => now - t <= VELOCITY_WINDOW),
-            [now, x],
-          ];
-          setDx(x);
-        }
-      }}
-      onPointerUp={(e) => end(true, e.timeStamp)}
-      onPointerCancel={(e) => end(false, e.timeStamp)}
-      onClickCapture={(e) => {
-        if (!suppressClick.current) return;
-        suppressClick.current = false;
-        e.preventDefault();
-        e.stopPropagation();
-      }}
-    >
-      <div className="absolute inset-0">{bottom}</div>
-      {sheets.map((sheet, i) => {
-        const pose = sheetPose(i, index, from);
-        if (!pose) return null;
-        const { top, turned, wasTurned, fresh } = pose;
-        const held = i === dragged;
-        // The pile rises as its top sheet leaves.
-        const depth =
-          pull < 0 && i > index
-            ? Math.max(0, pose.depth - progress)
-            : pose.depth;
-        const turn = held ? dragTurn : turned ? -180 : 0;
-        const zOf = (isTurned: boolean) =>
-          isTurned ? LAYER.turned + i : LAYER.pile - i;
-        const live = top || i === index - 1;
-        return (
-          <div
-            key={sheet.id}
-            aria-hidden={live ? undefined : true}
-            inert={live ? undefined : true}
-            className="absolute inset-0 [transform-style:preserve-3d] motion-reduce:!transition-none"
-            style={
-              {
-                "--from": turnTo(wasTurned ? -180 : 0),
-                "--from-z": zOf(wasTurned),
-                "--to-z": zOf(turned),
-                zIndex: zOf(turn < -90),
-                translate: offset(depth, turn),
-                transform: turnTo(turn),
-                transformOrigin: turnOrigin,
-                animation: reduce
-                  ? live && from !== index
-                    ? "dossier-fade 180ms ease-out"
-                    : undefined
-                  : fresh
-                    ? `dossier-turn ${TURN_MS}ms ${EASE}`
-                    : undefined,
-                transition: dragging
-                  ? "none"
-                  : `transform ${TURN_MS}ms ${EASE}, translate ${TURN_MS}ms ${EASE}, z-index 0s ${EDGE_MS}ms`,
-              } as CSSProperties
-            }
-          >
+          if (s.axis === "x") {
+            const now = e.timeStamp;
+            samples.current = [
+              ...samples.current.filter(([t]) => now - t <= VELOCITY_WINDOW),
+              [now, x],
+            ];
+            setDx(x);
+          }
+        }}
+        onPointerUp={(e) => end(true, e.timeStamp)}
+        onPointerCancel={(e) => end(false, e.timeStamp)}
+        onClickCapture={(e) => {
+          if (!suppressClick.current) return;
+          suppressClick.current = false;
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+      >
+        <div className="absolute inset-0">{bottom}</div>
+        {sheets.map((sheet, i) => {
+          const pose = sheetPose(i, index, from);
+          if (!pose) return null;
+          const { top, turned, wasTurned, fresh } = pose;
+          const held = i === dragged;
+          // The pile rises as its top sheet leaves.
+          const depth =
+            pull < 0 && i > index
+              ? Math.max(0, pose.depth - progress)
+              : pose.depth;
+          const turn = held ? dragTurn : turned ? -180 : 0;
+          const zOf = (isTurned: boolean) =>
+            isTurned ? LAYER.turned + i : LAYER.pile - i;
+          const live = top || i === index - 1;
+          return (
             <div
-              aria-hidden={top ? undefined : true}
-              inert={top ? undefined : true}
-              className="absolute inset-0 transition-[filter] duration-700 [backface-visibility:hidden]"
-              style={{
-                boxShadow: top ? SHADOW.top : SHADOW.under,
-                filter: top
-                  ? undefined
-                  : `brightness(${1 - (turned ? 0 : depth) * 0.035})`,
-              }}
+              key={sheet.id}
+              aria-hidden={live ? undefined : true}
+              inert={live ? undefined : true}
+              className="absolute inset-0 [transform-style:preserve-3d] motion-reduce:!transition-none"
+              style={
+                {
+                  "--from": turnTo(wasTurned ? -180 : 0),
+                  "--from-z": zOf(wasTurned),
+                  "--to-z": zOf(turned),
+                  zIndex: zOf(turn < -90),
+                  translate: offset(depth, turn),
+                  transform: turnTo(turn),
+                  transformOrigin: turnOrigin,
+                  animation: reduce
+                    ? live && from !== index
+                      ? "dossier-fade 180ms ease-out"
+                      : undefined
+                    : fresh
+                      ? `dossier-turn ${TURN_MS}ms ${EASE}`
+                      : undefined,
+                  transition: dragging
+                    ? "none"
+                    : `transform ${TURN_MS}ms ${EASE}, translate ${TURN_MS}ms ${EASE}, z-index 0s ${EDGE_MS}ms`,
+                } as CSSProperties
+              }
             >
-              {renderSheet(sheet, i)}
+              <div
+                aria-hidden={top ? undefined : true}
+                inert={top ? undefined : true}
+                className="absolute inset-0 transition-[filter] duration-700 [backface-visibility:hidden]"
+                style={{
+                  boxShadow: top ? SHADOW.top : SHADOW.under,
+                  filter: top
+                    ? undefined
+                    : `brightness(${1 - (turned ? 0 : depth) * 0.035})`,
+                }}
+              >
+                {renderSheet(sheet, i, top || i === from || i === index + 1)}
+                {top && canNext && (
+                  // A pointer shortcut; the folder's own buttons and the arrow keys do the same.
+                  <button
+                    type="button"
+                    aria-hidden
+                    tabIndex={-1}
+                    onClick={onNext}
+                    className="dossier-corner"
+                  />
+                )}
+              </div>
+              <div
+                aria-hidden={turned ? undefined : true}
+                inert={turned ? undefined : true}
+                className="absolute inset-0 transition-[filter] duration-700 [backface-visibility:hidden] [transform:rotateY(180deg)]"
+                style={{
+                  boxShadow: SHADOW.under,
+                  filter: `brightness(${1 - (turned ? depth : 0) * 0.035})`,
+                }}
+              >
+                {renderBack(sheet, i)}
+              </div>
             </div>
-            <div
-              aria-hidden={turned ? undefined : true}
-              inert={turned ? undefined : true}
-              className="absolute inset-0 transition-[filter] duration-700 [backface-visibility:hidden] [transform:rotateY(180deg)]"
-              style={{
-                boxShadow: SHADOW.under,
-                filter: `brightness(${1 - (turned ? depth : 0) * 0.035})`,
-              }}
-            >
-              {renderBack(sheet, i)}
-            </div>
-          </div>
-        );
-      })}
-    </div>
+          );
+        })}
+      </div>
+    </>
   );
 }

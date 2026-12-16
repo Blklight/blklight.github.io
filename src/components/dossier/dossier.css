@@ -97,3 +97,38 @@
     opacity: 0;
   }
 }
+/* The page's bottom corner, folded: a click there turns the sheet. */
+.dossier-corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 2rem;
+  height: 2rem;
+  cursor: pointer;
+  background: linear-gradient(
+    135deg,
+    var(--card),
+    color-mix(in oklab, var(--card) 82%, black) 49%,
+    color-mix(in oklab, var(--card) 55%, black) 51%,
+    color-mix(in oklab, var(--card) 80%, black)
+  );
+  box-shadow: -2px -2px 4px -1px rgb(0 0 0 / 0.22);
+  transition:
+    width 180ms ease-out,
+    height 180ms ease-out;
+}
+/* A bigger target than the fold itself. */
+.dossier-corner::before {
+  content: "";
+  position: absolute;
+  inset: -0.75rem 0 0 -0.75rem;
+}
+.dossier-corner:hover {
+  width: 3rem;
+  height: 3rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dossier-corner {
+    transition: none;
+  }
+}

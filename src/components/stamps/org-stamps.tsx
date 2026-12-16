@@ -353,16 +353,13 @@ export function HoloSeal({
   /** Solid foil (e.g. orange, silver) instead of the rainbow. */
   tint?: string;
 }) {
-  const id = useId().replace(/:/g, "");
-  const transform = rotate ? `rotate(${rotate}deg)` : undefined;
-
   if (shape !== "oval") {
     const Stamp = ORG_STAMPS[shape];
     const mask = maskOf(shape);
     return (
       <div
         className={cn("relative aspect-square w-44", className)}
-        style={{ transform }}
+        style={{ transform: rotate ? `rotate(${rotate}deg)` : undefined }}
       >
         {/* Contact shadow only: the sticker is stuck down, not floating. */}
         <div
@@ -388,14 +385,52 @@ export function HoloSeal({
   }
 
   return (
+    <FoilSticker
+      label={`Selo holográfico de ${data.name}, ${data.shortDate}, referência ${data.ref}`}
+      top={data.name}
+      lines={[data.shortDate]}
+      bottom={`REF: ${data.ref}`}
+      tint={tint}
+      rotate={rotate}
+      className={className}
+    />
+  );
+}
+
+/** The oval foil sticker: a word or two in the middle, small text along both edges. */
+export function FoilSticker({
+  label,
+  top,
+  lines,
+  bottom,
+  tint,
+  rotate = 0,
+  className,
+}: {
+  /** Accessible name. */
+  label: string;
+  top: string;
+  lines: string[];
+  bottom?: string;
+  tint?: string;
+  rotate?: number;
+  className?: string;
+}) {
+  const id = useId().replace(/:/g, "");
+  const longest = Math.max(...lines.map((line) => line.length));
+  const size = Math.min(40, 205 / (longest * 0.62));
+  return (
     <div
       role="img"
-      aria-label={`Selo holográfico de ${data.name}, ${data.shortDate}, referência ${data.ref}`}
+      aria-label={label}
       className={cn(
         "relative aspect-[1.35] w-44 overflow-hidden rounded-[50%] shadow-[0_0.5px_1px_rgb(0_0_0/0.35),inset_0_0_0_1px_rgb(0_0_0/0.12),inset_0_1px_1px_rgb(255_255_255/0.6)]",
         className,
       )}
-      style={{ background: foil(tint), transform }}
+      style={{
+        background: foil(tint),
+        transform: rotate ? `rotate(${rotate}deg)` : undefined,
+      }}
     >
       <svg
         viewBox="0 0 270 200"
@@ -419,25 +454,29 @@ export function HoloSeal({
         <g fill={GROOVE} letterSpacing="0.08em">
           <text fontSize={20}>
             <textPath href={`#top-${id}`} startOffset="50%" textAnchor="middle">
-              {data.name}
+              {top}
             </textPath>
           </text>
-          <text
-            fontSize={40}
-            x={135}
-            y={116}
-            textAnchor="middle"
-            letterSpacing="0.02em"
-          >
-            {data.shortDate}
-          </text>
+          {lines.map((line, i) => (
+            <text
+              key={line}
+              fontSize={size}
+              fill="rgb(38 38 50 / 0.85)"
+              x={135}
+              y={102 + size * (0.35 + (i - (lines.length - 1) / 2) * 1.05)}
+              textAnchor="middle"
+              letterSpacing="0.02em"
+            >
+              {line}
+            </text>
+          ))}
           <text fontSize={18}>
             <textPath
               href={`#bottom-${id}`}
               startOffset="50%"
               textAnchor="middle"
             >
-              {`REF: ${data.ref}`}
+              {bottom}
             </textPath>
           </text>
           <circle cx={135} cy={60} r={3.5} />

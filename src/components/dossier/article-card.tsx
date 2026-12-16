@@ -1,21 +1,9 @@
+import { useTranslations } from "next-intl";
 import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
 import type { TrailSheet } from "@/features/dossier/trail-adapter";
-import type { ArticleType, Stamp } from "@/features/dossier/types";
+import type { Stamp } from "@/features/dossier/types";
 import { BlklightPaper } from "./blklight-paper";
 import { DossierStamp } from "./dossier-stamp";
-
-export const ARTICLE_TYPE_LABEL: Record<ArticleType, string> = {
-  lesson: "Aula",
-  exercise: "Exercício",
-  reference: "Referência",
-  note: "Nota",
-};
-
-export const articleTypeLabel = (article: {
-  type?: ArticleType;
-  typeLabel?: string;
-}) =>
-  article.typeLabel ?? (article.type ? ARTICLE_TYPE_LABEL[article.type] : "");
 
 /** Shared with the reading view so the first page and the open document line up. */
 export const DOC_TITLE =
@@ -46,18 +34,21 @@ export function ArticleCard({
   onOpen: () => void;
   onPrefetch: () => void;
 }) {
+  const t = useTranslations("trail");
   const { article, intro } = sheet;
+  const doc = t("doc", { number: String(index + 1).padStart(2, "0") });
   return (
     <BlklightPaper
-      context={{ author, typeLabel: articleTypeLabel(article) }}
+      context={{ author, typeLabel: article.typeLabel ?? "" }}
       className="h-full"
       contentClassName="p-8 md:p-10"
     >
-      <div className="flex min-h-0 flex-1 flex-col px-4 pt-2">
+      <div className="flex min-h-0 flex-1 flex-col px-4">
         <p className={DOC_META}>
-          Doc. {String(index + 1).padStart(2, "0")}
+          {doc}
           {sectionTitle && ` · ${sectionTitle}`}
-          {article.readingTime !== undefined && ` · ${article.readingTime} min`}
+          {article.readingTime !== undefined &&
+            ` · ${t("minutes", { minutes: article.readingTime })}`}
         </p>
         <h3 id={titleId} className={DOC_TITLE}>
           <button
@@ -71,10 +62,14 @@ export function ArticleCard({
           </button>
         </h3>
         <div className="-mr-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-3 [scrollbar-color:color-mix(in_oklab,currentColor_30%,transparent)_transparent] [scrollbar-width:thin]">
-          {intro && <p className={DOC_ABSTRACT}>{intro}</p>}
+          {intro && (
+            <p className="mb-5 text-base leading-snug text-muted-foreground">
+              {intro}
+            </p>
+          )}
           <div className="mb-6 h-px bg-foreground/20" />
           <p className="mb-2 font-mono text-[0.68rem] uppercase tracking-widest text-muted-foreground">
-            Neste documento
+            {t("inThisDocument")}
           </p>
           <ol className="space-y-1.5 font-mono text-sm">
             {article.headings
@@ -93,27 +88,18 @@ export function ArticleCard({
           </ol>
         </div>
 
-        <div className="flex items-end justify-between gap-4 pt-6">
-          <ul className="flex flex-wrap gap-1.5 font-mono text-[0.68rem]">
-            {article.tags?.map((tag) => (
-              <li
-                key={tag}
-                className="bg-foreground px-1.5 py-0.5 text-background"
-              >
-                #{tag}
-              </li>
-            ))}
-          </ul>
-          <div className="flex shrink-0 items-center gap-3">
-            {stamp && <DossierStamp stamp={stamp} />}
+        {(stamp || read) && (
+          <div className="flex items-end justify-end gap-3 pt-4">
+            {stamp && <DossierStamp stamp={stamp} foot={doc} />}
             {read && (
               <DossierStamp
-                stamp={{ label: "Lido", tone: "neutral" }}
+                stamp={{ label: t("read"), tone: "neutral" }}
+                foot={doc}
                 rotate={4}
               />
             )}
           </div>
-        </div>
+        )}
         <button
           type="button"
           onClick={onOpen}
@@ -121,7 +107,7 @@ export function ArticleCard({
           onFocus={onPrefetch}
           className="mt-4 flex w-full items-center justify-between bg-foreground px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-background [clip-path:polygon(0.6rem_0,100%_0,100%_calc(100%-0.6rem),calc(100%-0.6rem)_100%,0_100%,0_0.6rem)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          Abrir documento
+          {t("openDocument")}
           <span aria-hidden>→</span>
         </button>
       </div>

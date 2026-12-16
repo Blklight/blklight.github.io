@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { Annotation } from "@/features/notes/types";
 
 export interface NoteGroup {
@@ -18,6 +19,7 @@ export function Pile({
   group: NoteGroup;
   onOpen: (groupId: string) => void;
 }) {
+  const t = useTranslations("notes");
   const color = group.color ?? NEUTRAL;
   const under = Math.min(group.notes.length - 1, 2);
   return (
@@ -39,7 +41,10 @@ export function Pile({
       <button
         type="button"
         onClick={() => onOpen(group.id)}
-        aria-label={`${group.label}: ${group.notes.length} notas, abrir no quadro`}
+        aria-label={t("openPile", {
+          label: group.label,
+          count: group.notes.length,
+        })}
         className="background-texture absolute inset-0 flex items-start justify-between gap-2 px-2.5 pt-2 font-mono text-[0.58rem] font-bold uppercase tracking-[0.08em] text-[oklch(0.18_0_0)] shadow-[0_-1px_3px_rgb(0_0_0/0.3)] hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[oklch(0.92_0.012_85)] motion-safe:transition-transform"
         style={{ backgroundColor: color }}
       >
@@ -67,26 +72,24 @@ export function NotesPocket({
   /** With a group id when a pile was clicked. */
   onOpenBoard: (groupId?: string) => void;
 }) {
+  const t = useTranslations("notes");
   const filled = groups.filter((g) => g.notes.length > 0);
   const total = filled.reduce((n, g) => n + g.notes.length, 0);
   return (
-    <section aria-label="Anotações" className="absolute inset-0">
+    <section aria-label={t("title")} className="absolute inset-0">
       <div className="absolute inset-x-0 top-10 flex items-center justify-between font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[oklch(0.92_0.012_85)]">
-        <span className="opacity-60">
-          {total} {total === 1 ? "anotação" : "anotações"}
-        </span>
+        <span className="opacity-60">{t("count", { count: total })}</span>
         <button
           type="button"
           onClick={() => onOpenBoard()}
           className="bg-[oklch(0.94_0.012_85)] px-3 py-1.5 font-bold text-[oklch(0.2_0_0)] shadow-[2px_3px_0_rgb(0_0_0/0.35)] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
         >
-          Abrir quadro →
+          {t("openBoard")} →
         </button>
       </div>
       {filled.length === 0 ? (
         <p className="absolute inset-x-0 top-24 max-w-64 font-mono text-xs uppercase leading-relaxed tracking-widest text-[oklch(0.92_0.012_85)] opacity-70">
-          Nada guardado ainda. Ligue o marcador enquanto lê para marcar ou
-          comentar.
+          {t("empty")}
         </p>
       ) : (
         <ol className="absolute inset-x-4 flex gap-3" style={{ top: pileTop }}>

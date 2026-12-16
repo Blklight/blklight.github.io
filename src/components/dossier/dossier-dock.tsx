@@ -2,7 +2,6 @@
 
 import { type ReactNode, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
-import { IndexTab } from "./dossier-sidebar";
 import { EASE, TURN_MS } from "./stack-pose";
 
 export type DockState = "away" | "tab" | "open";
@@ -15,19 +14,17 @@ const PLACE: Record<DockState, string> = {
 };
 
 /**
- * The index at the left of the screen, once the first turned sheet covers its
- * place in the cover. Put away, only its tab shows. `onToggle` is absent while
- * reading, where it stays open without the tab.
+ * The index (a `DossierSidebar` with its tab) at the left of the screen: once
+ * the first turned sheet covers its place in the cover, while reading, and
+ * always on small screens. Put away, only its tab shows.
  */
 export function DossierDock({
   state,
-  onToggle,
   onDismiss,
   className,
   children,
 }: {
   state: DockState;
-  onToggle?: () => void;
   /** Escape or a click outside; absent when there is room to leave it open. */
   onDismiss?: () => void;
   className?: string;
@@ -70,14 +67,7 @@ export function DossierDock({
         transition: `transform ${TURN_MS}ms ${EASE}`,
       }}
     >
-      <div
-        className="h-full"
-        aria-hidden={state === "open" ? undefined : true}
-        inert={state === "open" ? undefined : true}
-      >
-        {children}
-      </div>
-      {onToggle && <IndexTab expanded={state === "open"} onToggle={onToggle} />}
+      {children}
     </div>
   );
 }

@@ -18,6 +18,8 @@ export const EAR_W = 44;
  */
 export const TAB_TEXT_W = 54;
 export const TAB_NUM_W = 34;
+/** Where section ears go along a sheet's edge: under the board's ear, clear of the page corner. */
+export const EARS_BOX = { top: "calc(22% - 17px)", bottom: 52 } as const;
 /** Room right of the folder for its ears. */
 const RIGHT_W = EAR_W + 8;
 export const SPREAD_W = EAR_W + PANEL_W * 2 + RIGHT_W;

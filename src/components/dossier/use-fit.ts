@@ -8,6 +8,9 @@ import {
   SPREAD_W,
 } from "./geometry";
 
+/** Tailwind's `lg`, where the reading grid gets its side columns. */
+const READING_FROM = 1024;
+
 /** Real size laid out once; scaled as one piece to the stage width, filling its height. */
 export function useFit(spineW: number) {
   const ref = useRef<HTMLDivElement>(null);
@@ -17,6 +20,8 @@ export function useFit(spineW: number) {
     single: boolean;
     /** The open index fits beside the folder. */
     roomy: boolean;
+    /** The open index fits beside an open document. */
+    reading: boolean;
   }>();
   useLayoutEffect(() => {
     const el = ref.current;
@@ -34,7 +39,13 @@ export function useFit(spineW: number) {
       // The folder's left ears are short of its edge; the tab may use that.
       const spare = EAR_W - INDEX_TAB_W;
       const roomy = !single && beside + spare >= INDEX_W + INDEX_TAB_W + 8;
-      setFit({ scale, height: height / scale, single, roomy });
+      setFit({
+        scale,
+        height: height / scale,
+        single,
+        roomy,
+        reading: window.innerWidth >= READING_FROM,
+      });
     };
     measure();
     const ro = new ResizeObserver(measure);

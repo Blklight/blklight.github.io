@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   type ReactNode,
   Suspense,
@@ -24,9 +25,10 @@ function Opened({
 }
 
 export function BodySkeleton({ sheet }: { sheet: DossierSheetData }) {
+  const t = useTranslations("trail");
   return (
     <div aria-busy="true" className="space-y-6">
-      <output className="sr-only">Carregando documento</output>
+      <output className="sr-only">{t("loadingDocument")}</output>
       {sheet.headings.map((h) => (
         <div key={h.id} className="space-y-2">
           <p
@@ -57,7 +59,6 @@ export function DossierFocus({
   bodyPromise,
   renderDocument,
   onClose,
-  onOpenIndex,
   aside,
   actions,
 }: {
@@ -66,13 +67,12 @@ export function DossierFocus({
   /** The whole paper; without a body while it loads. */
   renderDocument: (body?: DossierBody) => ReactNode;
   onClose: () => void;
-  /** Small screens: opens the index drawer. */
-  onOpenIndex: () => void;
   /** Right column, next to the document; gets the document's root element. */
   aside?: (root: HTMLElement | null) => ReactNode;
-  /** Extra buttons next to "Voltar à pasta". */
+  /** Extra buttons next to the one that goes back to the folder. */
   actions?: ReactNode;
 }) {
+  const t = useTranslations("trail");
   const paperRef = useRef<HTMLDivElement>(null);
   const [root, setRoot] = useState<HTMLElement | null>(null);
 
@@ -82,18 +82,11 @@ export function DossierFocus({
   }, []);
 
   return (
-    <div className="relative z-10 grid gap-8 pb-24 lg:grid-cols-[minmax(20rem,1fr)_45rem_minmax(0,1fr)]">
+    <div className="relative z-10 grid gap-8 pb-24 lg:grid-cols-[minmax(20rem,1fr)_minmax(0,45rem)_minmax(0,1fr)]">
       {/* The index's column: the dossier pins it there (DossierDock). */}
       <div aria-hidden className="hidden lg:block" />
       <div className="min-w-0 px-4 lg:px-0">
-        <div className="sticky top-12 z-20 flex justify-between pt-6 pb-3 lg:top-[3.5625rem] lg:justify-end">
-          <button
-            type="button"
-            onClick={onOpenIndex}
-            className="border border-foreground bg-background px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-widest shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:hidden"
-          >
-            ☰ Sumário
-          </button>
+        <div className="sticky top-12 z-20 flex justify-end pt-6 pb-3 lg:top-[3.5625rem]">
           <div className="flex gap-2">
             {actions}
             <button
@@ -102,7 +95,7 @@ export function DossierFocus({
               className="flex items-center gap-2 bg-foreground px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-widest text-background shadow-md hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <X className="size-3.5" aria-hidden />
-              Voltar à pasta
+              {t("backToFolder")}
               <kbd className="hidden opacity-60 sm:inline">Esc</kbd>
             </button>
           </div>

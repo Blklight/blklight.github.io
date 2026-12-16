@@ -1,11 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { spineWidth } from "@/components/binding/spine";
 import { SignatureBlock } from "@/components/document/signature-block";
 import {
   ArticleCard,
-  articleTypeLabel,
   DOC_ABSTRACT,
   DOC_META,
   DOC_TITLE,
@@ -88,6 +88,8 @@ export function StudyDossier({
   /** Shown at the back of the folder instead of the notes (e.g. "sign in to take notes"); turns the highlighter off. */
   notesLocked?: ReactNode;
 }) {
+  const t = useTranslations("trail");
+  const tn = useTranslations("notes");
   const [initialDoc, setInitialDoc] = useState(firstDoc);
   const [reveal, setReveal] = useState<{ noteId: string; nonce: number }>();
   const [boardOpen, setBoardOpen] = useState<{ tab?: string }>();
@@ -99,7 +101,7 @@ export function StudyDossier({
   const sectionTitle = (id?: string) =>
     dossier.sections.find((s) => s.id === id)?.title;
   const docLabel = (sheet: Sheet) =>
-    `Doc. ${String(dossier.sheets.indexOf(sheet) + 1).padStart(2, "0")} · ${sectionTitle(sheet.sectionId) ?? ""}`;
+    `${t("doc", { number: String(dossier.sheets.indexOf(sheet) + 1).padStart(2, "0") })} · ${sectionTitle(sheet.sectionId) ?? ""}`;
   const authorOf = (sheet: Sheet) => sheet.data.article.author ?? defaultAuthor;
   const trailNotes = allNotes.filter((n) => n.scopeId === scopeId);
   const sectionOf = (n: Annotation) =>
@@ -113,7 +115,7 @@ export function StudyDossier({
     })),
     {
       id: "_loose",
-      label: "Soltas",
+      label: tn("looseMany"),
       notes: trailNotes.filter((n) => !sectionOf(n)),
     },
   ];
@@ -154,7 +156,7 @@ export function StudyDossier({
           const { article, intro } = sheet.data;
           const context = {
             author: authorOf(sheet),
-            typeLabel: articleTypeLabel(article),
+            typeLabel: article.typeLabel ?? "",
           };
           return (
             <BlklightPaper
@@ -165,7 +167,7 @@ export function StudyDossier({
               <p className={DOC_META}>
                 {dossier.cover.code} · {sectionTitle(sheet.sectionId)}
                 {article.readingTime !== undefined &&
-                  ` · ${article.readingTime} min`}
+                  ` · ${t("minutes", { minutes: article.readingTime })}`}
               </p>
               <h1 className={DOC_TITLE}>{sheet.title}</h1>
               {intro && <p className={DOC_ABSTRACT}>{intro}</p>}
@@ -214,7 +216,7 @@ export function StudyDossier({
         renderNotes={() => (
           <div className="relative h-full">
             <p className="absolute top-2 left-0 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[oklch(0.92_0.012_85)] opacity-60">
-              {dossier.cover.code} · fundo da pasta
+              {t("backOfFolder", { code: dossier.cover.code })}
             </p>
             {notesLocked ? (
               <div className="absolute inset-x-0 top-10 max-w-72 font-mono text-xs uppercase leading-relaxed tracking-widest text-[oklch(0.92_0.012_85)]">
@@ -240,14 +242,14 @@ export function StudyDossier({
               }}
             />
             <p className="dossier-emboss absolute bottom-6 left-0 font-mono text-xs uppercase tracking-[0.3em] text-[oklch(0.92_0.012_85)] opacity-70">
-              Bolso de anotações
+              {t("pocket")}
             </p>
           </div>
         )}
       />
       {boardOpen && (
         <NotesBoard
-          title={`Quadro · ${dossier.cover.code}`}
+          title={t("board", { code: dossier.cover.code })}
           scopeId={scopeId}
           groups={noteGroups}
           tabs={dossier.sections}
@@ -257,7 +259,7 @@ export function StudyDossier({
             const sheet = dossier.sheets.find((s) => s.id === n.docId);
             return sheet
               ? docLabel(sheet)
-              : (sectionTitle(n.sectionId) ?? "Solta");
+              : (sectionTitle(n.sectionId) ?? tn("loose"));
           }}
           onOpenDoc={(n) => {
             const sheet = dossier.sheets.find((s) => s.id === n.docId);

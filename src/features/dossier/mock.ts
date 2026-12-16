@@ -1,4 +1,4 @@
-import type { Article, Heading, Stamp, Trail } from "./types";
+import type { Article, ArticleType, Heading, Stamp, Trail } from "./types";
 
 function slugify(text: string) {
   return text
@@ -270,7 +270,17 @@ function buildBody(seed: ArticleSeed): string {
   return parts.join("\n");
 }
 
-export const ARTICLES: Article[] = SEEDS.map(({ stamp: _stamp, ...a }) => a);
+const TYPE_LABEL: Record<ArticleType, string> = {
+  lesson: "Aula",
+  exercise: "Exercício",
+  reference: "Referência",
+  note: "Nota",
+};
+
+export const ARTICLES: Article[] = SEEDS.map(({ stamp: _stamp, ...a }) => ({
+  ...a,
+  typeLabel: a.type && TYPE_LABEL[a.type],
+}));
 
 export const ARTICLE_STAMPS: Record<string, Stamp> = Object.fromEntries(
   SEEDS.flatMap((s) => (s.stamp ? [[s.id, s.stamp]] : [])),

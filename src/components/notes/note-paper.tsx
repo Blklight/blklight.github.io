@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { CSSProperties, Ref } from "react";
 import type { Annotation } from "@/features/notes/types";
 import { cn } from "@/lib/utils";
@@ -36,10 +37,13 @@ export function NotePaper({
   className?: string;
   style?: CSSProperties;
 }) {
+  const t = useTranslations("notes");
   return (
     <article
       ref={ref}
-      aria-label={note.anchor ? `Nota: ${note.anchor.exact}` : "Nota"}
+      aria-label={
+        note.anchor ? t("noteOn", { quote: note.anchor.exact }) : t("note")
+      }
       className={cn(
         "background-texture flex w-60 flex-col overflow-y-auto p-3 pt-2 text-[oklch(0.18_0_0)] shadow-[2px_4px_10px_rgb(0_0_0/0.25)] [scrollbar-width:thin]",
         className,
@@ -51,10 +55,10 @@ export function NotePaper({
       }}
     >
       <div className="flex items-center justify-between gap-2 font-mono text-[0.58rem] font-bold uppercase tracking-[0.18em] opacity-70">
-        <span className="truncate">{label ?? "Nota"}</span>
+        <span className="truncate">{label ?? t("note")}</span>
         <button
           type="button"
-          aria-label="Apagar nota"
+          aria-label={t("remove")}
           onClick={onRemove}
           className="-mr-1 p-1 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-current"
         >
@@ -72,14 +76,14 @@ export function NotePaper({
       )}
       {lost && (
         <p className="mt-1 font-mono text-[0.6rem] uppercase tracking-widest opacity-70">
-          Trecho não encontrado no texto
+          {t("lost")}
         </p>
       )}
       <textarea
-        aria-label="Comentário"
+        aria-label={t("comment")}
         autoFocus={autoFocus}
         defaultValue={note.text}
-        placeholder="Comentar…"
+        placeholder={t("commentPlaceholder")}
         onChange={(e) => onChange(e.target.value)}
         className="mt-2 min-h-8 w-full resize-none bg-transparent font-mono text-[0.8rem] leading-snug outline-none [field-sizing:content] placeholder:text-current/45"
       />

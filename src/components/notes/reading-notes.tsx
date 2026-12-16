@@ -1,6 +1,7 @@
 "use client";
 
 import { NotebookPen } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { quoteFromRange, rangeFromQuote } from "@/features/notes/anchor";
@@ -65,6 +66,7 @@ export function ReadingNotes({
   /** Note to scroll to and highlight once the text is in. */
   revealId?: string;
 }) {
+  const t = useTranslations("notes");
   const all = useNotesStore((s) => s.notes);
   const add = useNotesStore((s) => s.add);
   const update = useNotesStore((s) => s.update);
@@ -266,7 +268,7 @@ export function ReadingNotes({
         className="fixed right-4 bottom-16 z-30 flex items-center gap-2 border border-foreground bg-background px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-widest shadow-md lg:hidden"
       >
         <NotebookPen className="size-3.5" aria-hidden />
-        Notas {notes.length > 0 && `(${notes.length})`}
+        {t("button")} {notes.length > 0 && `(${notes.length})`}
       </button>
       <Sheet open={drawer} onOpenChange={setDrawer}>
         <SheetContent
@@ -274,10 +276,10 @@ export function ReadingNotes({
           showCloseButton={false}
           className="gap-3 overflow-y-auto border-0 bg-transparent p-2 pt-[calc(3.5625rem+0.5rem)] shadow-none data-[side=right]:w-72 data-[side=right]:data-ending-style:translate-x-full data-[side=right]:data-starting-style:translate-x-full"
         >
-          <SheetTitle className="sr-only">Notas do documento</SheetTitle>
+          <SheetTitle className="sr-only">{t("ofDocument")}</SheetTitle>
           {notes.length === 0 && (
             <p className="bg-background p-3 font-mono text-xs uppercase tracking-widest">
-              Selecione um trecho para marcar.
+              {t("selectPassage")}
             </p>
           )}
           {notes.map((n) => paper(n, true))}
@@ -287,14 +289,14 @@ export function ReadingNotes({
       {menu && (
         <div
           role="toolbar"
-          aria-label="Anotar trecho"
+          aria-label={t("annotate")}
           className="fixed z-50 flex -translate-x-1/2 -translate-y-[calc(100%+8px)] bg-foreground font-mono text-[0.68rem] uppercase tracking-widest text-background shadow-lg"
           style={{ left: menu.x, top: menu.y }}
         >
           {(
             [
-              ["Marcar", false],
-              ["Comentar", true],
+              [t("mark"), false],
+              [t("addComment"), true],
             ] as const
           ).map(([text, comment]) => (
             <button

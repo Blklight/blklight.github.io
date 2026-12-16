@@ -41,7 +41,7 @@ Rota nova `/lab/dossier/anatomy`: cada peça do dossiê isolada, identificada e 
 - **Uma prancha por peça:** nome, arquivo, props usadas, e a peça renderizada sozinha com dados de `mock.ts`. Variações lado a lado quando existem (estados de carimbo, orelha ativa/inativa, folha com e sem intro, nota com e sem citação, skeleton do corpo).
 - **Grupos:**
   - Pasta: `DossierCover`, `DossierProgress`, `DossierStamp`.
-  - Navegação: `Ear`/`DossierTabs`, `DossierSidebar`, `DossierIndexDrawer`.
+  - Navegação: `Ear`/`DossierTabs`, `DossierSidebar`, `DossierDock`.
   - Folhas: `DossierStack`, `DossierSheet`, `ArticleCard`, `BlklightPaper` (grãos de `PAPER_GRAINS`).
   - Leitura: `DossierFocus` (corpo e skeleton).
   - Anotações: `NotePaper`, `MarkerToggle`, `ReadingNotes`, `NotesPocket` (pilha), `NotesBoard` (cartão do quadro).
@@ -186,11 +186,12 @@ Ordem combinada: 1) editor no formato do Sumário; 2) separar livro × dossiê (
 
 **Estado (2026-12-16, branch `feat/dossier-paging`):** feito, só no front. Decisões do dono:
 
-- **Virada:** a folha vira da direita para a esquerda e fica de costas sobre a capa. O verso (`SheetBack`) é quase liso: número, título pequeno e carimbo "Lido"; clicar nele volta uma folha. Arrastar vira a folha com o ponteiro.
+- **Virada:** a folha vira da direita para a esquerda e fica de costas sobre a capa. O verso (`SheetBack`) é quase liso: número, título pequeno e carimbo "Lido"; clicar nele volta uma folha. Arrastar vira a folha com o ponteiro. O canto dobrado no pé da folha também passa para a próxima, assim como as setas e Page Up/Page Down.
 - **Medidas:** folha de 520px (era 600) e pasta de 550px. O corpo da folha resumo ganhou padding; timbre e rodapé mantêm a largura. Na estante, a capa da trilha segue a pasta; a do livro continua com 630px.
 - **Crachá:** saiu de dentro da capa.
-- **Abas das seções:** sempre 4 posições de mesmo tamanho; com mais seções, elas se revezam. A faixa do título é um retângulo de 54px com até duas linhas, e só a ponta do número é cortada. Quando todas as folhas da seção viram, a aba vira junto; clicar nela volta para a seção.
-- **Sumário:** ganhou uma aba à direita. Na primeira folha fica na capa; depois vai para a borda esquerda da tela (`DossierDock`), só com a aba para fora. A partir de uns 1900px de largura cabe aberto ao lado da pasta e já entra aberto. No celular continua em gaveta.
+- **Abas das seções:** sempre 4 posições de mesmo tamanho; com mais seções, elas se revezam. O título fica em uma faixa colada na folha (`SheetEar`), sempre em uma linha: ela cresce com o título, sem depender do tamanho da aba, e acompanha a folha ao virar ou arrastar. Só a ponta do número é cortada. Quando todas as folhas da seção viram, a aba vira junto; clicar nela volta para a seção.
+- **Sumário:** ganhou uma aba à direita, presente em qualquer lugar. Na primeira folha fica na capa; depois vai para a borda esquerda da tela (`DossierDock`), só com a aba para fora. A partir de uns 1900px de largura cabe aberto ao lado da pasta e já entra aberto. É o mesmo no celular e durante a leitura; a gaveta (`DossierIndexDrawer`) saiu.
+- **Folha resumo:** sem tags e com introdução menor. Carimbos viraram selos adesivos metalizados (`DossierStamp` sobre `FoilSticker`).
 - **Abrir e fechar no meio:** a capa abre e só então as folhas viram até o documento; para fechar, as folhas voltam primeiro (`useFolderMotion`).
 - **Documento aberto:** usa o mesmo papel da página pública, com o design do autor (`OpenDocument`). As folhas da pasta continuam no papel da plataforma, que passou de `DocumentPaper` para `BlklightPaper`.
 

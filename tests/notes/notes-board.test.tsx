@@ -1,12 +1,13 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { NotesBoard } from "@/components/notes/notes-board";
 import { useNotesStore } from "@/features/notes/store";
+import { renderWithIntl } from "../utils/render";
 
 const TABS = [{ id: "s1", title: "Fundamentos", color: "#58f" }];
 
 function setup() {
-  render(
+  renderWithIntl(
     <NotesBoard
       title="Quadro"
       scopeId="trl"

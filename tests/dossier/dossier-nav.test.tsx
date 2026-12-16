@@ -1,5 +1,5 @@
-import { fireEvent, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, fireEvent, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Dossier } from "@/components/dossier/dossier";
 import { ARTICLES_BY_ID, TRAIL_REACT } from "@/features/dossier/mock";
 import { trailToDossier } from "@/features/dossier/trail-adapter";
@@ -126,5 +126,81 @@ describe("Dossier navigation", () => {
     expect(
       screen.getByRole("button", { name: /abrir dossiê/i }),
     ).toBeInTheDocument();
+  });
+
+  it("turns a section's ear along with its dragged last sheet", () => {
+    // Same as the stubbed rect: the folder is not scaled.
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(1400);
+    setup();
+    const ear = screen.getByRole("button", { name: "01 Fundamentos" });
+    const turnOf = () =>
+      ear.closest<HTMLElement>("[style*=rotateY]")?.style.transform;
+    const drag = (name: RegExp) => {
+      const sheet = screen.getByRole("heading", { name });
+      fireEvent.pointerDown(sheet, { clientX: 900, clientY: 300 });
+      fireEvent.pointerMove(sheet, { clientX: 700, clientY: 300 });
+    };
+    drag(/./);
+    expect(turnOf()).toContain("rotateY(0deg)");
+    fireEvent.pointerCancel(screen.getByRole("heading", { name: /./ }));
+
+    for (let i = 0; i < 3; i++)
+      fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(page()).toHaveTextContent("Doc. 04 de 12");
+    drag(/./);
+    expect(turnOf()).not.toContain("rotateY(0deg)");
+    vi.restoreAllMocks();
+  });
+});
+
+describe("Dossier on a small screen", () => {
+  const wide = Element.prototype.getBoundingClientRect;
+  beforeEach(() => {
+    Element.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 390, 700);
+    vi.stubGlobal("innerWidth", 390);
+  });
+  afterEach(() => {
+    Element.prototype.getBoundingClientRect = wide;
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps the index behind its tab from the first sheet on", () => {
+    setup();
+    const tab = screen.getByRole("button", { name: "Sumário" });
+    expect(tab).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(tab);
+    fireEvent.click(screen.getByRole("button", { name: /^2\./ }));
+    expect(tab).toHaveAttribute("aria-expanded", "false");
+    expect(page()).toHaveTextContent("Doc. 02 de 12");
+  });
+
+  it("Escape while reading puts away the index, then closes the document", async () => {
+    const onFocusChange = vi.fn();
+    const body = Promise.resolve("");
+    vi.stubGlobal("scrollTo", vi.fn());
+    renderWithIntl(
+      <Dossier
+        cover={data.cover}
+        sections={data.sections}
+        sheets={data.sheets}
+        readIds={new Set()}
+        initialState={{ mode: "focus", index: 0 }}
+        onFocusChange={onFocusChange}
+        renderCard={(s) => s.title}
+        renderDocument={(s) => <h1>{s.title}</h1>}
+        renderNotes={() => null}
+        getBody={() => body}
+      />,
+    );
+    // Until the body settles, act() holds back every other update.
+    await act(async () => {});
+    const tab = screen.getByRole("button", { name: "Sumário" });
+    fireEvent.click(tab);
+    expect(tab).toHaveAttribute("aria-expanded", "true");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(tab).toHaveAttribute("aria-expanded", "false");
+    expect(onFocusChange).toHaveBeenLastCalledWith(data.sheets[0]);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onFocusChange).toHaveBeenLastCalledWith(undefined);
   });
 });

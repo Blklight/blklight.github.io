@@ -1,6 +1,7 @@
 "use client";
 
 import { Minus, Plus, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useNotesStore } from "@/features/notes/store";
@@ -51,7 +52,7 @@ type Drag =
  * Every note of the scope spread over a board: drag the background to pan,
  * ctrl/⌘ + wheel (or pinch) to zoom, drag a paper to move it and its corner to
  * resize it (both saved). Clicking a paper opens it large in the middle;
- * "Nova nota" (or a double click) opens a new one, which can be filed under a
+ * the "new note" button (or a double click) opens a new one, which can be filed under a
  * tab. Arrow keys move a focused paper.
  */
 export function NotesBoard({
@@ -80,6 +81,7 @@ export function NotesBoard({
   onOpenDoc?: (note: Annotation) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations("notes");
   const all = useNotesStore((s) => s.notes);
   const add = useNotesStore((s) => s.add);
   const update = useNotesStore((s) => s.update);
@@ -207,13 +209,13 @@ export function NotesBoard({
           <span className="shrink-0 font-bold">{title}</span>
           <div
             role="radiogroup"
-            aria-label="Filtrar por aba"
+            aria-label={t("filter")}
             className="flex flex-wrap gap-1 text-[0.6rem]"
           >
             {[
-              { id: undefined, title: "Todas", color: undefined },
+              { id: undefined, title: t("all"), color: undefined },
               ...tabs,
-              { id: "", title: "Soltas", color: undefined },
+              { id: "", title: t("looseMany"), color: undefined },
             ].map((t) => (
               // biome-ignore lint/a11y/useSemanticElements: chips styled as tabs
               <button
@@ -244,7 +246,7 @@ export function NotesBoard({
         <div className="flex items-center gap-1">
           <button
             type="button"
-            aria-label="Diminuir zoom"
+            aria-label={t("zoomOut")}
             onClick={() => setView((v) => zoomAt(v, 1 / 1.2, ...center()))}
             className="p-1.5 hover:bg-foreground/10"
           >
@@ -255,7 +257,7 @@ export function NotesBoard({
           </span>
           <button
             type="button"
-            aria-label="Aumentar zoom"
+            aria-label={t("zoomIn")}
             onClick={() => setView((v) => zoomAt(v, 1.2, ...center()))}
             className="p-1.5 hover:bg-foreground/10"
           >
@@ -266,7 +268,7 @@ export function NotesBoard({
             onClick={fit}
             className="ml-1 px-2 py-1 hover:bg-foreground/10"
           >
-            Ajustar
+            {t("fit")}
           </button>
           <button
             type="button"
@@ -276,7 +278,7 @@ export function NotesBoard({
             }}
             className="ml-3 border border-foreground px-2.5 py-1 hover:bg-foreground hover:text-background"
           >
-            Nova nota
+            {t("new")}
           </button>
           <button
             type="button"
@@ -284,7 +286,7 @@ export function NotesBoard({
             className="ml-2 flex items-center gap-2 bg-foreground px-3 py-1 text-background"
           >
             <X className="size-3.5" aria-hidden />
-            Fechar <kbd className="opacity-60">Esc</kbd>
+            {t("close")} <kbd className="opacity-60">Esc</kbd>
           </button>
         </div>
       </div>
@@ -364,7 +366,7 @@ export function NotesBoard({
                 <button
                   type="button"
                   data-note={note.id}
-                  aria-label={`Abrir nota ${labelOf(note)}`}
+                  aria-label={t("openNote", { label: labelOf(note) })}
                   onPointerDown={(e) => start(e, "move", note, e.currentTarget)}
                   onKeyDown={(e) => {
                     const delta = {
@@ -406,7 +408,7 @@ export function NotesBoard({
         </div>
         {notes.length === 0 && (
           <p className="pointer-events-none absolute inset-0 grid place-items-center font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            Duplo clique para criar uma nota
+            {t("doubleClick")}
           </p>
         )}
       </div>
@@ -422,45 +424,46 @@ export function NotesBoard({
           className="w-auto max-w-[calc(100%-2rem)] gap-3 bg-transparent p-0 ring-0 sm:max-w-none"
         >
           <DialogTitle className="sr-only">
-            {open ? labelOf(open) : "Nota"}
+            {open ? labelOf(open) : t("note")}
           </DialogTitle>
           {open && (
             <>
               {!open.docId && (
                 <div
                   role="radiogroup"
-                  aria-label="Aba da nota"
+                  aria-label={t("noteTab")}
                   className="flex flex-wrap gap-1.5 font-mono text-[0.6rem] font-bold uppercase tracking-[0.12em]"
                 >
-                  {[{ id: "", title: "Solta", color: undefined }, ...tabs].map(
-                    (t) => {
-                      const on = (open.sectionId ?? "") === t.id;
-                      return (
-                        // biome-ignore lint/a11y/useSemanticElements: chips styled as tabs
-                        <button
-                          key={t.id || "_"}
-                          type="button"
-                          role="radio"
-                          aria-checked={on}
-                          onClick={() =>
-                            update(open.id, {
-                              sectionId: t.id || undefined,
-                              color: t.color,
-                            })
-                          }
-                          className={cn(
-                            "background-texture px-2.5 py-1 text-[oklch(0.18_0_0)] shadow-sm",
-                            on
-                              ? "outline-2 outline-offset-2 outline-[oklch(0.94_0.012_85)]"
-                              : "opacity-70 hover:opacity-100",
-                          )}
-                          style={{ backgroundColor: t.color ?? NEUTRAL }}
-                        >
-                          {t.title}
-                        </button>
-                      );
-                    },
-                  )}
+                  {[
+                    { id: "", title: t("loose"), color: undefined },
+                    ...tabs,
+                  ].map((t) => {
+                    const on = (open.sectionId ?? "") === t.id;
+                    return (
+                      // biome-ignore lint/a11y/useSemanticElements: chips styled as tabs
+                      <button
+                        key={t.id || "_"}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() =>
+                          update(open.id, {
+                            sectionId: t.id || undefined,
+                            color: t.color,
+                          })
+                        }
+                        className={cn(
+                          "background-texture px-2.5 py-1 text-[oklch(0.18_0_0)] shadow-sm",
+                          on
+                            ? "outline-2 outline-offset-2 outline-[oklch(0.94_0.012_85)]"
+                            : "opacity-70 hover:opacity-100",
+                        )}
+                        style={{ backgroundColor: t.color ?? NEUTRAL }}
+                      >
+                        {t.title}
+                      </button>
+                    );
+                  })}
                 </div>
               )}
               {open.docId && onOpenDoc && (
@@ -469,7 +472,7 @@ export function NotesBoard({
                   onClick={() => onOpenDoc(open)}
                   className="self-start bg-foreground px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-widest text-background shadow-md hover:opacity-90"
                 >
-                  Abrir no documento →
+                  {t("openInDocument")} →
                 </button>
               )}
               <NotePaper

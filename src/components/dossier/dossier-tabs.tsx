@@ -1,13 +1,16 @@
+import { useTranslations } from "next-intl";
 import type { CSSProperties, ReactNode } from "react";
 import type { DossierSection } from "@/features/dossier/types";
 import { cn } from "@/lib/utils";
 import {
-  BOARD_EAR_SLOTS,
   EAR_W,
+  EARS_BOX,
   earSlot,
   LAYER,
+  PANEL_GAP_R,
   PANEL_W,
   SHEET_BOTTOM,
+  SHEET_TOP,
   TAB_NUM_W,
   TAB_TEXT_W,
 } from "./geometry";
@@ -63,8 +66,100 @@ export function Ear({
 export const EAR_POSITIONS = 4;
 /** Between two ears, in px. */
 const EAR_GAP = 4;
-/** A plain rectangle under the title, against the sheet; only the number's end is cut. */
-const TAB_CLIP = `polygon(0 0, ${TAB_TEXT_W}px 0, 100% 0.85rem, 100% calc(100% - 0.85rem), ${TAB_TEXT_W}px 100%, 0 100%)`;
+/** The part of an ear past the sheet: the board's small gap, then the number, cut at its end. */
+const END_W = PANEL_GAP_R + TAB_NUM_W;
+/** The title's strip stops at the sheet's edge: longer than the ear, it must not show over the board. */
+const STRIP_W = TAB_TEXT_W - PANEL_GAP_R;
+const END_CLIP = `polygon(0 0, ${PANEL_GAP_R}px 0, 100% 0.85rem, 100% calc(100% - 0.85rem), ${PANEL_GAP_R}px 100%, 0 100%)`;
+const EAR_PAPER =
+  "background-texture font-mono font-bold uppercase text-[oklch(0.18_0_0)]";
+const earHeight = `calc(${100 / EAR_POSITIONS}% - ${EAR_GAP}px)`;
+const earPlace = (i: number) => ({
+  top: `${((i % EAR_POSITIONS) * 100) / EAR_POSITIONS}%`,
+  height: earHeight,
+});
+
+function EarNumber({ number, done }: { number: string; done?: boolean }) {
+  return (
+    <>
+      {number}
+      {done && <span className="mt-1 block text-[0.7rem] leading-none">✓</span>}
+    </>
+  );
+}
+
+const earNumber = (i: number) => String(i + 1).padStart(2, "0");
+const END =
+  "absolute right-0 pt-3.5 text-center text-[0.6rem] tracking-[0.08em]";
+
+/**
+ * The section's ear as the sheet carries it: the number where the folder's
+ * own ear is (which takes the clicks), and the title on one line over the
+ * sheet's edge. The strip is as long as the title needs, not as the ear: it
+ * grows down from the ear's place, then up once it reaches the end.
+ */
+export function SheetEar({
+  section,
+  index,
+  done,
+  dim,
+}: {
+  section: DossierSection;
+  index: number;
+  done?: boolean;
+  /** Not on top of the pile: as dark as the folder's other ears. */
+  dim?: boolean;
+}) {
+  const style = { backgroundColor: section.color };
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "pointer-events-none absolute transition-[filter] duration-300",
+        dim && "brightness-[0.85]",
+      )}
+      style={{
+        ...EARS_BOX,
+        left: `calc(100% - ${STRIP_W}px)`,
+        width: TAB_TEXT_W + TAB_NUM_W,
+      }}
+    >
+      <div
+        className={cn(EAR_PAPER, END)}
+        style={{
+          ...style,
+          ...earPlace(index),
+          width: END_W,
+          paddingLeft: PANEL_GAP_R,
+          clipPath: END_CLIP,
+        }}
+      >
+        <EarNumber number={earNumber(index)} done={done} />
+      </div>
+      <div
+        className="absolute inset-y-0 left-0 flex flex-col"
+        style={{ width: STRIP_W }}
+      >
+        <div
+          style={{
+            flex: `0 1 ${((index % EAR_POSITIONS) * 100) / EAR_POSITIONS}%`,
+          }}
+        />
+        <div
+          className={cn(
+            EAR_PAPER,
+            "flex max-h-full shrink-0 items-center justify-center py-4 text-[0.72rem] tracking-[0.1em]",
+          )}
+          style={{ ...style, minHeight: earHeight }}
+        >
+          <span className="max-h-full overflow-hidden text-ellipsis whitespace-nowrap [writing-mode:vertical-rl]">
+            {section.title}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /**
  * Section indices whose ears show when the first `passed` sections are turned:
@@ -78,10 +173,10 @@ export function visibleEars(count: number, passed: number): number[] {
 }
 
 /**
- * Section ears, as divider sheets in the pile: the title strip lies under the
- * pile's edge and only the number sticks out of the board. The current one
- * comes on top of the pile, against its document, showing its title. Once a
- * section's sheets are all turned onto the cover, its ear turns with them.
+ * Section ears, as divider sheets in the pile: under it, only the number
+ * sticks out of the board. The current one's title is on its sheet
+ * (`SheetEar`). Once a section's sheets are all turned onto the cover, its ear
+ * turns with them.
  */
 export function DossierTabs({
   sections,
@@ -89,6 +184,7 @@ export function DossierTabs({
   passed = 0,
   doneIds,
   onSection,
+  held,
   spine = 0,
 }: {
   sections: DossierSection[];
@@ -98,84 +194,82 @@ export function DossierTabs({
   /** Sections whose documents are all read: a check under the number. */
   doneIds?: string[];
   onSection: (id: string) => void;
+  /** The ear following a dragged sheet, at the sheet's angle. */
+  held?: { id: string; turn: number };
   /** Spine width: turned ears pivot on its middle, like the sheets. */
   spine?: number;
 }) {
+  const t = useTranslations("trail");
   return (
+    // The sheets' own box, so ears and sheets turn on the same line.
     <nav
-      aria-label="Divisórias"
-      className="absolute"
+      aria-label={t("dividers")}
+      className="pointer-events-none absolute"
       style={{
-        top: earSlot(1, BOARD_EAR_SLOTS).top,
-        bottom: SHEET_BOTTOM + 12,
-        left: PANEL_W - TAB_TEXT_W,
-        width: TAB_TEXT_W + TAB_NUM_W,
+        top: SHEET_TOP,
+        bottom: SHEET_BOTTOM,
+        left: PANEL_W - PANEL_GAP_R,
+        width: END_W,
       }}
     >
       {visibleEars(sections.length, passed).map((i) => {
         const s = sections[i];
         const current = s.id === activeSectionId;
-        const turned = i < passed;
+        const dragged = held?.id === s.id;
+        const turn = dragged ? held.turn : i < passed ? -180 : 0;
+        const turned = turn < -90;
         const done = doneIds?.includes(s.id);
-        const number = String(i + 1).padStart(2, "0");
+        const name = `${earNumber(i)} ${s.title}`;
         return (
           <div
             key={s.id}
-            className="absolute inset-x-0 motion-reduce:!transition-none"
-            style={{
-              top: `${((i % EAR_POSITIONS) * 100) / EAR_POSITIONS}%`,
-              height: `calc(${100 / EAR_POSITIONS}% - ${EAR_GAP}px)`,
-              zIndex: turned
-                ? LAYER.earTurned
-                : current
-                  ? LAYER.earActive
-                  : LAYER.earUnder,
-              transform: `perspective(2800px) rotateY(${turned ? -180 : 0}deg)`,
-              transformOrigin: `${TAB_TEXT_W - PANEL_W - spine / 2}px 50%`,
-              transition: `transform ${TURN_MS}ms ${EASE}, z-index 0s ${EDGE_MS}ms`,
-            }}
+            className="absolute inset-0 has-focus-visible:!z-(--focus-z) motion-reduce:!transition-none"
+            style={
+              {
+                // The sheet carries a copy of the current ear over this one.
+                "--focus-z": turned ? LAYER.earTurned : LAYER.earActive,
+                zIndex: turned ? LAYER.earTurned : LAYER.earUnder,
+                transform: `perspective(2800px) rotateY(${turn}deg)`,
+                transformOrigin: `${PANEL_GAP_R - PANEL_W - spine / 2}px 50%`,
+                transition: dragged
+                  ? "none"
+                  : `transform ${TURN_MS}ms ${EASE}, z-index 0s ${EDGE_MS}ms`,
+              } as CSSProperties
+            }
           >
-            <button
-              type="button"
-              aria-current={current ? "true" : undefined}
-              aria-label={`${number} ${s.title}${done ? ", concluída" : ""}`}
-              onClick={() => onSection(s.id)}
-              className={cn(
-                "background-texture absolute inset-0 flex font-mono text-[0.6rem] font-bold uppercase tracking-[0.08em] text-[oklch(0.18_0_0)] transition-[filter] duration-300",
-                "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current",
-                !current && "brightness-[0.85] hover:brightness-95",
-              )}
-              style={{ backgroundColor: s.color, clipPath: TAB_CLIP }}
-            >
-              <span
-                aria-hidden
+            <div className="absolute inset-x-0" style={EARS_BOX}>
+              <button
+                type="button"
+                aria-current={current ? "true" : undefined}
+                aria-label={done ? t("dividerDone", { name }) : name}
+                onClick={() => onSection(s.id)}
                 className={cn(
-                  "flex min-h-0 shrink-0 items-center justify-center px-2 py-2.5 transition-opacity duration-300",
-                  current && !turned ? "opacity-100" : "opacity-0",
+                  EAR_PAPER,
+                  END,
+                  "pointer-events-auto flex items-start transition-[filter] duration-300",
+                  "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current",
+                  !current && "brightness-[0.85] hover:brightness-95",
                 )}
-                style={{ width: TAB_TEXT_W }}
+                style={{
+                  backgroundColor: s.color,
+                  ...earPlace(i),
+                  width: END_W,
+                  paddingLeft: PANEL_GAP_R,
+                  clipPath: END_CLIP,
+                }}
               >
-                <span className="line-clamp-2 max-h-full text-center leading-[1.35] [writing-mode:vertical-rl]">
-                  {s.title}
-                </span>
-              </span>
-              <span
-                aria-hidden
-                className={cn(
-                  "flex-1 pt-3.5 text-center",
+                <span
+                  aria-hidden
                   // Seen from behind once turned: mirrored back, as the ear goes past its edge.
-                  turned && "-scale-x-100",
-                )}
-                style={{ transition: `scale 0s ${EDGE_MS}ms` }}
-              >
-                {number}
-                {done && (
-                  <span className="mt-1 block text-[0.7rem] leading-none">
-                    ✓
-                  </span>
-                )}
-              </span>
-            </button>
+                  className={cn("flex-1", turned && "-scale-x-100")}
+                  style={{
+                    transition: dragged ? "none" : `scale 0s ${EDGE_MS}ms`,
+                  }}
+                >
+                  <EarNumber number={earNumber(i)} done={done} />
+                </span>
+              </button>
+            </div>
           </div>
         );
       })}
