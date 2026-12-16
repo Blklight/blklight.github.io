@@ -21,7 +21,7 @@ function setup() {
       sheets={data.sheets}
       readIds={new Set()}
       renderCard={(s, ctx) => <h3 id={ctx.titleId}>{s.title}</h3>}
-      renderDocument={(_, parts) => <div>{parts.title}</div>}
+      renderDocument={(s) => <h1>{s.title}</h1>}
       renderNotes={() => <p>Notas</p>}
       getBody={() => Promise.resolve("")}
     />,

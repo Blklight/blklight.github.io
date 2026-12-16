@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { StudyDossier } from "@/components/dossier/study-dossier";
 import { typeKey } from "@/components/feed/cards/card-theme";
-import { getDocumentParts, markItemRead, type TrailFull } from "./api";
+import { getTrailDocument, markItemRead, type TrailFull } from "./api";
 import { trailToView } from "./trail-view";
 import type { DossierBody } from "./types";
 
@@ -42,7 +42,7 @@ export function TrailReader({
     if (!body) {
       const author =
         sheet.data.article.author?.username ?? trail.author.username;
-      body = getDocumentParts(author, sheet.slug);
+      body = getTrailDocument(author, sheet.slug);
       // A failed load can be retried by opening the document again.
       body.catch(() => bodies.current.delete(sheet.id));
       bodies.current.set(sheet.id, body);

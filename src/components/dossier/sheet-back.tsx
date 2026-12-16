@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
-import { PAPER_GRAINS } from "./document-paper";
+import { PAPER_GRAINS } from "./blklight-paper";
 import { DossierStamp } from "./dossier-stamp";
 
 /**

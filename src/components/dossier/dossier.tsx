@@ -56,7 +56,8 @@ export interface DossierProps<T> {
   ) => ReactNode;
   renderDocument: (
     sheet: DossierSheetData<T>,
-    parts: { title: ReactNode; body: ReactNode },
+    /** Absent while it loads. */
+    body?: DossierBody,
   ) => ReactNode;
   /** The folder's back, under the last sheet: where notes are kept. */
   renderNotes: () => ReactNode;
@@ -453,7 +454,7 @@ export function Dossier<T>({
           key={focused.id}
           sheet={focused}
           bodyPromise={getBody(focused)}
-          renderDocument={(parts) => renderDocument(focused, parts)}
+          renderDocument={(body) => renderDocument(focused, body)}
           onClose={unfocus}
           onOpenIndex={() => setIndexOpen(true)}
           actions={renderActions?.(focused)}

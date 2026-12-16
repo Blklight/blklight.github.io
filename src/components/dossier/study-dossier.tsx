@@ -8,14 +8,17 @@ import {
   articleTypeLabel,
   DOC_ABSTRACT,
   DOC_META,
+  DOC_TITLE,
 } from "@/components/dossier/article-card";
-import { DocumentPaper } from "@/components/dossier/document-paper";
+import { BlklightPaper } from "@/components/dossier/blklight-paper";
 import { Dossier } from "@/components/dossier/dossier";
+import { BodySkeleton } from "@/components/dossier/dossier-focus";
 import {
   PANEL_GAP_R,
   PANEL_PAD_X,
   SHEET_BOTTOM,
 } from "@/components/dossier/geometry";
+import { OpenDocument } from "@/components/dossier/open-document";
 import { MarkerToggle } from "@/components/notes/marker-toggle";
 import { NotesBoard } from "@/components/notes/notes-board";
 import { type NoteGroup, NotesPocket } from "@/components/notes/notes-pocket";
@@ -145,14 +148,16 @@ export function StudyDossier({
             onPrefetch={() => prefetchBody(sheet)}
           />
         )}
-        renderDocument={(sheet, { title, body }) => {
+        renderDocument={(sheet, body) => {
+          if (body && typeof body !== "string")
+            return <OpenDocument document={body} />;
           const { article, intro } = sheet.data;
           const context = {
             author: authorOf(sheet),
             typeLabel: articleTypeLabel(article),
           };
           return (
-            <DocumentPaper
+            <BlklightPaper
               as="article"
               context={context}
               contentClassName="p-8 md:p-10"
@@ -162,10 +167,19 @@ export function StudyDossier({
                 {article.readingTime !== undefined &&
                   ` · ${article.readingTime} min`}
               </p>
-              {title}
+              <h1 className={DOC_TITLE}>{sheet.title}</h1>
               {intro && <p className={DOC_ABSTRACT}>{intro}</p>}
               <div className="mb-6 h-px bg-foreground/20" />
-              {body}
+              {body === undefined ? (
+                <BodySkeleton sheet={sheet} />
+              ) : (
+                <div
+                  lang="pt-BR"
+                  className="doc-prose font-serif"
+                  // biome-ignore lint/security/noDangerouslySetInnerHtml: lab mock HTML, authored in mock.ts
+                  dangerouslySetInnerHTML={{ __html: body }}
+                />
+              )}
               <div className="mt-12">
                 <SignatureBlock
                   context={{
@@ -174,7 +188,7 @@ export function StudyDossier({
                   }}
                 />
               </div>
-            </DocumentPaper>
+            </BlklightPaper>
           );
         }}
         renderActions={

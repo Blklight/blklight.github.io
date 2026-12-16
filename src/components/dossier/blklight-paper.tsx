@@ -16,10 +16,12 @@ const NO_TEXTURE = { type: "none", opacity: 0 };
 export const PAPER_GRAINS = ["background-texture", "texture-item"];
 
 /**
- * The same paper, header and footer (and spacing) as the public document page
- * with the default design; pass contentClassName="p-8 md:p-10" to match it.
+ * The platform's own paper, with the default header and footer: what every
+ * sheet in the folder is printed on. An open document uses its author's design
+ * instead (`components/document/document-paper`). Pass
+ * contentClassName="p-8 md:p-10" for the same spacing as that one.
  */
-export function DocumentPaper({
+export function BlklightPaper({
   context,
   className,
   contentClassName,

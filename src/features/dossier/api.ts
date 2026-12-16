@@ -1,7 +1,4 @@
-import {
-  documentParts,
-  renderDocumentContent,
-} from "@/features/documents/document-read";
+import { renderDocumentContent } from "@/features/documents/document-read";
 import type { Annotation, TextQuote } from "@/features/notes/types";
 import { apiClient, unwrap } from "@/lib/api-client";
 import type { ApiResponse, DocumentFull } from "@/types/api.types";
@@ -66,14 +63,13 @@ export const markItemRead = (trailId: string, itemId: string) =>
     .patch<ApiResponse<unknown>>(`${trails}/${trailId}/progress/${itemId}`)
     .then(() => undefined);
 
-/** A document's body split into HTML and code blocks, for the dossier's reading view. */
-export const getDocumentParts = (username: string, slug: string) =>
+/** A document as published, with its author's design, for the dossier's reading view. */
+export const getTrailDocument = (username: string, slug: string) =>
   apiClient
     .get<ApiResponse<DocumentFull>>(
       `/api/v1/documents/${encodeURIComponent(username)}/${encodeURIComponent(slug)}`,
     )
-    .then(unwrap)
-    .then((doc) => documentParts(doc.content));
+    .then(unwrap);
 
 /** A document's body as HTML (the book reader pages it). */
 export const getDocumentHtml = (username: string, slug: string) =>

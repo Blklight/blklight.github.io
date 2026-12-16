@@ -1,7 +1,7 @@
 import type { LetterheadTextContext } from "@/features/documents/design/letterhead-text";
 import type { TrailSheet } from "@/features/dossier/trail-adapter";
 import type { ArticleType, Stamp } from "@/features/dossier/types";
-import { DocumentPaper } from "./document-paper";
+import { BlklightPaper } from "./blklight-paper";
 import { DossierStamp } from "./dossier-stamp";
 
 export const ARTICLE_TYPE_LABEL: Record<ArticleType, string> = {
@@ -48,7 +48,7 @@ export function ArticleCard({
 }) {
   const { article, intro } = sheet;
   return (
-    <DocumentPaper
+    <BlklightPaper
       context={{ author, typeLabel: articleTypeLabel(article) }}
       className="h-full"
       contentClassName="p-8 md:p-10"
@@ -125,6 +125,6 @@ export function ArticleCard({
           <span aria-hidden>→</span>
         </button>
       </div>
-    </DocumentPaper>
+    </BlklightPaper>
   );
 }

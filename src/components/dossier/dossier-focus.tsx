@@ -9,28 +9,18 @@ import {
   useRef,
   useState,
 } from "react";
-import { ClientDocumentParts } from "@/components/reader/client-code";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DossierBody, DossierSheetData } from "@/features/dossier/types";
 import { cn } from "@/lib/utils";
-import { DOC_TITLE } from "./article-card";
 
-function Body({ promise }: { promise: Promise<DossierBody> }) {
-  const body = use(promise);
-  if (typeof body !== "string")
-    return (
-      <div lang="pt-BR" className="doc-prose font-serif">
-        <ClientDocumentParts parts={body} />
-      </div>
-    );
-  return (
-    <div
-      lang="pt-BR"
-      className="doc-prose font-serif"
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: lab mock HTML, authored in mock.ts
-      dangerouslySetInnerHTML={{ __html: body }}
-    />
-  );
+function Opened({
+  promise,
+  children,
+}: {
+  promise: Promise<DossierBody>;
+  children: (body: DossierBody) => ReactNode;
+}) {
+  return children(use(promise));
 }
 
 export function BodySkeleton({ sheet }: { sheet: DossierSheetData }) {
@@ -73,7 +63,8 @@ export function DossierFocus({
 }: {
   sheet: DossierSheetData;
   bodyPromise: Promise<DossierBody>;
-  renderDocument: (parts: { title: ReactNode; body: ReactNode }) => ReactNode;
+  /** The whole paper; without a body while it loads. */
+  renderDocument: (body?: DossierBody) => ReactNode;
   onClose: () => void;
   /** Small screens: opens the index drawer. */
   onOpenIndex: () => void;
@@ -82,12 +73,12 @@ export function DossierFocus({
   /** Extra buttons next to "Voltar à pasta". */
   actions?: ReactNode;
 }) {
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  const paperRef = useRef<HTMLDivElement>(null);
   const [root, setRoot] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
-    titleRef.current?.focus({ preventScroll: true });
+    paperRef.current?.focus({ preventScroll: true });
   }, []);
 
   return (
@@ -116,24 +107,18 @@ export function DossierFocus({
             </button>
           </div>
         </div>
-        <div ref={setRoot}>
-          {renderDocument({
-            title: (
-              <h1
-                ref={titleRef}
-                tabIndex={-1}
-                className={cn(DOC_TITLE, "focus:outline-none")}
-              >
-                {sheet.title}
-              </h1>
-            ),
-            body: (
-              <Suspense fallback={<BodySkeleton sheet={sheet} />}>
-                <Body promise={bodyPromise} />
-              </Suspense>
-            ),
-          })}
-        </div>
+        <section
+          ref={paperRef}
+          aria-label={sheet.title}
+          tabIndex={-1}
+          className="focus:outline-none"
+        >
+          <div ref={setRoot}>
+            <Suspense fallback={renderDocument()}>
+              <Opened promise={bodyPromise}>{renderDocument}</Opened>
+            </Suspense>
+          </div>
+        </section>
       </div>
       <div className="relative min-w-0">{aside?.(root)}</div>
     </div>

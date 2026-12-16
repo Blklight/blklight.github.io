@@ -5,7 +5,8 @@ import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { Spine, spineWidth } from "@/components/binding/spine";
 import { ArticleCard } from "@/components/dossier/article-card";
-import { DocumentPaper } from "@/components/dossier/document-paper";
+import { BlklightPaper } from "@/components/dossier/blklight-paper";
+import { OpenDocument } from "@/components/dossier/open-document";
 import { DossierCover, DossierProgress } from "@/components/dossier/dossier-cover";
 import { BodySkeleton } from "@/components/dossier/dossier-focus";
 import { DossierIndexDrawer } from "@/components/dossier/dossier-index-drawer";
@@ -39,6 +40,7 @@ import { trailToDossier } from "@/features/dossier/trail-adapter";
 import type { Stamp } from "@/features/dossier/types";
 import { useNotesStore } from "@/features/notes/store";
 import type { Annotation } from "@/features/notes/types";
+import type { DocumentFull } from "@/types/api.types";
 import { SheetBack } from "@/components/dossier/sheet-back";
 import { cn } from "@/lib/utils";
 import { Group, Specimen, Tree, type TreeNode, Variant } from "./specimen";
@@ -46,6 +48,7 @@ import { Group, Specimen, Tree, type TreeNode, Variant } from "./specimen";
 const AUTHOR = { displayName: "Equipe Blklight", username: "blklight" };
 const dossier = trailToDossier(TRAIL_REACT, ARTICLES_BY_ID);
 const [blue, amber, green] = TRAIL_REACT.sections.map((s) => s.color);
+const first = dossier.sheets[0];
 const noop = () => {};
 /** Board height of the real folder on a 1440×900 screen (the board is PANEL_W × BOARD_H). */
 const BOARD_H = 808;
@@ -177,6 +180,41 @@ const NOTES = {
   neutral: note({ text: "Nota sem aba: cor neutra." }),
 };
 
+/** A document with its author's own paper, font and letterhead. */
+const DESIGNED: DocumentFull = {
+  id: "anat-designed",
+  title: first.title,
+  abstract: "Papel, fonte e timbre escolhidos por quem escreveu.",
+  content: {
+    type: "doc",
+    content: [
+      { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "Por que um gerenciador de versões" }] },
+      { type: "paragraph", content: [{ type: "text", text: "Cada projeto pede uma versão. Trocar à mão funciona até o dia em que não funciona." }] },
+      { type: "codeBlock", attrs: { language: "bash" }, content: [{ type: "text", text: "bun --version" }] },
+    ],
+  },
+  coverImageUrl: null,
+  slug: first.slug,
+  typeName: "tutorial",
+  publishedAt: NOW,
+  updatedAt: NOW,
+  author: { username: AUTHOR.username, displayName: AUTHOR.displayName, avatarUrl: null },
+  style: {
+    typography: "geometric",
+    paperStyle: { bg: "#1F3A34", text: "#FFFFFF" },
+    paperTexture: { type: "grid", size: 24, opacity: 0.08 },
+    coverSettings: null,
+    documentHeader: { enabled: true, mode: "custom", lines: ["Caderno de campo", "{{publicador}}"] },
+    documentFooter: { enabled: true, mode: "custom", lines: ["Caderno de campo"] },
+    documentSignature: null,
+  },
+  authorship: null,
+  likes: { likesCount: 0, likedByMe: null },
+  category: null,
+  tags: [],
+  organization: null,
+};
+
 const STAMPS: Stamp[] = [
   { label: "Lido", tone: "ok" },
   { label: "Revisar", tone: "warn" },
@@ -234,7 +272,7 @@ const TREE: TreeNode[] = [
             children: [{ name: "ArticleCard", href: "#sheet" }],
           },
           { name: "SheetBack", href: "#sheet-back" },
-          { name: "DocumentPaper", href: "#paper" },
+          { name: "BlklightPaper", href: "#paper" },
         ],
       },
       {
@@ -242,6 +280,7 @@ const TREE: TreeNode[] = [
         href: "#leitura",
         children: [
           { name: "DossierFocus (só na composição)" },
+          { name: "OpenDocument", href: "#open-document" },
           { name: "BodySkeleton", href: "#skeleton" },
         ],
       },
@@ -338,7 +377,6 @@ export function DossierAnatomy() {
   const [drawer, setDrawer] = useState(false);
   const [dock, setDock] = useState<DockState>("tab");
   const flags = dossier.sheets.map((_, i) => i < 5);
-  const first = dossier.sheets[0];
   const second = dossier.sheets[1];
   const readIds = new Set(dossier.sheets.slice(0, 5).map((s) => s.id));
   const sidebar = (expand: boolean) => (
@@ -628,13 +666,13 @@ export function DossierAnatomy() {
           </Specimen>
           <Specimen
             id="paper"
-            name="DocumentPaper"
-            file="src/components/dossier/document-paper.tsx"
+            name="BlklightPaper"
+            file="src/components/dossier/blklight-paper.tsx"
             props={["context", "as?", "className?", "contentClassName?"]}
-            note="O mesmo papel, timbre e rodapé da página pública do documento."
+            note="O papel padrão da plataforma: todas as folhas da pasta, e o documento enquanto carrega. O documento aberto usa o design do autor (ver OpenDocument)."
           >
             <div className="w-full max-w-[45rem]">
-              <DocumentPaper as="article" context={{ author: AUTHOR, typeLabel: "Lição" }} contentClassName="p-8 md:p-10">
+              <BlklightPaper as="article" context={{ author: AUTHOR, typeLabel: "Lição" }} contentClassName="p-8 md:p-10">
                 <h2 className="mb-6 text-4xl font-bold">{first.title}</h2>
                 <div
                   lang="pt-BR"
@@ -642,7 +680,7 @@ export function DossierAnatomy() {
                   // biome-ignore lint/security/noDangerouslySetInnerHtml: lab mock HTML, authored in mock.ts
                   dangerouslySetInnerHTML={{ __html: ARTICLE_BODIES[first.id] ?? "" }}
                 />
-              </DocumentPaper>
+              </BlklightPaper>
             </div>
           </Specimen>
         </Group>
@@ -653,6 +691,17 @@ export function DossierAnatomy() {
           title="Leitura"
           lead="O foco põe o documento no fluxo da página, com o sumário à esquerda e as notas à direita. Enquanto o corpo carrega, os títulos do documento seguram o lugar."
         >
+          <Specimen
+            id="open-document"
+            name="OpenDocument"
+            file="src/components/dossier/open-document.tsx"
+            props={["document"]}
+            note="O documento aberto na trilha é o mesmo da página pública: papel, fonte, capa, timbre, tópicos e assinatura do autor."
+          >
+            <div className="w-full max-w-[45rem]">
+              <OpenDocument document={DESIGNED} />
+            </div>
+          </Specimen>
           <Specimen
             id="skeleton"
             name="BodySkeleton"
