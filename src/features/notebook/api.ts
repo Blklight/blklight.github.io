@@ -73,6 +73,12 @@ export const restorePage = (id: string): Promise<void> =>
     .patch<ApiResponse<null>>(`/api/v1/notebook/pages/${id}/restore`)
     .then(() => undefined);
 
+/** Only an archived page can be deleted; what was archived with it goes too. */
+export const deletePage = (id: string): Promise<void> =>
+  apiClient
+    .delete<ApiResponse<null>>(`/api/v1/notebook/pages/${id}`)
+    .then(() => undefined);
+
 type AddSourceBody =
   paths["/api/v1/notebook/pages/{id}/sources"]["post"]["requestBody"]["content"]["application/json"];
 

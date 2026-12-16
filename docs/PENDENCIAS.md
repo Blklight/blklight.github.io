@@ -274,9 +274,23 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
 
 - App `notebook` no catálogo, com card no onboarding e em `/account/apps`. A API barra as rotas do caderno sem ele; quem já tinha páginas continua com acesso.
 - Conferido no navegador com a conta de onboarding: escolher o card, entrar no Caderno, desativar e ver a tela de ativação.
-- Caderno vazio oferece "Começar com um exemplo", e `/notebook/archived` restaura páginas arquivadas. Não há exclusão definitiva.
+- Caderno vazio oferece "Começar com um exemplo", e `/notebook/archived` restaura ou exclui de vez as páginas arquivadas.
 - Antes do deploy: rodar a migração `0052` junto com `0050` e `0051`, e a API antes do front.
-- Não conferido: temas escuro e sépia do card, celular de verdade (só a largura de 390px).
+- Conferido com toque simulado (Pixel 7, 2026-12-16): abrir, escrever, criar, renomear, mover e arquivar páginas, mover nota, menu do código, criar e seguir ligação, excluir.
+- Não conferido: temas escuro e sépia do card; aparelho de verdade (teclado na tela, arrastar com o dedo, seleção de texto para "Enviar ao caderno") e iPhone/Safari.
+
+**Pendências do Caderno** (não impedem o lançamento):
+- Exportar o caderno, por exemplo em Markdown.
+- Abas no leitor ao lado, para vários documentos.
+- Atalhos: `a`/`b` (inserir acima/abaixo), `dd` (apagar) e `?` (folha de atalhos).
+- Zoom no grafo.
+- Teste com leitor de tela.
+- Busca por índice do Postgres quando alguém passar de umas 1000 páginas.
+- Imagens de páginas excluídas continuam no armazenamento, com endereço público difícil de adivinhar. Apagar na limpeza de imagens sem uso, que ainda não existe (tabela `uploads`).
+
+**Futuro do Caderno** (dono, 2026-12-16):
+- "Páginas relacionadas": exige decidir se páginas privadas podem ir ao Gemini.
+- Executar código de verdade.
 
 ### Retomar aqui (2026-12-09)
 

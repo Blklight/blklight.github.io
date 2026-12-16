@@ -2715,7 +2715,14 @@
       "cancel": "Cancelar",
       "graph": "Ver el grafo de enlaces",
       "reading": "Notas de lectura",
-      "archived": "Páginas archivadas"
+      "archived": "Páginas archivadas",
+      "menu": "Opciones de {title}",
+      "addChild": "Nueva página dentro",
+      "rename": "Cambiar nombre",
+      "moveUp": "Mover hacia arriba",
+      "moveDown": "Mover hacia abajo",
+      "moveInside": "Poner dentro de “{title}”",
+      "moveOut": "Sacar de “{title}”"
     },
     "page": {
       "placeholder": "Escribe, o teclea / para insertar un bloque",
@@ -2867,7 +2874,15 @@
       "restoreError": "La página no se restauró. Inténtalo de nuevo.",
       "loading": "Cargando…",
       "error": "No se pudieron cargar las páginas. Reintentar",
-      "empty": "No hay páginas archivadas. Lo que archives en el cuaderno queda aquí hasta que lo restaures."
+      "empty": "No hay páginas archivadas. Lo que archives en el cuaderno queda aquí hasta que lo restaures o lo elimines.",
+      "delete": "Eliminar",
+      "deleteLabel": "Eliminar {title} para siempre",
+      "deleteTitle": "¿Eliminar “{title}” para siempre?",
+      "deleteBody": "{count, plural, =0 {La página se borrará.} one {La página y la que se archivó con ella se borrarán.} other {La página y las # que se archivaron con ella se borrarán.}} No se puede deshacer.",
+      "deleteAction": "Eliminar para siempre",
+      "cancel": "Cancelar",
+      "deleted": "“{title}” se eliminó.",
+      "deleteError": "La página no se eliminó. Inténtalo de nuevo."
     }
   }
 }

@@ -342,7 +342,10 @@ export function CellLayer({ editor }: { editor: Editor }) {
                       <DropdownMenuGroup>
                         <DropdownMenuLabel>{t("color")}</DropdownMenuLabel>
                         <DropdownMenuRadioGroup
-                          value={editor.state.doc.nodeAt(cell.pos)?.attrs.color}
+                          // A moved note leaves its old place empty while the menu closes.
+                          value={
+                            editor.state.doc.nodeAt(cell.pos)?.attrs.color ?? ""
+                          }
                           onValueChange={(color) => paint(cell, color)}
                         >
                           {NOTE_COLORS.map((color) => (

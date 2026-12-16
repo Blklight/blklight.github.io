@@ -29,6 +29,7 @@ import {
 } from "@/features/notebook/tree-model";
 import type { NotebookPage } from "@/features/notebook/types";
 import { cn } from "@/lib/utils";
+import { PageMenu } from "./page-menu";
 import { PageSearch } from "./page-search";
 
 type Props = {
@@ -143,7 +144,7 @@ export function NotebookTree({
               aria-expanded={expanded}
               onClick={() => toggle(page.id)}
               className={cn(
-                "grid size-5 shrink-0 place-items-center",
+                "relative grid size-5 shrink-0 place-items-center pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5",
                 !kids.length && "invisible",
               )}
             >
@@ -182,12 +183,28 @@ export function NotebookTree({
                 aria-current={current ? "page" : undefined}
                 onClick={() => onSelect(page.id)}
                 onDoubleClick={() => setEditing(page.id)}
-                className="min-w-0 flex-1 text-left leading-snug outline-none focus-visible:underline"
+                className="min-w-0 flex-1 text-left leading-snug outline-none focus-visible:underline pointer-coarse:-my-2 pointer-coarse:py-2"
               >
                 {page.title || t("untitled")}
               </button>
             )}
-            <span className="hidden shrink-0 gap-0.5 group-focus-within:flex group-hover:flex">
+            {editing !== page.id && (
+              <PageMenu
+                page={page}
+                pages={pages}
+                onAdd={() => {
+                  onAdd(page.id);
+                  expand(page.id);
+                }}
+                onRename={() => setEditing(page.id)}
+                onMove={(targetId, drop) => {
+                  onMove(page.id, targetId, drop);
+                  if (drop === "inside") expand(targetId);
+                }}
+                onArchive={() => setArchiving(page)}
+              />
+            )}
+            <span className="hidden shrink-0 gap-0.5 group-focus-within:flex group-hover:flex pointer-coarse:hidden!">
               <button
                 type="button"
                 aria-label={t("addInside", { title: page.title })}

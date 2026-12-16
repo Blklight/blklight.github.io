@@ -2715,7 +2715,14 @@
       "cancel": "Cancelar",
       "graph": "Ver o grafo das ligações",
       "reading": "Notas de leitura",
-      "archived": "Páginas arquivadas"
+      "archived": "Páginas arquivadas",
+      "menu": "Opções de {title}",
+      "addChild": "Nova página dentro",
+      "rename": "Renomear",
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
+      "moveInside": "Colocar dentro de “{title}”",
+      "moveOut": "Tirar de “{title}”"
     },
     "page": {
       "placeholder": "Escreva, ou digite / para inserir um bloco",
@@ -2867,7 +2874,15 @@
       "restoreError": "A página não foi restaurada. Tente de novo.",
       "loading": "Carregando…",
       "error": "Não deu para carregar as páginas. Tentar de novo",
-      "empty": "Nenhuma página arquivada. O que você arquivar no caderno fica aqui até ser restaurado."
+      "empty": "Nenhuma página arquivada. O que você arquivar no caderno fica aqui até ser restaurado ou excluído.",
+      "delete": "Excluir",
+      "deleteLabel": "Excluir {title} para sempre",
+      "deleteTitle": "Excluir “{title}” para sempre?",
+      "deleteBody": "{count, plural, =0 {A página será apagada.} one {A página e a que saiu junto com ela serão apagadas.} other {A página e as # que saíram junto com ela serão apagadas.}} Não dá para desfazer.",
+      "deleteAction": "Excluir para sempre",
+      "cancel": "Cancelar",
+      "deleted": "“{title}” foi excluída.",
+      "deleteError": "A página não foi excluída. Tente de novo."
     }
   }
 }

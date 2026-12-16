@@ -2715,7 +2715,14 @@
       "cancel": "Cancel",
       "graph": "See the graph of links",
       "reading": "Reading notes",
-      "archived": "Archived pages"
+      "archived": "Archived pages",
+      "menu": "Options for {title}",
+      "addChild": "New page inside",
+      "rename": "Rename",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "moveInside": "Put inside “{title}”",
+      "moveOut": "Take out of “{title}”"
     },
     "page": {
       "placeholder": "Write, or type / to insert a block",
@@ -2867,7 +2874,15 @@
       "restoreError": "The page was not restored. Try again.",
       "loading": "Loading…",
       "error": "The pages could not be loaded. Try again",
-      "empty": "No archived pages. What you archive in the notebook stays here until you restore it."
+      "empty": "No archived pages. What you archive in the notebook stays here until you restore or delete it.",
+      "delete": "Delete",
+      "deleteLabel": "Delete {title} for good",
+      "deleteTitle": "Delete “{title}” for good?",
+      "deleteBody": "{count, plural, =0 {The page will be erased.} one {The page and the one archived with it will be erased.} other {The page and the # archived with it will be erased.}} This cannot be undone.",
+      "deleteAction": "Delete for good",
+      "cancel": "Cancel",
+      "deleted": "“{title}” was deleted.",
+      "deleteError": "The page was not deleted. Try again."
     }
   }
 }

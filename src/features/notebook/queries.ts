@@ -152,6 +152,15 @@ export const useRestorePage = () => {
   });
 };
 
+export const useDeletePage = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.deletePage,
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: notebookKeys.all }),
+  });
+};
+
 /** The pages that teach the notebook, in the person's language. Resolves to the first one's id. */
 async function createExample(language: Language): Promise<string> {
   const { EXAMPLE_TEXTS } = await import("./example-texts");

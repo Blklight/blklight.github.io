@@ -73,6 +73,24 @@ describe("NotebookTree", () => {
     expect(h.onRename).toHaveBeenCalledWith("ideias", "Caixa de ideias");
   });
 
+  it("moves pages from the row's menu, for touch screens", async () => {
+    const choose = async (page: string, item: string) => {
+      fireEvent.click(
+        screen.getByRole("button", { name: `Opções de ${page}` }),
+      );
+      fireEvent.click(await screen.findByRole("menuitem", { name: item }));
+    };
+    const h = renderTree();
+    await choose("Metodologia", "Mover para cima");
+    expect(h.onMove).toHaveBeenLastCalledWith("met", "ref", "before");
+    await choose("Metodologia", "Colocar dentro de “Referencial”");
+    expect(h.onMove).toHaveBeenLastCalledWith("met", "ref", "inside");
+    await choose("Metodologia", "Tirar de “TCC”");
+    expect(h.onMove).toHaveBeenLastCalledWith("met", "tcc", "after");
+    await choose("TCC", "Mover para baixo");
+    expect(h.onMove).toHaveBeenLastCalledWith("tcc", "ideias", "after");
+  });
+
   it("asks before archiving", () => {
     const h = renderTree();
     fireEvent.click(screen.getByRole("button", { name: "Arquivar TCC" }));

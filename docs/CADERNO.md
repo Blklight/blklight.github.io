@@ -38,7 +38,8 @@ Sem o app ativo, todas as rotas abaixo respondem 403 `APP_NOT_ACTIVE`. A migraç
 - **Teclado:** `Esc` seleciona a célula, `↑`/`↓` andam, `Enter` entra, `Alt+↑/↓` move, `Ctrl+Enter` abre a saída do código, `/` insere um bloco e `[[` liga a uma página.
 - **Trocar de página:** a casca (`NotebookShell`) fica em `src/app/notebook/(pages)/layout.tsx`, e não nas páginas, para não ser recriada a cada troca. A página anterior continua no papel até a próxima carregar. O texto novo entra com um fade curto, só de opacidade, porque as células medem a própria posição ao montar.
 - **Tipografia e largura:** a tipografia é uma preferência do aparelho (`use-notebook-font.ts`, localStorage) e vale para o caderno todo. A página tem 48rem, como a de um artigo.
-- **Arquivadas** (`/notebook/archived`): uma linha por arquivamento. Restaurar traz a página e as que saíram junto com ela, no fim da lista de onde estava, ou no topo se a página de cima também estiver arquivada.
+- **Arquivadas** (`/notebook/archived`): uma linha por arquivamento. Restaurar traz a página e as que saíram junto com ela, no fim da lista de onde estava, ou no topo se a página de cima também estiver arquivada. "Excluir" apaga do banco a página e as que saíram junto, sem volta; só uma página arquivada pode ser excluída. Uma página de dentro arquivada antes, à parte, continua arquivada. As imagens enviadas ficam no armazenamento, porque outro documento pode usá-las.
+- **Toque:** numa tela de toque, cada linha da árvore tem um menu `⋯` (`page-menu.tsx`) com o que o mouse faz ao passar, clicar duas vezes e arrastar.
 - **Caderno de exemplo** (`example.ts`, textos em `example-texts.ts`): o caderno vazio oferece quatro páginas que ensinam a ferramenta, no idioma da interface. São páginas comuns, criadas só quando a pessoa pede.
 - **Virar artigo** (`to-article.ts`) cria um rascunho com uma cópia da página, que continua privada:
   - nota e fonte viram citação, e a fonte leva o link do documento;
@@ -52,4 +53,4 @@ Um nó novo do caderno precisa entrar em `to-article.ts` e, se guardar texto em 
 
 Compartilhar páginas, bancos de dados do Notion, modelos, uso offline, exportar e executar código. As tabelas antigas `canvas`, `notes`, `journals` e `highlights` da API não são usadas.
 
-"Páginas relacionadas" pelo `/memory/related` também ficou fora: mandaria o texto de páginas privadas ao Gemini. Precisa de decisão do dono.
+"Páginas relacionadas" pelo `/memory/related` também ficou fora: mandaria o texto de páginas privadas ao Gemini. O dono deixou para o futuro (2026-12-16).
