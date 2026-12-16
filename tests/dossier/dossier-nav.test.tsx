@@ -128,7 +128,7 @@ describe("Dossier navigation", () => {
     ).toBeInTheDocument();
   });
 
-  it("turns a section's ear along with its dragged last sheet", () => {
+  it("turns a section's ear along with its first sheet only", () => {
     // Same as the stubbed rect: the folder is not scaled.
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(1400);
     setup();
@@ -141,14 +141,14 @@ describe("Dossier navigation", () => {
       fireEvent.pointerMove(sheet, { clientX: 700, clientY: 300 });
     };
     drag(/./);
-    expect(turnOf()).toContain("rotateY(0deg)");
-    fireEvent.pointerCancel(screen.getByRole("heading", { name: /./ }));
-
-    for (let i = 0; i < 3; i++)
-      fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(page()).toHaveTextContent("Doc. 04 de 12");
-    drag(/./);
     expect(turnOf()).not.toContain("rotateY(0deg)");
+    fireEvent.pointerCancel(screen.getByRole("heading", { name: /./ }));
+    expect(turnOf()).toContain("rotateY(0deg)");
+
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(turnOf()).toContain("rotateY(-180deg)");
+    drag(/./);
+    expect(turnOf()).toContain("rotateY(-180deg)");
     vi.restoreAllMocks();
   });
 });

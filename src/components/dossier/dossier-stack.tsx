@@ -50,7 +50,7 @@ export function DossierStack<T>({
   index: number;
   onNext: () => void;
   onPrev: () => void;
-  /** `carriesEar`: the sheet shows its section's ear, which moves along with it. */
+  /** `carriesEar`: the sheet is where its section's ear, if it has one, shows and moves along with it. */
   renderSheet: (
     sheet: DossierSheetData<T>,
     index: number,

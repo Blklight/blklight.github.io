@@ -107,16 +107,14 @@ export function Dossier<T>({
   const isOpen = state.mode !== "closed";
   const focused = state.mode === "focus" && sheet ? sheet : undefined;
   const { coverOpen, pileIndex } = useFolderMotion(isOpen, state.index);
-  /** Sections, from the first, whose sheets are all turned. */
-  const firstAhead = sections.findIndex((sec) =>
-    sheets.some((s, i) => s.sectionId === sec.id && i >= pileIndex),
-  );
+  const firstOf = (sectionId?: string) =>
+    sheets.findIndex((s) => s.sectionId === sectionId);
+  /** An ear goes with its section's first sheet. */
+  const firstAhead = sections.findIndex((sec) => firstOf(sec.id) >= pileIndex);
   const passed =
     pileIndex === 0 ? 0 : firstAhead < 0 ? sections.length : firstAhead;
   const isDone = (id: string) =>
     sheets.filter((s) => s.sectionId === id).every((s) => readIds.has(s.id));
-  const isLastOfSection = (i: number) =>
-    !sheets.some((s, j) => j > i && s.sectionId === sheets[i].sectionId);
   const readFlags = sheets.map((s) => readIds.has(s.id));
 
   const focus = (index: number) => {
@@ -313,13 +311,11 @@ export function Dossier<T>({
                           passed={passed}
                           doneIds={sections.map((x) => x.id).filter(isDone)}
                           onSection={(section) => {
-                            const i = sheets.findIndex(
-                              (s) => s.sectionId === section,
-                            );
+                            const i = firstOf(section);
                             if (i >= 0) goTo(i);
                           }}
                           held={
-                            id && isLastOfSection(held.index)
+                            id && firstOf(id) === held.index
                               ? { id, turn: held.turn }
                               : undefined
                           }
@@ -351,14 +347,16 @@ export function Dossier<T>({
                               open: () => focus(i),
                             })}
                           </DossierSheet>
-                          {carriesEar && at >= 0 && (
-                            <SheetEar
-                              section={sections[at]}
-                              index={at}
-                              done={isDone(sections[at].id)}
-                              dim={!isOpen || i > pileIndex}
-                            />
-                          )}
+                          {carriesEar &&
+                            at >= 0 &&
+                            firstOf(s.sectionId) === i && (
+                              <SheetEar
+                                section={sections[at]}
+                                index={at}
+                                done={isDone(sections[at].id)}
+                                dim={!isOpen || i > pileIndex}
+                              />
+                            )}
                         </>
                       );
                     }}

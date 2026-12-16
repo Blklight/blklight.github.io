@@ -17,7 +17,8 @@ import { DossierTabs, Ear, SheetEar } from "@/components/dossier/dossier-tabs";
 import "@/components/dossier/dossier.css";
 import {
   BOARD_EAR_SLOTS,
-  EARS_BOX,
+  EARS_BOTTOM,
+  EARS_TOP,
   LAYER,
   PANEL_GAP_R,
   PANEL_PAD_X,
@@ -51,6 +52,7 @@ const first = dossier.sheets[0];
 const noop = () => {};
 /** Board height of the real folder on a 1440×900 screen (the board is PANEL_W × BOARD_H). */
 const BOARD_H = 808;
+const SHEET_H = BOARD_H - SHEET_TOP - SHEET_BOTTOM;
 
 /** Pocket flap height, as % of the notes area (same as /lab/dossier). */
 const POCKET_H = 30;
@@ -96,7 +98,7 @@ function Region({
     <div
       aria-hidden
       className="pointer-events-none absolute z-[1010] border border-dashed border-foreground"
-      style={{ left, width, top: `calc(${EARS_BOX.top} + ${SHEET_TOP}px)`, bottom: SHEET_BOTTOM + EARS_BOX.bottom }}
+      style={{ left, width, top: SHEET_TOP + (SHEET_H * EARS_TOP) / 100, bottom: SHEET_BOTTOM + (SHEET_H * EARS_BOTTOM) / 100 }}
     >
       <span
         className={cn(
@@ -532,7 +534,7 @@ export function DossierAnatomy() {
             name="DossierTabs + SheetEar"
             file="src/components/dossier/dossier-tabs.tsx"
             props={["sections", "activeSectionId?", "passed?", "doneIds?", "held?", "onSection", "section", "index", "done?", "dim?"]}
-            note="O número, cortado na diagonal, sai para fora do papelão e é o botão (DossierTabs). O título fica colado na folha, sempre em uma linha (SheetEar): a faixa cresce com ele, sem depender do tamanho da aba, e acompanha a folha ao virar ou arrastar. São sempre quatro posições do mesmo tamanho; com mais seções, elas se revezam. Viradas as folhas de uma seção, a divisória vira junto."
+            note="O número, cortado na diagonal, sai para fora do papelão e é o botão (DossierTabs). O título fica colado na folha, sempre em uma linha (SheetEar): a faixa cresce do meio da aba para os dois lados, sem depender do tamanho dela. A divisória é da primeira folha da seção, como em um fichário: vira e arrasta junto com ela, e as outras folhas da seção não têm aba. São sempre quatro posições do mesmo tamanho; com mais seções, elas se revezam."
           >
             <Variant label="Na pasta" className="h-auto">
               <TabsPlate withSheet />
