@@ -2183,7 +2183,9 @@
     "security": "Seguridad",
     "preferences": "Preferencias",
     "profile": "Perfil",
-    "notebook": "Cuaderno"
+    "notebook": "Cuaderno",
+    "graph": "Grafo",
+    "reading": "Notas de lectura"
   },
   "reader": {
     "readingTime": "{minutes} min de lectura",

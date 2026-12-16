@@ -3,6 +3,7 @@
 import { Command } from "cmdk";
 import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
+import { foldText } from "@/lib/fold-text";
 import { cn } from "@/lib/utils";
 
 export interface Entry {
@@ -14,6 +15,16 @@ export interface Entry {
   tile: string;
   keywords?: string[];
   run: () => void;
+}
+
+/** cmdk's own filter is fuzzy ("apps" found "Português"): here every typed word must be in the entry. */
+export function entryFilter(_id: string, search: string, words: string[] = []) {
+  const text = foldText(words.join(" "));
+  return foldText(search)
+    .split(/\s+/)
+    .every((word) => text.includes(word))
+    ? 1
+    : 0;
 }
 
 export const TILE_INK = "bg-foreground text-background";

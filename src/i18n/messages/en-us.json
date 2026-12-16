@@ -2183,7 +2183,9 @@
     "security": "Security",
     "preferences": "Preferences",
     "profile": "Profile",
-    "notebook": "Notebook"
+    "notebook": "Notebook",
+    "graph": "Graph",
+    "reading": "Reading notes"
   },
   "reader": {
     "readingTime": "{minutes} min read",

@@ -11,6 +11,8 @@ export const ROUTE_KEYS = [
   "invoices",
   "contracts",
   "notebook",
+  "graph",
+  "reading",
   "new",
   "c",
   "clients",

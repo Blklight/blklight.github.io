@@ -29,6 +29,7 @@ import { useTheme } from "next-themes";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import {
   type Entry,
+  entryFilter,
   Group,
   Row,
   TILE_INK,
@@ -117,6 +118,20 @@ export function CommandBar({ className }: { className?: string }) {
     useHasApp("notebook", isAuthenticated) === true && isAuthenticated;
   const notebook = usePageSearch(q, open && hasNotebook);
   const pages = (notebook.searching && notebook.data) || [];
+
+  // cmdk picks the marked row before server results arrive, leaving none or a random one:
+  // keep it on the first row until the person moves it.
+  const [marked, setMarked] = useState("");
+  const movedFor = useRef<string | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the rows change with the results
+  useEffect(() => {
+    if (!open || movedFor.current === q) return;
+    const frame = requestAnimationFrame(() => {
+      const first = rootRef.current?.querySelector<HTMLElement>("[cmdk-item]");
+      setMarked(first?.dataset.value ?? "");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, q, docs.data, notebook.data]);
 
   const go = (href: string) => () => {
     close();
@@ -302,8 +317,15 @@ export function CommandBar({ className }: { className?: string }) {
     <div ref={rootRef} className={cn("relative w-full", className)}>
       <Command
         loop
+        filter={entryFilter}
+        value={marked}
+        onValueChange={setMarked}
         label={t("label")}
+        onPointerMove={() => {
+          movedFor.current = q;
+        }}
         onKeyDown={(e) => {
+          if (e.key.startsWith("Arrow")) movedFor.current = q;
           if (e.key === "Escape") {
             e.preventDefault();
             close();
@@ -363,6 +385,12 @@ export function CommandBar({ className }: { className?: string }) {
                   </Command.Empty>
                 )}
 
+                <Group heading={t("goTo")}>
+                  {navigate.map((entry) => (
+                    <Row key={entry.id} entry={entry} />
+                  ))}
+                </Group>
+
                 {q.length >= 2 &&
                   (docs.isFetching || !!docs.data?.items.length) && (
                     <Group heading={t("docs")} forceMount>
@@ -408,11 +436,6 @@ export function CommandBar({ className }: { className?: string }) {
                   onOpen={(id) => go(`/notebook/${id}`)()}
                 />
 
-                <Group heading={t("goTo")}>
-                  {navigate.map((entry) => (
-                    <Row key={entry.id} entry={entry} />
-                  ))}
-                </Group>
                 <Group heading={t("explore")}>
                   {explore.map((entry) => (
                     <Row key={entry.id} entry={entry} />
