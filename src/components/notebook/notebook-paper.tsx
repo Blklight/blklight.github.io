@@ -1,10 +1,11 @@
 "use client";
 
+import { keepPreviousData } from "@tanstack/react-query";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { Clock, Newspaper } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { EditorArea } from "@/components/escrever/editor/editor-area";
 import { NOTEBOOK_INSERT_GROUPS } from "@/components/escrever/editor-blocks";
@@ -49,7 +50,7 @@ function PageBody({
   onOpenSource,
 }: {
   doc: MyDocumentDetail;
-  onRename: (title: string) => void;
+  onRename: (id: string, title: string) => void;
   onOpenSource: (source: SourceAttrs) => void;
 }) {
   const t = useTranslations("notebook.page");
@@ -110,7 +111,7 @@ function PageBody({
 
   const commitTitle = () => {
     const next = title.trim();
-    if (next && next !== doc.title) onRename(next);
+    if (next && next !== doc.title) onRename(doc.id, next);
     else setTitle(doc.title);
   };
 
@@ -260,12 +261,25 @@ export function NotebookPaper({
   onOpenSource,
 }: {
   id: string;
-  onRename: (title: string) => void;
+  onRename: (id: string, title: string) => void;
   /** "Abrir no trecho" on a source block. */
   onOpenSource: (source: SourceAttrs) => void;
 }) {
   const t = useTranslations("notebook.page");
-  const { data, isPending, isError, refetch } = useMyDocument(id, "always");
+  const { data, isPending, isError, refetch } = useMyDocument(
+    id,
+    "always",
+    // The page being left stays on the paper until the next one is here.
+    keepPreviousData,
+  );
+  const shownId = data?.id;
+  const lastShown = useRef(shownId);
+  // The paper stays in place between pages, so its scroll would too.
+  useLayoutEffect(() => {
+    if (lastShown.current && shownId && lastShown.current !== shownId)
+      window.scrollTo({ top: 0, behavior: "instant" });
+    lastShown.current = shownId;
+  }, [shownId]);
   return (
     <div className="background-texture relative min-h-[60svh] rounded-b-2xl border border-foreground bg-light px-5 py-8 dark:bg-dark book:bg-sepia md:px-12 md:py-12">
       {isPending ? (

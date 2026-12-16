@@ -56,7 +56,8 @@ export function useDocumentTiptap({
   onUpdateRef.current = onUpdate;
 
   return useEditor({
-    immediatelyRender: false,
+    // The notebook only renders in the browser: its text is there on the first paint, with no empty frame.
+    immediatelyRender: variant === "notebook",
     content: content ?? undefined,
     extensions: [
       StarterKit.configure({

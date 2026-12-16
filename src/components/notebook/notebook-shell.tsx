@@ -186,9 +186,8 @@ export function NotebookShell() {
       <article className="mx-auto w-full max-w-[48rem]">
         <DocTabs docs={docs} current={page.id} onOpen={go} onClose={close} />
         <NotebookPaper
-          key={page.id}
           id={page.id}
-          onRename={(title) => rename.mutate({ id: page.id, title })}
+          onRename={(pageId, title) => rename.mutate({ id: pageId, title })}
           onOpenSource={setReading}
         />
       </article>
