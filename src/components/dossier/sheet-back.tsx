@@ -49,7 +49,7 @@ export function SheetBack({
           </span>
           {read && (
             <DossierStamp
-              stamp={{ label: t("read"), tone: "neutral" }}
+              stamp={{ label: t("read"), tone: "read" }}
               foot={t("doc", { number })}
               rotate={-4}
             />

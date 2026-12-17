@@ -55,7 +55,7 @@ export interface Trail {
 
 export interface Stamp {
   label: string;
-  tone: "ok" | "warn" | "danger" | "neutral";
+  tone: "ok" | "warn" | "danger" | "neutral" | "read";
 }
 
 /* The Dossier itself knows only these shapes; a trail is one adapter onto them. */

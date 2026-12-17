@@ -26,12 +26,17 @@ export function BlklightPaper({
   className,
   contentClassName,
   as,
+  stickerLeft,
+  stickerRight,
   children,
 }: {
   context: LetterheadTextContext;
   className?: string;
   contentClassName?: string;
   as?: "div" | "article";
+  /** Stuck over the header's ends; its text keeps clear of them. */
+  stickerLeft?: ReactNode;
+  stickerRight?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -44,10 +49,22 @@ export function BlklightPaper({
       className={cn("text-foreground dark:border-foreground/15", className)}
       contentClassName={cn("flex h-full flex-col", contentClassName)}
     >
-      <HeaderBlklight
-        lines={resolveLetterheadLines(BLKLIGHT_HEADER_LINES, context)}
-        className="mb-4"
-      />
+      <div className="relative mb-4">
+        <HeaderBlklight
+          lines={resolveLetterheadLines(BLKLIGHT_HEADER_LINES, context)}
+          className={stickerLeft || stickerRight ? "px-24!" : ""}
+        />
+        {stickerLeft && (
+          <div className="absolute inset-y-0 -left-3 flex items-center">
+            {stickerLeft}
+          </div>
+        )}
+        {stickerRight && (
+          <div className="absolute inset-y-0 -right-3 flex items-center">
+            {stickerRight}
+          </div>
+        )}
+      </div>
       {children}
       <div className="mt-auto pt-4">
         <FooterBlklight

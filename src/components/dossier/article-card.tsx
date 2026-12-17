@@ -42,6 +42,16 @@ export function ArticleCard({
       context={{ author, typeLabel: article.typeLabel ?? "" }}
       className="h-full"
       contentClassName="p-8 md:p-10"
+      stickerLeft={stamp && <DossierStamp stamp={stamp} foot={doc} />}
+      stickerRight={
+        read && (
+          <DossierStamp
+            stamp={{ label: t("read"), tone: "read" }}
+            foot={doc}
+            rotate={6}
+          />
+        )
+      }
     >
       <div className="flex min-h-0 flex-1 flex-col px-2">
         <p className={DOC_META}>
@@ -88,18 +98,6 @@ export function ArticleCard({
           </ol>
         </div>
 
-        {(stamp || read) && (
-          <div className="flex items-end justify-end gap-3 pt-4">
-            {stamp && <DossierStamp stamp={stamp} foot={doc} />}
-            {read && (
-              <DossierStamp
-                stamp={{ label: t("read"), tone: "neutral" }}
-                foot={doc}
-                rotate={4}
-              />
-            )}
-          </div>
-        )}
         <button
           type="button"
           onClick={onOpen}

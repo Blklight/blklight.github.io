@@ -218,7 +218,8 @@ const DESIGNED: DocumentFull = {
 };
 
 const STAMPS: Stamp[] = [
-  { label: "Lido", tone: "ok" },
+  { label: "Lido", tone: "read" },
+  { label: "Revisado", tone: "ok" },
   { label: "Revisar", tone: "warn" },
   { label: "Obsoleto", tone: "danger" },
   { label: "Rascunho", tone: "neutral" },
@@ -383,7 +384,6 @@ export function DossierAnatomy() {
   const sidebar = (expand: boolean, tab?: { expanded: boolean; onToggle: () => void }) => (
     <DossierSidebar
       code={dossier.cover.code}
-      status={dossier.cover.statusLabel}
       sections={dossier.sections}
       sheets={dossier.sheets}
       currentIndex={5}
@@ -497,7 +497,7 @@ export function DossierAnatomy() {
             name="DossierStamp"
             file="src/components/dossier/dossier-stamp.tsx"
             props={["stamp", "foot?", "rotate?", "className?"]}
-            note="Selo adesivo metalizado, o mesmo das organizações (FoilSticker). Sem tom, fica holográfico."
+            note="Selo adesivo metalizado, o mesmo das organizações (FoilSticker). Só o de lido é holográfico; o neutro é um azul bem leve."
           >
             {STAMPS.map((s) => (
               <Variant key={s.label} label={s.tone} className="bg-card p-6">
@@ -580,7 +580,7 @@ export function DossierAnatomy() {
             id="sidebar"
             name="DossierSidebar"
             file="src/components/dossier/dossier-sidebar.tsx"
-            props={["code", "status?", "sections", "sheets", "currentIndex", "readIds", "expandCurrent?", "onSelect", "tab?"]}
+            props={["code", "sections", "sheets", "currentIndex", "readIds", "expandCurrent?", "onSelect", "tab?"]}
             note="A aba faz parte do sumário, em qualquer lugar. Na capa é só desenho; na lateral (tab) é o botão que abre e recolhe."
           >
             <Variant label="Na capa" className="mr-10">
@@ -622,10 +622,12 @@ export function DossierAnatomy() {
             name="DossierSheet + ArticleCard"
             file="src/components/dossier/dossier-sheet.tsx · article-card.tsx"
             props={["labelledBy", "accent?", "titleId", "sheet", "index", "sectionTitle?", "author", "read", "stamp?", "onOpen"]}
+            note="Os selos ficam colados sobre o cabeçalho: o do documento à esquerda, o de lido à direita."
           >
             {[
               { label: "Não lido, com intro e selo", sheet: first, read: false, stamp: STAMPS[1] },
               { label: "Lido", sheet: second, read: true, stamp: undefined },
+              { label: "Lido e com selo", sheet: second, read: true, stamp: STAMPS.at(-1) },
             ].map(({ label, sheet, read, stamp }, i) => (
               <div key={label} className="max-w-full overflow-x-auto">
                 <Variant label={label} style={{ height: BOARD_H - SHEET_TOP - SHEET_BOTTOM }}>
