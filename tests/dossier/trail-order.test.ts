@@ -3,6 +3,7 @@ import {
   flattenOrder,
   groupItems,
   moveItem,
+  stepItem,
 } from "@/features/dossier/trail-order";
 
 const sections = [
@@ -30,5 +31,23 @@ describe("trail order", () => {
     const down = moveItem(moved, "c3", "a", 5);
     expect(flattenOrder(down)).toEqual(["c1", "c3", "c2", "c4"]);
     expect(moveItem(groups, "nope", "a", 0)).toBe(groups);
+  });
+
+  it("steps along the reading order, into the next tab past an end", () => {
+    const tabs = [
+      { id: "a", position: 1 },
+      { id: "b", position: 2 },
+      { id: "c", position: 3 },
+    ];
+    const g = groupItems(tabs, [
+      { id: "1", position: 1, sectionId: "a" },
+      { id: "2", position: 2, sectionId: "a" },
+      { id: "3", position: 3, sectionId: "c" },
+    ]);
+    expect(stepItem(g, "1", 1)).toEqual({ sectionId: "a", index: 1 });
+    expect(stepItem(g, "2", 1)).toEqual({ sectionId: "b", index: 0 });
+    expect(stepItem(g, "3", -1)).toEqual({ sectionId: "b", index: 0 });
+    expect(stepItem(g, "1", -1)).toBeUndefined();
+    expect(stepItem(g, "3", 1)).toBeUndefined();
   });
 });

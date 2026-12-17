@@ -1811,7 +1811,13 @@
     "backToFolder": "Voltar à pasta",
     "backOfFolder": "{code} · fundo da pasta",
     "pocket": "Bolso de anotações",
-    "board": "Quadro · {code}"
+    "board": "Quadro · {code}",
+    "stamps": {
+      "required": "Leitura obrigatória",
+      "deliver": "Entregar",
+      "reviewed": "Revisado",
+      "optional": "Opcional"
+    }
   },
   "notes": {
     "saveError": "Não foi possível salvar a nota. Tente de novo.",
@@ -1916,6 +1922,92 @@
     "index": "Sumário",
     "editTab": "editar nome e cor",
     "editIntro": "editar a introdução"
+  },
+  "trailDesk": {
+    "back": "Voltar",
+    "untitled": "Trilha sem título",
+    "draft": "Rascunho",
+    "published": "Publicada",
+    "save": {
+      "saved": "Salvo",
+      "pending": "Alterações não salvas…",
+      "saving": "Salvando…",
+      "error": "Erro ao salvar"
+    },
+    "preview": "Prévia",
+    "view": "Ver trilha",
+    "publish": "Publicar",
+    "unpublish": "Despublicar",
+    "delete": "Apagar trilha",
+    "cancel": "Cancelar",
+    "title": "Título",
+    "code": "Código da pasta",
+    "category": "Categoria",
+    "categoryPlaceholder": "Escolha uma categoria",
+    "description": "Descrição",
+    "descriptionPlaceholder": "O que se aprende nesta trilha",
+    "missing": "O que falta",
+    "blocker": {
+      "category": "escolher uma categoria",
+      "published": "ter ao menos uma folha publicada"
+    },
+    "toWriteCount": "{count, plural, one {# folha a escrever} other {# folhas a escrever}}",
+    "sheets": "{count, plural, =0 {Nenhuma folha} one {# folha} other {# folhas}}",
+    "moveHint": "Arraste para mover, ou Alt+← e Alt+→",
+    "toWrite": "A escrever",
+    "hasIntro": "com introdução",
+    "loose": "Sem aba",
+    "add": "Adicionar",
+    "addTo": "Adicionar em {tab}",
+    "newTab": "Nova aba",
+    "newTabTitle": "Aba {n}",
+    "editTab": "Editar a aba {title}",
+    "tabTitle": "Nome da aba",
+    "color": "Cor {n}",
+    "tabUp": "Subir",
+    "tabDown": "Descer",
+    "tabRemove": "Remover aba",
+    "tabRemoveHint": "As folhas dela ficam sem aba.",
+    "addTitle": "Adicionar folhas",
+    "addLead": "Vão para o fim de: {tab}",
+    "writeNew": "Escrever novo",
+    "draftTitle": "Título do texto",
+    "draftType": "Tipo do texto",
+    "createSheet": "Criar folha",
+    "draftHint": "Cria um rascunho. Ele entra na trilha para os leitores quando você publicar.",
+    "sheetCreated": "Folha criada: {title}. Pode criar outra.",
+    "useExisting": "Usar existentes",
+    "search": "Buscar nos seus textos",
+    "loading": "Carregando…",
+    "noMatch": "Nenhum texto com esse título.",
+    "noDocuments": "Todos os seus textos já estão na trilha.",
+    "addPicked": "{count, plural, =0 {Adicionar} one {Adicionar # folha} other {Adicionar # folhas}}",
+    "write": "Escrever",
+    "editDocument": "Editar texto",
+    "intro": "Introdução",
+    "introPlaceholder": "Por que ler este texto nesta trilha (opcional)",
+    "stamp": "Selo",
+    "stampHint": "Fica colado no cabeçalho da folha. Clique de novo para tirar.",
+    "tab": "Aba",
+    "before": "Antes",
+    "after": "Depois",
+    "takeOut": "Tirar da trilha",
+    "takeOutHint": "O texto continua entre os seus.",
+    "leftOut": "Estas folhas ainda não foram publicadas e ficam de fora por enquanto. Cada uma entra sozinha quando for publicada:",
+    "confirm": {
+      "publish": {
+        "title": "Publicar esta trilha?",
+        "body": "Ela passa a abrir no seu endereço público. Dá para continuar editando depois."
+      },
+      "unpublish": {
+        "title": "Despublicar esta trilha?",
+        "body": "Ela sai da sua estante e do endereço público. O progresso e as anotações dos leitores ficam guardados."
+      },
+      "delete": {
+        "title": "Apagar esta trilha?",
+        "body": "Ela some para você e para os leitores. Os seus textos continuam existindo."
+      }
+    }
   },
   "shelf": {
     "title": "Estante de {name}",

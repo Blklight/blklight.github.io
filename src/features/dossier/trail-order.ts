@@ -58,3 +58,26 @@ export function moveItem<C extends { id: string }>(
     };
   });
 }
+
+/**
+ * One step along the reading order. Past a tab's end it goes into the next
+ * tab; loose items are a place to go only when there are some already.
+ */
+export function stepItem<C extends { id: string }>(
+  groups: ItemGroup<C>[],
+  itemId: string,
+  by: -1 | 1,
+): { sectionId: string | null; index: number } | undefined {
+  const g = groups.findIndex((x) => x.items.some((c) => c.id === itemId));
+  if (g < 0) return undefined;
+  const index = groups[g].items.findIndex((c) => c.id === itemId) + by;
+  if (index >= 0 && index < groups[g].items.length)
+    return { sectionId: groups[g].sectionId, index };
+  const next = groups[g + by];
+  if (!next || (next.sectionId === null && next.items.length === 0))
+    return undefined;
+  return {
+    sectionId: next.sectionId,
+    index: by < 0 ? next.items.length : 0,
+  };
+}

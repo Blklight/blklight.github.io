@@ -1811,7 +1811,13 @@
     "backToFolder": "Back to folder",
     "backOfFolder": "{code} · back of the folder",
     "pocket": "Notes pocket",
-    "board": "Board · {code}"
+    "board": "Board · {code}",
+    "stamps": {
+      "required": "Required reading",
+      "deliver": "Hand in",
+      "reviewed": "Reviewed",
+      "optional": "Optional"
+    }
   },
   "notes": {
     "saveError": "Couldn't save the note. Try again.",
@@ -1916,6 +1922,92 @@
     "index": "Contents",
     "editTab": "edit name and color",
     "editIntro": "edit the introduction"
+  },
+  "trailDesk": {
+    "back": "Back",
+    "untitled": "Untitled trail",
+    "draft": "Draft",
+    "published": "Published",
+    "save": {
+      "saved": "Saved",
+      "pending": "Unsaved changes…",
+      "saving": "Saving…",
+      "error": "Could not save"
+    },
+    "preview": "Preview",
+    "view": "View trail",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "delete": "Delete trail",
+    "cancel": "Cancel",
+    "title": "Title",
+    "code": "Folder code",
+    "category": "Category",
+    "categoryPlaceholder": "Choose a category",
+    "description": "Description",
+    "descriptionPlaceholder": "What this trail teaches",
+    "missing": "Still missing",
+    "blocker": {
+      "category": "choose a category",
+      "published": "have at least one published sheet"
+    },
+    "toWriteCount": "{count, plural, one {# sheet to write} other {# sheets to write}}",
+    "sheets": "{count, plural, =0 {No sheets} one {# sheet} other {# sheets}}",
+    "moveHint": "Drag to move, or Alt+← and Alt+→",
+    "toWrite": "To write",
+    "hasIntro": "has an introduction",
+    "loose": "No tab",
+    "add": "Add",
+    "addTo": "Add to {tab}",
+    "newTab": "New tab",
+    "newTabTitle": "Tab {n}",
+    "editTab": "Edit tab {title}",
+    "tabTitle": "Tab name",
+    "color": "Color {n}",
+    "tabUp": "Move up",
+    "tabDown": "Move down",
+    "tabRemove": "Remove tab",
+    "tabRemoveHint": "Its sheets stay, without a tab.",
+    "addTitle": "Add sheets",
+    "addLead": "They go to the end of: {tab}",
+    "writeNew": "Write a new one",
+    "draftTitle": "Title of the text",
+    "draftType": "Type of text",
+    "createSheet": "Create sheet",
+    "draftHint": "Creates a draft. Readers see it in the trail once you publish it.",
+    "sheetCreated": "Sheet created: {title}. You can create another.",
+    "useExisting": "Use existing ones",
+    "search": "Search your texts",
+    "loading": "Loading…",
+    "noMatch": "No text with that title.",
+    "noDocuments": "All your texts are already in the trail.",
+    "addPicked": "{count, plural, =0 {Add} one {Add # sheet} other {Add # sheets}}",
+    "write": "Write",
+    "editDocument": "Edit text",
+    "intro": "Introduction",
+    "introPlaceholder": "Why read this text in this trail (optional)",
+    "stamp": "Sticker",
+    "stampHint": "It sits on the sheet's header. Click again to take it off.",
+    "tab": "Tab",
+    "before": "Earlier",
+    "after": "Later",
+    "takeOut": "Take out of the trail",
+    "takeOutHint": "The text stays among yours.",
+    "leftOut": "These sheets are not published yet and stay out for now. Each one joins on its own once published:",
+    "confirm": {
+      "publish": {
+        "title": "Publish this trail?",
+        "body": "It opens at your public address. You can keep editing it afterwards."
+      },
+      "unpublish": {
+        "title": "Unpublish this trail?",
+        "body": "It leaves your shelf and its public address. Readers' progress and notes are kept."
+      },
+      "delete": {
+        "title": "Delete this trail?",
+        "body": "It is gone for you and for readers. Your texts stay."
+      }
+    }
   },
   "shelf": {
     "title": "{name}'s shelf",

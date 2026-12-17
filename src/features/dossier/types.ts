@@ -53,6 +53,9 @@ export interface Trail {
   items: TrailItem[];
 }
 
+/** The stickers an author can put on a trail's sheet. */
+export type TrailStamp = "required" | "deliver" | "reviewed" | "optional";
+
 export interface Stamp {
   label: string;
   tone: "ok" | "warn" | "danger" | "neutral" | "read";

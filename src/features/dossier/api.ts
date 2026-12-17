@@ -2,6 +2,7 @@ import { renderDocumentContent } from "@/features/documents/document-read";
 import type { Annotation, TextQuote } from "@/features/notes/types";
 import { apiClient, unwrap } from "@/lib/api-client";
 import type { ApiResponse, DocumentFull } from "@/types/api.types";
+import type { TrailStamp } from "./types";
 
 /** Every call to `/trails` and `/annotations` stays in this file. */
 
@@ -32,8 +33,12 @@ export interface TrailFull {
     position: number;
     introText: string | null;
     sectionId: string | null;
+    /** The author's sticker on the sheet. */
+    stamp?: TrailStamp | null;
     document: {
       id: string;
+      /** Only for the author; a reader gets published documents alone. */
+      status?: string;
       title: string;
       abstract: string | null;
       slug: string;
