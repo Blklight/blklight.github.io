@@ -52,14 +52,12 @@ export function earSlot(i: number, total: number) {
  */
 export const LAYER = {
   board: 1,
-  earUnder: 5,
   /** First sheet of the pile; each one after it is one less. */
   pile: 1000,
-  earActive: 1001,
   nav: 1002,
   cover: 1003,
-  /** Section ears turned with the pile, just under the turned sheets. */
-  earTurned: 1004,
   /** First turned sheet; each one after it is one more. */
   turned: 1005,
+  /** Where section ears take the pointer: over everything. */
+  ears: 5000,
 } as const;

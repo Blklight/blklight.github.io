@@ -141,13 +141,14 @@ function TabsPlate({
           </span>
         )}
         <SheetEar section={sections[1]} index={1} />
+        <DossierTabs
+          sections={sections}
+          activeSectionId={sections[1].id}
+          doneIds={[dossier.sections[0].id]}
+          isCarried={(id) => id === sections[1].id}
+          onSection={noop}
+        />
       </div>
-      <DossierTabs
-        sections={sections}
-        activeSectionId={sections[1].id}
-        doneIds={[dossier.sections[0].id]}
-        onSection={noop}
-      />
       {explode && (
         <>
           <Region left={PANEL_W - TAB_TEXT_W} width={TAB_TEXT_W - PANEL_GAP_R} label={`título · ${TAB_TEXT_W - PANEL_GAP_R}px · sobre a folha`} labelClassName="-top-12 right-0" />
@@ -533,8 +534,8 @@ export function DossierAnatomy() {
             id="tabs"
             name="DossierTabs + SheetEar"
             file="src/components/dossier/dossier-tabs.tsx"
-            props={["sections", "activeSectionId?", "passed?", "doneIds?", "held?", "onSection", "section", "index", "done?", "dim?"]}
-            note="O número, cortado na diagonal, sai para fora do papelão e é o botão (DossierTabs). O título fica colado na folha, sempre em uma linha (SheetEar): a faixa cresce do meio da aba para os dois lados, sem depender do tamanho dela. A divisória é da primeira folha da seção, como em um fichário: vira e arrasta junto com ela, e as outras folhas da seção não têm aba. São sempre quatro posições do mesmo tamanho; com mais seções, elas se revezam."
+            props={["sections", "activeSectionId?", "passed?", "doneIds?", "isCarried?", "closed?", "onSection", "section", "index", "side?", "done?", "dim?"]}
+            note="A aba faz parte da folha (SheetEar), na frente e no verso, então vira e arrasta junto com ela; DossierTabs são os botões por cima. O número, cortado na diagonal, sai para fora do papelão. O título fica sobre a folha, gravado no papel, sempre em uma linha: a faixa cresce do meio da aba para os dois lados, sem depender do tamanho dela. A divisória é da primeira folha da seção, como em um fichário; as outras folhas da seção não têm aba. São sempre quatro posições do mesmo tamanho; com mais seções, elas se revezam."
           >
             <Variant label="Na pasta" className="h-auto">
               <TabsPlate withSheet />
@@ -552,10 +553,22 @@ export function DossierAnatomy() {
                       className="absolute bg-card shadow-md"
                       style={{ top: SHEET_TOP, bottom: SHEET_BOTTOM, left, width: SHEET_W, zIndex: left < 0 ? LAYER.turned : LAYER.pile }}
                     >
-                      {left > 0 && <SheetEar section={dossier.sections[2]} index={2} />}
+                      {left > 0 ? (
+                        <>
+                          <SheetEar section={dossier.sections[2]} index={2} />
+                          <DossierTabs
+                            sections={dossier.sections}
+                            activeSectionId={dossier.sections[2].id}
+                            passed={2}
+                            isCarried={(id) => dossier.sections.findIndex((s) => s.id === id) > 0 && id !== dossier.sections[3].id}
+                            onSection={noop}
+                          />
+                        </>
+                      ) : (
+                        <SheetEar section={dossier.sections[1]} index={1} side="left" dim />
+                      )}
                     </div>
                   ))}
-                  <DossierTabs sections={dossier.sections} activeSectionId={dossier.sections[2].id} passed={2} onSection={noop} />
                 </div>
               </div>
             </Variant>

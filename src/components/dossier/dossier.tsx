@@ -115,6 +115,7 @@ export function Dossier<T>({
     pileIndex === 0 ? 0 : firstAhead < 0 ? sections.length : firstAhead;
   const isDone = (id: string) =>
     sheets.filter((s) => s.sectionId === id).every((s) => readIds.has(s.id));
+  const activeSection = isOpen ? sheets[pileIndex]?.sectionId : undefined;
   const readFlags = sheets.map((s) => readIds.has(s.id));
 
   const focus = (index: number) => {
@@ -300,26 +301,33 @@ export function Dossier<T>({
                     onNext={() => dispatch({ type: "next" })}
                     onPrev={() => dispatch({ type: "prev" })}
                     bottom={renderNotes()}
-                    ears={(held) => {
-                      const id = held && sheets[held.index].sectionId;
+                    ears={(isDrawn) => (
+                      <DossierTabs
+                        sections={sections}
+                        activeSectionId={activeSection}
+                        passed={passed}
+                        doneIds={sections.map((x) => x.id).filter(isDone)}
+                        closed={!isOpen}
+                        isCarried={(id) => isDrawn(firstOf(id))}
+                        onSection={(id) => {
+                          const i = firstOf(id);
+                          if (i >= 0) goTo(i);
+                        }}
+                        spine={spineW}
+                      />
+                    )}
+                    renderEar={(s, i, side) => {
+                      const at = sections.findIndex(
+                        (x) => x.id === s.sectionId,
+                      );
+                      if (at < 0 || firstOf(s.sectionId) !== i) return null;
                       return (
-                        <DossierTabs
-                          sections={sections}
-                          activeSectionId={
-                            isOpen ? sheets[pileIndex]?.sectionId : undefined
-                          }
-                          passed={passed}
-                          doneIds={sections.map((x) => x.id).filter(isDone)}
-                          onSection={(section) => {
-                            const i = firstOf(section);
-                            if (i >= 0) goTo(i);
-                          }}
-                          held={
-                            id && firstOf(id) === held.index
-                              ? { id, turn: held.turn }
-                              : undefined
-                          }
-                          spine={spineW}
+                        <SheetEar
+                          section={sections[at]}
+                          index={at}
+                          side={side}
+                          done={isDone(sections[at].id)}
+                          dim={s.sectionId !== activeSection}
                         />
                       );
                     }}
@@ -331,35 +339,20 @@ export function Dossier<T>({
                         onBack={() => goTo(i)}
                       />
                     )}
-                    renderSheet={(s, i, carriesEar) => {
-                      const at = sections.findIndex(
-                        (x) => x.id === s.sectionId,
-                      );
-                      return (
-                        <>
-                          <DossierSheet
-                            labelledBy={`${uid}-${s.id}`}
-                            accent={sections[at]?.color}
-                          >
-                            {renderCard(s, {
-                              index: i,
-                              titleId: `${uid}-${s.id}`,
-                              open: () => focus(i),
-                            })}
-                          </DossierSheet>
-                          {carriesEar &&
-                            at >= 0 &&
-                            firstOf(s.sectionId) === i && (
-                              <SheetEar
-                                section={sections[at]}
-                                index={at}
-                                done={isDone(sections[at].id)}
-                                dim={!isOpen || i > pileIndex}
-                              />
-                            )}
-                        </>
-                      );
-                    }}
+                    renderSheet={(s, i) => (
+                      <DossierSheet
+                        labelledBy={`${uid}-${s.id}`}
+                        accent={
+                          sections.find((x) => x.id === s.sectionId)?.color
+                        }
+                      >
+                        {renderCard(s, {
+                          index: i,
+                          titleId: `${uid}-${s.id}`,
+                          open: () => focus(i),
+                        })}
+                      </DossierSheet>
+                    )}
                   />
                   <div
                     className="absolute bottom-0 flex h-16 items-center justify-between font-mono text-[0.68rem] uppercase tracking-widest text-[oklch(0.92_0.012_85)]"

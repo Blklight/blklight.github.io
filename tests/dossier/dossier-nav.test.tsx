@@ -128,28 +128,78 @@ describe("Dossier navigation", () => {
     ).toBeInTheDocument();
   });
 
-  it("turns a section's ear along with its first sheet only", () => {
-    // Same as the stubbed rect: the folder is not scaled.
-    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(1400);
-    setup();
-    const ear = screen.getByRole("button", { name: "01 Fundamentos" });
-    const turnOf = () =>
-      ear.closest<HTMLElement>("[style*=rotateY]")?.style.transform;
-    const drag = (name: RegExp) => {
-      const sheet = screen.getByRole("heading", { name });
-      fireEvent.pointerDown(sheet, { clientX: 900, clientY: 300 });
-      fireEvent.pointerMove(sheet, { clientX: 700, clientY: 300 });
-    };
-    drag(/./);
-    expect(turnOf()).not.toContain("rotateY(0deg)");
-    fireEvent.pointerCancel(screen.getByRole("heading", { name: /./ }));
-    expect(turnOf()).toContain("rotateY(0deg)");
+  describe("dragging", () => {
+    beforeEach(() => {
+      // Same as the stubbed rect: the folder is not scaled.
+      vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(
+        1400,
+      );
+      setup();
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+    const sheetAt = (i: number) =>
+      document.querySelector<HTMLElement>(`[data-sheet="${i}"]`) as HTMLElement;
+    const turnOf = (i: number) =>
+      Number(sheetAt(i).style.getPropertyValue("--turn"));
+    const at = (x: number, buttons = 1) => ({
+      clientX: x,
+      clientY: 300,
+      buttons,
+    });
 
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(turnOf()).toContain("rotateY(-180deg)");
-    drag(/./);
-    expect(turnOf()).toContain("rotateY(-180deg)");
-    vi.restoreAllMocks();
+    it("turns the sheet with its ear on both faces, and only section openers have one", () => {
+      expect(
+        within(sheetAt(0)).getAllByText("01", { ignore: "[lang]" }).length,
+      ).toBeGreaterThan(1);
+      expect(within(sheetAt(0)).getByText("Fundamentos")).toBeInTheDocument();
+      expect(within(sheetAt(1)).queryByText("Fundamentos")).toBeNull();
+    });
+
+    it("goes back to rest when let go early, and on past the threshold", () => {
+      const sheet = sheetAt(0);
+      fireEvent.pointerDown(sheet, at(900));
+      fireEvent.pointerMove(sheet, at(870));
+      expect(turnOf(0)).toBeLessThan(0);
+      fireEvent.pointerCancel(sheet);
+      expect(turnOf(0)).toBe(0);
+
+      fireEvent.pointerDown(sheet, at(900));
+      fireEvent.pointerMove(sheet, at(600));
+      fireEvent.pointerUp(sheet, at(600, 0));
+      expect(turnOf(0)).toBe(-180);
+      expect(page()).toHaveTextContent("Doc. 02 de 12");
+    });
+
+    it("swaps sheets when the drag changes direction", () => {
+      fireEvent.keyDown(window, { key: "ArrowRight" });
+      const sheet = sheetAt(1);
+      fireEvent.pointerDown(sheet, at(900));
+      fireEvent.pointerMove(sheet, at(700));
+      expect(turnOf(1)).toBeLessThan(0);
+      fireEvent.pointerMove(sheet, at(1000));
+      expect(turnOf(1)).toBe(0);
+      expect(turnOf(0)).toBeGreaterThan(-180);
+    });
+
+    it("drops the sheet when the button was let go out of reach", () => {
+      const sheet = sheetAt(0);
+      fireEvent.pointerDown(sheet, at(900));
+      fireEvent.pointerMove(sheet, at(700, 0));
+      fireEvent.pointerMove(sheet, at(500, 0));
+      expect(turnOf(0)).toBe(0);
+      expect(page()).toHaveTextContent("Doc. 01 de 12");
+    });
+
+    it("starts from an ear too, without pressing it", () => {
+      const ear = screen.getByRole("button", { name: "03 Padrões" });
+      fireEvent.pointerDown(ear, at(1300));
+      fireEvent.pointerMove(ear, at(1000));
+      fireEvent.pointerUp(ear, at(1000, 0));
+      fireEvent.click(ear);
+      expect(page()).toHaveTextContent("Doc. 02 de 12");
+    });
   });
 });
 

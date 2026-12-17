@@ -3,11 +3,6 @@ export const DEPTH = 6;
 
 export const TURN_MS = 720;
 export const EASE = "cubic-bezier(.45,.05,.2,1)";
-/** Share of the turn (in time, under `EASE`) after which a sheet is edge-on and changes piles. */
-const EDGE = 0.36;
-/** Stacking changes here: until then a turning sheet belongs to the pile it leaves. */
-export const EDGE_MS = Math.round(TURN_MS * EDGE);
-
 export interface SheetPose {
   top: boolean;
   /** Face down on the cover's back. */

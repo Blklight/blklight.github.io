@@ -75,20 +75,28 @@
     background: color-mix(in oklab, currentColor 30%, transparent);
   }
 }
-/* A jump draws sheets that were not there before, some of them turning. They change piles edge-on (EDGE in stack-pose.ts). */
+/*
+ * A sheet's angle, from 0 (on the pile) to -180 (face down on the cover). Its
+ * place in the stacking order follows the angle itself, so it changes piles
+ * exactly when edge-on, however the turn started (click, drag, drag let go).
+ */
+@property --turn {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.dossier-turning {
+  transform: perspective(2800px) rotateY(calc(var(--turn) * 1deg));
+  z-index: calc(
+    var(--z-pile) +
+    (var(--z-turned) - var(--z-pile)) *
+    clamp(0, (-90 - var(--turn)) * 1000, 1)
+  );
+}
+/* A jump draws sheets that were not there before, some of them turning. */
 @keyframes dossier-turn {
-  0% {
-    transform: var(--from);
-    z-index: var(--from-z);
-  }
-  36% {
-    z-index: var(--from-z);
-  }
-  36.1% {
-    z-index: var(--to-z);
-  }
-  100% {
-    z-index: var(--to-z);
+  from {
+    --turn: var(--from);
   }
 }
 /* Reduced motion: the new top sheet just fades in. */
