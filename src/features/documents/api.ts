@@ -17,6 +17,8 @@ export interface MyDocumentsQueryParams {
   offset?: number;
   /** Leave this type out (the publisher's lists drop contracts). */
   excludeType?: string;
+  /** Part of the title. */
+  q?: string;
 }
 
 /**

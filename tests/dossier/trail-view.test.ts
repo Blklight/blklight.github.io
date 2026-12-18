@@ -58,6 +58,7 @@ const labels = {
   status: "Publicada",
   subtitle: (n: number) => `Trilha · ${n}`,
   typeLabel: (t: string) => t.toUpperCase(),
+  stamp: (s: string) => `selo ${s}`,
 };
 
 describe("trailToView", () => {
@@ -86,6 +87,25 @@ describe("trailToView", () => {
     expect(view.cover).toMatchObject({
       code: "TRL-001",
       subtitle: "Trilha · 2",
+    });
+  });
+
+  it("leaves drafts out and carries the author's stickers", () => {
+    const [first, second] = trail.items;
+    const own = trailToView(
+      {
+        ...trail,
+        items: [
+          { ...first, stamp: "deliver" },
+          { ...second, document: { ...second.document, status: "draft" } },
+        ],
+      },
+      labels,
+    );
+    expect(own.sheets.map((s) => s.id)).toEqual([first.document.id]);
+    expect(own.stamps.get(first.document.id)).toEqual({
+      label: "selo deliver",
+      tone: "warn",
     });
   });
 });

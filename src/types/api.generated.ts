@@ -1646,6 +1646,8 @@ export interface paths {
                     offset?: number;
                     /** @description Leave this document type out (e.g. contract, listed in its own panel) */
                     excludeType?: string;
+                    /** @description Search in the title */
+                    q?: string;
                 };
                 header?: never;
                 path?: never;
@@ -4490,6 +4492,51 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/v1/trails/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Take a trail back to draft (readers' progress stays) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data?: {
+                                [key: string]: unknown;
+                            } | null;
+                            /** @enum {object|null} */
+                            error?: never | null;
+                            message?: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/api/v1/trails/{id}/progress/{itemId}": {
         parameters: {
             query?: never;
@@ -4545,7 +4592,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Add a published document */
+        /** Add one of my documents, published or draft */
         post: {
             parameters: {
                 query?: never;
@@ -4562,6 +4609,8 @@ export interface paths {
                         sectionId?: string | null;
                         position?: number;
                         introText?: string | null;
+                        /** @enum {string|null} */
+                        stamp?: "required" | "deliver" | "reviewed" | "optional" | null;
                     };
                 };
             };
@@ -4684,7 +4733,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        /** Update an item's tab, place or intro */
+        /** Update an item's tab, place, intro or sticker */
         patch: {
             parameters: {
                 query?: never;
@@ -4701,6 +4750,8 @@ export interface paths {
                         sectionId?: string | null;
                         position?: number;
                         introText?: string | null;
+                        /** @enum {string|null} */
+                        stamp?: "required" | "deliver" | "reviewed" | "optional" | null;
                     };
                 };
             };

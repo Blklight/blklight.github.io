@@ -203,6 +203,15 @@ export const updateTrail = (id: string, fields: TrailFields) =>
 export const publishTrail = (id: string) =>
   apiClient.patch<ApiResponse<unknown>>(`${trails}/${id}/publish`).then(unwrap);
 
+/** Back to draft; readers' progress and notes stay. */
+export const unpublishTrail = (id: string) =>
+  apiClient
+    .patch<ApiResponse<unknown>>(`${trails}/${id}/unpublish`)
+    .then(unwrap);
+
+export const deleteTrail = (id: string) =>
+  apiClient.delete<ApiResponse<null>>(`${trails}/${id}`).then(() => undefined);
+
 export const addTrailDocument = (
   id: string,
   documentId: string,
@@ -218,7 +227,11 @@ export const addTrailDocument = (
 export const updateTrailItem = (
   id: string,
   itemId: string,
-  fields: { introText?: string | null; sectionId?: string | null },
+  fields: {
+    introText?: string | null;
+    sectionId?: string | null;
+    stamp?: TrailStamp | null;
+  },
 ) =>
   apiClient
     .patch<ApiResponse<unknown>>(`${trails}/${id}/items/${itemId}`, fields)
