@@ -280,6 +280,7 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
 - Não conferido: temas escuro e sépia do card; aparelho de verdade (teclado na tela, arrastar com o dedo, seleção de texto para "Enviar ao caderno") e iPhone/Safari.
 
 **Pendências do Caderno** (não impedem o lançamento):
+- Teste instável: às vezes `bun run test` sai com erro mesmo com todos os testes passando (`HTMLElement is not defined`). O `setTimeout` de 50 ms de `openOutput` (`src/features/notebook/cells.ts`) dispara depois que `tests/notebook/cells.test.ts` acaba.
 - Exportar o caderno, por exemplo em Markdown.
 - Abas no leitor ao lado, para vários documentos.
 - Atalhos: `a`/`b` (inserir acima/abaixo), `dd` (apagar) e `?` (folha de atalhos).
@@ -335,7 +336,7 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
 
 **Dossiê, estética (com o dono).** A anatomia está em `/lab/dossier/anatomy`. Já registrado em `docs/DOSSIE-PLANO.md`: orelhas, abas, capa, lombada impressa, vinco da pasta e timing do vinco (250 ms ao abrir, 150 ms ao fechar).
 
-**Dossiê, folhear como em um livro** (branch `feat/dossier-paging`, 2026-12-16). Decisões em `docs/DOSSIE-PLANO.md`, item 5. Em aberto:
+**Dossiê, folhear como em um livro** (2026-12-16, em `main` desde 2026-12-18, front #62). Decisões em `docs/DOSSIE-PLANO.md`, item 5. Em aberto:
 - leitura entre 1024px e uns 1300px: a coluna das notas na margem fica estreita ou sem espaço;
 - não conferidos: toque em aparelho real, Safari e Firefox, leitor de tela;
 - em papel com cor de texto clara que não seja `#FFFFFF`, o resumo sai escuro e quase some (`getMutedTextColor`); vale também para a página pública.
@@ -354,7 +355,10 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
   - temas escuro e livro não conferidos;
   - a página carrega 26px mais alta que uma janela de 900px por causa do espaço reservado (`pb-40`).
 
-**Mesa da trilha (2026-12-18, branch `feat/trail-desk`, front e API).** Substituiu o editor de três colunas em `/edit/trail/[id]`; decisões em `docs/DOSSIE-PLANO.md`. A migração 0053 (`trail_items.stamp`) está aplicada só no banco local.
+**Mesa da trilha (2026-12-18, em `main`: front #63, API #31).** Substituiu o editor de três colunas em `/edit/trail/[id]`; decisões em `docs/DOSSIE-PLANO.md`. A migração 0053 (`trail_items.stamp`) está aplicada só no banco local.
+- Antes do deploy: rodar as migrações `0050` a `0052` (Caderno) e a `0053`; depois subir a API e, por último, o front.
+- Lombada: com nome de autor longo ("Equipe Blklight"), o código no pé aparece cortado ("TRL-…"). Ideia: pôr o código antes do nome.
+- Códigos que já se repetiam no mesmo autor não foram corrigidos; a API só garante os novos.
 - Não conferido: toque em aparelho real, Safari, Firefox e leitor de tela.
 - A busca da mesa mostra até 50 textos por vez; o resto aparece refinando o título.
 - Cada movimento de folha lê a trilha de novo antes de salvar a ordem.
