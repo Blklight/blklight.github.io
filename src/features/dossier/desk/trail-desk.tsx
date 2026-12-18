@@ -3,6 +3,13 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
+import type { SaveState } from "@/components/page-actions";
+import {
+  CTA,
+  PRIMARY,
+  PrimaryArrow,
+  usePrimaryEnter,
+} from "@/components/page-actions";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,12 +21,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  CTA,
-  PRIMARY,
-  PrimaryArrow,
-  usePrimaryEnter,
-} from "@/features/invoices/components/ui";
 import { cn } from "@/lib/utils";
 import type { TrailFull } from "../api";
 import { flattenOrder, groupItems } from "../trail-order";
@@ -28,8 +29,6 @@ import { SheetPanel } from "./sheet-panel";
 import { SheetStrips } from "./sheet-strips";
 import { TrailCard } from "./trail-card";
 import { type DeskActions, type DeskDocument, isPublished } from "./types";
-
-export type SaveState = "saved" | "pending" | "saving" | "error";
 
 /**
  * The trail's desk: the folder's cover and record on top, every sheet laid out

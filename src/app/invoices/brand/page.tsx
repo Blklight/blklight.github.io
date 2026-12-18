@@ -10,6 +10,12 @@ import {
   useForm,
   useWatch,
 } from "react-hook-form";
+import {
+  ActionStatus,
+  PRIMARY,
+  PrimaryArrow,
+  useActionStatus,
+} from "@/components/page-actions";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -31,14 +37,10 @@ import * as api from "@/features/invoices/api";
 import { CurrencySelect } from "@/features/invoices/components/currency-select";
 import { InvoiceDocument } from "@/features/invoices/components/invoice-document";
 import {
-  ActionStatus,
   InfoHint,
   InvoicesShell,
   PageHeader,
   Panel,
-  PRIMARY,
-  PrimaryArrow,
-  useActionStatus,
 } from "@/features/invoices/components/ui";
 import { useCanManage, useInvoiceOwnerStore } from "@/features/invoices/owner";
 import { useBrand, useInvoiceMutation } from "@/features/invoices/queries";

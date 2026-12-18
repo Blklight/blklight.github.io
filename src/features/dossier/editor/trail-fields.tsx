@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import type { SaveState } from "@/components/page-actions";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
@@ -18,8 +19,6 @@ import { useCategoryName } from "@/features/documents/use-category-name";
 import { Panel } from "@/features/invoices/components/ui";
 import { type TrailFull, updateTrail } from "../api";
 import { ownTrailKey } from "./use-trail-actions";
-
-export type SaveState = "saved" | "pending" | "saving" | "error";
 
 /** Title, code, category and description, saved 800 ms after the last change. */
 export function TrailFields({

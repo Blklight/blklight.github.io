@@ -4,18 +4,17 @@ import { FileSignature } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Navbar } from "@/components/navbar";
+import {
+  ActionStatus,
+  PRIMARY,
+  PrimaryArrow,
+  useActionStatus,
+} from "@/components/page-actions";
 import { TextureOverlay } from "@/components/ui/texture-overlay";
 import { useHasApp } from "@/features/apps/queries";
 import { ContractRow } from "@/features/contracts/components/contract-row";
 import { useContracts, useContractsToSign } from "@/features/contracts/queries";
-import {
-  ActionStatus,
-  AppActivate,
-  PageHeader,
-  PRIMARY,
-  PrimaryArrow,
-  useActionStatus,
-} from "@/features/invoices/components/ui";
+import { AppActivate, PageHeader } from "@/features/invoices/components/ui";
 
 /** Contracts waiting for the viewer's signature, then the author's own: those need the "contracts" app. */
 export function ContractsPage() {

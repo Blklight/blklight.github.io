@@ -25,8 +25,8 @@ import { LinkModal } from "@/components/escrever/modals";
 import { SlashMenu } from "@/components/escrever/slash-command";
 import { useAutosave } from "@/components/escrever/use-autosave";
 import { useDocumentTiptap } from "@/components/escrever/use-document-tiptap";
+import type { SaveState } from "@/components/page-actions";
 import { Textarea } from "@/components/ui/textarea";
-import type { SaveState } from "@/features/dossier/editor/trail-fields";
 import { cn } from "@/lib/utils";
 import type { BookFace } from "@/types/api.types";
 import {

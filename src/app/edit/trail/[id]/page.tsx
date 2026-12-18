@@ -6,6 +6,15 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Navbar } from "@/components/navbar";
+import type { SaveState } from "@/components/page-actions";
+import {
+  ActionStatus,
+  CTA,
+  PRIMARY,
+  PrimaryArrow,
+  useActionStatus,
+  usePrimaryEnter,
+} from "@/components/page-actions";
 import { RequireAuth } from "@/components/require-auth";
 import {
   AlertDialog,
@@ -25,24 +34,13 @@ import {
   type TrailFull,
 } from "@/features/dossier/api";
 import { DocumentPicker } from "@/features/dossier/editor/document-picker";
-import {
-  type SaveState,
-  TrailFields,
-} from "@/features/dossier/editor/trail-fields";
+import { TrailFields } from "@/features/dossier/editor/trail-fields";
 import { TrailIndexEditor } from "@/features/dossier/editor/trail-index-editor";
 import {
   ownTrailKey,
   useTrailActions,
 } from "@/features/dossier/editor/use-trail-actions";
-import {
-  ActionStatus,
-  CTA,
-  PageHeader,
-  PRIMARY,
-  PrimaryArrow,
-  useActionStatus,
-  usePrimaryEnter,
-} from "@/features/invoices/components/ui";
+import { PageHeader } from "@/features/invoices/components/ui";
 import { cn } from "@/lib/utils";
 
 export default function TrailEditorPage() {

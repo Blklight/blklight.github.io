@@ -6,7 +6,7 @@ import { TextureOverlay } from "@/components/ui/texture-overlay";
 import type { TrailFull } from "@/features/dossier/api";
 import { TrailDesk } from "@/features/dossier/desk/trail-desk";
 import { ARTICLES } from "@/features/dossier/mock";
-import { ActionStatus, useActionStatus } from "@/features/invoices/components/ui";
+import { ActionStatus, useActionStatus } from "@/components/page-actions";
 import { cn } from "@/lib/utils";
 import { useLocalDesk } from "./use-local-desk";
 
