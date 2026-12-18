@@ -203,6 +203,7 @@ Ordem combinada: 1) editor no formato do Sumário; 2) separar livro × dossiê (
 - **Contracapa (`DossierBackCover`):** descrição, abas com a contagem, autor e código. Só existe na mesa; na estante e na leitura, a pasta não mostra as costas.
 - **Folha "a escrever":** é um rascunho de verdade. O leitor só vê a folha quando o texto é publicado, e a capa conta só os publicados.
 - **Selos do autor:** `required`, `deliver`, `reviewed` e `optional`, traduzidos. "Lido" é do leitor.
+- **Código (`TRL-001`):** gerado pela API, por autor, e nunca repetido, nem depois de apagar uma trilha. Ninguém digita. Autores diferentes podem ter o mesmo número.
 - **Despublicar:** guarda o progresso e as anotações dos leitores.
 
 ### Depois

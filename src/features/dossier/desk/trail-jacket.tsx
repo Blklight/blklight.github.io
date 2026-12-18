@@ -18,12 +18,10 @@ const SPINE_SCALE = COVER_H / SPINE_H;
 export function TrailJacket({
   trail,
   title,
-  code,
   description,
 }: {
   trail: TrailFull;
   title: string;
-  code: string;
   description: string;
 }) {
   const t = useTranslations("trailDesk");
@@ -31,6 +29,7 @@ export function TrailJacket({
   const ts = useTranslations("shelf");
   // Readers count only what is published.
   const items = trail.items.filter(isPublished);
+  const code = trail.code ?? "";
   const name = title.trim() || t("untitled");
   const author = trail.author.displayName || trail.author.username;
   const spineW = spineWidth("trail", items.length);

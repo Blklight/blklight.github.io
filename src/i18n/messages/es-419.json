@@ -1961,7 +1961,7 @@
     "loading": "Abriendo la estante…",
     "notFound": "Estante no encontrada.",
     "open": "Abrir ruta →",
-    "spineLabel": "Ruta",
+    "spineLabel": "TRL",
     "spine": "{code} · {title} · {count, plural, one {# documento} other {# documentos}}",
     "close": "Volver",
     "counts": "{docs, plural, one {# documento} other {# documentos}} · {tabs, plural, =0 {sin pestañas} one {# pestaña} other {# pestañas}}",

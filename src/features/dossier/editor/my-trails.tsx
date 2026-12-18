@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { createTrail, listMyTrails } from "../api";
-import { nextTrailCode } from "../trail-code";
 
 /** /write: start a trail, or reopen one. A new trail asks for its title first, so giving up leaves no draft behind. */
 export function MyTrails() {
@@ -26,14 +25,7 @@ export function MyTrails() {
   const [naming, setNaming] = useState(false);
   const [title, setTitle] = useState("");
   const create = useMutation({
-    mutationFn: async () => {
-      // Asked again: the list on screen may miss a trail just created.
-      const mine = await listMyTrails();
-      return createTrail({
-        title: title.trim(),
-        code: nextTrailCode(mine.map((trail) => trail.code)),
-      });
-    },
+    mutationFn: () => createTrail({ title: title.trim() }),
     onSuccess: (trail) => {
       // The page is kept while away: an open dialog would still be there on the way back.
       setNaming(false);

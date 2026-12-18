@@ -4216,7 +4216,6 @@ export interface paths {
                     "application/json": {
                         title: string;
                         description?: string | null;
-                        code?: string | null;
                         categoryId?: string | null;
                     };
                 };
@@ -4421,7 +4420,6 @@ export interface paths {
                     "application/json": {
                         title?: string;
                         description?: string | null;
-                        code?: string | null;
                         categoryId?: string | null;
                     };
                 };

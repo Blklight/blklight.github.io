@@ -1961,7 +1961,7 @@
     "loading": "Opening the shelf…",
     "notFound": "Shelf not found.",
     "open": "Open trail →",
-    "spineLabel": "Trail",
+    "spineLabel": "TRL",
     "spine": "{code} · {title} · {count, plural, one {# document} other {# documents}}",
     "close": "Back",
     "counts": "{docs, plural, one {# document} other {# documents}} · {tabs, plural, =0 {no tabs} one {# tab} other {# tabs}}",

@@ -59,7 +59,7 @@ const BOOK_ITEMS: ShelfItem[] = BOOKS.map((b) => {
 const TRAIL_ITEMS: ShelfItem[] = TRAILS.map((t) => ({
   id: t.slug,
   spineWidth: spineWidth("trail", t.docs),
-  spine: { kind: "trail", label: "Trilha", title: t.title, meta: `${NAME} · ${t.code}`, colors: t.colors },
+  spine: { kind: "trail", label: "TRL", title: t.title, meta: `${NAME} · ${t.code}`, colors: t.colors },
   cover: { code: t.code, title: t.title, statusLabel: "Publicada", subtitle: `${t.docs} documentos`, author: NAME },
   count: t.docs,
   label: `${t.code} · ${t.title} · ${t.docs} documentos`,

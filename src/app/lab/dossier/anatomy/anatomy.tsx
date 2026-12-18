@@ -464,7 +464,7 @@ export function DossierAnatomy() {
                 <Spine
                   data={{
                     kind: "trail",
-                    label: "Trilha",
+                    label: "TRL",
                     title: dossier.cover.title,
                     meta: `${AUTHOR.displayName} · ${dossier.cover.code}`,
                     colors: TRAIL_REACT.sections.flatMap((s) => (s.color ? [s.color] : [])),

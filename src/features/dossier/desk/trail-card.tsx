@@ -38,17 +38,11 @@ export function TrailCard({
 }) {
   const t = useTranslations("trailDesk");
   const [title, setTitle] = useState(trail.title);
-  const [code, setCode] = useState(trail.code ?? "");
   const [description, setDescription] = useState(trail.description ?? "");
 
   return (
     <div className="flex flex-col gap-6 xl:flex-row xl:items-stretch xl:gap-8">
-      <TrailJacket
-        trail={trail}
-        title={title}
-        code={code}
-        description={description}
-      />
+      <TrailJacket trail={trail} title={title} description={description} />
 
       <div
         className={cn(
@@ -76,21 +70,12 @@ export function TrailCard({
           />
         </label>
         <div className="grid gap-6 sm:grid-cols-[9rem_minmax(0,1fr)]">
-          <label className="block">
+          <div>
             <span className={LABEL}>{t("code")}</span>
-            <input
-              value={code}
-              maxLength={20}
-              onChange={(e) => {
-                const next = e.target.value
-                  .toUpperCase()
-                  .replace(/[^A-Z0-9-]/g, "");
-                setCode(next);
-                onSave({ code: next || null });
-              }}
-              className={cn(LINE, "h-9 font-mono text-base uppercase")}
-            />
-          </label>
+            <p className="flex h-9 items-center font-mono text-base">
+              {trail.code ?? "—"}
+            </p>
+          </div>
           <div>
             <span className={LABEL}>{t("category")}</span>
             <Select

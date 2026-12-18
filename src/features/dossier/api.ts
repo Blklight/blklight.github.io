@@ -183,7 +183,6 @@ export interface MyTrail {
 export interface TrailFields {
   title?: string;
   description?: string | null;
-  code?: string | null;
   categoryId?: string | null;
 }
 

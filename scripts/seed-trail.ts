@@ -40,14 +40,12 @@ const MAGENTA = "oklch(0.68 0.17 330)";
  */
 const TRAILS: {
   title: string;
-  code: string;
   description: string;
   tabs: { title: string; color: string; docs: number[] }[];
   loose: number[];
 }[] = [
   {
     title: "Desenho do zero",
-    code: "TRL-001",
     description: "Trilha de exemplo do dossiê.",
     tabs: [
       { title: "Fundamentos", color: BLUE, docs: [0, 1, 2, 3] },
@@ -57,14 +55,12 @@ const TRAILS: {
   },
   {
     title: "Cor e luz",
-    code: "TRL-002",
     description: "Três leituras sobre cor.",
     tabs: [{ title: "Cor", color: MAGENTA, docs: [3, 1, 6] }],
     loose: [],
   },
   {
     title: "Projetos de rua",
-    code: "TRL-003",
     description: "Do esboço ao mapa.",
     tabs: [
       { title: "Observar", color: GREEN, docs: [6, 2] },
@@ -75,7 +71,6 @@ const TRAILS: {
   },
   {
     title: "Caderno de bolso",
-    code: "TRL-004",
     description: "Duas notas soltas.",
     tabs: [],
     loose: [4, 2],
@@ -116,7 +111,6 @@ for (const spec of TRAILS) {
     body: {
       title: spec.title,
       description: spec.description,
-      code: spec.code,
       categoryId,
     },
   });
