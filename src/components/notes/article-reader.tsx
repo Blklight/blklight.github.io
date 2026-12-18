@@ -5,8 +5,12 @@ import { SendToNotebook } from "@/components/notebook/send-to-notebook";
 import { useHasApp } from "@/features/apps/queries";
 import { useRemoteNotes } from "@/features/dossier/use-remote-notes";
 import { useSignedIn } from "@/hooks/use-signed-in";
+import { cn } from "@/lib/utils";
 import { MarkerToggle } from "./marker-toggle";
 import { ReadingNotes } from "./reading-notes";
+
+/** The paper beside `side`: centered in what is left, never wider than when read alone. */
+const PAPER_BESIDE = "lg:col-start-1 lg:mx-auto lg:w-full lg:max-w-[48rem]";
 
 /**
  * A document read on its own, with the reader's notes: the highlighter above
@@ -26,6 +30,7 @@ export function ArticleReader({
   aside,
   actions,
   after,
+  side,
   children,
 }: {
   documentId: string;
@@ -41,6 +46,11 @@ export function ArticleReader({
   actions?: ReactNode;
   /** Below the paper (the author block). */
   after?: ReactNode;
+  /**
+   * Something to work on beside the text (a tutorial's exercises). While there, it takes the place of both side
+   * columns on wide screens and covers the page on narrow ones.
+   */
+  side?: ReactNode;
   /** The rendered document (a server component). */
   children: ReactNode;
 }) {
@@ -50,17 +60,39 @@ export function ArticleReader({
   const [root, setRoot] = useState<HTMLElement | null>(null);
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_48rem_minmax(0,1fr)] lg:gap-x-8">
-      <div className="min-w-0 px-4 md:px-6 lg:col-start-2 lg:px-0">
+    <div
+      className={cn(
+        "lg:grid",
+        side
+          ? "lg:grid-cols-[minmax(0,1fr)_min(36rem,44%)] lg:gap-x-6 lg:px-6"
+          : "lg:grid-cols-[minmax(0,1fr)_48rem_minmax(0,1fr)] lg:gap-x-8",
+      )}
+    >
+      <div
+        className={cn(
+          "min-w-0 px-4 md:px-6 lg:px-0",
+          side ? PAPER_BESIDE : "lg:col-start-2",
+        )}
+      >
         {header}
       </div>
 
       {/* pt-12 = the action bar's height, so the side columns start at the paper's top edge. */}
-      <div className="hidden lg:col-start-1 lg:row-start-2 lg:pt-12 xl:block">
+      <div
+        className={cn(
+          "hidden lg:col-start-1 lg:row-start-2 lg:pt-12",
+          !side && "xl:block",
+        )}
+      >
         <div className="sticky top-20 flex justify-end pl-4">{aside}</div>
       </div>
 
-      <div className="min-w-0 px-4 md:px-6 lg:col-start-2 lg:row-start-2 lg:px-0">
+      <div
+        className={cn(
+          "min-w-0 px-4 md:px-6 lg:row-start-2 lg:px-0",
+          side ? PAPER_BESIDE : "lg:col-start-2",
+        )}
+      >
         {/* h-0: only the marker follows the scroll; the actions row stays above the paper. */}
         <div className="sticky top-14 z-20 flex h-0 items-start justify-end">
           {notes.ready && <MarkerToggle color={color} />}
@@ -73,7 +105,12 @@ export function ArticleReader({
         {after}
       </div>
 
-      <div className="relative min-w-0 lg:col-start-3 lg:row-start-2 lg:pt-12">
+      <div
+        className={cn(
+          "relative min-w-0 lg:col-start-3 lg:row-start-2 lg:pt-12",
+          side && "hidden",
+        )}
+      >
         {notes.ready && (
           <ReadingNotes
             root={root}
@@ -83,6 +120,12 @@ export function ArticleReader({
           />
         )}
       </div>
+
+      {side && (
+        <div className="fixed inset-0 z-[110] bg-background p-3 lg:sticky lg:inset-auto lg:top-16 lg:z-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100svh-7.5rem)] lg:bg-transparent lg:p-0">
+          {side}
+        </div>
+      )}
     </div>
   );
 }

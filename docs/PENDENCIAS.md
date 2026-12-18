@@ -447,6 +447,10 @@ Referência de aparência para estudo: https://un.ms/research.
 - Desenho aprovado: `docs/superpowers/specs/2026-12-18-tutorial-exercises-design.md`. O tutorial é o documento (teoria) mais os exercícios (quiz e prática), que um botão abre ao lado.
 - Fora da v1 do tutorial: executar código, nível do tutorial, explicação da resposta, ligar um trecho a um exercício, exercícios dentro do dossiê e do Caderno, desmarcar "feito".
 - Projeto, depois do tutorial e com desenho próprio: ficha técnica (papel, ano, stack, links, status) e pranchas de largura total, cada seção com faixa de título personalizável. Referência: `project-presentation-builder` no repositório `all-new-blklight`. Guardar a configuração da faixa, não HTML pronto.
+- Etapa 1 pronta em `/lab/tutorial`, com dados fixos (leitor, visitante e autor). Faltam a API, a ligação no leitor e a aba no editor.
+- Componentes do Cult UI (MIT) avaliados e não instalados. São de votação e pedem `@radix-ui/react-use-controllable-state`. Servem a ideias futuras:
+  - Enquete dentro de um artigo: https://www.cult-ui.com/docs/components/poll-widget ou https://www.cult-ui.com/docs/components/choice-poll. O https://www.cult-ui.com/docs/components/feature-poll é quase igual ao choice-poll; escolher um.
+  - Votação de novidades da plataforma: https://www.cult-ui.com/docs/components/feature-voting. O https://www.cult-ui.com/docs/components/vote-tally é parecido; escolher um.
 
 ## Editor
 

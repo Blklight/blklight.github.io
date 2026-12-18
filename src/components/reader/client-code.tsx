@@ -7,7 +7,7 @@ import { CodeFrame } from "./code-frame";
 import { CodeLines } from "./code-lines";
 
 /** A code block highlighted in the browser, for views that load the document on the client. */
-function ClientCode({
+export function ClientCode({
   code,
   language,
   options,

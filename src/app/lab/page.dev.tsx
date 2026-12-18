@@ -13,6 +13,7 @@ const LABS = [
   { href: "/lab/dossier/covers", label: "Dossiê · capas" },
   { href: "/lab/dossier/anatomy", label: "Dossiê · anatomia" },
   { href: "/lab/trail-desk", label: "Mesa da trilha" },
+  { href: "/lab/tutorial", label: "Tutorial" },
   { href: "/lab/reader-actions", label: "Ações do leitor" },
   { href: "/lab/reader-toc", label: "Sumário" },
   { href: "/lab/author-card", label: "Bloco do autor" },
