@@ -442,6 +442,12 @@ Referência de aparência para estudo: https://un.ms/research.
 - Efeito de filtro da capa no hover (configurado no editor, ignorado na leitura).
 - Layout do entorno da folha (largura total vs. coluna de leitura).
 
+### Tutoriais e projetos (2026-12-18, `feat/tutorial-exercises`)
+
+- Desenho aprovado: `docs/superpowers/specs/2026-12-18-tutorial-exercises-design.md`. O tutorial é o documento (teoria) mais os exercícios (quiz e prática), que um botão abre ao lado.
+- Fora da v1 do tutorial: executar código, nível do tutorial, explicação da resposta, ligar um trecho a um exercício, exercícios dentro do dossiê e do Caderno, desmarcar "feito".
+- Projeto, depois do tutorial e com desenho próprio: ficha técnica (papel, ano, stack, links, status) e pranchas de largura total, cada seção com faixa de título personalizável. Referência: `project-presentation-builder` no repositório `all-new-blklight`. Guardar a configuração da faixa, não HTML pronto.
+
 ## Editor
 
 - Inserir imagem (pelo "+", "/" ou a alça) ainda usa `window.prompt`; trocar por um diálogo como o da capa.
