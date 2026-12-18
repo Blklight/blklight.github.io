@@ -1,11 +1,8 @@
 "use client";
 
-import "@/components/dossier/dossier.css";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { DESK_PAPER } from "@/components/binding/desk-paper";
-import { DossierCover } from "@/components/dossier/dossier-cover";
-import { PANEL_W } from "@/components/dossier/geometry";
 import {
   Select,
   SelectContent,
@@ -15,17 +12,15 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import type { TrailFields, TrailFull } from "../api";
-
-const COVER_H = 760;
-const COVER_SCALE = 0.5;
+import { TrailJacket } from "./trail-jacket";
 
 const LABEL = "font-mono text-[0.62rem] uppercase tracking-[0.2em] opacity-65";
 const LINE =
   "w-full border-b border-dashed border-current/40 bg-transparent outline-none placeholder:opacity-65 hover:border-current focus-visible:border-solid focus-visible:border-current focus-visible:shadow-[0_1px_0_currentColor]";
 
 /**
- * The folder's cover as it will stand on the shelf, and its record beside it:
- * the fields are written on the paper and show on the cover as they change.
+ * The folder opened flat and its record beside it: the fields are written on
+ * the paper and show on the jacket as they change.
  */
 export function TrailCard({
   trail,
@@ -42,41 +37,18 @@ export function TrailCard({
   onDelete: () => void;
 }) {
   const t = useTranslations("trailDesk");
-  const tr = useTranslations("trail");
   const [title, setTitle] = useState(trail.title);
   const [code, setCode] = useState(trail.code ?? "");
   const [description, setDescription] = useState(trail.description ?? "");
 
   return (
-    <div className="flex flex-col gap-6 md:flex-row md:items-stretch lg:gap-10">
-      <div
-        aria-hidden
-        inert
-        className="relative shrink-0 self-center shadow-[0_18px_30px_-16px_rgb(0_0_0/0.55)]"
-        style={{ width: PANEL_W * COVER_SCALE, height: COVER_H * COVER_SCALE }}
-      >
-        <div
-          className="absolute top-0 left-0 origin-top-left"
-          style={{
-            width: PANEL_W,
-            height: COVER_H,
-            transform: `scale(${COVER_SCALE})`,
-          }}
-        >
-          <DossierCover
-            cover={{
-              code: code || "—",
-              title: title.trim() || t("untitled"),
-              statusLabel: t(
-                trail.status === "published" ? "published" : "draft",
-              ),
-              subtitle: tr("subtitle", { count: trail.items.length }),
-            }}
-            readFlags={trail.items.map(() => false)}
-            onOpen={() => {}}
-          />
-        </div>
-      </div>
+    <div className="flex flex-col gap-6 xl:flex-row xl:items-stretch xl:gap-8">
+      <TrailJacket
+        trail={trail}
+        title={title}
+        code={code}
+        description={description}
+      />
 
       <div
         className={cn(
