@@ -7,6 +7,7 @@ import { DossierBackCover } from "@/components/dossier/dossier-back-cover";
 import { DossierCover } from "@/components/dossier/dossier-cover";
 import { PANEL_W } from "@/components/dossier/geometry";
 import type { TrailFull } from "../api";
+import { isPublished } from "./types";
 
 const COVER_H = 760;
 /** The shelf prints its spines at this height; here they grow with the folder. */
@@ -28,9 +29,11 @@ export function TrailJacket({
   const t = useTranslations("trailDesk");
   const tr = useTranslations("trail");
   const ts = useTranslations("shelf");
+  // Readers count only what is published.
+  const items = trail.items.filter(isPublished);
   const name = title.trim() || t("untitled");
   const author = trail.author.displayName ?? trail.author.username;
-  const spineW = spineWidth("trail", trail.items.length);
+  const spineW = spineWidth("trail", items.length);
   const width = PANEL_W * 2 + spineW * SPINE_SCALE;
 
   return (
@@ -52,7 +55,7 @@ export function TrailJacket({
             description={description.trim()}
             tabs={trail.sections.map((s) => ({
               ...s,
-              count: trail.items.filter((i) => i.sectionId === s.id).length,
+              count: items.filter((i) => i.sectionId === s.id).length,
             }))}
             author={author}
             code={code}
@@ -87,9 +90,9 @@ export function TrailJacket({
               statusLabel: t(
                 trail.status === "published" ? "published" : "draft",
               ),
-              subtitle: tr("subtitle", { count: trail.items.length }),
+              subtitle: tr("subtitle", { count: items.length }),
             }}
-            readFlags={trail.items.map(() => false)}
+            readFlags={items.map(() => false)}
             onOpen={() => {}}
           />
         </div>

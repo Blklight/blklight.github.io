@@ -2,7 +2,7 @@
 
 Data: 2026-12-17. Branch: `feat/trail-desk`, no front (a partir de `feat/dossier-paging`, PR #62) e na API. Substitui o editor de três colunas em `/edit/trail/[id]`.
 
-**Estado:** aguardando aprovação do dono.
+**Estado:** aprovado e feito em 2026-12-18. O dono pediu também a lombada e a contracapa na mesa.
 
 ## Intenção
 

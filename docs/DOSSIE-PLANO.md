@@ -140,7 +140,7 @@ Ordem combinada: 1) editor no formato do Sumário; 2) separar livro × dossiê (
 
 - A estrutura (abas e documentos) passa a ser editada no visual do Sumário: título grande, linha de meta, rótulo de aba com a cor, linhas numeradas. O autor monta o que o leitor vê.
 - Componente novo reaproveitando os estilos do `DossierSidebar` (que só navega). Controles (setas, mudar de aba, remover) aparecem no hover/foco da linha; clicar no rótulo da aba edita nome e cor ali; clicar na linha abre a nota de introdução.
-- Layout: em xl, três colunas: dados da trilha (estreita) | seus documentos (busca e lista) | Sumário editável (direita, fixo na rolagem, largura do Sumário). Em lg, dados e documentos empilhados à esquerda e Sumário à direita. No celular: dados, Sumário, documentos.
+- **Substituído em 2026-12-18 pela mesa da trilha (item 6).** Layout: em xl, três colunas: dados da trilha (estreita) | seus documentos (busca e lista) | Sumário editável (direita, fixo na rolagem, largura do Sumário). Em lg, dados e documentos empilhados à esquerda e Sumário à direita. No celular: dados, Sumário, documentos.
 - Arrastar da lista de documentos direto para uma posição no Sumário.
 - Sem mudança na API.
 
@@ -194,6 +194,16 @@ Ordem combinada: 1) editor no formato do Sumário; 2) separar livro × dossiê (
 - **Folha resumo:** sem tags e com introdução menor. Carimbos viraram selos adesivos metalizados (`DossierStamp` sobre `FoilSticker`), colados nas pontas do cabeçalho da folha: o do documento à esquerda, o de lido (o único holográfico) à direita. O carimbo de status saiu do sumário.
 - **Abrir e fechar no meio:** a capa abre e só então as folhas viram até o documento; para fechar, as folhas voltam primeiro (`useFolderMotion`).
 - **Documento aberto:** usa o mesmo papel da página pública, com o design do autor (`OpenDocument`). As folhas da pasta continuam no papel da plataforma, que passou de `DocumentPaper` para `BlklightPaper`.
+
+#### 6. Mesa da trilha
+
+**Estado (2026-12-18, branch `feat/trail-desk`, front e API):** feito. Spec em `docs/superpowers/specs/2026-12-17-trail-desk-design.md`. Decisões do dono: mesa com capa e folhas por aba, em vez de editar dentro da pasta; a capa aparece aberta, com lombada e contracapa.
+
+- **Mesa (`src/features/dossier/desk/`):** `TrailDesk` é controlado por `DeskActions`. Em `/edit/trail/[id]` as ações vão para a API (`use-desk-actions.ts`); em `/lab/trail-desk` ficam em memória. As edições aparecem na hora e são salvas uma por vez.
+- **Contracapa (`DossierBackCover`):** descrição, abas com a contagem, autor e código. Só existe na mesa; na estante e na leitura, a pasta não mostra as costas.
+- **Folha "a escrever":** é um rascunho de verdade. O leitor só vê a folha quando o texto é publicado, e a capa conta só os publicados.
+- **Selos do autor:** `required`, `deliver`, `reviewed` e `optional`, traduzidos. "Lido" é do leitor.
+- **Despublicar:** guarda o progresso e as anotações dos leitores.
 
 ### Depois
 

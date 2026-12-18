@@ -156,3 +156,10 @@ describe("trail desk", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("the jacket", () => {
+  it("counts only the sheets readers will see", () => {
+    renderWithIntl(<Desk />);
+    expect(screen.getByText("Trilha · 1 documento")).toBeInTheDocument();
+  });
+});
