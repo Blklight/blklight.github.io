@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { DESK_PAPER } from "@/components/binding/desk-paper";
 import {
   Select,
   SelectContent,
@@ -18,7 +19,6 @@ import type { BookFace } from "@/types/api.types";
 import { type BookFull, updateBook } from "../api";
 import { BookDates } from "../book-dates";
 import { ownBookKey } from "../editor/use-book-actions";
-import { DESK_PAPER } from "./paper";
 import type { SaveBook } from "./use-book-save";
 
 const FACES: BookFace[] = ["serif", "sans", "mono"];

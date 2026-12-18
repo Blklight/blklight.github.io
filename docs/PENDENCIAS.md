@@ -354,12 +354,15 @@ Plano: `~/.claude/plans/podemos-focar-na-parte-sorted-puffin-*.md`. O lab fica e
   - temas escuro e livro não conferidos;
   - a página carrega 26px mais alta que uma janela de 900px por causa do espaço reservado (`pb-40`).
 
+**Mesa da trilha (2026-12-18, branch `feat/trail-desk`, front e API).** Substituiu o editor de três colunas em `/edit/trail/[id]`; decisões em `docs/DOSSIE-PLANO.md`. A migração 0053 (`trail_items.stamp`) está aplicada só no banco local.
+- Não conferido: toque em aparelho real, Safari, Firefox e leitor de tela.
+- A busca da mesa mostra até 50 textos por vez; o resto aparece refinando o título.
+- Cada movimento de folha lê a trilha de novo antes de salvar a ordem.
+
 **Trilhas, em aberto.**
-- Editor e leitura:
-  - não há botão de apagar trilha (a API tem `DELETE`);
-  - o seletor de documentos lista só 50;
-  - textos fixos em português em `study-dossier.tsx` e nos componentes de notas ("Soltas", "fundo da pasta", "Bolso de anotações", "Quadro", "Doc.");
-  - `PageHeader`, `Panel` e `PRIMARY` ainda vêm de `features/invoices`.
+- Leitura:
+  - textos fixos em português em `study-dossier.tsx` e nos componentes de notas, a conferir.
+- `PageHeader` ainda vem de `features/invoices` em contratos.
 - Notas:
   - a janela de 500 ms do debounce pode perder a última edição se a aba fechar;
   - não há limite de notas por usuário.

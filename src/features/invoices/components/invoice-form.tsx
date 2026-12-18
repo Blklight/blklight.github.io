@@ -9,6 +9,7 @@ import {
   useFieldArray,
   useWatch,
 } from "react-hook-form";
+import { EYEBROW } from "@/components/page-actions";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -33,7 +34,7 @@ import type { Client, InvoiceKind, ItemType } from "../types";
 import { AgreementPanel } from "./agreement-panel";
 import { CurrencySelect } from "./currency-select";
 import { Err, ItemRow, liveTotalsInput, ROW } from "./invoice-items";
-import { EYEBROW, InfoHint, Panel } from "./ui";
+import { InfoHint, Panel } from "./ui";
 
 export { finite, liveTotalsInput, sanitizeItems } from "./invoice-items";
 

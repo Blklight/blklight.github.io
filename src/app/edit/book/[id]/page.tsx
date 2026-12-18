@@ -6,6 +6,15 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Suspense, useState } from "react";
 import { Navbar } from "@/components/navbar";
+import type { SaveState } from "@/components/page-actions";
+import {
+  ActionStatus,
+  CTA,
+  PRIMARY,
+  PrimaryArrow,
+  useActionStatus,
+  usePrimaryEnter,
+} from "@/components/page-actions";
 import { RequireAuth } from "@/components/require-auth";
 import {
   AlertDialog,
@@ -47,15 +56,6 @@ import {
   useBookActions,
 } from "@/features/books/editor/use-book-actions";
 import { crimsonPro } from "@/features/books/reader/fonts";
-import type { SaveState } from "@/features/dossier/editor/trail-fields";
-import {
-  ActionStatus,
-  CTA,
-  PRIMARY,
-  PrimaryArrow,
-  useActionStatus,
-  usePrimaryEnter,
-} from "@/features/invoices/components/ui";
 import { cn } from "@/lib/utils";
 import type { SectionKind } from "@/types/api.types";
 

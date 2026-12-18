@@ -5,6 +5,12 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useState } from "react";
+import {
+  ActionStatus,
+  PRIMARY,
+  PrimaryArrow,
+  useActionStatus,
+} from "@/components/page-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,12 +22,6 @@ import {
 } from "@/features/invoices/api";
 import { InvoiceDocument } from "@/features/invoices/components/invoice-document";
 import { useDocumentCode } from "@/features/invoices/components/status-badge";
-import {
-  ActionStatus,
-  PRIMARY,
-  PrimaryArrow,
-  useActionStatus,
-} from "@/features/invoices/components/ui";
 import { formatDate } from "@/features/invoices/format";
 import { invoiceKeys, usePublicInvoice } from "@/features/invoices/queries";
 import { isExpired } from "@/features/invoices/rules";

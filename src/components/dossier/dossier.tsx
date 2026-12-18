@@ -179,7 +179,6 @@ export function Dossier<T>({
   const index = (tab?: { expanded: boolean; onToggle: () => void }) => (
     <DossierSidebar
       code={cover.code}
-      status={cover.statusLabel}
       sections={sections}
       sheets={sheets}
       currentIndex={state.index}

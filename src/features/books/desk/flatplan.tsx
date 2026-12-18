@@ -5,6 +5,7 @@ import { Plus, X } from "lucide-react";
 import { Reorder } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { DESK_PAPER } from "@/components/binding/desk-paper";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,7 +24,6 @@ import {
   sectionTitle,
 } from "../api";
 import { ownBookKey } from "../editor/use-book-actions";
-import { DESK_PAPER } from "./paper";
 
 type Run = (edit: () => Promise<unknown>) => Promise<void>;
 export type Band = "front" | "body" | "back";

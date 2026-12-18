@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { usePrimaryEnter } from "@/features/invoices/components/ui";
+import { usePrimaryEnter } from "@/components/page-actions";
 
 function Screen({
   onPrimary,

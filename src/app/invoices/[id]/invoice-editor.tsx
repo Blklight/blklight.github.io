@@ -7,6 +7,13 @@ import { useParams, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import {
+  ActionStatus,
+  CTA,
+  PRIMARY,
+  PrimaryArrow,
+  useActionStatus,
+} from "@/components/page-actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -38,15 +45,7 @@ import {
   StatusBadge,
   useDocumentCode,
 } from "@/features/invoices/components/status-badge";
-import {
-  ActionStatus,
-  CTA,
-  InvoicesShell,
-  PageHeader,
-  PRIMARY,
-  PrimaryArrow,
-  useActionStatus,
-} from "@/features/invoices/components/ui";
+import { InvoicesShell, PageHeader } from "@/features/invoices/components/ui";
 import { buildMailto, toPlainText } from "@/features/invoices/format";
 import { useCanManage, useOwnerContracts } from "@/features/invoices/owner";
 import {

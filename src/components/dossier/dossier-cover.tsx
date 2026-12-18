@@ -42,6 +42,12 @@ export function DossierCover({
               <dd>{cover.subtitle}</dd>
             </>
           )}
+          {cover.author && (
+            <>
+              <dt className="opacity-60">{t("coverAuthor")}</dt>
+              <dd className="wrap-anywhere">{cover.author}</dd>
+            </>
+          )}
         </dl>
         <div
           aria-hidden

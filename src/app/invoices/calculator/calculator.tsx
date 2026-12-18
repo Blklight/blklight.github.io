@@ -3,6 +3,12 @@
 import { Copy, Plus, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
+import {
+  ActionStatus,
+  CTA,
+  EYEBROW,
+  useActionStatus,
+} from "@/components/page-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -18,14 +24,7 @@ import {
   invoiceTotals,
   itemTotals,
 } from "@/features/invoices/calc";
-import {
-  ActionStatus,
-  CTA,
-  EYEBROW,
-  PageHeader,
-  Panel,
-  useActionStatus,
-} from "@/features/invoices/components/ui";
+import { PageHeader, Panel } from "@/features/invoices/components/ui";
 import { formatCurrency, formatHours } from "@/features/invoices/format";
 import { useInvoiceOwnerStore } from "@/features/invoices/owner";
 import { useBrand } from "@/features/invoices/queries";

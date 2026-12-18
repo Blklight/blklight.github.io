@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef } from "react";
-import type { SaveState } from "@/features/dossier/editor/trail-fields";
+import type { SaveState } from "@/components/page-actions";
 import type { UpdateBookRequest } from "@/types/api.types";
 import { type BookFull, updateBook } from "../api";
 import { ownBookKey } from "../editor/use-book-actions";

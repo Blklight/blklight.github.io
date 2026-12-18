@@ -5,6 +5,12 @@ import { Trash2 } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import {
+  ActionStatus,
+  CTA,
+  EYEBROW,
+  useActionStatus,
+} from "@/components/page-actions";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -29,7 +35,7 @@ import {
 } from "../rules";
 import { paymentSchema } from "../schema";
 import { type Invoice, PAYMENT_METHODS, type PaymentInput } from "../types";
-import { ActionStatus, CTA, EYEBROW, Panel, useActionStatus } from "./ui";
+import { Panel } from "./ui";
 
 /** After send: money received, the client link and what happened, newest first. */
 export function InvoiceActivity({

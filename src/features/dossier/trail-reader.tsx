@@ -32,6 +32,7 @@ export function TrailReader({
       status: t("status"),
       subtitle: (count) => t("subtitle", { count }),
       typeLabel: (type) => tk(`${typeKey(type)}.label`),
+      stamp: (stamp) => t(`stamps.${stamp}`),
     }),
   );
   const [readIds, setReadIds] = useState(view.readIds);
@@ -55,6 +56,7 @@ export function TrailReader({
       dossier={view}
       scopeId={trail.id}
       readIds={readIds}
+      stampOf={(sheet) => view.stamps.get(sheet.id)}
       initialDoc={searchParams.get("doc")}
       lastIndex={view.lastIndex}
       defaultAuthor={trail.author}

@@ -5,21 +5,32 @@ import { FolderOpen, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { createTrail, listMyTrails } from "../api";
 
-/** /write: start a trail, or reopen one. A new trail is created as a draft on click. */
+/** /write: start a trail, or reopen one. A new trail asks for its title first, so giving up leaves no draft behind. */
 export function MyTrails() {
-  const t = useTranslations("trailEditor");
+  const t = useTranslations("trailDesk");
   const router = useRouter();
   const trails = useQuery({ queryKey: ["my-trails"], queryFn: listMyTrails });
+  const [naming, setNaming] = useState(false);
+  const [title, setTitle] = useState("");
   const create = useMutation({
-    mutationFn: () =>
-      createTrail({
-        title: t("untitled"),
-        code: `TRL-${String((trails.data?.length ?? 0) + 1).padStart(3, "0")}`,
-      }),
-    onSuccess: (trail) => router.push(`/edit/trail/${trail.id}`),
+    mutationFn: () => createTrail({ title: title.trim() }),
+    onSuccess: (trail) => {
+      // The page is kept while away: an open dialog would still be there on the way back.
+      setNaming(false);
+      router.push(`/edit/trail/${trail.id}`);
+    },
   });
 
   return (
@@ -29,18 +40,52 @@ export function MyTrails() {
         <Button
           type="button"
           variant="outline"
-          disabled={create.isPending || trails.isPending}
-          onClick={() => create.mutate()}
+          disabled={trails.isPending}
+          onClick={() => {
+            create.reset();
+            setTitle("");
+            setNaming(true);
+          }}
         >
           <Plus />
           {t("new")}
         </Button>
       </div>
-      {create.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {t("createError")}
-        </p>
-      )}
+      <Dialog open={naming} onOpenChange={setNaming}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("newTitle")}</DialogTitle>
+            <DialogDescription>{t("newHint")}</DialogDescription>
+          </DialogHeader>
+          <form
+            className="flex flex-col gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (title.trim() && !create.isPending) create.mutate();
+            }}
+          >
+            <Input
+              aria-label={t("title")}
+              value={title}
+              maxLength={200}
+              onChange={(e) => setTitle(e.target.value)}
+              className="h-10"
+            />
+            {create.isError && (
+              <p role="alert" className="text-sm text-destructive">
+                {t("createError")}
+              </p>
+            )}
+            <Button
+              type="submit"
+              className="self-end"
+              disabled={!title.trim() || create.isPending}
+            >
+              {t("create")}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
       {trails.data && trails.data.length > 0 && (
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {trails.data.map((trail) => (

@@ -61,6 +61,7 @@ export function TrailShelfView({
       title: trail.title,
       statusLabel: tt("status"),
       subtitle: tt("subtitle", { count: trail.itemCount }),
+      author: name,
     },
     count: trail.itemCount,
     label: t("spine", {

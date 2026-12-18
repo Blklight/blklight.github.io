@@ -5,6 +5,14 @@ import Link from "next/link";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { type FieldError as RhfFieldError, useForm } from "react-hook-form";
+import {
+  ActionStatus,
+  CTA,
+  EYEBROW,
+  PRIMARY,
+  PrimaryArrow,
+  useActionStatus,
+} from "@/components/page-actions";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -17,16 +25,10 @@ import { Textarea } from "@/components/ui/textarea";
 import * as api from "@/features/invoices/api";
 import { ConfirmDialog } from "@/features/invoices/components/confirm-dialog";
 import {
-  ActionStatus,
-  CTA,
-  EYEBROW,
   InvoicesShell,
   PageHeader,
   Panel,
-  PRIMARY,
-  PrimaryArrow,
   SectionTitle,
-  useActionStatus,
 } from "@/features/invoices/components/ui";
 import { formatCurrency } from "@/features/invoices/format";
 import { useCanManage, useInvoiceOwnerStore } from "@/features/invoices/owner";

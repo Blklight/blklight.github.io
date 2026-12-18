@@ -53,9 +53,12 @@ export interface Trail {
   items: TrailItem[];
 }
 
+/** The stickers an author can put on a trail's sheet. */
+export type TrailStamp = "required" | "deliver" | "reviewed" | "optional";
+
 export interface Stamp {
   label: string;
-  tone: "ok" | "warn" | "danger" | "neutral";
+  tone: "ok" | "warn" | "danger" | "neutral" | "read";
 }
 
 /* The Dossier itself knows only these shapes; a trail is one adapter onto them. */
@@ -80,6 +83,7 @@ export interface DossierCoverData {
   title: string;
   statusLabel: string;
   subtitle?: string;
+  author?: string;
 }
 
 /** An open document as published, design included; or plain HTML (lab mocks). */
