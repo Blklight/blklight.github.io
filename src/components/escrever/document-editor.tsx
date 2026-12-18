@@ -27,12 +27,16 @@ import {
 import {
   documentToDesign,
   PLAIN_TEXTURE,
-  SURFACE_TABS,
 } from "@/components/escrever/editor/design-config";
 import { DesignPanels } from "@/components/escrever/editor/design-panels";
+import { EditPaperButton } from "@/components/escrever/editor/edit-paper-button";
 import { EditorArea } from "@/components/escrever/editor/editor-area";
 import { EditorDialogs } from "@/components/escrever/editor/editor-dialogs";
 import { ExercisesAside } from "@/components/escrever/editor/exercises-aside";
+import {
+  ExercisesInText,
+  TUTORIAL_EXTENSIONS,
+} from "@/components/escrever/editor/exercises-in-text";
 import { HeaderActions } from "@/components/escrever/editor/header-actions";
 import { TitleFields } from "@/components/escrever/editor/title-fields";
 import { useContractParties } from "@/components/escrever/editor/use-contract-parties";
@@ -165,6 +169,7 @@ export function DocumentEditor({
     content: initialValues?.content as Content | null | undefined,
     placeholder: tk(`${kind.type}.contentPlaceholder`),
     variant: isContract ? "contract" : "document",
+    extensions: isTutorial ? TUTORIAL_EXTENSIONS : undefined,
     onUpdate: (e) => {
       const text = e.getText();
       setValue("content", e.getJSON(), { shouldDirty: true });
@@ -362,20 +367,8 @@ export function DocumentEditor({
                 )}
                 contentClassName="md:p-10 p-8"
               >
-                {/* Paper itself (color, texture, grain): the background of design mode. */}
                 {isDesignMode && !isContract && (
-                  <button
-                    type="button"
-                    aria-label={t("editPaper")}
-                    onClick={() => {
-                      // Keep the paper tab already open (texture, grain) instead of jumping back to colors.
-                      const current = isWide ? paperTab : activeTab;
-                      pickRegion(
-                        SURFACE_TABS.includes(current) ? current : "colors",
-                      );
-                    }}
-                    className="absolute inset-0 z-0 cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-current"
-                  />
+                  <EditPaperButton panels={panels} />
                 )}
 
                 {/* Header Letterhead */}
@@ -419,15 +412,21 @@ export function DocumentEditor({
                   </div>
                 )}
 
-                <EditorArea
-                  editor={editor}
-                  isDesignMode={isDesignMode}
-                  isContract={isContract}
-                  typography={typography}
-                  paperColors={paperColors}
-                  contractParties={contractParties}
-                  onShowLinkModal={() => setShowLinkModal(true)}
-                />
+                <ExercisesInText
+                  documentId={isTutorial ? documentId : undefined}
+                  open={isExercisesMode}
+                  onOpen={() => setSidePanel("exercises")}
+                >
+                  <EditorArea
+                    editor={editor}
+                    isDesignMode={isDesignMode}
+                    isContract={isContract}
+                    typography={typography}
+                    paperColors={paperColors}
+                    contractParties={contractParties}
+                    onShowLinkModal={() => setShowLinkModal(true)}
+                  />
+                </ExercisesInText>
 
                 {/* Signature */}
                 {!isContract && isSignatureVisible(signatureContext) && (
@@ -479,6 +478,7 @@ export function DocumentEditor({
 
         {isTutorial && (
           <ExercisesAside
+            editor={editor}
             open={isExercisesMode}
             documentId={documentId}
             onClose={() => setSidePanel(null)}

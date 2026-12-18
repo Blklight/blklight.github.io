@@ -13,6 +13,7 @@ const quiz = {
   text: "Qual?",
   options: ["a", "b", "c"],
   correct: 2,
+  explanations: ["x", "y", "z"],
 };
 
 describe("exercise draft", () => {
@@ -21,12 +22,22 @@ describe("exercise draft", () => {
     expect(draftProblem({ ...quiz, text: "  " })).toBe("text");
     expect(draftProblem({ ...quiz, options: ["a", " "] })).toBe("options");
     expect(draftProblem({ ...quiz, options: ["a", "a "] })).toBe("repeated");
-    expect(draftProblem({ ...quiz, imageUrl: "javascript:x" })).toBe("image");
+    expect(draftProblem({ ...quiz, explanations: ["x", "", "z"] })).toBe(
+      "explanations",
+    );
+    expect(
+      draftProblem({
+        ...emptyDraft("practice"),
+        text: "Faça",
+        imageUrl: "javascript:x",
+      }),
+    ).toBe("image");
   });
 
   it("keeps the right answer on its option when another one goes", () => {
     expect(removeOption(quiz, 0)).toMatchObject({
       options: ["b", "c"],
+      explanations: ["y", "z"],
       correct: 1,
     });
     expect(removeOption({ ...quiz, correct: 0 }, 2).correct).toBe(0);

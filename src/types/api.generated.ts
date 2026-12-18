@@ -2281,12 +2281,11 @@ export interface paths {
                             question: string;
                             options: string[];
                             correctIndex: number;
+                            explanations: string[];
                             code?: {
                                 language: string | null;
                                 text: string;
                             } | null;
-                            /** Format: uri */
-                            imageUrl?: string | null;
                         };
                     } | {
                         /** @enum {string} */
@@ -2455,12 +2454,11 @@ export interface paths {
                             question?: string;
                             options?: string[];
                             correctIndex?: number;
+                            explanations?: string[];
                             code?: {
                                 language: string | null;
                                 text: string;
                             } | null;
-                            /** Format: uri */
-                            imageUrl?: string | null;
                         };
                     } | {
                         /** @enum {string} */
@@ -2547,6 +2545,7 @@ export interface paths {
                             data?: {
                                 isCorrect?: boolean;
                                 attemptsCount?: number;
+                                explanation?: string | null;
                             };
                             /** @enum {object|null} */
                             error?: never | null;

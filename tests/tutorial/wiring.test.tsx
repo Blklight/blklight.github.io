@@ -1,11 +1,18 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Editor } from "@tiptap/core";
+import StarterKit from "@tiptap/starter-kit";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ExercisesAside } from "@/components/escrever/editor/exercises-aside";
 import { QueryProvider } from "@/components/query-provider";
 import { PracticeBlock } from "@/components/tutorial/practice-entry";
 import { TutorialDocument } from "@/components/tutorial/tutorial-document";
 import * as api from "@/features/tutorial/api";
+import {
+  ExercisesNode,
+  placedExercises,
+  placeExercises,
+} from "@/features/tutorial/exercises-node";
 import { getQueryClient } from "@/lib/query-client";
 import { useAuthStore } from "@/store/useAuthStore";
 import type { ExerciseSummary } from "@/types/api/exercises";
@@ -31,7 +38,7 @@ describe("TutorialDocument", () => {
       <QueryProvider>
         <TutorialDocument documentId="d" path="/ana/x" exercises={exercises}>
           <p>Teoria</p>
-          <PracticeBlock paper={null} />
+          <PracticeBlock exerciseId={null} />
         </TutorialDocument>
       </QueryProvider>,
     );
@@ -49,16 +56,20 @@ describe("TutorialDocument", () => {
 
   it("marks what the reader solves", async () => {
     useAuthStore.setState({ isAuthenticated: true });
-    vi.mocked(api.getExercises).mockResolvedValue([{ ...QUIZ, solved: false }]);
+    vi.mocked(api.getExercises)
+      .mockResolvedValueOnce([{ ...QUIZ, solved: false }])
+      .mockResolvedValue([{ ...QUIZ, solved: true }]);
     vi.mocked(api.submitAnswer).mockResolvedValue({
       isCorrect: true,
       attemptsCount: 1,
+      explanation: "Porque sim.",
     });
     show([QUIZ]);
     await userEvent.click(screen.getByRole("button", { name: /praticar/i }));
     await userEvent.click(screen.getByRole("radio", { name: /outra/i }));
     await userEvent.click(screen.getByRole("button", { name: "Responder" }));
-    expect(await screen.findByText("1 de 1 resolvidos")).toBeVisible();
+    // On the panel and on the block in the text.
+    expect(await screen.findAllByText("1 de 1 resolvidos")).toHaveLength(2);
     expect(api.submitAnswer).toHaveBeenCalledWith("q", {
       type: "quiz",
       answerIndex: 1,
@@ -73,10 +84,60 @@ describe("TutorialDocument", () => {
   });
 });
 
+const textEditor = (content = "<p>Um</p><p>Dois</p>") =>
+  new Editor({ extensions: [StarterKit, ExercisesNode], content });
+
+describe("placeExercises", () => {
+  // jsdom has no layout to scroll.
+  beforeEach(() => {
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  const blocks = (editor: Editor) =>
+    editor.getJSON().content?.map((n) => n.attrs?.exerciseId ?? n.type);
+
+  it("puts the block after the cursor's paragraph and moves it instead of repeating", () => {
+    const editor = textEditor();
+    editor.commands.setTextSelection(3);
+    placeExercises(editor, "q");
+    expect(blocks(editor)?.slice(0, 3)).toEqual([
+      "paragraph",
+      "q",
+      "paragraph",
+    ]);
+
+    editor.commands.setTextSelection(7);
+    placeExercises(editor, "q");
+    expect(blocks(editor)?.slice(0, 3)).toEqual([
+      "paragraph",
+      "paragraph",
+      "q",
+    ]);
+    placeExercises(editor, null);
+    expect(placedExercises(editor.state.doc)).toEqual(["q", null]);
+  });
+
+  it("goes to the end of a text nobody clicked yet", () => {
+    const editor = textEditor();
+    placeExercises(editor, "q");
+    expect(blocks(editor)?.slice(0, 3)).toEqual([
+      "paragraph",
+      "paragraph",
+      "q",
+    ]);
+  });
+});
+
 describe("ExercisesAside", () => {
+  const editor = textEditor();
   const aside = (open: boolean, documentId?: string) => (
     <QueryProvider>
-      <ExercisesAside open={open} documentId={documentId} onClose={() => {}} />
+      <ExercisesAside
+        editor={editor}
+        open={open}
+        documentId={documentId}
+        onClose={() => {}}
+      />
     </QueryProvider>
   );
 
@@ -95,6 +156,9 @@ describe("ExercisesAside", () => {
     await userEvent.type(screen.getByLabelText("O que fazer"), "Monte");
     rerender(aside(false, "d"));
     expect(screen.getByLabelText("O que fazer")).not.toBeVisible();
+    const leaving = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(leaving);
+    expect(leaving.defaultPrevented).toBe(true);
     rerender(aside(true, "d"));
     await waitFor(() =>
       expect(screen.getByLabelText("O que fazer")).toHaveValue("Monte"),

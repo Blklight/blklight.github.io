@@ -9,7 +9,7 @@ import { ClientDocumentParts } from "@/components/reader/client-code";
 import { ReadingMeta } from "@/components/reader/reading-context";
 import { TableOfContents } from "@/components/reader/table-of-contents";
 import { ExercisesAuthorPanel } from "@/components/tutorial/exercises-author-panel";
-import { PracticeBlock, PracticeButton } from "@/components/tutorial/practice-entry";
+import { PracticeBlock } from "@/components/tutorial/practice-entry";
 import { TutorialReader } from "@/components/tutorial/tutorial-reader";
 import { Button } from "@/components/ui/button";
 import { deriveReadDesign, documentHeadings, documentParts } from "@/features/documents/document-read";
@@ -24,6 +24,7 @@ const MODES = [
   { id: "author", label: "Autor" },
 ] as const;
 
+const noop = () => {};
 const wait = () => new Promise((resolve) => setTimeout(resolve, 400));
 
 function Paper() {
@@ -33,13 +34,8 @@ function Paper() {
       document={TUTORIAL}
       design={design}
       typeLabel="Tutorial"
-      meta={
-        <div className="flex flex-wrap items-start justify-between gap-x-3">
-          <ReadingMeta document={TUTORIAL} paper={design.paperColors} />
-          <PracticeButton className="mb-3" />
-        </div>
-      }
-      topics={<PracticeBlock paper={design.paperColors} />}
+      meta={<ReadingMeta document={TUTORIAL} paper={design.paperColors} />}
+      topics={<PracticeBlock exerciseId={null} />}
     >
       <div lang="pt-BR" className={`${design.fontClass} doc-prose`} style={getPaperProseStyle(design.paperColors)}>
         <ClientDocumentParts parts={documentParts(TUTORIAL.content)} />
@@ -52,6 +48,7 @@ export function TutorialLab() {
   const [mode, setMode] = useState<(typeof MODES)[number]["id"]>("reader");
   const [exercises, setExercises] = useState<AuthorExercise[]>(EXERCISES);
   const [authoring, setAuthoring] = useState(true);
+  const [placed, setPlaced] = useState<(string | null)[]>(["e2"]);
   const headings = documentHeadings(TUTORIAL.content);
 
   const submit = async (id: string, answer: SubmitAnswerRequest) => {
@@ -60,7 +57,11 @@ export function TutorialLab() {
     const correct =
       answer.type === "practice" || (exercise?.type === "quiz" && exercise.data.correctIndex === answer.answerIndex);
     if (correct) setExercises((list) => list.map((e) => (e.id === id ? { ...e, solved: true } : e)));
-    return correct;
+    return {
+      isCorrect: correct,
+      explanation:
+        answer.type === "quiz" && exercise?.type === "quiz" ? exercise.data.explanations[answer.answerIndex] : null,
+    };
   };
 
   const common = {
@@ -79,6 +80,9 @@ export function TutorialLab() {
             <ExercisesAuthorPanel
               exercises={exercises}
               onClose={() => setAuthoring(false)}
+              placed={placed}
+              onPlace={(id) => setPlaced((list) => [...new Set([...list, id])])}
+              onDirty={noop}
               onCreate={async (input) => {
                 await wait();
                 setExercises((list) => [...list, { ...input, id: crypto.randomUUID() }]);

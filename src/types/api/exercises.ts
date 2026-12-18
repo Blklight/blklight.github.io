@@ -22,7 +22,10 @@ export interface QuizData {
   question: string;
   options: string[];
   code?: ExerciseCode | null;
-  imageUrl?: string | null;
+  /** Only once solved, or for the author. */
+  correctIndex?: number;
+  /** Why each option is right or wrong; comes along with `correctIndex`. */
+  explanations?: string[];
 }
 
 /** Something to do outside the page; the reader compares it with the expected result. */
@@ -40,7 +43,7 @@ export interface CodeRunData {
   initialCode: string;
 }
 
-/** What a reader gets: the quiz's right answer never comes along. */
+/** What a reader gets: a quiz's answers come along only after it is solved. */
 export type ExerciseSummary = {
   id: string;
   level: ExerciseLevel;
@@ -60,12 +63,18 @@ export type PlayableExercise = Extract<
 
 /** POST /api/v1/documents/:id/exercises and PATCH /api/v1/exercises/:id */
 export type ExerciseInput = { level: ExerciseLevel } & (
-  | { type: "quiz"; data: QuizData & { correctIndex: number } }
+  | {
+      type: "quiz";
+      data: QuizData & { correctIndex: number; explanations: string[] };
+    }
   | { type: "practice"; data: PracticeData }
 );
 
 /** What the author gets, right answer included. */
 export type AuthorExercise = ExerciseInput & { id: string; solved?: boolean };
+
+/** What the reader is told about an answer. */
+export type Verdict = Pick<SubmissionResult, "isCorrect" | "explanation">;
 
 /** POST /api/v1/exercises/:id/submit */
 export type SubmitAnswerRequest =
@@ -75,4 +84,6 @@ export type SubmitAnswerRequest =
 export interface SubmissionResult {
   isCorrect: boolean;
   attemptsCount: number;
+  /** Quizzes: why the chosen option is right or wrong. */
+  explanation?: string | null;
 }

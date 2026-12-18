@@ -27,6 +27,7 @@ export const TUTORIAL: DocumentFull = {
       h("O que é um componente"),
       p("Um componente é uma função que devolve o que deve aparecer. Você descreve o resultado, e o React cuida de atualizar só o que mudou."),
       { type: "codeBlock", attrs: { language: "tsx", filename: "BemVindo.tsx" }, content: [{ type: "text", text: "export function BemVindo() {\n  return <h1>Olá, seja bem-vindo ao React!</h1>;\n}" }] },
+      { type: "exercises", attrs: { exerciseId: "e2" } },
       p("O nome começa com letra maiúscula. É assim que o React separa um componente seu de uma etiqueta comum do HTML."),
       h("Passando dados com props"),
       p("Props são os argumentos do componente. Quem usa a peça escolhe os valores, e a peça só os mostra. O mesmo componente serve para pessoas, produtos ou mensagens diferentes."),
@@ -48,6 +49,12 @@ export const EXERCISES: AuthorExercise[] = [
       code: { language: "tsx", text: "function Saudacao({ nome }) {\n  return <p>Olá, {nome}!</p>;\n}\n\n<Saudacao nome=\"Alice\" />" },
       options: ["Olá, nome!", "Olá, Alice!", "Olá, {nome}!", "Nada: falta o estado"],
       correctIndex: 1,
+      explanations: [
+        "As chaves trocam a palavra pelo valor: {nome} vira o que foi passado em nome.",
+        "O valor de nome chega como prop e entra no lugar de {nome}.",
+        "As chaves não aparecem na tela. Dentro do JSX, elas marcam um valor de JavaScript.",
+        "Props bastam para mostrar um texto. O estado só é preciso quando o valor muda com o uso.",
+      ],
     },
   },
   {
@@ -62,6 +69,11 @@ export const EXERCISES: AuthorExercise[] = [
         "Para o componente poder receber props",
       ],
       correctIndex: 1,
+      explanations: [
+        "Faz diferença: com letra minúscula, o React procura uma etiqueta do HTML com esse nome.",
+        "Letra minúscula é etiqueta do HTML, letra maiúscula é um componente seu.",
+        "Qualquer componente recebe props. O nome não muda isso.",
+      ],
     },
   },
   {

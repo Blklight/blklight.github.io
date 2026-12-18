@@ -3008,7 +3008,7 @@
     "answer": "Answer",
     "answering": "Checking…",
     "right": "Correct!",
-    "wrong": "Not that one. Choose another answer.",
+    "wrong": "Not this one.",
     "pick": "Choose an answer.",
     "tried": "Wrong answer",
     "error": "Could not send it. Try again.",
@@ -3018,8 +3018,6 @@
     "hideResult": "Hide result",
     "result": "Expected result",
     "markDone": "Mark as done",
-    "done": "Done",
-    "image": "Exercise image",
     "resultImage": "Image of the expected result",
     "editor": {
       "empty": "No exercises yet. Readers will see only the text.",
@@ -3038,14 +3036,13 @@
       "prompt": "What to do",
       "promptPlaceholder": "Create a Profile component that takes a name…",
       "options": "Answers",
-      "optionsHint": "Mark the right one.",
+      "optionsHint": "Mark the right answer and explain each option.",
       "option": "Answer {n}",
       "correct": "Answer {n} is the right one",
       "addOption": "Add answer",
       "removeOption": "Remove answer {n}",
       "code": "Code (optional)",
       "codePlaceholder": "Paste the code here",
-      "image": "Image (optional)",
       "imagePlaceholder": "https://…",
       "upload": "Upload image",
       "result": "Expected result (optional)",
@@ -3062,7 +3059,8 @@
         "text": "Write the instructions to save.",
         "options": "Fill in every answer.",
         "repeated": "Some answers are repeated.",
-        "image": "The image address must start with http:// or https://."
+        "image": "The image address must start with http:// or https://.",
+        "explanations": "Explain why each option is right or wrong."
       },
       "discard": {
         "title": "Discard the changes?",
@@ -3077,7 +3075,23 @@
         "cancel": "Cancel"
       },
       "saveFirst": "Give the tutorial a title and save it. After that, you can create exercises here.",
-      "loadError": "Could not load the exercises."
+      "loadError": "Could not load the exercises.",
+      "explanation": "Why option {n} is right or wrong",
+      "whyRight": "Why is it right? Readers see this when they get it.",
+      "whyWrong": "Why is it wrong? Readers see this when they pick it.",
+      "place": "Put in text",
+      "placed": "In the text",
+      "placeHint": "The block goes in at the text's cursor",
+      "moveHint": "Already in the text. Click to move it to the cursor",
+      "placeNamed": "Put in text: {title}",
+      "movePlaced": "Move to the cursor: {title}",
+      "allBlock": "Block for all exercises",
+      "allBlockHint": "Opens at the first one the reader has not solved.",
+      "unplacedHint": "With no block in the text, this one shows at the end.",
+      "unplace": "Take out of the text",
+      "blockGone": "This exercise was deleted. Readers do not see this block.",
+      "blockEmpty": "Create an exercise for readers to see this block.",
+      "loading": "Loading exercises…"
     },
     "level": "Level",
     "levelRange": "{from} to {to}",
@@ -3085,6 +3099,10 @@
       "beginner": "Beginner",
       "intermediate": "Intermediate",
       "advanced": "Advanced"
-    }
+    },
+    "pickAnother": "Pick another",
+    "nextExercise": "Next exercise",
+    "backToText": "Back to the text",
+    "allSolved": "You solved every exercise."
   }
 }

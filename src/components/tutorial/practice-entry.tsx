@@ -1,74 +1,142 @@
 "use client";
 
-import { PencilRuler } from "lucide-react";
+import { ArrowRight, Check, PencilRuler } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { createContext, type MouseEvent, useContext } from "react";
-import type { PaperColors } from "@/components/document/types";
-import { typeTheme } from "@/components/feed/cards/card-theme";
-import { toolbarButton } from "@/components/notes/marker-toggle";
+import { createContext, type MouseEvent, type ReactNode, use } from "react";
+import { Filed } from "@/components/notebook/filed";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { EXERCISE_LEVELS, type PlayableExercise } from "@/types/api/exercises";
+import { LevelMark } from "./exercise-level";
 import { LABEL } from "./exercises-frame";
 
-/** From the tutorial's reader to the entries printed on its paper, which the server renders. */
+/** From the tutorial's reader, or its editor, to the blocks printed in the text. */
 export const PracticeContext = createContext<{
-  exercises: PlayableExercise[];
-  open: boolean;
-  toggle: (event: MouseEvent<HTMLButtonElement>) => void;
+  /** Undefined while they load. */
+  exercises: PlayableExercise[] | undefined;
+  /** The exercise open beside the text; null while the column is closed. */
+  current: string | null;
+  /** Null for the block that stands for all of them. */
+  toggle: (
+    exerciseId: string | null,
+    event: MouseEvent<HTMLButtonElement>,
+  ) => void;
 } | null>(null);
 
-/** Opens the exercises. Renders nothing on a paper shown outside its tutorial's reader. */
-export function PracticeButton({ className }: { className?: string }) {
+export const exerciseText = (exercise: PlayableExercise) =>
+  exercise.type === "quiz" ? exercise.data.question : exercise.data.prompt;
+
+/** The orange block: filed as the notebook's notes are, in the tutorial's own color. */
+export function ExercisesFiled({
+  tab,
+  children,
+}: {
+  tab?: ReactNode;
+  children: ReactNode;
+}) {
   const t = useTranslations("exercises");
-  const practice = useContext(PracticeContext);
-  if (!practice?.exercises.length) return null;
   return (
-    <button
-      type="button"
-      aria-expanded={practice.open}
-      onClick={practice.toggle}
-      className={cn(
-        toolbarButton,
-        typeTheme("tutorial").solid,
-        "cursor-pointer select-none shadow-none",
-        className,
-      )}
-    >
-      <PencilRuler aria-hidden className="size-3.5" />
-      {t("practice")}{" "}
-      <span className="opacity-80">
-        {t("count", { count: practice.exercises.length })}
-      </span>
-    </button>
+    <div className="not-prose my-10 text-left font-mono indent-0 hyphens-none">
+      <Filed
+        color="laranja"
+        tab={
+          <>
+            <PencilRuler aria-hidden className="size-3.5 shrink-0" />
+            <span className="truncate pr-1 font-bold">{tab ?? t("title")}</span>
+          </>
+        }
+      >
+        {children}
+      </Filed>
+    </div>
   );
 }
 
-/** The end of the theory, on the document's own paper: how hard the exercises are and the way to them. */
-export function PracticeBlock({ paper }: { paper: PaperColors | null }) {
+/**
+ * The way from the theory to its exercises, in the middle of the text: to one of them, or to all. Renders nothing
+ * on a paper shown outside its tutorial's reader, nor for an exercise that is gone.
+ */
+export function PracticeBlock({ exerciseId }: { exerciseId: string | null }) {
   const t = useTranslations("exercises");
-  const practice = useContext(PracticeContext);
-  if (!practice?.exercises.length) return null;
+  const practice = use(PracticeContext);
+  const exercises = practice?.exercises ?? [];
+  const index = exercises.findIndex((e) => e.id === exerciseId);
+  const exercise = exercises[index];
+  if (!practice || (exerciseId ? !exercise : exercises.length === 0))
+    return null;
+
+  const open = exercise
+    ? practice.current === exercise.id
+    : practice.current !== null;
   const levels = EXERCISE_LEVELS.filter((level) =>
-    practice.exercises.some((e) => e.level === level),
-  ).map((level) => t(`levels.${level}`));
+    exercises.some((e) => e.level === level),
+  );
+  const solved = exercises.filter((e) => e.solved).length;
+
   return (
-    <div
-      className="mt-12 flex flex-wrap items-center justify-between gap-4 border border-current p-5"
-      style={{ color: paper?.text }}
+    <ExercisesFiled
+      tab={
+        exercise &&
+        `${t("goTo", { n: index + 1 })} · ${t(`types.${exercise.type}`)}`
+      }
     >
-      <div>
-        <p className="font-semibold">{t("endTitle")}</p>
-        <p className={cn(LABEL, "mt-1 opacity-80")}>
-          {t("level")}:{" "}
-          {levels.length > 1
-            ? t("levelRange", {
-                from: levels[0],
-                to: levels[levels.length - 1],
-              })
-            : levels[0]}
-        </p>
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="line-clamp-3 text-pretty text-lg font-bold leading-snug">
+            {exercise ? exerciseText(exercise) : t("endTitle")}
+          </div>
+          <div
+            className={cn(
+              LABEL,
+              "mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5",
+            )}
+          >
+            {exercise ? (
+              <LevelMark level={exercise.level} />
+            ) : (
+              <>
+                <span>
+                  {solved > 0
+                    ? t("solvedCount", { solved, total: exercises.length })
+                    : t("count", { count: exercises.length })}
+                </span>
+                <span>
+                  {levels.length > 1
+                    ? t("levelRange", {
+                        from: t(`levels.${levels[0]}`),
+                        to: t(`levels.${levels[levels.length - 1]}`),
+                      })
+                    : t(`levels.${levels[0]}`)}
+                </span>
+              </>
+            )}
+            {exercise?.solved && (
+              <span className="inline-flex items-center gap-1 font-bold">
+                <Check aria-hidden className="size-3.5" />
+                {t("solved")}
+              </span>
+            )}
+          </div>
+        </div>
+        <Button
+          aria-expanded={open}
+          aria-label={
+            exercise &&
+            `${t("practice")}: ${index + 1}, ${exerciseText(exercise)}`
+          }
+          onClick={(event) => practice.toggle(exerciseId, event)}
+          className="h-11 shrink-0 justify-between gap-6 bg-dark px-5 text-xs uppercase tracking-widest text-light hover:bg-dark/85"
+        >
+          {t("practice")}
+          <ArrowRight
+            aria-hidden
+            className={cn(
+              "transition-transform motion-reduce:transition-none",
+              open && "rotate-180",
+            )}
+          />
+        </Button>
       </div>
-      <PracticeButton />
-    </div>
+    </ExercisesFiled>
   );
 }

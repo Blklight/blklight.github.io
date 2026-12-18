@@ -6,18 +6,20 @@ import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { type ExerciseProps, SheetCode, SheetImage } from "./exercise-sheet";
+import { ACTION, type ExerciseProps, SheetCode, WayOn } from "./exercise-sheet";
 
 /** Something to do elsewhere (an editor, a design tool): the reader compares with the expected result and says it is done. */
 export function PracticeExercise({
   exercise,
   onSubmit,
   signInHref,
+  next,
 }: ExerciseProps<"practice">) {
   const t = useTranslations("exercises");
   const { prompt, code, result, resultImageUrl } = exercise.data;
   const [shown, setShown] = useState(false);
   const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
+  const [finished, setFinished] = useState(false);
   const resultId = useId();
   const hasResult = !!(result || resultImageUrl);
 
@@ -26,17 +28,18 @@ export function PracticeExercise({
     try {
       await onSubmit({ type: "practice" });
       setState("idle");
+      setFinished(true);
     } catch {
       setState("failed");
     }
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      <p className="whitespace-pre-line text-base leading-relaxed">{prompt}</p>
+    <div className="flex flex-col gap-6">
+      <p className="whitespace-pre-line text-lg leading-relaxed">{prompt}</p>
       <SheetCode code={code} />
       {hasResult && (
-        <div className="border border-dashed border-foreground/50">
+        <div className="border border-dashed border-foreground">
           <button
             type="button"
             aria-expanded={shown}
@@ -63,7 +66,14 @@ export function PracticeExercise({
                 {result}
               </p>
             )}
-            <SheetImage src={resultImageUrl} alt={t("resultImage")} />
+            {resultImageUrl && (
+              // biome-ignore lint/performance/noImgElement: the author's own address, from any host
+              <img
+                src={resultImageUrl}
+                alt={t("resultImage")}
+                className="max-h-96 w-full object-contain"
+              />
+            )}
           </div>
         </div>
       )}
@@ -72,33 +82,25 @@ export function PracticeExercise({
           {t("error")}
         </p>
       )}
-      <output className="block empty:hidden">
-        {exercise.solved && (
-          <span className="flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-300">
-            <Check aria-hidden className="size-4" />
-            {t("done")}
-          </span>
-        )}
-      </output>
-      {signInHref ? (
+      {exercise.solved ? (
+        <WayOn focus={finished}>{next}</WayOn>
+      ) : signInHref ? (
         <Button
           nativeButton={false}
           render={<Link href={signInHref} />}
-          className="self-start"
+          className={cn(ACTION, "self-start")}
         >
           {t("signInDone")}
         </Button>
       ) : (
-        !exercise.solved && (
-          <Button
-            onClick={() => void finish()}
-            disabled={state === "sending"}
-            className="self-start"
-          >
-            <Check aria-hidden />
-            {t("markDone")}
-          </Button>
-        )
+        <Button
+          onClick={() => void finish()}
+          disabled={state === "sending"}
+          className={cn(ACTION, "self-start")}
+        >
+          {t("markDone")}
+          <Check aria-hidden />
+        </Button>
       )}
     </div>
   );

@@ -3008,7 +3008,7 @@
     "answer": "Responder",
     "answering": "Conferindo…",
     "right": "Certo!",
-    "wrong": "Não é essa. Escolha outra alternativa.",
+    "wrong": "Não é essa.",
     "pick": "Escolha uma alternativa.",
     "tried": "Resposta errada",
     "error": "Não foi possível enviar. Tente de novo.",
@@ -3018,8 +3018,6 @@
     "hideResult": "Esconder resultado",
     "result": "Resultado esperado",
     "markDone": "Marcar como feito",
-    "done": "Feito",
-    "image": "Imagem do exercício",
     "resultImage": "Imagem do resultado esperado",
     "editor": {
       "empty": "Nenhum exercício ainda. O leitor verá só o texto.",
@@ -3038,14 +3036,13 @@
       "prompt": "O que fazer",
       "promptPlaceholder": "Crie um componente Perfil que receba um nome…",
       "options": "Alternativas",
-      "optionsHint": "Marque a resposta certa.",
+      "optionsHint": "Marque a resposta certa e explique cada alternativa.",
       "option": "Alternativa {n}",
       "correct": "Alternativa {n} é a certa",
       "addOption": "Adicionar alternativa",
       "removeOption": "Remover alternativa {n}",
       "code": "Código (opcional)",
       "codePlaceholder": "Cole o código aqui",
-      "image": "Imagem (opcional)",
       "imagePlaceholder": "https://…",
       "upload": "Enviar imagem",
       "result": "Resultado esperado (opcional)",
@@ -3062,7 +3059,8 @@
         "text": "Escreva o enunciado para salvar.",
         "options": "Preencha todas as alternativas.",
         "repeated": "Há alternativas repetidas.",
-        "image": "O endereço da imagem precisa começar com http:// ou https://."
+        "image": "O endereço da imagem precisa começar com http:// ou https://.",
+        "explanations": "Explique por que cada alternativa está certa ou errada."
       },
       "discard": {
         "title": "Descartar as alterações?",
@@ -3077,7 +3075,23 @@
         "cancel": "Cancelar"
       },
       "saveFirst": "Dê um título ao tutorial e salve. Depois disso, os exercícios podem ser criados aqui.",
-      "loadError": "Não foi possível carregar os exercícios."
+      "loadError": "Não foi possível carregar os exercícios.",
+      "explanation": "Por que a alternativa {n} está certa ou errada",
+      "whyRight": "Por que está certa? O leitor lê isto ao acertar.",
+      "whyWrong": "Por que está errada? O leitor lê isto ao escolher esta.",
+      "place": "Pôr no texto",
+      "placed": "No texto",
+      "placeHint": "O bloco entra onde está o cursor do texto",
+      "moveHint": "Já está no texto. Clique para mover até o cursor",
+      "placeNamed": "Pôr no texto: {title}",
+      "movePlaced": "Mover até o cursor: {title}",
+      "allBlock": "Bloco de todos os exercícios",
+      "allBlockHint": "Abre no primeiro que o leitor ainda não resolveu.",
+      "unplacedHint": "Sem nenhum bloco no texto, este aparece no fim.",
+      "unplace": "Tirar do texto",
+      "blockGone": "Este exercício foi excluído. O leitor não vê este bloco.",
+      "blockEmpty": "Crie um exercício para este bloco aparecer ao leitor.",
+      "loading": "Carregando exercícios…"
     },
     "level": "Nível",
     "levelRange": "{from} a {to}",
@@ -3085,6 +3099,10 @@
       "beginner": "Iniciante",
       "intermediate": "Intermediário",
       "advanced": "Avançado"
-    }
+    },
+    "pickAnother": "Escolha outra",
+    "nextExercise": "Próximo exercício",
+    "backToText": "Voltar ao texto",
+    "allSolved": "Você resolveu todos os exercícios."
   }
 }

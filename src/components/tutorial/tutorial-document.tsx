@@ -31,9 +31,7 @@ export function TutorialDocument({
       {...reader}
       documentId={documentId}
       exercises={list}
-      onSubmit={async (id, answer) =>
-        (await submit.mutateAsync({ id, answer })).isCorrect
-      }
+      onSubmit={(id, answer) => submit.mutateAsync({ id, answer })}
       signInHref={
         signedIn === false
           ? `/auth?next=${encodeURIComponent(path)}`

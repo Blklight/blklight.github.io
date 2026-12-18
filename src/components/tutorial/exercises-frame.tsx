@@ -56,7 +56,7 @@ export function ExercisesFrame({
           <X aria-hidden className="size-4" />
         </button>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 [scrollbar-width:thin]">
         {children}
       </div>
       {footer && (

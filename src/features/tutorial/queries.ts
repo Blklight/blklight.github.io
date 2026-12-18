@@ -56,6 +56,10 @@ export function useSubmitAnswer(documentId: string) {
         exercisesKey(documentId),
         (list) => list?.map((e) => (e.id === id ? { ...e, solved: true } : e)),
       );
+      // Solved, it comes with its answer, to be read again later.
+      void queryClient.invalidateQueries({
+        queryKey: exercisesKey(documentId),
+      });
     },
   });
 }

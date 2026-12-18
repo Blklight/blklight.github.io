@@ -6,7 +6,11 @@ import { QueryProvider } from "@/components/query-provider";
 import { ExercisesAuthorPanel } from "@/components/tutorial/exercises-author-panel";
 import { PracticeBlock } from "@/components/tutorial/practice-entry";
 import { TutorialReader } from "@/components/tutorial/tutorial-reader";
-import type { AuthorExercise, PlayableExercise } from "@/types/api/exercises";
+import type {
+  AuthorExercise,
+  PlayableExercise,
+  Verdict,
+} from "@/types/api/exercises";
 
 const QUIZ: PlayableExercise = {
   id: "q",
@@ -32,8 +36,15 @@ function renderReader(
   props: Partial<React.ComponentProps<typeof TutorialReader>> = {},
 ) {
   const onSubmit = vi.fn(
-    async (_id: string, answer: { type: string; answerIndex?: number }) =>
-      answer.type === "practice" || answer.answerIndex === 1,
+    async (
+      _id: string,
+      answer: { type: string; answerIndex?: number },
+    ): Promise<Verdict> =>
+      answer.type === "practice"
+        ? { isCorrect: true }
+        : answer.answerIndex === 1
+          ? { isCorrect: true, explanation: "Porque sim." }
+          : { isCorrect: false, explanation: "Porque não." },
   );
   wrap(
     <TutorialReader
@@ -43,7 +54,9 @@ function renderReader(
       {...props}
     >
       <p>A teoria</p>
-      <PracticeBlock paper={null} />
+      <PracticeBlock exerciseId={null} />
+      <PracticeBlock exerciseId="p" />
+      <PracticeBlock exerciseId="gone" />
     </TutorialReader>,
   );
   return onSubmit;
@@ -60,7 +73,7 @@ describe("TutorialReader", () => {
     renderReader();
     expect(screen.queryByRole("region", { name: "Exercícios" })).toBeNull();
 
-    expect(screen.getByText("Nível: Iniciante a Avançado")).toBeVisible();
+    expect(screen.getByText("Iniciante a Avançado")).toBeVisible();
     const button = await open();
     expect(screen.getByRole("region", { name: "Exercícios" })).toHaveFocus();
     expect(screen.getByText("A teoria")).toBeVisible();
@@ -76,16 +89,59 @@ describe("TutorialReader", () => {
 
     await userEvent.click(screen.getByRole("radio", { name: /uma/i }));
     await userEvent.click(screen.getByRole("button", { name: "Responder" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Não é essa");
+    expect(await screen.findByText("Porque não.")).toBeVisible();
+    expect(screen.queryByText("Porque sim.")).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Escolha outra" }),
+    ).toBeDisabled();
 
     await userEvent.click(screen.getByRole("radio", { name: /outra/i }));
     await userEvent.click(screen.getByRole("button", { name: "Responder" }));
-    expect(await screen.findByText("Certo!")).toBeVisible();
-    expect(screen.queryByRole("alert")).toBeNull();
+    expect(await screen.findByText("Porque sim.")).toBeVisible();
+    expect(screen.getByText("Porque não.")).toBeVisible();
     expect(onSubmit).toHaveBeenLastCalledWith("q", {
       type: "quiz",
       answerIndex: 1,
     });
+
+    const next = screen.getByRole("button", { name: "Próximo exercício" });
+    expect(next).toHaveFocus();
+    await userEvent.click(next);
+    expect(screen.getByRole("article")).toHaveTextContent("Faça o perfil");
+  });
+
+  it("shows a solved quiz with its answer and the way back to the text", async () => {
+    renderReader({
+      exercises: [
+        {
+          ...QUIZ,
+          solved: true,
+          data: {
+            question: "Qual é a certa?",
+            options: ["Uma", "Outra"],
+            correctIndex: 1,
+            explanations: ["Porque não.", "Porque sim."],
+          },
+        },
+      ],
+    });
+    await open();
+    expect(screen.getByText("Porque sim.")).toBeVisible();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Voltar ao texto" }),
+    );
+    expect(screen.queryByRole("region", { name: "Exercícios" })).toBeNull();
+  });
+
+  it("opens the exercise of the block that was used, and only blocks that lead somewhere show", async () => {
+    renderReader();
+    expect(screen.getAllByRole("button", { name: /praticar/i })).toHaveLength(
+      2,
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Praticar: 2, Faça o perfil" }),
+    );
+    expect(screen.getByRole("article")).toHaveTextContent("Faça o perfil");
   });
 
   it("says so when the answer could not be sent", async () => {
@@ -102,7 +158,7 @@ describe("TutorialReader", () => {
       exercises: [{ ...QUIZ, solved: true }, PRACTICE],
     });
     await open();
-    expect(screen.getByText("Faça o perfil")).toBeVisible();
+    expect(screen.getByRole("article")).toHaveTextContent("Faça o perfil");
     expect(screen.getByText("Olá!")).not.toBeVisible();
     await userEvent.click(
       screen.getByRole("button", { name: "Ver resultado esperado" }),
@@ -132,7 +188,12 @@ describe("ExercisesAuthorPanel", () => {
       id: "q",
       type: "quiz",
       level: "beginner",
-      data: { question: "Qual?", options: ["a", "b"], correctIndex: 1 },
+      data: {
+        question: "Qual?",
+        options: ["a", "b"],
+        correctIndex: 1,
+        explanations: ["x", "y"],
+      },
     },
   ];
   const renderPanel = () => {
@@ -142,8 +203,10 @@ describe("ExercisesAuthorPanel", () => {
       onDelete: vi.fn(async () => {}),
       onReorder: vi.fn(async () => {}),
       onClose: vi.fn(),
+      onPlace: vi.fn(),
+      onDirty: vi.fn(),
     };
-    wrap(<ExercisesAuthorPanel exercises={saved} {...handlers} />);
+    wrap(<ExercisesAuthorPanel exercises={saved} placed={[]} {...handlers} />);
     return handlers;
   };
 

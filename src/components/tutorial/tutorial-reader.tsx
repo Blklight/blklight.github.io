@@ -26,8 +26,7 @@ function blockInView(paper: HTMLElement) {
 }
 
 /**
- * A tutorial: the text reads as any article, and the entries on its paper (`PracticeButton`,
- * `PracticeBlock`) open its exercises beside it. The text stays
+ * A tutorial: the text reads as any article, and the blocks in it (`PracticeBlock`) open its exercises beside it. The text stays
  * mounted, so opening and closing keeps the place and the highlights.
  */
 export function TutorialReader({
@@ -37,15 +36,16 @@ export function TutorialReader({
   children,
   ...reader
 }: Omit<ComponentProps<typeof ArticleReader>, "side"> &
-  Omit<ComponentProps<typeof ExercisesPanel>, "onClose">) {
-  const [open, setOpen] = useState(false);
+  Omit<ComponentProps<typeof ExercisesPanel>, "current" | "onGo" | "onClose">) {
+  const [current, setCurrent] = useState<string | null>(null);
+  const open = current !== null;
   const trigger = useRef<HTMLElement | null>(null);
   const paper = useRef<HTMLDivElement>(null);
   const place = useRef<ReturnType<typeof blockInView>>(null);
 
-  const show = (value: boolean) => {
+  const show = (id: string | null) => {
     place.current = paper.current && blockInView(paper.current);
-    setOpen(value);
+    setCurrent(id);
   };
   // The paper changes width with the column, so its text wraps anew: keep the same block where it was.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the column opens or closes
@@ -58,12 +58,16 @@ export function TutorialReader({
     });
   }, [open]);
 
-  const toggle = (event: MouseEvent<HTMLButtonElement>) => {
+  const toggle = (
+    exerciseId: string | null,
+    event: MouseEvent<HTMLButtonElement>,
+  ) => {
     trigger.current = event.currentTarget;
-    show(!open);
+    if (exerciseId ? current === exerciseId : open) return show(null);
+    show(exerciseId ?? (exercises.find((e) => !e.solved) ?? exercises[0]).id);
   };
   const close = () => {
-    show(false);
+    show(null);
     trigger.current?.focus({ preventScroll: true });
   };
 
@@ -77,7 +81,7 @@ export function TutorialReader({
   }, [open]);
 
   return (
-    <PracticeContext value={{ exercises, open, toggle }}>
+    <PracticeContext value={{ exercises, current, toggle }}>
       <ArticleReader
         {...reader}
         side={
@@ -85,6 +89,8 @@ export function TutorialReader({
           exercises.length > 0 && (
             <ExercisesPanel
               exercises={exercises}
+              current={current}
+              onGo={setCurrent}
               onSubmit={onSubmit}
               signInHref={signInHref}
               onClose={close}

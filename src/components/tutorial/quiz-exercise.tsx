@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -15,36 +15,52 @@ import {
   QuestionnaireTitle,
 } from "@/components/ui/questionnaire";
 import { cn } from "@/lib/utils";
-import { type ExerciseProps, SheetCode, SheetImage } from "./exercise-sheet";
+import type { Verdict } from "@/types/api/exercises";
+import { ACTION, type ExerciseProps, SheetCode, WayOn } from "./exercise-sheet";
 
-/** A question with one right answer, checked by the API: the page never knows which one it is. */
+/**
+ * A question with one right answer, checked by the API: the page only learns which one it is after it is found.
+ * Each answer stays marked, with why it is right or wrong under it.
+ */
 export function QuizExercise({
   exercise,
   onSubmit,
   signInHref,
+  next,
 }: ExerciseProps<"quiz">) {
   const t = useTranslations("exercises");
-  const { question, options, code, imageUrl } = exercise.data;
+  const { question, options, code, correctIndex, explanations } = exercise.data;
   const [picked, setPicked] = useState<number | null>(null);
-  const [tried, setTried] = useState<number[]>([]);
-  const [state, setState] = useState<"idle" | "sending" | "right" | "failed">(
-    "idle",
-  );
-  const right = state === "right";
-  const wrong = picked !== null && tried.includes(picked);
+  const [answers, setAnswers] = useState<Record<number, Verdict>>({});
+  const [last, setLast] = useState<number | null>(null);
+  const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
+
+  const verdictOf = (i: number): Verdict | undefined =>
+    answers[i] ??
+    (exercise.solved && i === correctIndex
+      ? { isCorrect: true, explanation: explanations?.[i] }
+      : undefined);
+  const answeredRight = Object.values(answers).some((a) => a.isCorrect);
+  const right = options.some((_, i) => verdictOf(i)?.isCorrect);
+  const checked = picked ?? (right ? (correctIndex ?? null) : null);
   const locked = right || state === "sending";
+  const tried = picked !== null && !!verdictOf(picked);
 
   const submit = async () => {
-    if (picked === null || locked) return;
+    if (picked === null || locked || tried) return;
     setState("sending");
     try {
-      const correct = await onSubmit({ type: "quiz", answerIndex: picked });
-      if (!correct) setTried((before) => [...before, picked]);
-      setState(correct ? "right" : "idle");
+      const verdict = await onSubmit({ type: "quiz", answerIndex: picked });
+      setAnswers((before) => ({ ...before, [picked]: verdict }));
+      setLast(picked);
+      setState("idle");
     } catch {
       setState("failed");
     }
   };
+
+  const lead = (verdict: Verdict) => t(verdict.isCorrect ? "right" : "wrong");
+  const said = last === null ? undefined : answers[last];
 
   return (
     <Questionnaire
@@ -55,7 +71,7 @@ export function QuizExercise({
           required: true,
           choices: options.map((_, i) => ({
             value: String(i),
-            disabled: locked && picked !== i,
+            disabled: locked && checked !== i,
           })),
         },
       ]}
@@ -64,89 +80,120 @@ export function QuizExercise({
         void submit();
       }}
     >
-      <QuestionnaireItem name={exercise.id} required invalid={wrong}>
-        <QuestionnaireTitle className="whitespace-pre-line text-lg leading-snug">
+      <QuestionnaireItem name={exercise.id} required className="gap-6">
+        <QuestionnaireTitle className="whitespace-pre-line text-xl font-bold leading-snug tracking-tight md:text-2xl md:leading-snug">
           {question}
         </QuestionnaireTitle>
         <SheetCode code={code} />
-        <SheetImage src={imageUrl} alt={t("image")} />
-        <QuestionnaireChoices className="gap-2">
+        <QuestionnaireChoices className="gap-0 divide-y divide-foreground border border-foreground">
           {options.map((option, i) => {
-            const isRight = right && picked === i;
-            const isWrong = tried.includes(i);
+            const verdict = verdictOf(i);
+            const isRight = verdict?.isCorrect === true;
+            const isWrong = verdict?.isCorrect === false;
             return (
-              <QuestionnaireChoice
+              <div
                 // biome-ignore lint/suspicious/noArrayIndexKey: the answer sent is the option's position
                 key={i}
-                value={String(i)}
-                checked={picked === i}
-                // The picked one stays enabled: a disabled answer counts as no answer.
-                disabled={locked && picked !== i}
-                onChange={() => {
-                  setPicked(i);
-                  setState("idle");
-                }}
                 className={cn(
-                  "rounded-xs border-foreground/30 shadow-none data-checked:border-foreground data-invalid:border-foreground/30",
-                  isWrong &&
-                    "border-destructive text-muted-foreground data-checked:border-destructive data-invalid:border-destructive",
-                  isRight &&
-                    "border-emerald-600 bg-emerald-100 data-checked:border-emerald-600 data-checked:bg-emerald-100 dark:bg-emerald-400/15 dark:data-checked:bg-emerald-400/15",
+                  isRight && "bg-emerald-100 dark:bg-emerald-400/15",
+                  isWrong && "bg-destructive/8",
                 )}
               >
-                <span className="flex items-start justify-between gap-3">
-                  {option}
-                  {isRight && (
-                    <Check aria-hidden className="mt-0.5 size-4 shrink-0" />
+                <QuestionnaireChoice
+                  value={String(i)}
+                  checked={checked === i}
+                  // The picked one stays enabled: a disabled answer counts as no answer.
+                  disabled={locked && checked !== i}
+                  onChange={() => {
+                    setPicked(i);
+                    setState("idle");
+                  }}
+                  className={cn(
+                    "min-h-14 gap-0 rounded-none border-0 p-0 shadow-none hover:bg-orange-400/15 has-[>input:focus-visible]:z-10 data-checked:bg-orange-400/25 dark:bg-transparent dark:data-checked:bg-orange-400/25",
+                    // The letter in front stands for both.
+                    "[&>[data-slot=questionnaire-choice-indicator]]:hidden [&>[data-slot=questionnaire-choice-shortcut]]:hidden!",
+                    verdict &&
+                      "hover:bg-transparent data-checked:bg-transparent dark:data-checked:bg-transparent",
+                    // What was tried keeps its full strength to be read.
+                    verdict && "data-disabled:opacity-100",
                   )}
-                  {isWrong && (
-                    <>
-                      <X
-                        aria-hidden
-                        className="mt-0.5 size-4 shrink-0 text-destructive"
-                      />
-                      <span className="sr-only">({t("tried")})</span>
-                    </>
-                  )}
-                </span>
-              </QuestionnaireChoice>
+                >
+                  <span className="flex min-h-14 items-stretch">
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "grid w-14 shrink-0 place-items-center border-r border-foreground font-pixel text-xl",
+                        !verdict &&
+                          checked === i &&
+                          "bg-foreground text-background",
+                        isRight && "bg-emerald-400 text-dark",
+                        isWrong && "bg-destructive text-light",
+                      )}
+                    >
+                      {isRight ? (
+                        <Check className="size-5" />
+                      ) : isWrong ? (
+                        <X className="size-5" />
+                      ) : (
+                        String.fromCharCode(65 + i)
+                      )}
+                    </span>
+                    <span
+                      className={cn(
+                        "self-center px-4 py-3 text-base leading-snug",
+                        isRight && "font-bold",
+                        isWrong && "line-through decoration-1",
+                      )}
+                    >
+                      {option}
+                    </span>
+                    {isWrong && <span className="sr-only">({t("tried")})</span>}
+                  </span>
+                </QuestionnaireChoice>
+                {verdict && (
+                  <p className="animate-in fade-in slide-in-from-top-1 pr-4 pb-4 pl-[4.5rem] text-sm leading-relaxed duration-300 motion-reduce:animate-none">
+                    <strong>{lead(verdict)}</strong> {verdict.explanation}
+                  </p>
+                )}
+              </div>
             );
           })}
         </QuestionnaireChoices>
-        <QuestionnaireError>
-          {wrong ? t("wrong") : t("pick")}
-        </QuestionnaireError>
+        <QuestionnaireError>{t("pick")}</QuestionnaireError>
       </QuestionnaireItem>
-      <output
-        className={cn(
-          "font-semibold text-emerald-700 dark:text-emerald-300",
-          !right && "sr-only",
-        )}
-      >
-        {right && t("right")}
+      <output className="sr-only">
+        {said && `${lead(said)} ${said.explanation ?? ""}`}
       </output>
       {state === "failed" && (
         <p role="alert" className="text-sm text-destructive">
           {t("error")}
         </p>
       )}
-      {signInHref ? (
+      {right ? (
+        <WayOn focus={answeredRight}>{next}</WayOn>
+      ) : signInHref ? (
         <Button
           nativeButton={false}
           render={<Link href={signInHref} />}
-          className="self-start"
+          className={cn(ACTION, "self-start")}
         >
           {t("signInAnswer")}
+          <ArrowRight aria-hidden />
         </Button>
       ) : (
-        !right && (
-          <QuestionnaireSubmit
-            disabled={state === "sending"}
-            className="self-start"
-          >
-            {state === "sending" ? t("answering") : t("answer")}
-          </QuestionnaireSubmit>
-        )
+        <QuestionnaireSubmit
+          disabled={state === "sending" || tried}
+          className={cn(ACTION, "self-start")}
+        >
+          {t(
+            state === "sending"
+              ? "answering"
+              : tried
+                ? "pickAnother"
+                : "answer",
+          )}
+          <ArrowRight aria-hidden />
+        </QuestionnaireSubmit>
       )}
     </Questionnaire>
   );

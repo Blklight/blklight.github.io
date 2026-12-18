@@ -18,8 +18,10 @@ export interface ExerciseDraft {
   text: string;
   options: string[];
   correct: number;
+  /** Why each option is right or wrong, in the order of `options`. */
+  explanations: string[];
   code: ExerciseCode;
-  /** The quiz's picture or the practice's expected result. */
+  /** A picture of the practice's expected result. */
   imageUrl: string;
   result: string;
 }
@@ -30,6 +32,7 @@ export const emptyDraft = (type: ExerciseDraft["type"]): ExerciseDraft => ({
   text: "",
   options: ["", ""],
   correct: 0,
+  explanations: ["", ""],
   code: { language: null, text: "" },
   imageUrl: "",
   result: "",
@@ -39,14 +42,15 @@ export function toDraft(exercise: AuthorExercise): ExerciseDraft {
   const base = { ...emptyDraft(exercise.type), level: exercise.level };
   const code = exercise.data.code ?? base.code;
   if (exercise.type === "quiz") {
-    const { question, options, correctIndex, imageUrl } = exercise.data;
+    const { question, options, correctIndex, explanations } = exercise.data;
     return {
       ...base,
       text: question,
       options,
       correct: correctIndex,
+      // Quizzes from before explanations have none.
+      explanations: options.map((_, i) => explanations?.[i] ?? ""),
       code,
-      imageUrl: imageUrl ?? "",
     };
   }
   const { prompt, result, resultImageUrl } = exercise.data;
@@ -62,7 +66,12 @@ export function toDraft(exercise: AuthorExercise): ExerciseDraft {
 const isImageUrl = (value: string) =>
   value === "" || /^https?:\/\/\S+$/.test(value);
 
-export type DraftProblem = "text" | "options" | "repeated" | "image";
+export type DraftProblem =
+  | "text"
+  | "options"
+  | "repeated"
+  | "explanations"
+  | "image";
 
 /** The first thing that keeps the draft from being saved. */
 export function draftProblem(draft: ExerciseDraft): DraftProblem | null {
@@ -71,6 +80,7 @@ export function draftProblem(draft: ExerciseDraft): DraftProblem | null {
     const options = draft.options.map((o) => o.trim());
     if (options.some((o) => !o)) return "options";
     if (new Set(options).size < options.length) return "repeated";
+    if (draft.explanations.some((e) => !e.trim())) return "explanations";
   }
   if (!isImageUrl(draft.imageUrl.trim())) return "image";
   return null;
@@ -88,8 +98,8 @@ export function toInput(draft: ExerciseDraft): ExerciseInput {
         question: draft.text.trim(),
         options: draft.options.map((o) => o.trim()),
         correctIndex: draft.correct,
+        explanations: draft.explanations.map((e) => e.trim()),
         code,
-        imageUrl: image,
       },
     };
   return {
@@ -104,6 +114,12 @@ export function toInput(draft: ExerciseDraft): ExerciseInput {
   };
 }
 
+export const addOption = (draft: ExerciseDraft): ExerciseDraft => ({
+  ...draft,
+  options: [...draft.options, ""],
+  explanations: [...draft.explanations, ""],
+});
+
 /** The right answer follows its option when an earlier one goes; losing it falls back to the first. */
 export function removeOption(
   draft: ExerciseDraft,
@@ -113,6 +129,7 @@ export function removeOption(
   return {
     ...draft,
     options: draft.options.filter((_, i) => i !== index),
+    explanations: draft.explanations.filter((_, i) => i !== index),
     correct: index === correct ? 0 : index < correct ? correct - 1 : correct,
   };
 }

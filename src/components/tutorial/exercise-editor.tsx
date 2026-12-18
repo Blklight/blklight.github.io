@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  addOption,
   draftProblem,
   type ExerciseDraft,
   MAX_OPTIONS,
@@ -129,10 +130,14 @@ export function ExerciseEditor({
   const isQuiz = draft.type === "quiz";
   const patch = (fields: Partial<ExerciseDraft>) =>
     onChange((before) => ({ ...before, ...fields }));
-  const setOption = (index: number, value: string) =>
+  const setAt = (
+    field: "options" | "explanations",
+    index: number,
+    value: string,
+  ) =>
     onChange((before) => ({
       ...before,
-      options: before.options.map((o, i) => (i === index ? value : o)),
+      [field]: before[field].map((v, i) => (i === index ? value : v)),
     }));
 
   return (
@@ -163,7 +168,12 @@ export function ExerciseEditor({
           number={number}
           total={total}
           onSubmit={async (answer) =>
-            answer.type === "practice" || answer.answerIndex === draft.correct
+            answer.type === "practice"
+              ? { isCorrect: true }
+              : {
+                  isCorrect: answer.answerIndex === draft.correct,
+                  explanation: draft.explanations[answer.answerIndex],
+                }
           }
         />
       ) : (
@@ -203,31 +213,43 @@ export function ExerciseEditor({
               </p>
               {draft.options.map((option, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: controlled fields, the position is the option's identity
-                <div key={i} className="flex items-center gap-2">
-                  <input
-                    type="radio"
-                    name={`${id}-correct`}
-                    aria-label={t("correct", { n: i + 1 })}
-                    checked={draft.correct === i}
-                    onChange={() => patch({ correct: i })}
-                    className="size-5 shrink-0 cursor-pointer accent-emerald-600"
+                <div key={i} className="mt-2 grid gap-2">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name={`${id}-correct`}
+                      aria-label={t("correct", { n: i + 1 })}
+                      checked={draft.correct === i}
+                      onChange={() => patch({ correct: i })}
+                      className="size-5 shrink-0 cursor-pointer accent-emerald-600"
+                    />
+                    <Input
+                      aria-label={t("option", { n: i + 1 })}
+                      value={option}
+                      onChange={(e) => setAt("options", i, e.target.value)}
+                    />
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t("removeOption", { n: i + 1 })}
+                      disabled={draft.options.length <= MIN_OPTIONS}
+                      onClick={() =>
+                        onChange((before) => removeOption(before, i))
+                      }
+                    >
+                      <X aria-hidden />
+                    </Button>
+                  </div>
+                  <Textarea
+                    aria-label={t("explanation", { n: i + 1 })}
+                    value={draft.explanations[i]}
+                    maxLength={1000}
+                    placeholder={t(
+                      draft.correct === i ? "whyRight" : "whyWrong",
+                    )}
+                    onChange={(e) => setAt("explanations", i, e.target.value)}
+                    className="ml-7 min-h-16 w-auto text-sm"
                   />
-                  <Input
-                    aria-label={t("option", { n: i + 1 })}
-                    value={option}
-                    onChange={(e) => setOption(i, e.target.value)}
-                  />
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t("removeOption", { n: i + 1 })}
-                    disabled={draft.options.length <= MIN_OPTIONS}
-                    onClick={() =>
-                      onChange((before) => removeOption(before, i))
-                    }
-                  >
-                    <X aria-hidden />
-                  </Button>
                 </div>
               ))}
               {draft.options.length < MAX_OPTIONS && (
@@ -235,12 +257,7 @@ export function ExerciseEditor({
                   variant="outline"
                   size="sm"
                   className="justify-self-start"
-                  onClick={() =>
-                    onChange((before) => ({
-                      ...before,
-                      options: [...before.options, ""],
-                    }))
-                  }
+                  onClick={() => onChange(addOption)}
                 >
                   <Plus aria-hidden />
                   {t("addOption")}
@@ -280,21 +297,23 @@ export function ExerciseEditor({
           </Field>
 
           {!isQuiz && (
-            <Field id={`${id}-result`} label={t("result")}>
-              <Textarea
-                id={`${id}-result`}
-                value={draft.result}
-                placeholder={t("resultPlaceholder")}
-                onChange={(e) => patch({ result: e.target.value })}
+            <>
+              <Field id={`${id}-result`} label={t("result")}>
+                <Textarea
+                  id={`${id}-result`}
+                  value={draft.result}
+                  placeholder={t("resultPlaceholder")}
+                  onChange={(e) => patch({ result: e.target.value })}
+                />
+              </Field>
+              <ImageField
+                id={`${id}-image`}
+                label={t("resultImage")}
+                value={draft.imageUrl}
+                onChange={(imageUrl) => patch({ imageUrl })}
               />
-            </Field>
+            </>
           )}
-          <ImageField
-            id={`${id}-image`}
-            label={t(isQuiz ? "image" : "resultImage")}
-            value={draft.imageUrl}
-            onChange={(imageUrl) => patch({ imageUrl })}
-          />
         </ExercisePaper>
       )}
 

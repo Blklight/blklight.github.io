@@ -34,6 +34,7 @@ import {
   signatureAreaAttrs,
 } from "@/features/contracts/signature-area";
 import { linkLetterhead } from "@/features/documents/design/blklight-letterhead";
+import { ExercisesNode } from "@/features/tutorial/exercises-node";
 import type {
   DocumentFull,
   Typography as TypographyId,
@@ -86,6 +87,7 @@ function readExtensions() {
     }),
     CodeBlockNode,
     SignatureAreaNode,
+    ExercisesNode,
     Highlight.configure({ HTMLAttributes: { class: "doc-mark" } }),
     Typography,
     TextAlign.configure({ types: ["heading", "paragraph"] }),
@@ -117,11 +119,13 @@ export type DocumentPart =
       language: string | null;
       options: CodeBlockOptions;
     }
-  | ({ kind: "signature" } & SignatureAreaAttrs);
+  | ({ kind: "signature" } & SignatureAreaAttrs)
+  | { kind: "exercises"; exerciseId: string | null };
 
 /**
  * The document split for the reader: runs of HTML, and each top-level code
- * block on its own so it can be highlighted on the server. Heading ids carry
+ * block on its own so it can be highlighted on the server. Signature areas and
+ * a tutorial's exercise blocks are components too. Heading ids carry
  * on across the HTML runs, as in renderDocumentContent.
  */
 export function documentParts(content: unknown): DocumentPart[] {
@@ -160,6 +164,13 @@ export function documentParts(content: unknown): DocumentPart[] {
     } else if (node.type === "signatureArea") {
       flush();
       parts.push({ kind: "signature", ...signatureAreaAttrs(node.attrs) });
+    } else if (node.type === ExercisesNode.name) {
+      flush();
+      const id = node.attrs?.exerciseId;
+      parts.push({
+        kind: "exercises",
+        exerciseId: typeof id === "string" ? id : null,
+      });
     } else {
       run.push(node);
     }

@@ -1,16 +1,48 @@
 "use client";
 
-import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  FileInput,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { AuthorExercise, ExerciseInput } from "@/types/api/exercises";
 import { LevelMark } from "./exercise-level";
 import { ExercisePaper, LABEL } from "./exercises-frame";
+import { exerciseText } from "./practice-entry";
 
 const ICON = "shrink-0 text-muted-foreground hover:text-foreground";
 
-export const exerciseTitle = (exercise: ExerciseInput) =>
-  exercise.type === "quiz" ? exercise.data.question : exercise.data.prompt;
+/** Puts a block in the text, where the cursor is; again, it moves there. */
+function PlaceButton({
+  placed,
+  title,
+  onClick,
+}: {
+  placed: boolean;
+  title: string;
+  onClick: () => void;
+}) {
+  const te = useTranslations("exercises.editor");
+  return (
+    <Button
+      variant={placed ? "ghost" : "outline"}
+      size="xs"
+      title={te(placed ? "moveHint" : "placeHint")}
+      aria-label={te(placed ? "movePlaced" : "placeNamed", { title })}
+      onClick={onClick}
+      className={cn(placed && "text-muted-foreground")}
+    >
+      {placed ? <Check aria-hidden /> : <FileInput aria-hidden />}
+      {te(placed ? "placed" : "place")}
+    </Button>
+  );
+}
 
 /** The author's exercises, in the order readers get them. */
 export function ExerciseList({
@@ -20,6 +52,8 @@ export function ExerciseList({
   onAdd,
   onMove,
   onDelete,
+  placed,
+  onPlace,
 }: {
   exercises: AuthorExercise[];
   busy: boolean;
@@ -27,6 +61,8 @@ export function ExerciseList({
   onAdd: (type: ExerciseInput["type"]) => void;
   onMove: (index: number, dir: -1 | 1) => void;
   onDelete: (id: string) => void;
+  placed: (string | null)[];
+  onPlace: (id: string | null) => void;
 }) {
   const t = useTranslations("exercises");
   const te = useTranslations("exercises.editor");
@@ -37,9 +73,12 @@ export function ExerciseList({
       ) : (
         <ol className="divide-y divide-foreground/20">
           {exercises.map((exercise, i) => {
-            const title = exerciseTitle(exercise);
+            const title = exerciseText(exercise);
             return (
-              <li key={exercise.id} className="flex items-center gap-1 pr-2">
+              <li
+                key={exercise.id}
+                className="flex flex-wrap items-center gap-1 pr-2"
+              >
                 <button
                   type="button"
                   aria-label={te("edit", { title })}
@@ -61,6 +100,11 @@ export function ExerciseList({
                     </span>
                   </span>
                 </button>
+                <PlaceButton
+                  placed={placed.includes(exercise.id)}
+                  title={title}
+                  onClick={() => onPlace(exercise.id)}
+                />
                 <Button
                   variant="ghost"
                   size="icon-sm"
@@ -95,6 +139,21 @@ export function ExerciseList({
             );
           })}
         </ol>
+      )}
+      {exercises.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-foreground/20 py-3 pr-2 pl-4">
+          <p className="min-w-0 flex-1 basis-60 text-sm">
+            <span className="block font-medium">{te("allBlock")}</span>
+            <span className="text-xs text-muted-foreground">
+              {te(placed.length > 0 ? "allBlockHint" : "unplacedHint")}
+            </span>
+          </p>
+          <PlaceButton
+            placed={placed.includes(null)}
+            title={te("allBlock")}
+            onClick={() => onPlace(null)}
+          />
+        </div>
       )}
       <div className="flex flex-wrap items-center gap-2 border-t border-foreground p-4">
         <span className={`${LABEL} mr-1`}>{te("add")}</span>

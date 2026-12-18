@@ -43,6 +43,9 @@ export function ExercisesAuthorPanel({
   onUpdate,
   onDelete,
   onReorder,
+  placed,
+  onPlace,
+  onDirty,
   onClose,
 }: {
   exercises: AuthorExercise[];
@@ -50,6 +53,11 @@ export function ExercisesAuthorPanel({
   onUpdate: (id: string, input: ExerciseInput) => Promise<unknown>;
   onDelete: (id: string) => Promise<unknown>;
   onReorder: (ids: string[]) => Promise<unknown>;
+  /** The exercises with a block in the text; null is the block of them all. */
+  placed: (string | null)[];
+  onPlace: (id: string | null) => void;
+  /** Whether a form has changes that were not saved. */
+  onDirty: (dirty: boolean) => void;
   onClose: () => void;
 }) {
   const t = useTranslations("exercises");
@@ -68,10 +76,15 @@ export function ExercisesAuthorPanel({
     setState("idle");
     setForm({ id, saved: draft, draft });
   };
+  const closeForm = () => {
+    setForm(null);
+    // Not left to the effect: hidden, this panel runs none.
+    onDirty(false);
+  };
   const go = (to: "list" | "close") => {
     setLeaving(null);
     // Also on closing: the editor hides this panel instead of unmounting it.
-    setForm(null);
+    closeForm();
     if (to === "close") onClose();
   };
   const askToLeave = (to: "list" | "close") => {
@@ -90,12 +103,7 @@ export function ExercisesAuthorPanel({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useEffect(() => onDirty(dirty), [dirty, onDirty]);
 
   const save = async () => {
     if (!form) return;
@@ -104,7 +112,7 @@ export function ExercisesAuthorPanel({
     try {
       await (form.id ? onUpdate(form.id, input) : onCreate(input));
       setState("idle");
-      setForm(null);
+      closeForm();
     } catch {
       setState("failed");
     }
@@ -177,6 +185,8 @@ export function ExercisesAuthorPanel({
           }}
           onAdd={(type) => openForm(null, emptyDraft(type))}
           onMove={move}
+          placed={placed}
+          onPlace={onPlace}
           onDelete={(id) => {
             setAsk("confirmDelete");
             setDeleting(id);

@@ -14,10 +14,7 @@ import {
   ReadingTopics,
 } from "@/components/reader/reading-context";
 import { TableOfContents } from "@/components/reader/table-of-contents";
-import {
-  PracticeBlock,
-  PracticeButton,
-} from "@/components/tutorial/practice-entry";
+import { PracticeBlock } from "@/components/tutorial/practice-entry";
 import { TutorialDocument } from "@/components/tutorial/tutorial-document";
 import {
   contentWordCount,
@@ -125,29 +122,28 @@ export default async function PublicDocumentPage({
       </>
     ),
   };
+  const parts = documentParts(document.content);
+  // Without a block of the author's in the text, the exercises come after it.
+  const placed = parts.some(
+    (part) =>
+      part.kind === "exercises" &&
+      (part.exerciseId === null ||
+        document.exercises?.some((e) => e.id === part.exerciseId)),
+  );
   const paper = (
     <DocumentPaper
       document={document}
       design={design}
       typeLabel={tk(`${typeKey(document.typeName)}.label`)}
-      meta={
-        <div className="flex flex-wrap items-start justify-between gap-x-3">
-          <ReadingMeta document={document} paper={paperColors} />
-          <PracticeButton className="mb-3" />
-        </div>
-      }
+      meta={<ReadingMeta document={document} paper={paperColors} />}
       topics={
         <>
-          <PracticeBlock paper={paperColors} />
+          {!placed && <PracticeBlock exerciseId={null} />}
           <ReadingTopics document={document} paper={paperColors} />
         </>
       }
     >
-      <DocumentBody
-        parts={documentParts(document.content)}
-        className={fontClass}
-        style={proseStyle}
-      />
+      <DocumentBody parts={parts} className={fontClass} style={proseStyle} />
     </DocumentPaper>
   );
 
