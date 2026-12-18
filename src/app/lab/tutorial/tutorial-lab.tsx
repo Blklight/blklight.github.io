@@ -6,8 +6,10 @@ import { getPaperProseStyle } from "@/components/document/paper-prose-style";
 import { Navbar } from "@/components/navbar";
 import { ArticleReader } from "@/components/notes/article-reader";
 import { ClientDocumentParts } from "@/components/reader/client-code";
+import { ReadingMeta } from "@/components/reader/reading-context";
 import { TableOfContents } from "@/components/reader/table-of-contents";
 import { ExercisesAuthorPanel } from "@/components/tutorial/exercises-author-panel";
+import { PracticeBlock, PracticeButton } from "@/components/tutorial/practice-entry";
 import { TutorialReader } from "@/components/tutorial/tutorial-reader";
 import { Button } from "@/components/ui/button";
 import { deriveReadDesign, documentHeadings, documentParts } from "@/features/documents/document-read";
@@ -27,7 +29,18 @@ const wait = () => new Promise((resolve) => setTimeout(resolve, 400));
 function Paper() {
   const design = deriveReadDesign(TUTORIAL);
   return (
-    <DocumentPaper document={TUTORIAL} design={design} typeLabel="Tutorial">
+    <DocumentPaper
+      document={TUTORIAL}
+      design={design}
+      typeLabel="Tutorial"
+      meta={
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <ReadingMeta document={TUTORIAL} paper={design.paperColors} />
+          <PracticeButton />
+        </div>
+      }
+      topics={<PracticeBlock paper={design.paperColors} />}
+    >
       <div lang="pt-BR" className={`${design.fontClass} doc-prose`} style={getPaperProseStyle(design.paperColors)}>
         <ClientDocumentParts parts={documentParts(TUTORIAL.content)} />
       </div>

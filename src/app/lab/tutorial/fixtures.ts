@@ -41,6 +41,7 @@ export const TUTORIAL: DocumentFull = {
 export const EXERCISES: AuthorExercise[] = [
   {
     id: "e1",
+    level: "beginner",
     type: "quiz",
     data: {
       question: "O que aparece na tela com este código?",
@@ -51,6 +52,7 @@ export const EXERCISES: AuthorExercise[] = [
   },
   {
     id: "e2",
+    level: "beginner",
     type: "quiz",
     data: {
       question: "Por que o nome de um componente começa com letra maiúscula?",
@@ -64,6 +66,7 @@ export const EXERCISES: AuthorExercise[] = [
   },
   {
     id: "e3",
+    level: "intermediate",
     type: "practice",
     data: {
       prompt: "Crie um componente Perfil que receba um nome e mostre “Olá, meu nome é …”.\n\nDepois, use-o três vezes, com nomes diferentes.",

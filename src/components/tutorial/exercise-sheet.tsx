@@ -10,6 +10,7 @@ import type {
   PlayableExercise,
   SubmitAnswerRequest,
 } from "@/types/api/exercises";
+import { LevelMark } from "./exercise-level";
 import { ExercisePaper, LABEL } from "./exercises-frame";
 import { PracticeExercise } from "./practice-exercise";
 import { QuizExercise } from "./quiz-exercise";
@@ -69,14 +70,20 @@ export function ExerciseSheet({
           </span>
         </p>
         <p className="sr-only">{t("position", { n: number, total })}</p>
-        <p className={cn(LABEL, "flex items-center gap-2")}>
+        <p
+          className={cn(
+            LABEL,
+            "flex flex-wrap items-center justify-end gap-x-3 gap-y-1",
+          )}
+        >
           {exercise.solved && (
             <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300">
               <Check aria-hidden className="size-3.5" />
               {t("solved")}
             </span>
           )}
-          {t(`types.${exercise.type}`)}
+          <LevelMark level={exercise.level} />
+          <span>{t(`types.${exercise.type}`)}</span>
         </p>
       </div>
       {exercise.type === "quiz" ? (

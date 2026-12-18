@@ -22,6 +22,7 @@ import {
 } from "@/features/uploads/api";
 import { CODE_LANGUAGES } from "@/lib/highlighter";
 import { cn } from "@/lib/utils";
+import { EXERCISE_LEVELS, type ExerciseLevel } from "@/types/api/exercises";
 import { ExerciseSheet } from "./exercise-sheet";
 import { ExercisePaper, LABEL } from "./exercises-frame";
 
@@ -95,6 +96,9 @@ function ImageField({
   );
 }
 
+const SELECT =
+  "h-9 cursor-pointer justify-self-start rounded-xs border border-input bg-background px-2 font-mono text-sm";
+
 /** The form of one exercise, with a preview that is the reader's own sheet. */
 export function ExerciseEditor({
   draft,
@@ -117,6 +121,7 @@ export function ExerciseEditor({
   onSave: () => void;
 }) {
   const t = useTranslations("exercises.editor");
+  const te = useTranslations("exercises");
   const tc = useTranslations("code");
   const id = useId();
   const [preview, setPreview] = useState(false);
@@ -163,6 +168,22 @@ export function ExerciseEditor({
         />
       ) : (
         <ExercisePaper className="grid gap-6">
+          <Field id={`${id}-level`} label={te("level")}>
+            <select
+              id={`${id}-level`}
+              value={draft.level}
+              onChange={(e) =>
+                patch({ level: e.target.value as ExerciseLevel })
+              }
+              className={SELECT}
+            >
+              {EXERCISE_LEVELS.map((level) => (
+                <option key={level} value={level}>
+                  {te(`levels.${level}`)}
+                </option>
+              ))}
+            </select>
+          </Field>
           <Field id={`${id}-text`} label={t(isQuiz ? "question" : "prompt")}>
             <Textarea
               id={`${id}-text`}
@@ -237,7 +258,7 @@ export function ExerciseEditor({
                   code: { ...draft.code, language: e.target.value || null },
                 })
               }
-              className="h-9 cursor-pointer justify-self-start rounded-xs border border-input bg-background px-2 font-mono text-sm"
+              className={SELECT}
             >
               <option value="">{tc("plain")}</option>
               {CODE_LANGUAGES.map((language) => (

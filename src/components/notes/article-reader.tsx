@@ -9,9 +9,6 @@ import { cn } from "@/lib/utils";
 import { MarkerToggle } from "./marker-toggle";
 import { ReadingNotes } from "./reading-notes";
 
-/** The paper beside `side`: centered in what is left, never wider than when read alone. */
-const PAPER_BESIDE = "lg:col-start-1 lg:mx-auto lg:w-full lg:max-w-[48rem]";
-
 /**
  * A document read on its own, with the reader's notes: the highlighter above
  * it and the margin papers to its right, as in the dossier's reading view.
@@ -47,8 +44,8 @@ export function ArticleReader({
   /** Below the paper (the author block). */
   after?: ReactNode;
   /**
-   * Something to work on beside the text (a tutorial's exercises). While there, it takes the place of both side
-   * columns on wide screens and covers the page on narrow ones.
+   * Something to work on beside the text (a tutorial's exercises). While there, it shares wide screens half and half
+   * with the paper, in place of both side columns, and covers the page on narrow ones.
    */
   side?: ReactNode;
   /** The rendered document (a server component). */
@@ -64,14 +61,14 @@ export function ArticleReader({
       className={cn(
         "lg:grid",
         side
-          ? "lg:grid-cols-[minmax(0,1fr)_min(36rem,44%)] lg:gap-x-6 lg:px-6"
+          ? "lg:mx-auto lg:max-w-[112rem] lg:grid-cols-2 lg:gap-x-6 lg:px-6"
           : "lg:grid-cols-[minmax(0,1fr)_48rem_minmax(0,1fr)] lg:gap-x-8",
       )}
     >
       <div
         className={cn(
           "min-w-0 px-4 md:px-6 lg:px-0",
-          side ? PAPER_BESIDE : "lg:col-start-2",
+          side ? "lg:col-start-1" : "lg:col-start-2",
         )}
       >
         {header}
@@ -90,7 +87,7 @@ export function ArticleReader({
       <div
         className={cn(
           "min-w-0 px-4 md:px-6 lg:row-start-2 lg:px-0",
-          side ? PAPER_BESIDE : "lg:col-start-2",
+          side ? "lg:col-start-1" : "lg:col-start-2",
         )}
       >
         {/* h-0: only the marker follows the scroll; the actions row stays above the paper. */}

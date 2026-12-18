@@ -3075,6 +3075,13 @@
         "confirm": "Eliminar",
         "cancel": "Cancelar"
       }
+    },
+    "level": "Nivel",
+    "levelRange": "{from} a {to}",
+    "levels": {
+      "beginner": "Principiante",
+      "intermediate": "Intermedio",
+      "advanced": "Avanzado"
     }
   }
 }

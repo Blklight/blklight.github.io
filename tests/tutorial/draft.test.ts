@@ -36,6 +36,7 @@ describe("exercise draft", () => {
   it("survives the trip to the API and back, clearing empty fields with null", () => {
     const practice = {
       ...emptyDraft("practice"),
+      level: "advanced" as const,
       text: "Faça",
       code: { language: "tsx", text: "x" },
       result: "ok",
@@ -49,6 +50,7 @@ describe("exercise draft", () => {
     const code = {
       id: "c",
       type: "code" as const,
+      level: "beginner" as const,
       data: { prompt: "p", language: "javascript" as const, initialCode: "" },
     };
     expect(playable([code])).toEqual([]);

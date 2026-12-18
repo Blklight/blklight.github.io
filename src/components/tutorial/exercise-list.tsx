@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import type { AuthorExercise, ExerciseInput } from "@/types/api/exercises";
+import { LevelMark } from "./exercise-level";
 import { ExercisePaper, LABEL } from "./exercises-frame";
 
 const ICON = "shrink-0 text-muted-foreground hover:text-foreground";
@@ -52,8 +53,11 @@ export function ExerciseList({
                     <span className="block truncate text-sm font-medium">
                       {title}
                     </span>
-                    <span className={`${LABEL} text-muted-foreground`}>
-                      {t(`types.${exercise.type}`)}
+                    <span
+                      className={`${LABEL} flex flex-wrap gap-x-3 text-muted-foreground`}
+                    >
+                      <span>{t(`types.${exercise.type}`)}</span>
+                      <LevelMark level={exercise.level} />
                     </span>
                   </span>
                 </button>

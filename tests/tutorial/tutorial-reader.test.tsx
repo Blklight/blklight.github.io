@@ -4,17 +4,20 @@ import { describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { QueryProvider } from "@/components/query-provider";
 import { ExercisesAuthorPanel } from "@/components/tutorial/exercises-author-panel";
+import { PracticeBlock } from "@/components/tutorial/practice-entry";
 import { TutorialReader } from "@/components/tutorial/tutorial-reader";
 import type { AuthorExercise, PlayableExercise } from "@/types/api/exercises";
 
 const QUIZ: PlayableExercise = {
   id: "q",
   type: "quiz",
+  level: "beginner",
   data: { question: "Qual é a certa?", options: ["Uma", "Outra"] },
 };
 const PRACTICE: PlayableExercise = {
   id: "p",
   type: "practice",
+  level: "advanced",
   data: { prompt: "Faça o perfil", result: "Olá!" },
 };
 
@@ -40,6 +43,7 @@ function renderReader(
       {...props}
     >
       <p>A teoria</p>
+      <PracticeBlock paper={null} />
     </TutorialReader>,
   );
   return onSubmit;
@@ -56,6 +60,7 @@ describe("TutorialReader", () => {
     renderReader();
     expect(screen.queryByRole("region", { name: "Exercícios" })).toBeNull();
 
+    expect(screen.getByText("Nível: Iniciante a Avançado")).toBeVisible();
     const button = await open();
     expect(screen.getByRole("region", { name: "Exercícios" })).toHaveFocus();
     expect(screen.getByText("A teoria")).toBeVisible();
@@ -126,6 +131,7 @@ describe("ExercisesAuthorPanel", () => {
     {
       id: "q",
       type: "quiz",
+      level: "beginner",
       data: { question: "Qual?", options: ["a", "b"], correctIndex: 1 },
     },
   ];
@@ -159,10 +165,15 @@ describe("ExercisesAuthorPanel", () => {
     const save = screen.getByRole("button", { name: "Salvar exercício" });
     expect(save).toBeDisabled();
     await userEvent.type(screen.getByLabelText("O que fazer"), "Monte");
+    await userEvent.selectOptions(
+      screen.getByLabelText("Nível"),
+      "Intermediário",
+    );
     await userEvent.click(save);
     await waitFor(() =>
       expect(onCreate).toHaveBeenCalledWith({
         type: "practice",
+        level: "intermediate",
         data: {
           prompt: "Monte",
           code: null,

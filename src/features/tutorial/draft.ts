@@ -2,6 +2,7 @@ import type {
   AuthorExercise,
   ExerciseCode,
   ExerciseInput,
+  ExerciseLevel,
   ExerciseSummary,
   PlayableExercise,
 } from "@/types/api/exercises";
@@ -12,6 +13,7 @@ export const MAX_OPTIONS = 6;
 /** An exercise as its form holds it; the fields of the other type just stay empty. */
 export interface ExerciseDraft {
   type: ExerciseInput["type"];
+  level: ExerciseLevel;
   /** The quiz's question or the practice's instructions. */
   text: string;
   options: string[];
@@ -24,6 +26,7 @@ export interface ExerciseDraft {
 
 export const emptyDraft = (type: ExerciseDraft["type"]): ExerciseDraft => ({
   type,
+  level: "beginner",
   text: "",
   options: ["", ""],
   correct: 0,
@@ -33,7 +36,7 @@ export const emptyDraft = (type: ExerciseDraft["type"]): ExerciseDraft => ({
 });
 
 export function toDraft(exercise: AuthorExercise): ExerciseDraft {
-  const base = emptyDraft(exercise.type);
+  const base = { ...emptyDraft(exercise.type), level: exercise.level };
   const code = exercise.data.code ?? base.code;
   if (exercise.type === "quiz") {
     const { question, options, correctIndex, imageUrl } = exercise.data;
@@ -80,6 +83,7 @@ export function toInput(draft: ExerciseDraft): ExerciseInput {
   if (draft.type === "quiz")
     return {
       type: "quiz",
+      level: draft.level,
       data: {
         question: draft.text.trim(),
         options: draft.options.map((o) => o.trim()),
@@ -90,6 +94,7 @@ export function toInput(draft: ExerciseDraft): ExerciseInput {
     };
   return {
     type: "practice",
+    level: draft.level,
     data: {
       prompt: draft.text.trim(),
       code,

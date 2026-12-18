@@ -4,6 +4,14 @@ import type { SupportedLanguage } from "./base";
 // TUTORIAL EXERCISE TYPES
 // =============================================================================
 
+/** From the easiest up. */
+export const EXERCISE_LEVELS = [
+  "beginner",
+  "intermediate",
+  "advanced",
+] as const;
+export type ExerciseLevel = (typeof EXERCISE_LEVELS)[number];
+
 /** Code shown in an exercise, to read and copy. */
 export interface ExerciseCode {
   language: string | null;
@@ -35,6 +43,7 @@ export interface CodeRunData {
 /** What a reader gets: the quiz's right answer never comes along. */
 export type ExerciseSummary = {
   id: string;
+  level: ExerciseLevel;
   /** Solved by whoever asked; absent from the public, session-less read. */
   solved?: boolean;
 } & (
@@ -50,9 +59,10 @@ export type PlayableExercise = Extract<
 >;
 
 /** POST /api/v1/documents/:id/exercises and PATCH /api/v1/exercises/:id */
-export type ExerciseInput =
+export type ExerciseInput = { level: ExerciseLevel } & (
   | { type: "quiz"; data: QuizData & { correctIndex: number } }
-  | { type: "practice"; data: PracticeData };
+  | { type: "practice"; data: PracticeData }
+);
 
 /** What the author gets, right answer included. */
 export type AuthorExercise = ExerciseInput & { id: string; solved?: boolean };
