@@ -2263,6 +2263,8 @@ export interface paths {
                     "application/json": {
                         /** @enum {string} */
                         type: "code";
+                        /** @enum {string} */
+                        level?: "beginner" | "intermediate" | "advanced";
                         data: {
                             prompt: string;
                             /** @enum {string} */
@@ -2273,10 +2275,33 @@ export interface paths {
                     } | {
                         /** @enum {string} */
                         type: "quiz";
+                        /** @enum {string} */
+                        level?: "beginner" | "intermediate" | "advanced";
                         data: {
                             question: string;
                             options: string[];
                             correctIndex: number;
+                            code?: {
+                                language: string | null;
+                                text: string;
+                            } | null;
+                            /** Format: uri */
+                            imageUrl?: string | null;
+                        };
+                    } | {
+                        /** @enum {string} */
+                        type: "practice";
+                        /** @enum {string} */
+                        level?: "beginner" | "intermediate" | "advanced";
+                        data: {
+                            prompt: string;
+                            code?: {
+                                language: string | null;
+                                text: string;
+                            } | null;
+                            result?: string | null;
+                            /** Format: uri */
+                            resultImageUrl?: string | null;
                         };
                     };
                 };
@@ -2304,6 +2329,56 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{id}/exercises/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Put a document's exercises in a new order */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        ids: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {object|null} */
+                            data?: never | null;
+                            /** @enum {object|null} */
+                            error?: never | null;
+                            message?: string;
+                        };
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/api/v1/exercises/{id}": {
@@ -2362,6 +2437,8 @@ export interface paths {
                     "application/json": {
                         /** @enum {string} */
                         type: "code";
+                        /** @enum {string} */
+                        level?: "beginner" | "intermediate" | "advanced";
                         data: {
                             prompt?: string;
                             /** @enum {string} */
@@ -2372,10 +2449,33 @@ export interface paths {
                     } | {
                         /** @enum {string} */
                         type: "quiz";
+                        /** @enum {string} */
+                        level?: "beginner" | "intermediate" | "advanced";
                         data: {
                             question?: string;
                             options?: string[];
                             correctIndex?: number;
+                            code?: {
+                                language: string | null;
+                                text: string;
+                            } | null;
+                            /** Format: uri */
+                            imageUrl?: string | null;
+                        };
+                    } | {
+                        /** @enum {string} */
+                        type: "practice";
+                        /** @enum {string} */
+                        level?: "beginner" | "intermediate" | "advanced";
+                        data: {
+                            prompt?: string;
+                            code?: {
+                                language: string | null;
+                                text: string;
+                            } | null;
+                            result?: string | null;
+                            /** Format: uri */
+                            resultImageUrl?: string | null;
                         };
                     };
                 };
@@ -2430,6 +2530,9 @@ export interface paths {
                         /** @enum {string} */
                         type: "quiz";
                         answerIndex: number;
+                    } | {
+                        /** @enum {string} */
+                        type: "practice";
                     };
                 };
             };

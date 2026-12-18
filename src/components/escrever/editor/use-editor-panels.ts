@@ -43,6 +43,7 @@ export function useEditorPanels({
     const open =
       sidePanel === "themes" ||
       sidePanel === "contract" ||
+      (sidePanel === "exercises" && !isWide) ||
       ((isDesignMode || isCoverMode) && !isWide);
     useEditorOverlaysStore.getState().setOverlaysOpen(open);
     return () => {
@@ -51,7 +52,8 @@ export function useEditorPanels({
   }, [sidePanel, isDesignMode, isCoverMode, isWide]);
 
   useEffect(() => {
-    if (!sidePanel) return;
+    // The exercises panel takes its own Escape: it may have unsaved changes.
+    if (!sidePanel || sidePanel === "exercises") return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setSidePanel(null);
     };

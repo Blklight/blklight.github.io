@@ -34,9 +34,9 @@ function Paper() {
       design={design}
       typeLabel="Tutorial"
       meta={
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-x-3">
           <ReadingMeta document={TUTORIAL} paper={design.paperColors} />
-          <PracticeButton />
+          <PracticeButton className="mb-3" />
         </div>
       }
       topics={<PracticeBlock paper={design.paperColors} />}

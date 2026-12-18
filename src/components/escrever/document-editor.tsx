@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   CoverImageEditor,
-  CoverUrlDialog,
   DEFAULT_COVER_SETTINGS,
   EditorStyles,
   useDocumentDesign,
@@ -32,6 +31,8 @@ import {
 } from "@/components/escrever/editor/design-config";
 import { DesignPanels } from "@/components/escrever/editor/design-panels";
 import { EditorArea } from "@/components/escrever/editor/editor-area";
+import { EditorDialogs } from "@/components/escrever/editor/editor-dialogs";
+import { ExercisesAside } from "@/components/escrever/editor/exercises-aside";
 import { HeaderActions } from "@/components/escrever/editor/header-actions";
 import { TitleFields } from "@/components/escrever/editor/title-fields";
 import { useContractParties } from "@/components/escrever/editor/use-contract-parties";
@@ -39,8 +40,11 @@ import { useDocumentSave } from "@/components/escrever/editor/use-document-save"
 import { useEditorPanels } from "@/components/escrever/editor/use-editor-panels";
 import { useLetterheadContext } from "@/components/escrever/editor/use-letterhead-context";
 import { CONTRACT_TEXT_BLOCKS } from "@/components/escrever/editor-toolbar";
-import { LinkModal } from "@/components/escrever/modals";
-import { DesignRegion, SideTabs } from "@/components/escrever/side-panel";
+import {
+  DesignRegion,
+  type SidePanel,
+  SideTabs,
+} from "@/components/escrever/side-panel";
 import { useDocumentForm } from "@/components/escrever/use-document-form";
 import { useDocumentTiptap } from "@/components/escrever/use-document-tiptap";
 import { Navbar } from "@/components/navbar";
@@ -77,9 +81,8 @@ export function DocumentEditor({
     : (newKind ?? kindByType("article"));
   const docType = kind.type;
   const isContract = docType === "contract";
+  const isTutorial = docType === "tutorial";
   const typeLabel = tk(`${kind.type}.label`);
-  const titlePlaceholder = tk(`${kind.type}.titlePlaceholder`);
-  const abstractPlaceholder = tk(`${kind.type}.abstractPlaceholder`);
   const [mounted, setMounted] = useState(false);
 
   // --- Form (RHF — content only) ---
@@ -153,6 +156,7 @@ export function DocumentEditor({
     isCoverMode,
     isWide,
   } = panels;
+  const isExercisesMode = sidePanel === "exercises";
 
   // --- TipTap Editor ---
   // Seed the initial content only once (mounted instance is keyed by the id
@@ -231,6 +235,13 @@ export function DocumentEditor({
     isContract ? documentId : undefined,
   );
 
+  const onSideTab = (panel: SidePanel) => {
+    // Exercises belong to a saved document: save a new one on the way in.
+    if (panel === "exercises" && !documentId && !isExercisesMode)
+      void onSave(form.getValues());
+    toggleSidePanel(panel);
+  };
+
   // --- Loading state ---
   if (!mounted || !editor) {
     return (
@@ -265,7 +276,12 @@ export function DocumentEditor({
 
         {/* Editor Styles */}
         <EditorStyles />
-        <main className="relative z-10 py-12 bg-background rounded-xs">
+        <main
+          className={cn(
+            "relative z-10 py-12 bg-background rounded-xs",
+            isExercisesMode && "lg:pr-[50%]",
+          )}
+        >
           <div className="mx-auto max-w-3xl px-4 md:px-6">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -306,8 +322,9 @@ export function DocumentEditor({
                 extraTabs={
                   <SideTabs
                     open={sidePanel}
-                    onToggle={toggleSidePanel}
+                    onToggle={onSideTab}
                     contract={isContract}
+                    tutorial={isTutorial}
                     className="h-8 items-center lg:hidden"
                   />
                 }
@@ -324,8 +341,9 @@ export function DocumentEditor({
                 <SideTabs
                   vertical
                   open={sidePanel}
-                  onToggle={toggleSidePanel}
+                  onToggle={onSideTab}
                   contract={isContract}
+                  tutorial={isTutorial}
                   className="sticky top-32"
                 />
               </div>
@@ -377,8 +395,8 @@ export function DocumentEditor({
                     readOnly={isDesignMode}
                     fontClass={fontClass}
                     paperColors={paperColors}
-                    titlePlaceholder={titlePlaceholder}
-                    abstractPlaceholder={abstractPlaceholder}
+                    titlePlaceholder={tk(`${kind.type}.titlePlaceholder`)}
+                    abstractPlaceholder={tk(`${kind.type}.abstractPlaceholder`)}
                   />
                 </DesignRegion>
 
@@ -459,26 +477,21 @@ export function DocumentEditor({
           onPartiesChange={setDraftParties}
         />
 
-        {/* Modals */}
-        <LinkModal
-          isOpen={showLinkModal}
-          onClose={() => setShowLinkModal(false)}
-          onSubmit={(url: string) => {
-            editor
-              .chain()
-              .focus()
-              .extendMarkRange("link")
-              .setLink({ href: url })
-              .run();
-            setShowLinkModal(false);
-          }}
-          initialUrl={editor.getAttributes("link").href || ""}
-        />
+        {isTutorial && (
+          <ExercisesAside
+            open={isExercisesMode}
+            documentId={documentId}
+            onClose={() => setSidePanel(null)}
+          />
+        )}
 
-        <CoverUrlDialog
-          isOpen={showCoverUrlInput}
-          onClose={() => setShowCoverUrlInput(false)}
-          onSubmit={setCoverImage}
+        <EditorDialogs
+          editor={editor}
+          linkOpen={showLinkModal}
+          onLinkClose={() => setShowLinkModal(false)}
+          coverOpen={showCoverUrlInput}
+          onCoverClose={() => setShowCoverUrlInput(false)}
+          onCoverSubmit={setCoverImage}
         />
       </div>
     </>

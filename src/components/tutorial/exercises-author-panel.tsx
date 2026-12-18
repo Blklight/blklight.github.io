@@ -2,7 +2,7 @@
 
 import { ChevronLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -60,6 +60,8 @@ export function ExercisesAuthorPanel({
   const [deleting, setDeleting] = useState<string | null>(null);
   /** Where the author was going when unsaved changes stopped them. */
   const [leaving, setLeaving] = useState<"list" | "close" | null>(null);
+  // Outlives both, so the dialog keeps its words while it fades out.
+  const [ask, setAsk] = useState<"discard" | "confirmDelete">("discard");
   const dirty = !!form && !same(form.draft, form.saved);
 
   const openForm = (id: string | null, draft: ExerciseDraft) => {
@@ -68,22 +70,25 @@ export function ExercisesAuthorPanel({
   };
   const go = (to: "list" | "close") => {
     setLeaving(null);
+    // Also on closing: the editor hides this panel instead of unmounting it.
+    setForm(null);
     if (to === "close") onClose();
-    else setForm(null);
   };
-  const leave = (to: "list" | "close") => (dirty ? setLeaving(to) : go(to));
+  const askToLeave = (to: "list" | "close") => {
+    setAsk("discard");
+    setLeaving(to);
+  };
+  const leave = (to: "list" | "close") => (dirty ? askToLeave(to) : go(to));
 
+  const onKey = useEffectEvent((event: KeyboardEvent) => {
+    // An open dialog or menu takes its own Escape first.
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (!leaving && !deleting) leave("close");
+  });
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      // An open dialog or menu takes its own Escape first.
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      if (leaving || deleting) return;
-      if (dirty) setLeaving("close");
-      else onClose();
-    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [dirty, leaving, deleting, onClose]);
+  }, []);
 
   useEffect(() => {
     if (!dirty) return;
@@ -122,7 +127,6 @@ export function ExercisesAuthorPanel({
   };
 
   const position = exercises.findIndex((e) => e.id === form?.id);
-  const ask = leaving ? "discard" : "confirmDelete";
 
   return (
     <ExercisesFrame
@@ -173,7 +177,10 @@ export function ExercisesAuthorPanel({
           }}
           onAdd={(type) => openForm(null, emptyDraft(type))}
           onMove={move}
-          onDelete={setDeleting}
+          onDelete={(id) => {
+            setAsk("confirmDelete");
+            setDeleting(id);
+          }}
         />
       )}
 

@@ -323,10 +323,10 @@
     "tutorial": {
       "label": "Tutorial",
       "newLabel": "New tutorial",
-      "description": "Step by step to teach something from start to finish.",
+      "description": "Teach the theory in the text and set exercises beside it.",
       "titlePlaceholder": "What does this tutorial teach?",
       "abstractPlaceholder": "Who it's for and what they'll be able to do",
-      "contentPlaceholder": "Start with the first step…"
+      "contentPlaceholder": "Explain the theory. Exercises go in the side tab…"
     },
     "project": {
       "label": "Project",
@@ -976,7 +976,8 @@
     "sideTabs": {
       "themes": "Themes",
       "design": "Design",
-      "contract": "Contract"
+      "contract": "Contract",
+      "exercises": "Exercises"
     },
     "sidePanel": "Side panel",
     "closePanel": "Close panel",
@@ -3074,7 +3075,9 @@
         "body": "Readers' answers will be deleted too. This cannot be undone.",
         "confirm": "Delete",
         "cancel": "Cancel"
-      }
+      },
+      "saveFirst": "Give the tutorial a title and save it. After that, you can create exercises here.",
+      "loadError": "Could not load the exercises."
     },
     "level": "Level",
     "levelRange": "{from} to {to}",

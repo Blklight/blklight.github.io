@@ -323,10 +323,10 @@
     "tutorial": {
       "label": "Tutorial",
       "newLabel": "Novo tutorial",
-      "description": "Passo a passo para ensinar algo do começo ao fim.",
+      "description": "Ensine a teoria no texto e proponha exercícios ao lado.",
       "titlePlaceholder": "O que este tutorial ensina?",
       "abstractPlaceholder": "Para quem é e o que a pessoa vai conseguir fazer",
-      "contentPlaceholder": "Comece pelo primeiro passo…"
+      "contentPlaceholder": "Explique a teoria. Os exercícios ficam na aba ao lado…"
     },
     "project": {
       "label": "Projeto",
@@ -976,7 +976,8 @@
     "sideTabs": {
       "themes": "Temas",
       "design": "Design",
-      "contract": "Contrato"
+      "contract": "Contrato",
+      "exercises": "Exercícios"
     },
     "sidePanel": "Painel lateral",
     "closePanel": "Fechar painel",
@@ -3074,7 +3075,9 @@
         "body": "As respostas dos leitores também serão apagadas. Não dá para desfazer.",
         "confirm": "Excluir",
         "cancel": "Cancelar"
-      }
+      },
+      "saveFirst": "Dê um título ao tutorial e salve. Depois disso, os exercícios podem ser criados aqui.",
+      "loadError": "Não foi possível carregar os exercícios."
     },
     "level": "Nível",
     "levelRange": "{from} a {to}",

@@ -21,7 +21,7 @@ export const PracticeContext = createContext<{
 export function PracticeButton({ className }: { className?: string }) {
   const t = useTranslations("exercises");
   const practice = useContext(PracticeContext);
-  if (!practice) return null;
+  if (!practice?.exercises.length) return null;
   return (
     <button
       type="button"
@@ -47,7 +47,7 @@ export function PracticeButton({ className }: { className?: string }) {
 export function PracticeBlock({ paper }: { paper: PaperColors | null }) {
   const t = useTranslations("exercises");
   const practice = useContext(PracticeContext);
-  if (!practice) return null;
+  if (!practice?.exercises.length) return null;
   const levels = EXERCISE_LEVELS.filter((level) =>
     practice.exercises.some((e) => e.level === level),
   ).map((level) => t(`levels.${level}`));

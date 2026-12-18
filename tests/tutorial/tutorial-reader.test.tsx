@@ -157,6 +157,7 @@ describe("ExercisesAuthorPanel", () => {
       await screen.findByRole("button", { name: "Descartar" }),
     );
     expect(onClose).toHaveBeenCalledOnce();
+    expect(screen.queryByLabelText("Pergunta")).toBeNull();
   });
 
   it("only saves a complete exercise", async () => {
