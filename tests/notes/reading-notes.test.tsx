@@ -1,8 +1,9 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { MarkerToggle } from "@/components/notes/marker-toggle";
 import { ReadingNotes } from "@/components/notes/reading-notes";
 import { useNotesStore } from "@/features/notes/store";
+import { renderWithIntl } from "../utils/render";
 
 // jsdom has no layout: ranges measure as empty boxes.
 Range.prototype.getBoundingClientRect ??= () => new DOMRect();
@@ -11,7 +12,7 @@ function setup() {
   const root = document.createElement("div");
   root.innerHTML = "<p>Leia com calma e rode cada exemplo.</p>";
   document.body.append(root);
-  render(
+  renderWithIntl(
     <>
       <MarkerToggle color="#58f" />
       <ReadingNotes

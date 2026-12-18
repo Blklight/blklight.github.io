@@ -33,30 +33,6 @@
     0 1px 0 rgb(255 255 255 / 0.12),
     0 -1px 0 rgb(0 0 0 / 0.6);
 }
-/* A thrown sheet flies off left above the cover, then slips under the pile. */
-@keyframes dossier-tuck {
-  0% {
-    transform: translate(var(--fx, 0px), 0) perspective(2800px) rotateY(0deg)
-      rotate(var(--fr, 0deg));
-    z-index: 60;
-    opacity: 1;
-  }
-  45% {
-    transform: translate(-115%, 0) perspective(2800px) rotateY(0deg)
-      rotate(-12deg);
-    z-index: 60;
-    opacity: 1;
-  }
-  46% {
-    z-index: 0;
-  }
-  100% {
-    transform: translate(var(--under), var(--under)) perspective(2800px)
-      rotateY(0deg) rotate(0deg);
-    z-index: 0;
-    opacity: 0;
-  }
-}
 .dossier-ear-outside {
   background-color: oklch(0.255 0.006 75);
   background-image:
@@ -99,16 +75,68 @@
     background: color-mix(in oklab, currentColor 30%, transparent);
   }
 }
-/* Leaving the notes: the pile turns back from face down on the cover. */
-@keyframes dossier-unturn {
+/*
+ * A sheet's angle, from 0 (on the pile) to -180 (face down on the cover). Its
+ * place in the stacking order follows the angle itself, so it changes piles
+ * exactly when edge-on, however the turn started (click, drag, drag let go).
+ */
+@property --turn {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.dossier-turning {
+  transform: perspective(2800px) rotateY(calc(var(--turn) * 1deg));
+  z-index: calc(
+    var(--z-pile) +
+    (var(--z-turned) - var(--z-pile)) *
+    clamp(0, (-90 - var(--turn)) * 1000, 1)
+  );
+}
+/* A jump draws sheets that were not there before, some of them turning. */
+@keyframes dossier-turn {
   from {
-    transform: var(--turned);
-    z-index: 60;
+    --turn: var(--from);
   }
 }
 /* Reduced motion: the new top sheet just fades in. */
 @keyframes dossier-fade {
   from {
     opacity: 0;
+  }
+}
+/* The page's bottom corner, folded: a click there turns the sheet. */
+.dossier-corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 2rem;
+  height: 2rem;
+  cursor: pointer;
+  background: linear-gradient(
+    135deg,
+    var(--card),
+    color-mix(in oklab, var(--card) 82%, black) 49%,
+    color-mix(in oklab, var(--card) 55%, black) 51%,
+    color-mix(in oklab, var(--card) 80%, black)
+  );
+  box-shadow: -2px -2px 4px -1px rgb(0 0 0 / 0.22);
+  transition:
+    width 180ms ease-out,
+    height 180ms ease-out;
+}
+/* A bigger target than the fold itself. */
+.dossier-corner::before {
+  content: "";
+  position: absolute;
+  inset: -0.75rem 0 0 -0.75rem;
+}
+.dossier-corner:hover {
+  width: 3rem;
+  height: 3rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dossier-corner {
+    transition: none;
   }
 }

@@ -1,32 +1,37 @@
+import { FoilSticker } from "@/components/stamps/org-stamps";
 import type { Stamp } from "@/features/dossier/types";
 import { cn } from "@/lib/utils";
 
-const TONE: Record<Stamp["tone"], string> = {
-  ok: "text-emerald-700 dark:text-emerald-400",
-  warn: "text-amber-700 dark:text-amber-400",
-  danger: "text-red-700 dark:text-red-400",
-  neutral: "text-foreground/70",
+/** Foil per tone; neutral keeps the holographic rainbow. */
+const TINT: Record<Stamp["tone"], string | undefined> = {
+  ok: "#8fd3a6",
+  warn: "#f2b64c",
+  danger: "#f08a76",
+  neutral: undefined,
 };
 
+/** A document's mark as a foil sticker, one word per line. */
 export function DossierStamp({
   stamp,
+  foot,
   rotate = -6,
   className,
 }: {
   stamp: Stamp;
+  /** Small text along the bottom edge (e.g. the document's number). */
+  foot?: string;
   rotate?: number;
   className?: string;
 }) {
   return (
-    <span
-      className={cn(
-        "inline-block border-2 border-current px-2 py-0.5 font-mono text-[0.65rem] font-bold uppercase tracking-[0.2em] opacity-80",
-        TONE[stamp.tone],
-        className,
-      )}
-      style={{ transform: `rotate(${rotate}deg)` }}
-    >
-      {stamp.label}
-    </span>
+    <FoilSticker
+      label={stamp.label}
+      top="Blklight"
+      lines={stamp.label.split(" ")}
+      bottom={foot}
+      tint={TINT[stamp.tone]}
+      rotate={rotate}
+      className={cn("w-28 shrink-0", className)}
+    />
   );
 }

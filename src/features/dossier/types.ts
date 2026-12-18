@@ -1,4 +1,4 @@
-import type { DocumentPart } from "@/features/documents/document-read";
+import type { DocumentFull } from "@/types/api.types";
 
 export interface Heading {
   id: string;
@@ -82,5 +82,5 @@ export interface DossierCoverData {
   subtitle?: string;
 }
 
-/** A dossier document's body: the reader's parts, or plain HTML (lab mocks). */
-export type DossierBody = string | DocumentPart[];
+/** An open document as published, design included; or plain HTML (lab mocks). */
+export type DossierBody = DocumentFull | string;

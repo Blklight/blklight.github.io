@@ -41,8 +41,8 @@ Rota nova `/lab/dossier/anatomy`: cada peça do dossiê isolada, identificada e 
 - **Uma prancha por peça:** nome, arquivo, props usadas, e a peça renderizada sozinha com dados de `mock.ts`. Variações lado a lado quando existem (estados de carimbo, orelha ativa/inativa, folha com e sem intro, nota com e sem citação, skeleton do corpo).
 - **Grupos:**
   - Pasta: `DossierCover`, `DossierProgress`, `DossierStamp`.
-  - Navegação: `Ear`/`DossierTabs`, `DossierSidebar`, `DossierIndexDrawer`.
-  - Folhas: `DossierStack`, `DossierSheet`, `ArticleCard`, `DocumentPaper` (grãos de `PAPER_GRAINS`).
+  - Navegação: `Ear`/`DossierTabs`, `DossierSidebar`, `DossierDock`.
+  - Folhas: `DossierStack`, `DossierSheet`, `ArticleCard`, `BlklightPaper` (grãos de `PAPER_GRAINS`).
   - Leitura: `DossierFocus` (corpo e skeleton).
   - Anotações: `NotePaper`, `MarkerToggle`, `ReadingNotes`, `NotesPocket` (pilha), `NotesBoard` (cartão do quadro).
 - **Controles da página:** tema (claro, escuro, livro) e largura (390, 768, 1440) para cada prancha.
@@ -181,6 +181,19 @@ Ordem combinada: 1) editor no formato do Sumário; 2) separar livro × dossiê (
 - Fileira de lombadas (botões), no perfil ou em rota própria. Primeiro clique gira a lombada para a capa (o mesmo `DossierCover`); segundo clique, ou Enter, abre a trilha. Continuidade lombada → capa → pasta aberta com View Transition ou elemento compartilhado.
 - **API:** listagem por autor com código, cores das abas, número de documentos e `kind`; hoje os cartões de livro não trazem código nem cores.
 - **Acessibilidade:** cada lombada é um botão com nome completo ("TRL-001 · Desenho do zero · 7 documentos"); setas do teclado percorrem a estante; com movimento reduzido, troca suave em vez de giro. No celular, a estante rola na horizontal.
+
+#### 5. Folhear como em um livro
+
+**Estado (2026-12-16, branch `feat/dossier-paging`):** feito, só no front. Decisões do dono:
+
+- **Virada:** a folha vira da direita para a esquerda e fica de costas sobre a capa. O verso (`SheetBack`) é quase liso: número, título pequeno e carimbo "Lido"; clicar nele volta uma folha. Arrastar vira a folha com o ponteiro. O canto dobrado no pé da folha também passa para a próxima, assim como as setas e Page Up/Page Down.
+- **Medidas:** folha de 520px (era 600) e pasta de 550px. O corpo da folha resumo ganhou padding; timbre e rodapé mantêm a largura. Na estante, a capa da trilha segue a pasta; a do livro continua com 630px.
+- **Crachá:** saiu de dentro da capa.
+- **Abas das seções:** sempre 4 posições de mesmo tamanho; com mais seções, elas se revezam. O título fica em uma faixa colada na folha (`SheetEar`), sempre em uma linha: ela cresce do meio para os dois lados, sem depender do tamanho da aba, e acompanha a folha ao virar ou arrastar. O título é gravado no papel (engrave). A aba é desenhada na própria folha, frente e verso (`renderEar`); `DossierTabs` são só os botões por cima, então nada precisa imitar o giro. A ordem entre as pilhas segue o ângulo real da folha (`--turn`, em `dossier.css`). Só a ponta do número é cortada. A aba é da primeira folha da seção, como a divisória de um fichário: vira com ela, e as outras folhas da seção não têm aba. Clicar nela à esquerda volta ao começo da seção.
+- **Sumário:** ganhou uma aba à direita, presente em qualquer lugar. Na primeira folha fica na capa; depois vai para a borda esquerda da tela (`DossierDock`), só com a aba para fora. A partir de uns 1900px de largura cabe aberto ao lado da pasta e já entra aberto. É o mesmo no celular e durante a leitura; a gaveta (`DossierIndexDrawer`) saiu.
+- **Folha resumo:** sem tags e com introdução menor. Carimbos viraram selos adesivos metalizados (`DossierStamp` sobre `FoilSticker`).
+- **Abrir e fechar no meio:** a capa abre e só então as folhas viram até o documento; para fechar, as folhas voltam primeiro (`useFolderMotion`).
+- **Documento aberto:** usa o mesmo papel da página pública, com o design do autor (`OpenDocument`). As folhas da pasta continuam no papel da plataforma, que passou de `DocumentPaper` para `BlklightPaper`.
 
 ### Depois
 

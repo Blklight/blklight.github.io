@@ -1,10 +1,11 @@
+import { useTranslations } from "next-intl";
 import type { DossierCoverData } from "@/features/dossier/types";
 import { cn } from "@/lib/utils";
 
 export function DossierCover({
   cover,
   readFlags,
-  openLabel = "Abrir dossiê →",
+  openLabel,
   onOpen,
 }: {
   cover: DossierCoverData;
@@ -13,11 +14,12 @@ export function DossierCover({
   openLabel?: string;
   onOpen: () => void;
 }) {
+  const t = useTranslations("trail");
   return (
     <div className="dossier-board flex h-full flex-col gap-8 p-14 pl-16">
       <div className="flex justify-between font-mono text-[0.65rem] uppercase tracking-[0.2em] opacity-70">
-        <span>Blklight · Arquivo de estudo</span>
-        <span>Uso de leitura</span>
+        <span>{t("archive")}</span>
+        <span>{t("readingUse")}</span>
       </div>
 
       <div className="w-[82%] -rotate-1 bg-[oklch(0.94_0.012_85)] p-4 font-mono text-sm text-[oklch(0.2_0_0)] uppercase shadow-[2px_3px_0_rgb(0_0_0/0.35)] background-texture">
@@ -25,16 +27,18 @@ export function DossierCover({
           <span className="font-pixel text-[3.4rem] leading-none">
             {cover.code}
           </span>
-          <span>N° {String(readFlags.length).padStart(2, "0")}</span>
+          <span>
+            {t("count", { number: String(readFlags.length).padStart(2, "0") })}
+          </span>
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 pt-2">
-          <dt className="opacity-60">Título</dt>
+          <dt className="opacity-60">{t("coverTitle")}</dt>
           <dd>{cover.title}</dd>
-          <dt className="opacity-60">Status</dt>
+          <dt className="opacity-60">{t("coverStatus")}</dt>
           <dd>{cover.statusLabel}</dd>
           {cover.subtitle && (
             <>
-              <dt className="opacity-60">Conteúdo</dt>
+              <dt className="opacity-60">{t("coverContent")}</dt>
               <dd>{cover.subtitle}</dd>
             </>
           )}
@@ -51,7 +55,7 @@ export function DossierCover({
           onClick={onOpen}
           className="mt-2 w-full bg-[oklch(0.94_0.012_85)] py-3 font-mono text-xs font-bold uppercase tracking-[0.25em] text-[oklch(0.2_0_0)] [clip-path:polygon(0.75rem_0,100%_0,100%_calc(100%-0.75rem),calc(100%-0.75rem)_100%,0_100%,0_0.75rem)] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
         >
-          {openLabel}
+          {openLabel ?? t("openFolder")}
         </button>
       </div>
     </div>
@@ -68,22 +72,24 @@ export function DossierProgress({
   className?: string;
   style?: React.CSSProperties;
 }) {
+  const t = useTranslations("trail");
   const done = readFlags.filter(Boolean).length;
   return (
-    <div className={cn("space-y-2", className)} style={style}>
-      <div className="flex justify-between font-mono text-[0.65rem] uppercase tracking-[0.2em]">
-        <span>Progresso</span>
-        <span>
-          {done}/{readFlags.length}
-        </span>
-      </div>
+    <div
+      className={cn(
+        "flex items-center gap-3 font-mono text-[0.65rem] uppercase tracking-[0.2em]",
+        className,
+      )}
+      style={style}
+    >
+      <span>{t("progress")}</span>
       <div
         role="progressbar"
-        aria-label="Progresso de leitura"
+        aria-label={t("readingProgress")}
         aria-valuemin={0}
         aria-valuemax={readFlags.length}
         aria-valuenow={done}
-        className="flex gap-1"
+        className="flex flex-1 gap-1"
       >
         {readFlags.map((read, i) => (
           <span
@@ -96,6 +102,9 @@ export function DossierProgress({
           />
         ))}
       </div>
+      <span>
+        {done}/{readFlags.length}
+      </span>
     </div>
   );
 }

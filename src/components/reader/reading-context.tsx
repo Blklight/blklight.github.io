@@ -1,6 +1,5 @@
 import Link from "next/link";
-import type { Messages } from "next-intl";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { type Messages, useFormatter, useTranslations } from "next-intl";
 import type { PaperColors } from "@/components/document/types";
 import { typeKey, typeTheme } from "@/components/feed/cards/card-theme";
 import { contentWordCount } from "@/features/documents/document-read";
@@ -22,16 +21,16 @@ const muted = (paper: PaperColors | null) =>
     : { className: "text-muted-foreground", style: undefined };
 
 /** Kicker over the title, inside the paper: type, reading time, dates. */
-export async function ReadingMeta({
+export function ReadingMeta({
   document,
   paper,
 }: {
   document: DocumentFull;
   paper: PaperColors | null;
 }) {
-  const t = await getTranslations("reader");
-  const tk = await getTranslations("kinds");
-  const format = await getFormatter();
+  const t = useTranslations("reader");
+  const tk = useTranslations("kinds");
+  const format = useFormatter();
   const theme = typeTheme(document.typeName);
   const published = new Date(document.publishedAt);
   const updated = new Date(document.updatedAt);
@@ -82,16 +81,16 @@ export async function ReadingMeta({
 }
 
 /** Category and tags at the end of the text, before the signature. */
-export async function ReadingTopics({
+export function ReadingTopics({
   document,
   paper,
 }: {
   document: DocumentFull;
   paper: PaperColors | null;
 }) {
+  const t = useTranslations("reader");
+  const tc = useTranslations("categories");
   if (!document.category && document.tags.length === 0) return null;
-  const t = await getTranslations("reader");
-  const tc = await getTranslations("categories");
   const ink = muted(paper);
 
   return (

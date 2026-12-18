@@ -5,17 +5,21 @@ import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { Spine, spineWidth } from "@/components/binding/spine";
 import { ArticleCard } from "@/components/dossier/article-card";
-import { DocumentPaper } from "@/components/dossier/document-paper";
+import { BlklightPaper } from "@/components/dossier/blklight-paper";
+import { OpenDocument } from "@/components/dossier/open-document";
 import { DossierCover, DossierProgress } from "@/components/dossier/dossier-cover";
 import { BodySkeleton } from "@/components/dossier/dossier-focus";
-import { DossierIndexDrawer } from "@/components/dossier/dossier-index-drawer";
 import { DossierSheet } from "@/components/dossier/dossier-sheet";
-import { DossierSidebar, INDEX_W } from "@/components/dossier/dossier-sidebar";
+import { type DockState, DossierDock } from "@/components/dossier/dossier-dock";
+import { DossierSidebar } from "@/components/dossier/dossier-sidebar";
 import { DossierStamp } from "@/components/dossier/dossier-stamp";
-import { DossierTabs, Ear } from "@/components/dossier/dossier-tabs";
+import { DossierTabs, Ear, SheetEar } from "@/components/dossier/dossier-tabs";
 import "@/components/dossier/dossier.css";
 import {
   BOARD_EAR_SLOTS,
+  EARS_BOTTOM,
+  EARS_TOP,
+  LAYER,
   PANEL_GAP_R,
   PANEL_PAD_X,
   PANEL_W,
@@ -24,7 +28,6 @@ import {
   SHEET_W,
   TAB_NUM_W,
   TAB_TEXT_W,
-  earSlot,
 } from "@/components/dossier/geometry";
 import { Navbar } from "@/components/navbar";
 import { BoardCard } from "@/components/notes/board-card";
@@ -37,16 +40,19 @@ import { trailToDossier } from "@/features/dossier/trail-adapter";
 import type { Stamp } from "@/features/dossier/types";
 import { useNotesStore } from "@/features/notes/store";
 import type { Annotation } from "@/features/notes/types";
+import type { DocumentFull } from "@/types/api.types";
+import { SheetBack } from "@/components/dossier/sheet-back";
 import { cn } from "@/lib/utils";
 import { Group, Specimen, Tree, type TreeNode, Variant } from "./specimen";
 
 const AUTHOR = { displayName: "Equipe Blklight", username: "blklight" };
 const dossier = trailToDossier(TRAIL_REACT, ARTICLES_BY_ID);
 const [blue, amber, green] = TRAIL_REACT.sections.map((s) => s.color);
+const first = dossier.sheets[0];
 const noop = () => {};
 /** Board height of the real folder on a 1440×900 screen (the board is PANEL_W × BOARD_H). */
 const BOARD_H = 808;
-const NAV_TOP = earSlot(1, BOARD_EAR_SLOTS).top;
+const SHEET_H = BOARD_H - SHEET_TOP - SHEET_BOTTOM;
 
 /** Pocket flap height, as % of the notes area (same as /lab/dossier). */
 const POCKET_H = 30;
@@ -91,8 +97,8 @@ function Region({
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute z-40 border border-dashed border-foreground"
-      style={{ left, width, top: NAV_TOP, bottom: SHEET_BOTTOM + 12 }}
+      className="pointer-events-none absolute z-[1010] border border-dashed border-foreground"
+      style={{ left, width, top: SHEET_TOP + (SHEET_H * EARS_TOP) / 100, bottom: SHEET_BOTTOM + (SHEET_H * EARS_BOTTOM) / 100 }}
     >
       <span
         className={cn(
@@ -107,33 +113,46 @@ function Region({
 }
 
 /** The folder's back at real size: the board, the sheet over it, the dividers at its right edge. */
-function TabsPlate({ withSheet, explode }: { withSheet?: boolean; explode?: boolean }) {
+function TabsPlate({
+  withSheet,
+  explode,
+  longTitle,
+}: {
+  withSheet?: boolean;
+  explode?: boolean;
+  longTitle?: boolean;
+}) {
+  const sections = longTitle
+    ? dossier.sections.map((s) => ({ ...s, title: "Desempenho, medição e otimização" }))
+    : dossier.sections;
   return (
-    <div className="relative" style={{ width: PANEL_W + TAB_NUM_W + 8, height: BOARD_H }}>
+    <div className="relative isolate" style={{ width: PANEL_W + TAB_NUM_W + 8, height: BOARD_H }}>
       <div className="dossier-board-inside absolute inset-y-0 left-0" style={{ width: PANEL_W }} />
       <div
         className={cn(
           "absolute",
           withSheet ? "bg-card shadow-md" : "border border-dashed border-light/60",
         )}
-        style={{ top: SHEET_TOP, bottom: SHEET_BOTTOM, left: PANEL_PAD_X, width: SHEET_W, zIndex: 20 }}
+        style={{ top: SHEET_TOP, bottom: SHEET_BOTTOM, left: PANEL_PAD_X, width: SHEET_W, zIndex: LAYER.pile }}
       >
         {!withSheet && (
           <span className="absolute top-2 left-2 font-mono text-[0.6rem] uppercase tracking-widest text-light/70">
             lugar da folha
           </span>
         )}
+        <SheetEar section={sections[1]} index={1} />
+        <DossierTabs
+          sections={sections}
+          activeSectionId={sections[1].id}
+          doneIds={[dossier.sections[0].id]}
+          isCarried={(id) => id === sections[1].id}
+          onSection={noop}
+        />
       </div>
-      <DossierTabs
-        sections={dossier.sections}
-        activeSectionId={dossier.sections[1].id}
-        doneIds={[dossier.sections[0].id]}
-        onSection={noop}
-      />
       {explode && (
         <>
-          <Region left={PANEL_W - TAB_TEXT_W} width={TAB_TEXT_W} label="título · 40px · sob a folha" labelClassName="-top-12 right-0" />
-          <Region left={PANEL_W} width={TAB_NUM_W} label="número · 34px · fora do papelão" labelClassName="-top-6 left-0" />
+          <Region left={PANEL_W - TAB_TEXT_W} width={TAB_TEXT_W - PANEL_GAP_R} label={`título · ${TAB_TEXT_W - PANEL_GAP_R}px · sobre a folha`} labelClassName="-top-12 right-0" />
+          <Region left={PANEL_W} width={TAB_NUM_W} label={`número · ${TAB_NUM_W}px · fora do papelão`} labelClassName="-top-6 left-0" />
         </>
       )}
     </div>
@@ -163,11 +182,47 @@ const NOTES = {
   neutral: note({ text: "Nota sem aba: cor neutra." }),
 };
 
+/** A document with its author's own paper, font and letterhead. */
+const DESIGNED: DocumentFull = {
+  id: "anat-designed",
+  title: first.title,
+  abstract: "Papel, fonte e timbre escolhidos por quem escreveu.",
+  content: {
+    type: "doc",
+    content: [
+      { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "Por que um gerenciador de versões" }] },
+      { type: "paragraph", content: [{ type: "text", text: "Cada projeto pede uma versão. Trocar à mão funciona até o dia em que não funciona." }] },
+      { type: "codeBlock", attrs: { language: "bash" }, content: [{ type: "text", text: "bun --version" }] },
+    ],
+  },
+  coverImageUrl: null,
+  slug: first.slug,
+  typeName: "tutorial",
+  publishedAt: NOW,
+  updatedAt: NOW,
+  author: { username: AUTHOR.username, displayName: AUTHOR.displayName, avatarUrl: null },
+  style: {
+    typography: "geometric",
+    paperStyle: { bg: "#1F3A34", text: "#FFFFFF" },
+    paperTexture: { type: "grid", size: 24, opacity: 0.08 },
+    coverSettings: null,
+    documentHeader: { enabled: true, mode: "custom", lines: ["Caderno de campo", "{{publicador}}"] },
+    documentFooter: { enabled: true, mode: "custom", lines: ["Caderno de campo"] },
+    documentSignature: null,
+  },
+  authorship: null,
+  likes: { likesCount: 0, likedByMe: null },
+  category: null,
+  tags: [],
+  organization: null,
+};
+
 const STAMPS: Stamp[] = [
   { label: "Lido", tone: "ok" },
   { label: "Revisar", tone: "warn" },
   { label: "Obsoleto", tone: "danger" },
   { label: "Rascunho", tone: "neutral" },
+  { label: "Leitura obrigatória", tone: "danger" },
 ];
 
 const pileGroup = (label: string, color: string | undefined, n: number): NoteGroup => ({
@@ -203,9 +258,9 @@ const TREE: TreeNode[] = [
         href: "#navegacao",
         children: [
           { name: "Ear", href: "#ear" },
-          { name: "DossierTabs", href: "#tabs" },
+          { name: "DossierTabs + SheetEar", href: "#tabs" },
           { name: "DossierSidebar", href: "#sidebar" },
-          { name: "DossierIndexDrawer", href: "#drawer" },
+          { name: "DossierDock", href: "#dock" },
         ],
       },
       {
@@ -218,7 +273,8 @@ const TREE: TreeNode[] = [
             href: "#sheet",
             children: [{ name: "ArticleCard", href: "#sheet" }],
           },
-          { name: "DocumentPaper", href: "#paper" },
+          { name: "SheetBack", href: "#sheet-back" },
+          { name: "BlklightPaper", href: "#paper" },
         ],
       },
       {
@@ -226,6 +282,7 @@ const TREE: TreeNode[] = [
         href: "#leitura",
         children: [
           { name: "DossierFocus (só na composição)" },
+          { name: "OpenDocument", href: "#open-document" },
           { name: "BodySkeleton", href: "#skeleton" },
         ],
       },
@@ -319,12 +376,11 @@ function BoardLauncher() {
 }
 
 export function DossierAnatomy() {
-  const [drawer, setDrawer] = useState(false);
+  const [dock, setDock] = useState<DockState>("tab");
   const flags = dossier.sheets.map((_, i) => i < 5);
-  const first = dossier.sheets[0];
   const second = dossier.sheets[1];
   const readIds = new Set(dossier.sheets.slice(0, 5).map((s) => s.id));
-  const sidebar = (expand: boolean) => (
+  const sidebar = (expand: boolean, tab?: { expanded: boolean; onToggle: () => void }) => (
     <DossierSidebar
       code={dossier.cover.code}
       status={dossier.cover.statusLabel}
@@ -334,6 +390,7 @@ export function DossierAnatomy() {
       readIds={readIds}
       expandCurrent={expand}
       onSelect={noop}
+      tab={tab}
     />
   );
 
@@ -371,7 +428,7 @@ export function DossierAnatomy() {
           id="pasta"
           index="01"
           title="Pasta"
-          lead="O que se vê com a pasta fechada: a capa de papelão, a etiqueta e o progresso. O carimbo aparece nas folhas."
+          lead="O que se vê com a pasta fechada: a capa de papelão, a etiqueta e o progresso. O selo aparece nas folhas."
         >
           <Specimen
             id="cover"
@@ -439,11 +496,12 @@ export function DossierAnatomy() {
             id="stamp"
             name="DossierStamp"
             file="src/components/dossier/dossier-stamp.tsx"
-            props={["stamp", "rotate?", "className?"]}
+            props={["stamp", "foot?", "rotate?", "className?"]}
+            note="Selo adesivo metalizado, o mesmo das organizações (FoilSticker). Sem tom, fica holográfico."
           >
             {STAMPS.map((s) => (
-              <Variant key={s.tone} label={s.tone} className="bg-card p-6">
-                <DossierStamp stamp={s} />
+              <Variant key={s.label} label={s.tone} className="bg-card p-6">
+                <DossierStamp stamp={s} foot="Doc. 01" />
               </Variant>
             ))}
           </Specimen>
@@ -453,7 +511,7 @@ export function DossierAnatomy() {
           id="navegacao"
           index="02"
           title="Navegação"
-          lead="Orelhas do papelão, divisórias das seções e o sumário (dentro da capa ao folhear, à esquerda ao ler, em gaveta no celular)."
+          lead="Orelhas do papelão, divisórias das seções e o sumário (dentro da capa na primeira folha, depois na lateral da tela)."
         >
           <Specimen
             id="ear"
@@ -474,13 +532,45 @@ export function DossierAnatomy() {
           </Specimen>
           <Specimen
             id="tabs"
-            name="DossierTabs"
+            name="DossierTabs + SheetEar"
             file="src/components/dossier/dossier-tabs.tsx"
-            props={["sections", "activeSectionId?", "turned?", "doneIds?", "onSection"]}
-            note="Cada divisória é um botão só, em duas partes: a faixa do título (40px) fica sob a borda direita da folha e só aparece na seção atual; o número (34px) sai para fora do papelão. Não são estruturas separadas."
+            props={["sections", "activeSectionId?", "passed?", "doneIds?", "isCarried?", "closed?", "onSection", "section", "index", "side?", "done?", "dim?"]}
+            note="A aba faz parte da folha (SheetEar), na frente e no verso, então vira e arrasta junto com ela; DossierTabs são os botões por cima. O número, cortado na diagonal, sai para fora do papelão. O título fica sobre a folha, gravado no papel, sempre em uma linha: a faixa cresce do meio da aba para os dois lados, sem depender do tamanho dela. A divisória é da primeira folha da seção, como em um fichário; as outras folhas da seção não têm aba. São sempre quatro posições do mesmo tamanho; com mais seções, elas se revezam."
           >
             <Variant label="Na pasta" className="h-auto">
               <TabsPlate withSheet />
+            </Variant>
+            <Variant label="Título longo: a faixa cresce, a aba não" className="h-auto">
+              <TabsPlate withSheet longTitle />
+            </Variant>
+            <Variant label="Viradas: duas seções passadas à esquerda" className="h-auto">
+              <div className="relative isolate" style={{ width: PANEL_W * 2 + TAB_NUM_W * 2, height: BOARD_H }}>
+                <div className="absolute inset-y-0" style={{ left: PANEL_W + TAB_NUM_W, width: PANEL_W }}>
+                  <div className="dossier-board-inside absolute inset-y-0" style={{ left: -PANEL_W, width: PANEL_W * 2 }} />
+                  {[-PANEL_PAD_X - SHEET_W, PANEL_PAD_X].map((left) => (
+                    <div
+                      key={left}
+                      className="absolute bg-card shadow-md"
+                      style={{ top: SHEET_TOP, bottom: SHEET_BOTTOM, left, width: SHEET_W, zIndex: left < 0 ? LAYER.turned : LAYER.pile }}
+                    >
+                      {left > 0 ? (
+                        <>
+                          <SheetEar section={dossier.sections[2]} index={2} />
+                          <DossierTabs
+                            sections={dossier.sections}
+                            activeSectionId={dossier.sections[2].id}
+                            passed={2}
+                            isCarried={(id) => dossier.sections.findIndex((s) => s.id === id) > 0 && id !== dossier.sections[3].id}
+                            onSection={noop}
+                          />
+                        </>
+                      ) : (
+                        <SheetEar section={dossier.sections[1]} index={1} side="left" dim />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
             </Variant>
             <Variant label="Explodida: sem a folha por cima" className="h-auto">
               <TabsPlate explode />
@@ -490,32 +580,34 @@ export function DossierAnatomy() {
             id="sidebar"
             name="DossierSidebar"
             file="src/components/dossier/dossier-sidebar.tsx"
-            props={["code", "status?", "sections", "sheets", "currentIndex", "readIds", "expandCurrent?", "onSelect"]}
+            props={["code", "status?", "sections", "sheets", "currentIndex", "readIds", "expandCurrent?", "onSelect", "tab?"]}
+            note="A aba faz parte do sumário, em qualquer lugar. Na capa é só desenho; na lateral (tab) é o botão que abre e recolhe."
           >
-            <Variant label="Folheando" className={INDEX_W}>
+            <Variant label="Na capa" className="mr-10">
               {sidebar(false)}
             </Variant>
-            <Variant label="Lendo (títulos do atual)" className={INDEX_W}>
+            <Variant label="Lendo (títulos do atual)" className="mr-10">
               {sidebar(true)}
             </Variant>
           </Specimen>
           <Specimen
-            id="drawer"
-            name="DossierIndexDrawer"
-            file="src/components/dossier/dossier-index-drawer.tsx"
-            props={["open", "onOpenChange", "children"]}
-            note="Abaixo de lg, o sumário entra pela esquerda sobre a página."
+            id="dock"
+            name="DossierDock"
+            file="src/components/dossier/dossier-dock.tsx"
+            props={["state", "onDismiss?", "className?", "children"]}
+            note="Na borda esquerda da tela: depois da primeira folha virada, durante a leitura e sempre no celular. Recolhido mostra só a aba; aberto cobre a página, ou fica ao lado dela onde couber. Clique na aba."
           >
-            <button
-              type="button"
-              onClick={() => setDrawer(true)}
-              className="border border-foreground px-3 py-1.5 font-mono text-xs uppercase tracking-widest"
-            >
-              Abrir a gaveta
-            </button>
-            <DossierIndexDrawer open={drawer} onOpenChange={setDrawer}>
-              <div className={cn(INDEX_W, "h-full")}>{sidebar(true)}</div>
-            </DossierIndexDrawer>
+            <Variant label={dock === "open" ? "Aberto" : "Recolhido"} className="relative h-[30rem] w-[24rem] overflow-hidden border border-foreground/20">
+              <DossierDock
+                state={dock}
+                className="absolute top-2 bottom-2"
+              >
+                {sidebar(false, {
+                  expanded: dock === "open",
+                  onToggle: () => setDock((d) => (d === "open" ? "tab" : "open")),
+                })}
+              </DossierDock>
+            </Variant>
           </Specimen>
         </Group>
 
@@ -532,7 +624,7 @@ export function DossierAnatomy() {
             props={["labelledBy", "accent?", "titleId", "sheet", "index", "sectionTitle?", "author", "read", "stamp?", "onOpen"]}
           >
             {[
-              { label: "Não lido, com intro e carimbo", sheet: first, read: false, stamp: STAMPS[1] },
+              { label: "Não lido, com intro e selo", sheet: first, read: false, stamp: STAMPS[1] },
               { label: "Lido", sheet: second, read: true, stamp: undefined },
             ].map(({ label, sheet, read, stamp }, i) => (
               <div key={label} className="max-w-full overflow-x-auto">
@@ -557,14 +649,31 @@ export function DossierAnatomy() {
             ))}
           </Specimen>
           <Specimen
+            id="sheet-back"
+            name="SheetBack"
+            file="src/components/dossier/sheet-back.tsx"
+            props={["index", "title", "read", "onBack"]}
+            note="O verso da folha, visto à esquerda depois que ela vira. A página inteira é o botão que a traz de volta."
+          >
+            {[false, true].map((read) => (
+              <Variant
+                key={String(read)}
+                label={read ? "Lido" : "Não lido"}
+                style={{ width: SHEET_W, height: BOARD_H - SHEET_TOP - SHEET_BOTTOM }}
+              >
+                <SheetBack index={read ? 1 : 0} title={(read ? second : first).title} read={read} onBack={noop} />
+              </Variant>
+            ))}
+          </Specimen>
+          <Specimen
             id="paper"
-            name="DocumentPaper"
-            file="src/components/dossier/document-paper.tsx"
+            name="BlklightPaper"
+            file="src/components/dossier/blklight-paper.tsx"
             props={["context", "as?", "className?", "contentClassName?"]}
-            note="O mesmo papel, timbre e rodapé da página pública do documento."
+            note="O papel padrão da plataforma: todas as folhas da pasta, e o documento enquanto carrega. O documento aberto usa o design do autor (ver OpenDocument)."
           >
             <div className="w-full max-w-[45rem]">
-              <DocumentPaper as="article" context={{ author: AUTHOR, typeLabel: "Lição" }} contentClassName="p-8 md:p-10">
+              <BlklightPaper as="article" context={{ author: AUTHOR, typeLabel: "Lição" }} contentClassName="p-8 md:p-10">
                 <h2 className="mb-6 text-4xl font-bold">{first.title}</h2>
                 <div
                   lang="pt-BR"
@@ -572,7 +681,7 @@ export function DossierAnatomy() {
                   // biome-ignore lint/security/noDangerouslySetInnerHtml: lab mock HTML, authored in mock.ts
                   dangerouslySetInnerHTML={{ __html: ARTICLE_BODIES[first.id] ?? "" }}
                 />
-              </DocumentPaper>
+              </BlklightPaper>
             </div>
           </Specimen>
         </Group>
@@ -583,6 +692,17 @@ export function DossierAnatomy() {
           title="Leitura"
           lead="O foco põe o documento no fluxo da página, com o sumário à esquerda e as notas à direita. Enquanto o corpo carrega, os títulos do documento seguram o lugar."
         >
+          <Specimen
+            id="open-document"
+            name="OpenDocument"
+            file="src/components/dossier/open-document.tsx"
+            props={["document"]}
+            note="O documento aberto na trilha é o mesmo da página pública: papel, fonte, capa, timbre, tópicos e assinatura do autor."
+          >
+            <div className="w-full max-w-[45rem]">
+              <OpenDocument document={DESIGNED} />
+            </div>
+          </Specimen>
           <Specimen
             id="skeleton"
             name="BodySkeleton"

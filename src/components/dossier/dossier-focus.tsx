@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   type ReactNode,
   Suspense,
@@ -9,34 +10,25 @@ import {
   useRef,
   useState,
 } from "react";
-import { ClientDocumentParts } from "@/components/reader/client-code";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DossierBody, DossierSheetData } from "@/features/dossier/types";
 import { cn } from "@/lib/utils";
-import { DOC_TITLE } from "./article-card";
 
-function Body({ promise }: { promise: Promise<DossierBody> }) {
-  const body = use(promise);
-  if (typeof body !== "string")
-    return (
-      <div lang="pt-BR" className="doc-prose font-serif">
-        <ClientDocumentParts parts={body} />
-      </div>
-    );
-  return (
-    <div
-      lang="pt-BR"
-      className="doc-prose font-serif"
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: lab mock HTML, authored in mock.ts
-      dangerouslySetInnerHTML={{ __html: body }}
-    />
-  );
+function Opened({
+  promise,
+  children,
+}: {
+  promise: Promise<DossierBody>;
+  children: (body: DossierBody) => ReactNode;
+}) {
+  return children(use(promise));
 }
 
 export function BodySkeleton({ sheet }: { sheet: DossierSheetData }) {
+  const t = useTranslations("trail");
   return (
     <div aria-busy="true" className="space-y-6">
-      <output className="sr-only">Carregando documento</output>
+      <output className="sr-only">{t("loadingDocument")}</output>
       {sheet.headings.map((h) => (
         <div key={h.id} className="space-y-2">
           <p
@@ -58,56 +50,43 @@ export function BodySkeleton({ sheet }: { sheet: DossierSheetData }) {
 
 /**
  * Reading mode: the document in the page flow (the page scrolls), centered
- * like an article (same 720px paper); the index is pinned to the screen's left
- * edge under the navbar. Not a dialog.
+ * like an article (same 720px paper), leaving the left column to the index.
+ * Not a dialog.
  * `bodyPromise` must be stable per sheet (cached loader), since `use()` suspends on it.
  */
 export function DossierFocus({
   sheet,
   bodyPromise,
   renderDocument,
-  sidebar,
   onClose,
-  onOpenIndex,
   aside,
   actions,
 }: {
   sheet: DossierSheetData;
   bodyPromise: Promise<DossierBody>;
-  renderDocument: (parts: { title: ReactNode; body: ReactNode }) => ReactNode;
-  sidebar: ReactNode;
+  /** The whole paper; without a body while it loads. */
+  renderDocument: (body?: DossierBody) => ReactNode;
   onClose: () => void;
-  /** Small screens: opens the index drawer. */
-  onOpenIndex: () => void;
   /** Right column, next to the document; gets the document's root element. */
   aside?: (root: HTMLElement | null) => ReactNode;
-  /** Extra buttons next to "Voltar à pasta". */
+  /** Extra buttons next to the one that goes back to the folder. */
   actions?: ReactNode;
 }) {
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  const t = useTranslations("trail");
+  const paperRef = useRef<HTMLDivElement>(null);
   const [root, setRoot] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
-    titleRef.current?.focus({ preventScroll: true });
+    paperRef.current?.focus({ preventScroll: true });
   }, []);
 
   return (
-    <div className="relative z-10 grid gap-8 pb-24 lg:grid-cols-[minmax(20rem,1fr)_45rem_minmax(0,1fr)]">
-      <aside className="hidden lg:block">
-        <div className="fixed top-[calc(3.5625rem+0.5rem)] bottom-4 left-4 z-20">
-          {sidebar}
-        </div>
-      </aside>
+    <div className="relative z-10 grid gap-8 pb-24 lg:grid-cols-[minmax(20rem,1fr)_minmax(0,45rem)_minmax(0,1fr)]">
+      {/* The index's column: the dossier pins it there (DossierDock). */}
+      <div aria-hidden className="hidden lg:block" />
       <div className="min-w-0 px-4 lg:px-0">
-        <div className="sticky top-12 z-20 flex justify-between pt-6 pb-3 lg:top-[3.5625rem] lg:justify-end">
-          <button
-            type="button"
-            onClick={onOpenIndex}
-            className="border border-foreground bg-background px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-widest shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:hidden"
-          >
-            ☰ Sumário
-          </button>
+        <div className="sticky top-12 z-20 flex justify-end pt-6 pb-3 lg:top-[3.5625rem]">
           <div className="flex gap-2">
             {actions}
             <button
@@ -116,29 +95,23 @@ export function DossierFocus({
               className="flex items-center gap-2 bg-foreground px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-widest text-background shadow-md hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <X className="size-3.5" aria-hidden />
-              Voltar à pasta
+              {t("backToFolder")}
               <kbd className="hidden opacity-60 sm:inline">Esc</kbd>
             </button>
           </div>
         </div>
-        <div ref={setRoot}>
-          {renderDocument({
-            title: (
-              <h1
-                ref={titleRef}
-                tabIndex={-1}
-                className={cn(DOC_TITLE, "focus:outline-none")}
-              >
-                {sheet.title}
-              </h1>
-            ),
-            body: (
-              <Suspense fallback={<BodySkeleton sheet={sheet} />}>
-                <Body promise={bodyPromise} />
-              </Suspense>
-            ),
-          })}
-        </div>
+        <section
+          ref={paperRef}
+          aria-label={sheet.title}
+          tabIndex={-1}
+          className="focus:outline-none"
+        >
+          <div ref={setRoot}>
+            <Suspense fallback={renderDocument()}>
+              <Opened promise={bodyPromise}>{renderDocument}</Opened>
+            </Suspense>
+          </div>
+        </section>
       </div>
       <div className="relative min-w-0">{aside?.(root)}</div>
     </div>

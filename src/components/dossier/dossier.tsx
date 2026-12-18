@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import type {
   DossierBody,
@@ -12,17 +13,17 @@ import {
   useDossierState,
 } from "@/features/dossier/use-dossier-state";
 import { cn } from "@/lib/utils";
-import { DossierCover, DossierProgress } from "./dossier-cover";
+import { CoverInside } from "./cover-inside";
+import { DossierCover } from "./dossier-cover";
 import "./dossier.css";
+import { DossierDock } from "./dossier-dock";
 import { DossierFocus } from "./dossier-focus";
-import { DossierIndexDrawer } from "./dossier-index-drawer";
 import { DossierSheet } from "./dossier-sheet";
 import { DossierSidebar } from "./dossier-sidebar";
 import { DossierStack } from "./dossier-stack";
-import { DossierTabs, Ear } from "./dossier-tabs";
+import { DossierTabs, Ear, SheetEar } from "./dossier-tabs";
 import {
   BOARD_EAR_SLOTS,
-  COVER_PAD_X,
   EAR_W,
   LAYER,
   PANEL_PAD_X,
@@ -33,7 +34,9 @@ import {
   SINGLE_W,
   SPREAD_W,
 } from "./geometry";
+import { SheetBack } from "./sheet-back";
 import { useFit } from "./use-fit";
+import { useFolderMotion } from "./use-folder-motion";
 
 export interface DossierCardContext {
   index: number;
@@ -53,7 +56,8 @@ export interface DossierProps<T> {
   ) => ReactNode;
   renderDocument: (
     sheet: DossierSheetData<T>,
-    parts: { title: ReactNode; body: ReactNode },
+    /** Absent while it loads. */
+    body?: DossierBody,
   ) => ReactNode;
   /** The folder's back, under the last sheet: where notes are kept. */
   renderNotes: () => ReactNode;
@@ -62,10 +66,8 @@ export interface DossierProps<T> {
     sheet: DossierSheetData<T>,
     root: HTMLElement | null,
   ) => ReactNode;
-  /** Reading mode: extra buttons next to "Voltar à pasta". */
+  /** Reading mode: extra buttons next to the one that goes back to the folder. */
   renderActions?: (sheet: DossierSheetData<T>) => ReactNode;
-  /** Pinned next to the index inside the cover (e.g. the reader's badge). */
-  coverAttachment?: ReactNode;
   /**
    * Width of the binding between cover and back: the open cover and turned
    * sheets pivot on its middle. Only its inside (the board's crease) shows,
@@ -76,6 +78,8 @@ export interface DossierProps<T> {
   getBody: (sheet: DossierSheetData<T>) => Promise<DossierBody>;
   onFocusChange?: (sheet: DossierSheetData<T> | undefined) => void;
 }
+
+const pad = (n: number) => String(n).padStart(2, "0");
 
 const EASE = "ease-[cubic-bezier(.25,.8,.25,1)]";
 
@@ -90,11 +94,11 @@ export function Dossier<T>({
   renderNotes,
   renderAside,
   renderActions,
-  coverAttachment,
   spineWidth: spineW = 0,
   getBody,
   onFocusChange,
 }: DossierProps<T>) {
+  const t = useTranslations("trail");
   const uid = useId();
   const notesIndex = sheets.length;
   const [state, dispatch] = useDossierState(sheets.length + 1, initialState);
@@ -102,6 +106,16 @@ export function Dossier<T>({
   const sheet = sheets[state.index];
   const isOpen = state.mode !== "closed";
   const focused = state.mode === "focus" && sheet ? sheet : undefined;
+  const { coverOpen, pileIndex } = useFolderMotion(isOpen, state.index);
+  const firstOf = (sectionId?: string) =>
+    sheets.findIndex((s) => s.sectionId === sectionId);
+  /** An ear goes with its section's first sheet. */
+  const firstAhead = sections.findIndex((sec) => firstOf(sec.id) >= pileIndex);
+  const passed =
+    pileIndex === 0 ? 0 : firstAhead < 0 ? sections.length : firstAhead;
+  const isDone = (id: string) =>
+    sheets.filter((s) => s.sectionId === id).every((s) => readIds.has(s.id));
+  const activeSection = isOpen ? sheets[pileIndex]?.sectionId : undefined;
   const readFlags = sheets.map((s) => readIds.has(s.id));
 
   const focus = (index: number) => {
@@ -126,13 +140,13 @@ export function Dossier<T>({
     () => focusChange.current?.(sheets.find((s) => s.id === focusedId)),
     [focusedId],
   );
-  const [indexOpen, setIndexOpen] = useState(false);
   const single = !!fit?.single;
 
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
   keyRef.current = (e) => {
     if (state.mode === "focus") {
-      if (e.key === "Escape") unfocus();
+      // Escape first puts away an index lying over the document.
+      if (e.key === "Escape" && !(dockOpen && !beside)) unfocus();
       return;
     }
     if (
@@ -154,7 +168,15 @@ export function Dossier<T>({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const index = (
+  /** The index fits beside what is open; where it does not, it opens over it. */
+  const beside = !!(focused ? fit?.reading : fit?.roomy);
+  /** The reader's choice; until there is one, it stays open where it fits. */
+  const [dockChoice, setDockChoice] = useState<boolean>();
+  const dockOpen = dockChoice ?? beside;
+  const inCover = pileIndex === 0 && !single;
+  const docked = !!focused || (isOpen && !inCover);
+
+  const index = (tab?: { expanded: boolean; onToggle: () => void }) => (
     <DossierSidebar
       code={cover.code}
       status={cover.statusLabel}
@@ -164,25 +186,21 @@ export function Dossier<T>({
       readIds={readIds}
       expandCurrent={!!focused}
       onSelect={(i) => {
-        setIndexOpen(false);
+        if (!beside) setDockChoice(undefined);
         (focused ? focus : goTo)(i);
       }}
-      className={cn(
-        "h-full",
-        focused &&
-          "shadow-[0_24px_48px_-16px_rgb(0_0_0/0.5),0_6px_14px_rgb(0_0_0/0.18)]",
-      )}
+      tab={tab}
     />
   );
   const pageLabel =
     state.index === notesIndex
-      ? "Anotações"
-      : `Doc. ${String(state.index + 1).padStart(2, "0")} de ${String(sheets.length).padStart(2, "0")}`;
+      ? t("notes")
+      : t("docOf", { number: pad(state.index + 1), total: pad(sheets.length) });
 
   return (
     <>
       <section
-        aria-roledescription="dossiê"
+        aria-roledescription={t("folder")}
         aria-label={cover.title}
         inert={focused ? true : undefined}
         className={cn(
@@ -192,21 +210,14 @@ export function Dossier<T>({
         )}
       >
         {single && isOpen && !focused && (
-          <div className="mb-3 flex justify-between font-mono text-[0.68rem] uppercase tracking-widest">
-            <button
-              type="button"
-              onClick={() => setIndexOpen(true)}
-              className="border border-foreground px-2.5 py-1 focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              ☰ Sumário
-            </button>
+          <div className="mb-3 flex justify-end font-mono text-[0.68rem] uppercase tracking-widest">
             {state.index === notesIndex ? (
               <button
                 type="button"
                 onClick={() => goTo(0)}
                 className="border border-foreground px-2.5 py-1 focus-visible:outline-2 focus-visible:outline-ring"
               >
-                ← Documentos
+                ← {t("documents")}
               </button>
             ) : (
               <button
@@ -214,7 +225,7 @@ export function Dossier<T>({
                 onClick={() => dispatch({ type: "close" })}
                 className="border border-foreground px-2.5 py-1 focus-visible:outline-2 focus-visible:outline-ring"
               >
-                Fechar pasta
+                {t("closeFolder")}
               </button>
             )}
           </div>
@@ -241,7 +252,7 @@ export function Dossier<T>({
                   left: single ? -(PANEL_W + spineW) : EAR_W,
                   width: PANEL_W * 2 + spineW,
                   transform:
-                    isOpen || single
+                    coverOpen || single
                       ? "none"
                       : `translateX(${-(PANEL_W + spineW) / 2}px)`,
                 }}
@@ -252,7 +263,7 @@ export function Dossier<T>({
                     className={cn(
                       "dossier-board-inside absolute inset-y-0 shadow-[inset_6px_0_8px_-4px_rgb(0_0_0/0.45),inset_-6px_0_8px_-4px_rgb(0_0_0/0.45)] transition-opacity motion-reduce:transition-none",
                       // Quick both ways: a long fade showed the crease while the folder moved.
-                      isOpen
+                      coverOpen
                         ? "opacity-100 duration-[250ms]"
                         : "opacity-0 duration-150",
                     )}
@@ -267,25 +278,6 @@ export function Dossier<T>({
                     aria-hidden
                     className="dossier-board-inside absolute inset-0 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)]"
                   />
-                  <DossierTabs
-                    sections={sections}
-                    activeSectionId={
-                      isOpen && sheet ? sheet.sectionId : undefined
-                    }
-                    turned={isOpen && state.index === notesIndex}
-                    doneIds={sections
-                      .filter((sec) =>
-                        sheets
-                          .filter((sh) => sh.sectionId === sec.id)
-                          .every((sh) => readIds.has(sh.id)),
-                      )
-                      .map((sec) => sec.id)}
-                    onSection={(id) => {
-                      const i = sheets.findIndex((s) => s.sectionId === id);
-                      if (i >= 0) goTo(i);
-                    }}
-                    spine={spineW}
-                  />
                   <Ear
                     slot={0}
                     total={BOARD_EAR_SLOTS}
@@ -295,39 +287,73 @@ export function Dossier<T>({
                     className="dossier-ear-inside"
                     style={{ zIndex: LAYER.board }}
                   />
-                  <div
-                    className="absolute"
+                  <DossierStack
+                    sheets={sheets}
+                    index={pileIndex}
+                    width={SHEET_W}
+                    spine={spineW}
                     style={{
                       top: SHEET_TOP,
                       bottom: SHEET_BOTTOM,
                       left: PANEL_PAD_X,
                       width: SHEET_W,
                     }}
-                  >
-                    <DossierStack
-                      sheets={sheets}
-                      index={isOpen ? state.index : 0}
-                      width={SHEET_W}
-                      spine={spineW}
-                      onNext={() => dispatch({ type: "next" })}
-                      onPrev={() => dispatch({ type: "prev" })}
-                      bottom={renderNotes()}
-                      renderSheet={(s, i) => (
-                        <DossierSheet
-                          labelledBy={`${uid}-${s.id}`}
-                          accent={
-                            sections.find((x) => x.id === s.sectionId)?.color
-                          }
-                        >
-                          {renderCard(s, {
-                            index: i,
-                            titleId: `${uid}-${s.id}`,
-                            open: () => focus(i),
-                          })}
-                        </DossierSheet>
-                      )}
-                    />
-                  </div>
+                    onNext={() => dispatch({ type: "next" })}
+                    onPrev={() => dispatch({ type: "prev" })}
+                    bottom={renderNotes()}
+                    ears={(isDrawn) => (
+                      <DossierTabs
+                        sections={sections}
+                        activeSectionId={activeSection}
+                        passed={passed}
+                        doneIds={sections.map((x) => x.id).filter(isDone)}
+                        closed={!isOpen}
+                        isCarried={(id) => isDrawn(firstOf(id))}
+                        onSection={(id) => {
+                          const i = firstOf(id);
+                          if (i >= 0) goTo(i);
+                        }}
+                        spine={spineW}
+                      />
+                    )}
+                    renderEar={(s, i, side) => {
+                      const at = sections.findIndex(
+                        (x) => x.id === s.sectionId,
+                      );
+                      if (at < 0 || firstOf(s.sectionId) !== i) return null;
+                      return (
+                        <SheetEar
+                          section={sections[at]}
+                          index={at}
+                          side={side}
+                          done={isDone(sections[at].id)}
+                          dim={s.sectionId !== activeSection}
+                        />
+                      );
+                    }}
+                    renderBack={(s, i) => (
+                      <SheetBack
+                        index={i}
+                        title={s.title}
+                        read={readIds.has(s.id)}
+                        onBack={() => goTo(i)}
+                      />
+                    )}
+                    renderSheet={(s, i) => (
+                      <DossierSheet
+                        labelledBy={`${uid}-${s.id}`}
+                        accent={
+                          sections.find((x) => x.id === s.sectionId)?.color
+                        }
+                      >
+                        {renderCard(s, {
+                          index: i,
+                          titleId: `${uid}-${s.id}`,
+                          open: () => focus(i),
+                        })}
+                      </DossierSheet>
+                    )}
+                  />
                   <div
                     className="absolute bottom-0 flex h-16 items-center justify-between font-mono text-[0.68rem] uppercase tracking-widest text-[oklch(0.92_0.012_85)]"
                     style={{
@@ -342,7 +368,7 @@ export function Dossier<T>({
                       onClick={() => dispatch({ type: "prev" })}
                       className="px-2 py-1 hover:underline disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-current"
                     >
-                      ← Anterior
+                      ← {t("previous")}
                     </button>
                     <span aria-live="polite" className="opacity-60">
                       {pageLabel}
@@ -353,7 +379,7 @@ export function Dossier<T>({
                       onClick={() => dispatch({ type: "next" })}
                       className="px-2 py-1 hover:underline disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-current"
                     >
-                      Próxima →
+                      {t("next")} →
                     </button>
                   </div>
 
@@ -364,7 +390,7 @@ export function Dossier<T>({
                     )}
                     style={{
                       zIndex: LAYER.cover,
-                      transform: isOpen ? "rotateY(-180deg)" : "none",
+                      transform: coverOpen ? "rotateY(-180deg)" : "none",
                       transformOrigin: `${-spineW / 2}px 50%`,
                     }}
                   >
@@ -378,7 +404,7 @@ export function Dossier<T>({
                         readFlags={readFlags}
                         openLabel={
                           state.index > 0 && state.index < notesIndex
-                            ? `Continuar · Doc. ${String(state.index + 1).padStart(2, "0")} →`
+                            ? t("continueAt", { number: pad(state.index + 1) })
                             : undefined
                         }
                         onOpen={() => dispatch({ type: "open" })}
@@ -394,7 +420,7 @@ export function Dossier<T>({
                       <div
                         aria-hidden
                         className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-[900ms]"
-                        style={{ opacity: isOpen ? 0.6 : 0 }}
+                        style={{ opacity: coverOpen ? 0.6 : 0 }}
                       />
                     </div>
                     <div
@@ -402,28 +428,9 @@ export function Dossier<T>({
                       aria-hidden={isOpen ? undefined : true}
                       inert={isOpen ? undefined : true}
                     >
-                      <div className="dossier-board-inside absolute inset-0 overflow-hidden">
-                        <DossierProgress
-                          readFlags={readFlags}
-                          className="absolute top-5 opacity-80"
-                          style={{ left: COVER_PAD_X, right: COVER_PAD_X }}
-                        />
-                        <div
-                          className="absolute h-[calc(100%-11rem)] -rotate-[0.6deg]"
-                          style={{ top: SHEET_TOP + 48, left: COVER_PAD_X }}
-                        >
-                          {index}
-                        </div>
-                        {coverAttachment && (
-                          <div className="absolute top-32 right-10 rotate-[2.5deg]">
-                            {coverAttachment}
-                          </div>
-                        )}
-                        <div
-                          aria-hidden
-                          className="dossier-board pointer-events-none absolute inset-x-0 bottom-0 h-40 shadow-[0_-6px_14px_rgb(0_0_0/0.35)] [clip-path:polygon(0_45%,58%_0,100%_38%,100%_100%,0_100%)]"
-                        />
-                      </div>
+                      <CoverInside readFlags={readFlags} indexHere={inCover}>
+                        {index()}
+                      </CoverInside>
                       <Ear
                         slot={0}
                         total={BOARD_EAR_SLOTS}
@@ -450,17 +457,22 @@ export function Dossier<T>({
           key={focused.id}
           sheet={focused}
           bodyPromise={getBody(focused)}
-          renderDocument={(parts) => renderDocument(focused, parts)}
+          renderDocument={(body) => renderDocument(focused, body)}
           onClose={unfocus}
-          onOpenIndex={() => setIndexOpen(true)}
           actions={renderActions?.(focused)}
           aside={renderAside ? (root) => renderAside(focused, root) : undefined}
-          sidebar={index}
         />
       )}
-      <DossierIndexDrawer open={indexOpen} onOpenChange={setIndexOpen}>
-        {index}
-      </DossierIndexDrawer>
+      <DossierDock
+        state={!docked ? "away" : dockOpen ? "open" : "tab"}
+        onDismiss={beside ? undefined : () => setDockChoice(undefined)}
+      >
+        {index({
+          expanded: dockOpen,
+          onToggle: () =>
+            setDockChoice(dockOpen === beside ? !beside : undefined),
+        })}
+      </DossierDock>
     </>
   );
 }
