@@ -83,6 +83,7 @@ export interface DossierCoverData {
   title: string;
   statusLabel: string;
   subtitle?: string;
+  author?: string;
 }
 
 /** An open document as published, design included; or plain HTML (lab mocks). */

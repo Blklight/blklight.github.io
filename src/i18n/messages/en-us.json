@@ -1799,6 +1799,7 @@
     "coverTitle": "Title",
     "coverStatus": "Status",
     "coverContent": "Contents",
+    "coverAuthor": "Author",
     "progress": "Progress",
     "readingProgress": "Reading progress",
     "memo": "Memo — {code}",

@@ -90,6 +90,10 @@ describe("trailToView", () => {
     });
   });
 
+  it("prints the trail's author on the cover", () => {
+    expect(view.cover.author).toBe("Ana");
+  });
+
   it("leaves drafts out and carries the author's stickers", () => {
     const [first, second] = trail.items;
     const own = trailToView(

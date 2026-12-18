@@ -58,6 +58,7 @@ export function trailToView(trail: TrailFull, labels: TrailLabels): TrailView {
       title: trail.title,
       statusLabel: labels.status,
       subtitle: labels.subtitle(sheets.length),
+      author: trail.author.displayName || trail.author.username,
     },
     sections: [...trail.sections]
       .sort((a, b) => a.position - b.position)

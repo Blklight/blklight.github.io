@@ -32,7 +32,7 @@ export function TrailJacket({
   // Readers count only what is published.
   const items = trail.items.filter(isPublished);
   const name = title.trim() || t("untitled");
-  const author = trail.author.displayName ?? trail.author.username;
+  const author = trail.author.displayName || trail.author.username;
   const spineW = spineWidth("trail", items.length);
   const width = PANEL_W * 2 + spineW * SPINE_SCALE;
 
@@ -91,6 +91,7 @@ export function TrailJacket({
                 trail.status === "published" ? "published" : "draft",
               ),
               subtitle: tr("subtitle", { count: items.length }),
+              author,
             }}
             readFlags={items.map(() => false)}
             onOpen={() => {}}

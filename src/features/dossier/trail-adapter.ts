@@ -54,6 +54,7 @@ export function trailToDossier(
       title: trail.title,
       statusLabel: TRAIL_STATUS_LABEL[trail.status],
       subtitle: `Trilha · ${sheets.length} documentos`,
+      author: "Equipe Blklight",
     },
     sections: trail.sections.map(({ id, title, color }) => ({
       id,
