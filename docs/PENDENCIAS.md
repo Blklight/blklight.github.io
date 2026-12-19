@@ -461,6 +461,12 @@ Referência de aparência para estudo: https://un.ms/research.
   - Alternativas separadas; a escolhida salta com `shadow-pop` (em teste pelo dono). A explicação fica num quadro abaixo das alternativas, uma por vez.
   - Com a coluna aberta, o papel não passa da largura que tem sozinho (48rem).
   - Tentativas livres no quiz, sem revelar a resposta após o erro. A questão resolvida tem "Refazer", que não tira o "Resolvido".
+- Ideia do dono para depois (2026-12-18): **tutorial como avaliação**, uma versão em que as respostas têm outro peso. Ainda sem desenho. O tutorial comum continua como treino, com tentativas livres e "Refazer". A decidir:
+  - o que é o "peso": nota, mínimo para passar, pontos por exercício ou por nível;
+  - tentativas: uma só ou limitadas, e se há "Refazer";
+  - quando mostrar o acerto e a explicação: na hora ou só no fim;
+  - a prática, que hoje o próprio leitor marca como feita: entra na nota, e quem corrige;
+  - quem vê o resultado: só o leitor, ou também o autor.
 - Em aberto no tutorial:
   - Envio da imagem do resultado esperado (prática): não testado no navegador.
   - Com a tela em torno de 1024px e os exercícios abertos no editor, a aba "Publicar" passa cerca de 30px da borda do papel.
