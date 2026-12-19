@@ -98,7 +98,7 @@ describe("TutorialReader", () => {
     await userEvent.click(screen.getByRole("radio", { name: /outra/i }));
     await userEvent.click(screen.getByRole("button", { name: "Responder" }));
     expect(await screen.findByText("Porque sim.")).toBeVisible();
-    expect(screen.getByText("Porque não.")).toBeVisible();
+    expect(screen.queryByText("Porque não.")).toBeNull();
     expect(onSubmit).toHaveBeenLastCalledWith("q", {
       type: "quiz",
       answerIndex: 1,

@@ -455,6 +455,11 @@ Referência de aparência para estudo: https://un.ms/research.
   - O bloco usa o desenho dos blocos do Caderno (`Filed`), só em laranja e só para exercícios.
   - Cada alternativa do quiz tem explicação obrigatória (`explanations`). A API a devolve junto do resultado, e o exercício resolvido volta com a resposta.
   - O quiz não tem imagem. A prática ainda aceita a imagem do resultado esperado.
+- Terceira rodada do dono (2026-12-18):
+  - O bloco no texto tem papel próprio, em laranja mais forte que o das notas do Caderno, e botão baixo.
+  - Cabeçalho do exercício em uma linha. Embaixo da coluna, só "Anterior" e "Próximo".
+  - Alternativas separadas; a escolhida salta com `shadow-pop` (em teste pelo dono). A explicação fica num quadro abaixo das alternativas, uma por vez.
+  - Com a coluna aberta, o papel não passa da largura que tem sozinho (48rem).
 - Em aberto no tutorial:
   - Envio da imagem do resultado esperado (prática): não testado no navegador.
   - Com a tela em torno de 1024px e os exercícios abertos no editor, a aba "Publicar" passa cerca de 30px da borda do papel.

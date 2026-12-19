@@ -26,6 +26,9 @@ export const PracticeContext = createContext<{
 export const exerciseText = (exercise: PlayableExercise) =>
   exercise.type === "quiz" ? exercise.data.question : exercise.data.prompt;
 
+/** Stronger than any note paper: only exercises are printed on it. */
+const EXERCISE_PAPER = { tab: "bg-orange-400", body: "bg-orange-300" };
+
 /** The orange block: filed as the notebook's notes are, in the tutorial's own color. */
 export function ExercisesFiled({
   tab,
@@ -38,7 +41,7 @@ export function ExercisesFiled({
   return (
     <div className="not-prose my-10 text-left font-mono indent-0 hyphens-none">
       <Filed
-        color="laranja"
+        color={EXERCISE_PAPER}
         tab={
           <>
             <PencilRuler aria-hidden className="size-3.5 shrink-0" />
@@ -80,7 +83,7 @@ export function PracticeBlock({ exerciseId }: { exerciseId: string | null }) {
         `${t("goTo", { n: index + 1 })} · ${t(`types.${exercise.type}`)}`
       }
     >
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="line-clamp-3 text-pretty text-lg font-bold leading-snug">
             {exercise ? exerciseText(exercise) : t("endTitle")}
@@ -125,7 +128,7 @@ export function PracticeBlock({ exerciseId }: { exerciseId: string | null }) {
             `${t("practice")}: ${index + 1}, ${exerciseText(exercise)}`
           }
           onClick={(event) => practice.toggle(exerciseId, event)}
-          className="h-11 shrink-0 justify-between gap-6 bg-dark px-5 text-xs uppercase tracking-widest text-light hover:bg-dark/85"
+          className="relative h-8 shrink-0 justify-between gap-4 bg-dark px-3 text-xs after:absolute after:-inset-1.5 uppercase tracking-widest text-light hover:bg-dark/85"
         >
           {t("practice")}
           <ArrowRight

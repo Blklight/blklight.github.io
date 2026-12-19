@@ -18,9 +18,11 @@ import { cn } from "@/lib/utils";
 import type { Verdict } from "@/types/api/exercises";
 import { ACTION, type ExerciseProps, SheetCode, WayOn } from "./exercise-sheet";
 
+const letter = (i: number) => String.fromCharCode(65 + i);
+
 /**
  * A question with one right answer, checked by the API: the page only learns which one it is after it is found.
- * Each answer stays marked, with why it is right or wrong under it.
+ * Each answer stays marked, and why it is right or wrong is told below the options.
  */
 export function QuizExercise({
   exercise,
@@ -59,8 +61,9 @@ export function QuizExercise({
     }
   };
 
-  const lead = (verdict: Verdict) => t(verdict.isCorrect ? "right" : "wrong");
-  const said = last === null ? undefined : answers[last];
+  // The picked one's, once tried; until then the last answer's stays to be read.
+  const saidOf = checked !== null && verdictOf(checked) ? checked : last;
+  const said = saidOf === null ? undefined : verdictOf(saidOf);
 
   return (
     <Questionnaire
@@ -85,84 +88,89 @@ export function QuizExercise({
           {question}
         </QuestionnaireTitle>
         <SheetCode code={code} />
-        <QuestionnaireChoices className="gap-0 divide-y divide-foreground border border-foreground">
+        {/* pt and pr: the room the picked one pops into. */}
+        <QuestionnaireChoices className="gap-4 pt-2 pr-2">
           {options.map((option, i) => {
             const verdict = verdictOf(i);
             const isRight = verdict?.isCorrect === true;
             const isWrong = verdict?.isCorrect === false;
             return (
-              <div
+              <QuestionnaireChoice
                 // biome-ignore lint/suspicious/noArrayIndexKey: the answer sent is the option's position
                 key={i}
+                value={String(i)}
+                checked={checked === i}
+                // The picked one stays enabled: a disabled answer counts as no answer.
+                disabled={locked && checked !== i}
+                onChange={() => {
+                  setPicked(i);
+                  setState("idle");
+                }}
                 className={cn(
-                  isRight && "bg-emerald-100 dark:bg-emerald-400/15",
-                  isWrong && "bg-destructive/8",
+                  "min-h-14 gap-0 rounded-none border-foreground bg-background p-0 shadow-none transition-[box-shadow,transform,background-color] duration-200 ease-out hover:bg-orange-50 data-checked:border-foreground data-checked:bg-background motion-reduce:transition-none dark:bg-background dark:hover:bg-orange-400/15 dark:data-checked:bg-background",
+                  // The letter in front stands for both.
+                  "[&>[data-slot=questionnaire-choice-indicator]]:hidden [&>[data-slot=questionnaire-choice-shortcut]]:hidden!",
+                  checked === i &&
+                    "shadow-pop-bl-static [--shadow-pop-color:var(--color-orange-400)]",
+                  verdict && "hover:bg-background dark:hover:bg-background",
+                  isRight && "[--shadow-pop-color:var(--color-emerald-400)]",
+                  isWrong && "[--shadow-pop-color:var(--destructive)]",
                 )}
               >
-                <QuestionnaireChoice
-                  value={String(i)}
-                  checked={checked === i}
-                  // The picked one stays enabled: a disabled answer counts as no answer.
-                  disabled={locked && checked !== i}
-                  onChange={() => {
-                    setPicked(i);
-                    setState("idle");
-                  }}
-                  className={cn(
-                    "min-h-14 gap-0 rounded-none border-0 p-0 shadow-none hover:bg-orange-400/15 has-[>input:focus-visible]:z-10 data-checked:bg-orange-400/25 dark:bg-transparent dark:data-checked:bg-orange-400/25",
-                    // The letter in front stands for both.
-                    "[&>[data-slot=questionnaire-choice-indicator]]:hidden [&>[data-slot=questionnaire-choice-shortcut]]:hidden!",
-                    verdict &&
-                      "hover:bg-transparent data-checked:bg-transparent dark:data-checked:bg-transparent",
-                    // What was tried keeps its full strength to be read.
-                    verdict && "data-disabled:opacity-100",
-                  )}
-                >
-                  <span className="flex min-h-14 items-stretch">
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "grid w-14 shrink-0 place-items-center border-r border-foreground font-pixel text-xl",
-                        !verdict &&
-                          checked === i &&
-                          "bg-foreground text-background",
-                        isRight && "bg-emerald-400 text-dark",
-                        isWrong && "bg-destructive text-light",
-                      )}
-                    >
-                      {isRight ? (
-                        <Check className="size-5" />
-                      ) : isWrong ? (
-                        <X className="size-5" />
-                      ) : (
-                        String.fromCharCode(65 + i)
-                      )}
-                    </span>
-                    <span
-                      className={cn(
-                        "self-center px-4 py-3 text-base leading-snug",
-                        isRight && "font-bold",
-                        isWrong && "line-through decoration-1",
-                      )}
-                    >
-                      {option}
-                    </span>
-                    {isWrong && <span className="sr-only">({t("tried")})</span>}
+                <span className="flex min-h-14 items-stretch">
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "grid w-12 shrink-0 place-items-center border-r border-foreground font-pixel text-xl",
+                      checked === i && "bg-orange-400 text-dark",
+                      isRight && "bg-emerald-400 text-dark",
+                      isWrong && "bg-destructive text-light",
+                    )}
+                  >
+                    {isRight ? (
+                      <Check className="size-5" />
+                    ) : isWrong ? (
+                      <X className="size-5" />
+                    ) : (
+                      letter(i)
+                    )}
                   </span>
-                </QuestionnaireChoice>
-                {verdict && (
-                  <p className="animate-in fade-in slide-in-from-top-1 pr-4 pb-4 pl-[4.5rem] text-sm leading-relaxed duration-300 motion-reduce:animate-none">
-                    <strong>{lead(verdict)}</strong> {verdict.explanation}
-                  </p>
-                )}
-              </div>
+                  <span
+                    className={cn(
+                      "self-center px-4 py-3 text-base leading-snug",
+                      isRight && "font-bold",
+                      isWrong && "line-through decoration-1",
+                    )}
+                  >
+                    {option}
+                  </span>
+                  {isWrong && <span className="sr-only">({t("tried")})</span>}
+                </span>
+              </QuestionnaireChoice>
             );
           })}
         </QuestionnaireChoices>
         <QuestionnaireError>{t("pick")}</QuestionnaireError>
       </QuestionnaireItem>
-      <output className="sr-only">
-        {said && `${lead(said)} ${said.explanation ?? ""}`}
+      <output className="-mb-6 block">
+        {said && saidOf !== null && (
+          <div
+            key={saidOf}
+            className={cn(
+              "mb-6 animate-in fade-in border border-foreground px-5 py-4 leading-relaxed duration-300 motion-reduce:animate-none",
+              said.isCorrect
+                ? "bg-emerald-100 dark:bg-emerald-400/15"
+                : "bg-destructive/10",
+            )}
+          >
+            <p className="font-bold">
+              {letter(saidOf)}. {t(said.isCorrect ? "right" : "wrong")}
+            </p>
+            {said.explanation && (
+              <p className="mt-1 text-sm leading-relaxed">{said.explanation}</p>
+            )}
+          </div>
+        )}
       </output>
       {state === "failed" && (
         <p role="alert" className="text-sm text-destructive">

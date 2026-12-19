@@ -29,11 +29,15 @@ export function Filed({
 }: {
   id?: string;
   tab: ReactNode;
-  color: NotePaperColor;
+  /** One of the note papers, or a paper of its own. */
+  color: NotePaperColor | { tab: string; body: string };
   footer?: ReactNode;
   children: ReactNode;
 }) {
-  const { tab: tabClass, body } = NOTE_PAPER[color] ?? NOTE_PAPER.amarelo;
+  const { tab: tabClass, body } =
+    typeof color === "object"
+      ? color
+      : (NOTE_PAPER[color] ?? NOTE_PAPER.amarelo);
   return (
     <section id={id} className="scroll-mt-24 text-dark">
       <div className="flex items-end">

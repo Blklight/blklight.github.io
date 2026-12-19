@@ -1,10 +1,8 @@
 "use client";
 
-import { ArrowRight, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { typeTheme } from "@/components/feed/cards/card-theme";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import type {
   PlayableExercise,
   SubmitAnswerRequest,
@@ -13,8 +11,7 @@ import type {
 import { ACTION, ExerciseSheet } from "./exercise-sheet";
 import { ExercisesFrame } from "./exercises-frame";
 
-const STEP =
-  "flex min-h-11 cursor-pointer items-center justify-center gap-1 bg-background px-3 font-mono text-xs transition-colors hover:bg-foreground/10 focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:pointer-events-none disabled:text-muted-foreground/60";
+const STEP = "h-11 px-4 font-mono text-xs uppercase tracking-widest sm:h-9";
 
 /** A tutorial's exercises for its reader, one at a time and in any order. */
 export function ExercisesPanel({
@@ -52,51 +49,25 @@ export function ExercisesPanel({
       meta={t("solvedCount", { solved, total: exercises.length })}
       onClose={onClose}
       footer={
-        <nav
-          aria-label={t("title")}
-          className="flex items-stretch gap-px border border-foreground bg-foreground"
-        >
-          <button
-            type="button"
-            aria-label={t("previous")}
+        <nav aria-label={t("title")} className="flex justify-between gap-3">
+          <Button
+            variant="outline"
             disabled={index === 0}
             onClick={() => onGo(exercises[index - 1].id)}
             className={STEP}
           >
-            <ChevronLeft aria-hidden className="size-4" />
-          </button>
-          <ol className="grid min-w-0 flex-1 grid-cols-[repeat(auto-fit,minmax(2.25rem,1fr))] gap-px">
-            {exercises.map((e, i) => (
-              <li key={e.id} className="grid">
-                <button
-                  type="button"
-                  aria-label={t(e.solved ? "goToSolved" : "goTo", { n: i + 1 })}
-                  aria-current={i === index ? "step" : undefined}
-                  onClick={() => onGo(e.id)}
-                  className={cn(
-                    STEP,
-                    "px-1 tabular-nums",
-                    e.solved &&
-                      cn(typeTheme("tutorial").solid, "hover:bg-orange-300"),
-                    i === index &&
-                      "bg-foreground font-bold text-background hover:bg-foreground",
-                  )}
-                >
-                  {i + 1}
-                  {e.solved && <Check aria-hidden className="size-3.5" />}
-                </button>
-              </li>
-            ))}
-          </ol>
-          <button
-            type="button"
-            aria-label={t("next")}
+            <ChevronLeft aria-hidden />
+            {t("previous")}
+          </Button>
+          <Button
+            variant="outline"
             disabled={index === exercises.length - 1}
             onClick={() => onGo(exercises[index + 1].id)}
             className={STEP}
           >
-            <ChevronRight aria-hidden className="size-4" />
-          </button>
+            {t("next")}
+            <ChevronRight aria-hidden />
+          </Button>
         </nav>
       }
     >

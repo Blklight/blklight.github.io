@@ -64,7 +64,7 @@ export function WayOn({
   );
 }
 
-/** One exercise on its sheet: an orange head with its number, and the part the reader works on. */
+/** One exercise on its sheet: a slim orange head with its number, and the part the reader works on. */
 export function ExerciseSheet({
   exercise,
   number,
@@ -81,27 +81,22 @@ export function ExerciseSheet({
       <header
         className={cn(
           typeTheme("tutorial").solid,
-          "background-texture flex items-end justify-between gap-4 border-b border-foreground px-5 pt-6 pb-4 md:px-7",
+          LABEL,
+          "background-texture flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-foreground px-5 py-2 md:px-7",
         )}
       >
-        <p
-          aria-hidden
-          className="font-pixel text-7xl leading-[0.8] tabular-nums"
-        >
-          {String(number).padStart(2, "0")}
-          <span className="text-2xl">/{String(total).padStart(2, "0")}</span>
-        </p>
-        <p className="sr-only">{t("position", { n: number, total })}</p>
-        <div className={cn(LABEL, "flex flex-col items-end gap-1.5")}>
-          {exercise.solved && (
-            <span className="mb-1 inline-flex -rotate-3 items-center gap-1 rounded-xs border-2 border-current px-1.5 py-0.5 font-bold">
-              <Check aria-hidden className="size-3.5" />
-              {t("solved")}
-            </span>
-          )}
-          <span className="font-bold">{t(`types.${exercise.type}`)}</span>
-          <LevelMark level={exercise.level} />
-        </div>
+        <span aria-hidden className="font-pixel text-xl tabular-nums">
+          {number}/{total}
+        </span>
+        <span className="sr-only">{t("position", { n: number, total })}</span>
+        <span className="font-bold">{t(`types.${exercise.type}`)}</span>
+        <LevelMark level={exercise.level} />
+        {exercise.solved && (
+          <span className="ml-auto inline-flex items-center gap-1 font-bold">
+            <Check aria-hidden className="size-3.5" />
+            {t("solved")}
+          </span>
+        )}
       </header>
       <div className="flex-1 px-5 py-6 md:px-7 md:py-8">
         {exercise.type === "quiz" ? (

@@ -45,7 +45,7 @@ export function ArticleReader({
   after?: ReactNode;
   /**
    * Something to work on beside the text (a tutorial's exercises). While there, it shares wide screens half and half
-   * with the paper, in place of both side columns, and covers the page on narrow ones.
+   * with the paper, which never gets wider than alone, in place of both side columns, and covers the page on narrow ones.
    */
   side?: ReactNode;
   /** The rendered document (a server component). */
@@ -61,7 +61,7 @@ export function ArticleReader({
       className={cn(
         "lg:grid",
         side
-          ? "lg:mx-auto lg:max-w-[112rem] lg:grid-cols-2 lg:gap-x-6 lg:px-6"
+          ? "lg:grid-cols-[repeat(2,minmax(0,48rem))] lg:justify-center lg:gap-x-6 lg:px-6"
           : "lg:grid-cols-[minmax(0,1fr)_48rem_minmax(0,1fr)] lg:gap-x-8",
       )}
     >

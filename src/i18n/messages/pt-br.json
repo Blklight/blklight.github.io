@@ -2998,7 +2998,6 @@
     "previous": "Anterior",
     "next": "Próximo",
     "goTo": "Exercício {n}",
-    "goToSolved": "Exercício {n}, resolvido",
     "position": "Exercício {n} de {total}",
     "types": {
       "quiz": "Quiz",
