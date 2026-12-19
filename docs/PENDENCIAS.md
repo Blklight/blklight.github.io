@@ -460,6 +460,7 @@ Referência de aparência para estudo: https://un.ms/research.
   - Cabeçalho do exercício em uma linha. Embaixo da coluna, só "Anterior" e "Próximo".
   - Alternativas separadas; a escolhida salta com `shadow-pop` (em teste pelo dono). A explicação fica num quadro abaixo das alternativas, uma por vez.
   - Com a coluna aberta, o papel não passa da largura que tem sozinho (48rem).
+  - Tentativas livres no quiz, sem revelar a resposta após o erro. A questão resolvida tem "Refazer", que não tira o "Resolvido".
 - Em aberto no tutorial:
   - Envio da imagem do resultado esperado (prática): não testado no navegador.
   - Com a tela em torno de 1024px e os exercícios abertos no editor, a aba "Publicar" passa cerca de 30px da borda do papel.

@@ -3099,7 +3099,8 @@
       "intermediate": "Intermedio",
       "advanced": "Avanzado"
     },
-    "pickAnother": "Elige otra",
+    "pickAnother": "Elige otra opción e inténtalo de nuevo.",
+    "redo": "Rehacer",
     "nextExercise": "Siguiente ejercicio",
     "backToText": "Volver al texto",
     "allSolved": "Resolviste todos los ejercicios."

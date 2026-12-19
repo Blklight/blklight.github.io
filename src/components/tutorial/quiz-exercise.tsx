@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowRight, Check, X } from "lucide-react";
+import { ArrowRight, Check, RotateCcw, X } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Questionnaire,
@@ -36,10 +36,13 @@ export function QuizExercise({
   const [answers, setAnswers] = useState<Record<number, Verdict>>({});
   const [last, setLast] = useState<number | null>(null);
   const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
+  // Counts the fresh starts on a solved question. It stays solved: one right answer is enough for the API.
+  const [round, setRound] = useState(0);
+  const form = useRef<HTMLFormElement>(null);
 
   const verdictOf = (i: number): Verdict | undefined =>
     answers[i] ??
-    (exercise.solved && i === correctIndex
+    (exercise.solved && round === 0 && i === correctIndex
       ? { isCorrect: true, explanation: explanations?.[i] }
       : undefined);
   const answeredRight = Object.values(answers).some((a) => a.isCorrect);
@@ -47,6 +50,22 @@ export function QuizExercise({
   const checked = picked ?? (right ? (correctIndex ?? null) : null);
   const locked = right || state === "sending";
   const tried = picked !== null && !!verdictOf(picked);
+
+  // The button just used is gone: the keyboard goes back to the options, to pick again.
+  useEffect(() => {
+    if (answeredRight || (last === null && round === 0)) return;
+    const radio =
+      form.current?.querySelector<HTMLElement>("input:checked") ??
+      form.current?.querySelector<HTMLElement>("input");
+    radio?.focus({ preventScroll: true });
+  }, [answeredRight, last, round]);
+
+  const redo = () => {
+    setPicked(null);
+    setAnswers({});
+    setLast(null);
+    setRound(round + 1);
+  };
 
   const submit = async () => {
     if (picked === null || locked || tried) return;
@@ -67,6 +86,8 @@ export function QuizExercise({
 
   return (
     <Questionnaire
+      key={round}
+      ref={form}
       shortcuts={right ? undefined : "letters"}
       items={[
         {
@@ -178,7 +199,17 @@ export function QuizExercise({
         </p>
       )}
       {right ? (
-        <WayOn focus={answeredRight}>{next}</WayOn>
+        <div className="flex flex-wrap items-end gap-3">
+          <WayOn focus={answeredRight}>{next}</WayOn>
+          <Button
+            variant="outline"
+            onClick={redo}
+            className="h-12 gap-2 px-5 font-mono text-xs uppercase tracking-widest"
+          >
+            <RotateCcw aria-hidden />
+            {t("redo")}
+          </Button>
+        </div>
       ) : signInHref ? (
         <Button
           nativeButton={false}
@@ -188,18 +219,16 @@ export function QuizExercise({
           {t("signInAnswer")}
           <ArrowRight aria-hidden />
         </Button>
+      ) : tried ? (
+        <p className="flex min-h-12 items-center font-semibold">
+          {t("pickAnother")}
+        </p>
       ) : (
         <QuestionnaireSubmit
-          disabled={state === "sending" || tried}
+          disabled={state === "sending"}
           className={cn(ACTION, "self-start")}
         >
-          {t(
-            state === "sending"
-              ? "answering"
-              : tried
-                ? "pickAnother"
-                : "answer",
-          )}
+          {t(state === "sending" ? "answering" : "answer")}
           <ArrowRight aria-hidden />
         </QuestionnaireSubmit>
       )}

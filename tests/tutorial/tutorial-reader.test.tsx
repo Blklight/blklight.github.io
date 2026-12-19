@@ -91,9 +91,9 @@ describe("TutorialReader", () => {
     await userEvent.click(screen.getByRole("button", { name: "Responder" }));
     expect(await screen.findByText("Porque não.")).toBeVisible();
     expect(screen.queryByText("Porque sim.")).toBeNull();
-    expect(
-      screen.getByRole("button", { name: "Escolha outra" }),
-    ).toBeDisabled();
+    expect(screen.getByText(/tente de novo/i)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Responder" })).toBeNull();
+    expect(screen.getByRole("radio", { name: /uma/i })).toHaveFocus();
 
     await userEvent.click(screen.getByRole("radio", { name: /outra/i }));
     await userEvent.click(screen.getByRole("button", { name: "Responder" }));
@@ -127,6 +127,15 @@ describe("TutorialReader", () => {
     });
     await open();
     expect(screen.getByText("Porque sim.")).toBeVisible();
+
+    await userEvent.click(screen.getByRole("button", { name: "Refazer" }));
+    expect(screen.queryByText("Porque sim.")).toBeNull();
+    expect(screen.getByRole("article")).toHaveTextContent("Resolvido");
+    expect(screen.getByRole("radio", { name: /uma/i })).toHaveFocus();
+    await userEvent.click(screen.getByRole("radio", { name: /outra/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Responder" }));
+    expect(await screen.findByText("Porque sim.")).toBeVisible();
+
     await userEvent.click(
       screen.getByRole("button", { name: "Voltar ao texto" }),
     );
