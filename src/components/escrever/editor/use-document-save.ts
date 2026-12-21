@@ -67,7 +67,7 @@ export function useDocumentSave({
         type: docType,
         abstract: data.subtitle || null,
         content: (data.content as Record<string, unknown> | null) ?? null,
-        coverImageUrl: design.coverImage || undefined,
+        coverImageUrl: design.coverImage || null,
         // Only what the API takes: empty fields and unfinished links stay in the editor.
         ...(docType === "project"
           ? { projectSheet: projectSheet(data.projectSheet) }

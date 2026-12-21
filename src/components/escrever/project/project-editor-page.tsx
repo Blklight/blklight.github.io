@@ -30,6 +30,7 @@ export function ProjectEditorPage({
   author,
   status,
   save,
+  wordCount,
   actions,
 }: {
   editor: Editor;
@@ -38,12 +39,14 @@ export function ProjectEditorPage({
   author?: { displayName?: string | null; username?: string | null } | null;
   status: DocumentStatus;
   save: { lastSaved: Date | null; isSaving: boolean };
+  wordCount: number;
   /** Save, preview and publish, as every editor has them. */
   actions: ReactNode;
 }) {
   const tk = useTranslations("kinds.project");
   const tStatus = useTranslations("documentStatus");
   const tEditor = useTranslations("editor");
+  const tFooter = useTranslations("editor.paperFooter");
   const [linkOpen, setLinkOpen] = useState(false);
   const {
     fontClass,
@@ -89,6 +92,9 @@ export function ProjectEditorPage({
               name={(id) => FONT_OPTIONS.find((f) => f.id === id)?.name ?? id}
             />
             <div className="ml-auto flex items-center gap-2">
+              <span className="hidden font-mono text-xs text-muted-foreground tabular-nums sm:inline">
+                {tFooter("words", { count: wordCount })}
+              </span>
               <SavePill {...save} />
               {actions}
             </div>

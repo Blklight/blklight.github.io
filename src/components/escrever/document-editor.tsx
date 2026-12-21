@@ -284,6 +284,7 @@ export function DocumentEditor({
         author={letterheadContext.author}
         status={documentStatus}
         save={{ lastSaved, isSaving }}
+        wordCount={wordCount}
         actions={actions}
       />
     );
