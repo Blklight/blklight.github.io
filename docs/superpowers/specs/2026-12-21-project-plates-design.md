@@ -47,3 +47,5 @@ Medidas, tipografia e comportamento no celular, dentro do DESIGN.md (brutalismo 
 - Em telas largas, dois blocos podem ficar lado a lado (`PlateColumns`), como o texto e seu código.
 - Sem rolagem horizontal: a série de imagens usa o carrossel do shadcn (Embla), com contador e botões.
 - Capturas de tela podem vir numa moldura: navegador (Safari), iPhone ou Android, do Magic UI.
+
+- Na interface, as partes do projeto se chamam **Seções** (pedido do dono, 2026-12-21); "prancha" e `Plate` ficam só como nome interno no código.

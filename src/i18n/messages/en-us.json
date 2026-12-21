@@ -3107,7 +3107,7 @@
   },
   "project": {
     "label": "Project",
-    "plates": "Plates",
+    "plates": "Sections",
     "enlarge": "Enlarge image: {alt}",
     "close": "Close image",
     "previous": "Previous image",

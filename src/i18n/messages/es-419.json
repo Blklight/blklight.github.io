@@ -3107,7 +3107,7 @@
   },
   "project": {
     "label": "Proyecto",
-    "plates": "Láminas",
+    "plates": "Secciones",
     "enlarge": "Ampliar imagen: {alt}",
     "close": "Cerrar imagen",
     "previous": "Imagen anterior",

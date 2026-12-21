@@ -3107,7 +3107,7 @@
   },
   "project": {
     "label": "Projeto",
-    "plates": "Pranchas",
+    "plates": "Seções",
     "enlarge": "Ampliar imagem: {alt}",
     "close": "Fechar imagem",
     "previous": "Imagem anterior",

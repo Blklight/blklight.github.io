@@ -90,7 +90,7 @@ export function ProjectLab() {
   const fontClass = FONT_OPTIONS.find((f) => f.id === font)?.family ?? "font-sans";
   const plates = project.plates.map((plate, i) => ({
     ...plate,
-    id: `prancha-${i + 1}`,
+    id: `secao-${i + 1}`,
     band: i === 0 ? { ...plate.band, ...first } : plate.band,
   }));
 
