@@ -2,7 +2,6 @@
 
 import { ArrowLeft, ArrowRight, Check, Loader2, Send } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -23,6 +22,7 @@ import {
   usePublishDocument,
   useSaveDocument,
 } from "@/features/documents/queries";
+import { refreshPublicDocument } from "@/features/documents/refresh-public-document";
 import { feedCardType } from "@/features/documents/to-bento-item";
 import { useCategoryName } from "@/features/documents/use-category-name";
 import { useMyOrganizations } from "@/features/organizations/queries";
@@ -64,7 +64,6 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
   const te = useTranslations("editor");
   const tk = useTranslations("kinds");
   const tStatus = useTranslations("documentStatus");
-  const router = useRouter();
   const author = useCurrentAuthorContext();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const { data: organizations } = useMyOrganizations(isAuthenticated);
@@ -136,8 +135,11 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
         cardSettings: { ...cardSettings },
       });
       if (!published) await publish.mutateAsync(document.id);
+      if (author.username && document.slug)
+        await refreshPublicDocument(author.username, document.slug);
       toast.success(te(published ? "updated" : "published"));
-      router.push(`/${author.username}/${document.slug}`);
+      // A full load: the router may hold a copy of the page from before this publish.
+      window.location.assign(`/${author.username}/${document.slug}`);
     } catch {
       setError(t("error"));
       setBusy(false);
