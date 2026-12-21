@@ -6,6 +6,28 @@ Relatórios do Impeccable: `.impeccable/critique/` e `.impeccable/audit/` (feed:
 
 Ordem combinada em 2026-12-01: rodada de a11y + feed (só front) → Faturas P2 → plano Dossiê/Leitura (mexe na API).
 
+## Próximos passos (2026-12-21)
+
+Tudo o que foi construído até aqui está em `main` (tutorial: front #64, API #32; projeto: front #65, API #33). Nada foi publicado em produção. Ordem sugerida, do menor ao maior:
+
+1. **Fechar o ciclo de tutoriais e projetos** (pequeno, só front):
+   - Salvar pelo editor um documento já publicado deve chamar `refreshPublicDocument` (`src/features/documents/refresh-public-document.ts`), como a página de publicação já faz. Hoje o visitante vê a mudança com até um minuto de atraso.
+   - Limpar o banco de desenvolvimento: 4 projetos de teste publicados na conta `feed_bruno` ("Teste projeto novo C", "Teste cache publicar", "Teste cache dois", "Teste cache tres"). Não há como despublicar documentos; só apagando.
+   - A 320px, o cabeçalho do editor passa da borda do papel (cerca de 22px em artigos e 40px em tutoriais).
+2. **Primeiro deploy** (ver "Pré-produção" e "Retomar aqui"):
+   - Configurar o deploy do front com `NEXT_PUBLIC_API_URL`, e o CORS e o cookie de refresh da API para `blklight.dev`.
+   - Gerar `CONTRACT_SEAL_KEY` e guardá-la só no cofre de segredos.
+   - Rodar todas as migrações até a `0055` (Caderno `0050`–`0052`, trilha `0053`, tutorial `0054`, projeto `0055`).
+   - Subir a API antes do front.
+3. **Conferências que faltam** (ver "Não verificado"): celular (390px e 320px), tema livro, `prefers-reduced-motion` e Safari nas telas novas (Caderno, trilha, tutorial, projeto).
+4. **Próxima funcionalidade, a escolher pelo dono** (cada uma pede desenho antes):
+   - **Tutorial como avaliação:** respostas com peso. Decisões em aberto na seção "Tutoriais e projetos".
+   - **Sandbox executável:** bloco "Exemplo executável" só em tutoriais e projetos (seção "Sandbox executável").
+   - **Pendências do tutorial:** nível no card, exercícios dentro do dossiê e do Caderno, desmarcar "feito".
+   - **Enquete num artigo e votação de novidades:** componentes do Cult UI já avaliados (seção "Tutoriais e projetos").
+   - **Filtros de imagem:** a capa de livro não aceita os presets (`books.zod.ts`), há dois "Sépia" parecidos no seletor, e a texturização é fase futura.
+5. **Débito técnico** (sem pressa): aviso de "instant navigation" nas páginas logadas e rotas com `instant = false`; alertas do Dependabot e branches antigas; destino de `legacy-content/`; avisos herdados do Biome.
+
 ## Resolvido na rodada de a11y + feed (2026-12-01, branch `fix/a11y-feed`)
 
 - Texto do destaque: gradiente de baixo para cima no celular e meio mais escuro no `md`. Pior pixel atrás do resumo: 3,15:1 → 4,74:1 a 1440px, 6,1:1 a 390px (medido com uma capa só).
@@ -147,7 +169,7 @@ Falta:
 
 ## Leitura e Dossiê
 
-### Conta e perfil (2026-12-11, não mergeado)
+### Conta e perfil (2026-12-11, mergeado em 2026-12-14: front #60, API #29)
 
 - **Branches:** front `feat/account-settings` e depois `feat/profile-page` (empilhada); API `feat/account-security` e depois `feat/profile-page` (empilhada). Mergear na ordem.
 - **Conta (`/account`):** menu lateral com Perfil, Privacidade, Segurança, Preferências e Apps (`src/features/account/`). API nova: `GET /auth/account` (métodos de login) e `POST /auth/change-password` (troca ou cria senha e encerra as outras sessões). O OAuth de vincular volta para `/account/security`.
@@ -161,7 +183,7 @@ Falta:
   - número de membro no crachá ainda é "—".
 - **Refatoração (branch `refactor/split-large-files`, empilhada em `feat/profile-page`):** nenhum arquivo escrito à mão passa de 500 linhas. `api.types.ts` e `form.schemas.ts` viraram re-exports de `src/types/api/` e `src/types/forms/`; editor, leitor de livro, editor de capa, faturas, toolbar, capa do livro, publicação, selos, quadro de notas, admin de apps e dossiê foram divididos por responsabilidade, sem mudar comportamento. `bun run lint` agora roda `scripts/check-file-size.ts` e falha acima de 500 linhas.
   - Visto ao dividir, não corrigido: o quadro de notas tem texto fixo em pt ("Filtrar por aba", "Todas", "Soltas"); o admin de apps tem "Convites" e "profile id" fixos.
-- **UI do perfil e da conta (2026-12-13, não mergeado):** front `feat/profile-account-ui` (empilhada em `refactor/split-large-files`), API `feat/profile-cover` (empilhada em `feat/profile-page`, migração `0047_profile_cover`). Design em `docs/superpowers/specs/2026-12-13-profile-account-ui-design.md`.
+- **UI do perfil e da conta (2026-12-13, mergeado em 2026-12-14):** front `feat/profile-account-ui` (empilhada em `refactor/split-large-files`), API `feat/profile-cover` (empilhada em `feat/profile-page`, migração `0047_profile_cover`). Design em `docs/superpowers/specs/2026-12-13-profile-account-ui-design.md`.
   - **Perfil:** faixa de capa no topo, com o crachá sobreposto. Sem capa, a faixa mostra as capas dos últimos documentos; sem nenhuma, fica tracejada. O dono sem bio vê "Adicione uma bio".
   - **Ajustes (mesmo dia):** menos espaço em volta do topo, capa mais alta. Abaixo do topo, o perfil tem duas colunas: à esquerda um trilho com Sobre (bio), Links (ícones do svgl, que agora aceita Instagram e Bluesky), Experiência e "membro desde"; à direita as abas. Experiências profissionais no estilo LinkedIn ficam num `jsonb` em `profiles` (migração `0048`), salvas pelo `PATCH /me` e editadas em `/account/experience`.
   - **Segunda rodada:**
@@ -446,8 +468,8 @@ Referência de aparência para estudo: https://un.ms/research.
 
 - Desenho aprovado: `docs/superpowers/specs/2026-12-18-tutorial-exercises-design.md`. O tutorial é o documento (teoria) mais os exercícios (quiz e prática), que um botão abre ao lado.
 - Fora da v1 do tutorial: executar código, nível do tutorial no card, exercícios dentro do dossiê e do Caderno, desmarcar "feito".
-- Projeto (2026-12-21, `feat/project-design`): lido fora do papel, como vitrine. Desenho em `docs/superpowers/specs/2026-12-21-project-plates-design.md`; visual aprovado em `/lab/project`; leitura e editor feitos (front `feat/project-design`, API `feat/project-sheet` com a migração `0055`), sem merge. O editor é a própria vitrine, editável no lugar (barra flutuante por bloco, "+ Seção" no índice e no fim); conferido em claro, escuro, livro e celular. Contagem de palavras na barra do projeto; sem área de design, de propósito (ela serve ao papel). Esc num bloco fecha a barra e devolve o cursor ao texto. Publicar pela página de publicação conferido no navegador, inclusive quando o endereço foi visitado antes (o 404 deixou de ficar em cache). Ideia original: ficha técnica (papel, ano, stack, links, status) e pranchas de largura total, cada seção com faixa de título personalizável. Referência: `project-presentation-builder` no repositório `all-new-blklight`. Guardar a configuração da faixa, não HTML pronto.
-- Tutorial v1 pronto (front e API, `feat/tutorial-exercises`), não mergeado: leitura com exercícios ao lado, progresso por conta, aba "Exercícios" no editor. Visual com dados fixos em `/lab/tutorial`; documento de teste em `/feed_bruno/teste-exercicios-ao-lado-do-texto`.
+- Projeto (2026-12-21, `feat/project-design`): lido fora do papel, como vitrine. Desenho em `docs/superpowers/specs/2026-12-21-project-plates-design.md`; visual aprovado em `/lab/project`; leitura e editor feitos; mergeado em 2026-12-21 (front #65, API #33, migração `0055`). O editor é a própria vitrine, editável no lugar (barra flutuante por bloco, "+ Seção" no índice e no fim); conferido em claro, escuro, livro e celular. Contagem de palavras na barra do projeto; sem área de design, de propósito (ela serve ao papel). Esc num bloco fecha a barra e devolve o cursor ao texto. Publicar pela página de publicação conferido no navegador, inclusive quando o endereço foi visitado antes (o 404 deixou de ficar em cache). Ideia original: ficha técnica (papel, ano, stack, links, status) e pranchas de largura total, cada seção com faixa de título personalizável. Referência: `project-presentation-builder` no repositório `all-new-blklight`. Guardar a configuração da faixa, não HTML pronto.
+- Tutorial v1 (front e API, `feat/tutorial-exercises`), mergeado em 2026-12-21 (front #64, API #32): leitura com exercícios ao lado, progresso por conta, aba "Exercícios" no editor. Visual com dados fixos em `/lab/tutorial`; documento de teste em `/feed_bruno/teste-exercicios-ao-lado-do-texto`.
 - Antes do deploy: rodar a migração `0054` (nível, ordem e exclusão em cascata das respostas) e publicar a API antes do front.
 - Ajustes do dono (2026-12-18): a entrada para os exercícios fica dentro do papel; cada exercício tem nível (`level`: beginner, intermediate, advanced); com a coluna aberta, texto e exercícios dividem a tela meio a meio.
 - Segunda rodada do dono (2026-12-18):
@@ -468,7 +490,7 @@ Referência de aparência para estudo: https://un.ms/research.
   - a prática, que hoje o próprio leitor marca como feita: entra na nota, e quem corrige;
   - quem vê o resultado: só o leitor, ou também o autor.
 - Fechamento (2026-12-21): o rótulo "Publicar" segue a largura do papel, não a da janela; com três abas (tutorial e contrato), as abas do cabeçalho mostram só o ícone. No celular, a lista de exercícios desce os botões para baixo do título, e "Pôr no texto" fecha o painel para mostrar o bloco. Envio da imagem da prática conferido no navegador.
-- Comportamento conhecido: o visitante sem login vê mudanças do autor (texto e exercícios) com até um minuto de atraso, pelo cache da página pública (`public-api.server.ts`, `cacheLife("minutes")`). Quem está logado busca os exercícios direto da API. Encurtar isso pede invalidar a tag `doc:<user>/<slug>` ao salvar, para todos os documentos.
+- Comportamento conhecido: o visitante sem login vê mudanças do autor (texto e exercícios) com até um minuto de atraso, pelo cache da página pública (`public-api.server.ts`, `cacheLife("minutes")`). Quem está logado busca os exercícios direto da API. Publicar e "Salvar alterações" na página de publicação já limpam a tag `doc:<user>/<slug>` (`refreshPublicDocument`, 2026-12-21); salvar pelo editor ainda não (ver "Próximos passos").
 - A 320px, o cabeçalho do editor passa da borda do papel: cerca de 22px em artigos (já era assim) e 40px em tutoriais.
 - Componentes do Cult UI (MIT) avaliados e não instalados. São de votação e pedem `@radix-ui/react-use-controllable-state`. Servem a ideias futuras:
   - Enquete dentro de um artigo: https://www.cult-ui.com/docs/components/poll-widget ou https://www.cult-ui.com/docs/components/choice-poll. O https://www.cult-ui.com/docs/components/feature-poll é quase igual ao choice-poll; escolher um.
