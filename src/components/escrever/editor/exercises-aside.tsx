@@ -106,7 +106,11 @@ function SavedExercises({
     <ExercisesAuthorPanel
       exercises={data.filter(isAuthored)}
       placed={placed}
-      onPlace={(id) => placeExercises(editor, id)}
+      onPlace={(id) => {
+        placeExercises(editor, id);
+        // Narrow, the panel covers the text: get out of the way to show where the block went.
+        if (!window.matchMedia("(min-width: 64rem)").matches) onClose();
+      }}
       onDirty={onDirty}
       onCreate={(input) => create.mutateAsync(input)}
       onUpdate={(id, input) => update.mutateAsync({ id, input })}

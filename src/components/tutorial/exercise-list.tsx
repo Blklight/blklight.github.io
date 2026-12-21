@@ -83,7 +83,7 @@ export function ExerciseList({
                   type="button"
                   aria-label={te("edit", { title })}
                   onClick={() => onOpen(exercise.id)}
-                  className="flex min-w-0 flex-1 cursor-pointer items-center gap-4 px-4 py-3 text-left hover:bg-foreground/5"
+                  className="flex min-w-0 flex-1 basis-56 cursor-pointer items-center gap-4 px-4 py-3 text-left hover:bg-foreground/5"
                 >
                   <span className="font-pixel text-2xl tabular-nums">
                     {String(i + 1).padStart(2, "0")}
@@ -100,41 +100,44 @@ export function ExerciseList({
                     </span>
                   </span>
                 </button>
-                <PlaceButton
-                  placed={placed.includes(exercise.id)}
-                  title={title}
-                  onClick={() => onPlace(exercise.id)}
-                />
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  className={ICON}
-                  aria-label={te("moveUp", { title })}
-                  disabled={busy || i === 0}
-                  onClick={() => onMove(i, -1)}
-                >
-                  <ChevronUp aria-hidden />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  className={ICON}
-                  aria-label={te("moveDown", { title })}
-                  disabled={busy || i === exercises.length - 1}
-                  onClick={() => onMove(i, 1)}
-                >
-                  <ChevronDown aria-hidden />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  className={ICON}
-                  aria-label={te("delete", { title })}
-                  disabled={busy}
-                  onClick={() => onDelete(exercise.id)}
-                >
-                  <Trash2 aria-hidden />
-                </Button>
+                {/* Below the title when both do not fit, still on the right. */}
+                <div className="ml-auto flex items-center gap-1 py-1">
+                  <PlaceButton
+                    placed={placed.includes(exercise.id)}
+                    title={title}
+                    onClick={() => onPlace(exercise.id)}
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className={ICON}
+                    aria-label={te("moveUp", { title })}
+                    disabled={busy || i === 0}
+                    onClick={() => onMove(i, -1)}
+                  >
+                    <ChevronUp aria-hidden />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className={ICON}
+                    aria-label={te("moveDown", { title })}
+                    disabled={busy || i === exercises.length - 1}
+                    onClick={() => onMove(i, 1)}
+                  >
+                    <ChevronDown aria-hidden />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className={ICON}
+                    aria-label={te("delete", { title })}
+                    disabled={busy}
+                    onClick={() => onDelete(exercise.id)}
+                  >
+                    <Trash2 aria-hidden />
+                  </Button>
+                </div>
               </li>
             );
           })}

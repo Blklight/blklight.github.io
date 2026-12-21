@@ -182,7 +182,7 @@ export function DocumentPaperHeader({
     "flex h-6 items-center rounded-full px-2.5 font-mono text-[0.7rem] uppercase tracking-wider";
 
   return (
-    <div className="sticky top-12 lg:top-[3.6rem] z-30">
+    <div className="@container sticky top-12 lg:top-[3.6rem] z-30">
       {/* Raised tabs at both ends, the edge dipping between them (one silhouette). */}
       <div className="flex items-end">
         <div

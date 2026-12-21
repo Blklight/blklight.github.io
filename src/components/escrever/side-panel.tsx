@@ -64,6 +64,8 @@ export function SideTabs({
   className?: string;
 }) {
   const t = useTranslations("design");
+  // A third tab does not fit the paper's bar with its words: icons alone there.
+  const iconOnly = !vertical && (contract || tutorial);
   return (
     <fieldset
       aria-label={t("sidePanel")}
@@ -79,11 +81,15 @@ export function SideTabs({
           type="button"
           aria-pressed={open === tab.id}
           onClick={() => onToggle(tab.id)}
+          title={iconOnly ? t(`sideTabs.${tab.id}`) : undefined}
           className={cn(
             "flex items-center gap-1.5 border border-foreground font-mono text-xs uppercase tracking-wider transition-colors outline-none focus-visible:ring-2 focus-visible:ring-foreground [&_svg]:size-3.5",
             vertical
               ? "-ml-px rounded-r-xs px-1.5 py-3 [writing-mode:vertical-rl]"
-              : "h-6 rounded-full border-current/25 px-2.5",
+              : cn(
+                  "h-6 rounded-full border-current/25",
+                  iconOnly ? "w-6 justify-center" : "px-2.5",
+                ),
             // Same inverted, grained surface as the paper bars; the open panel's tab flips back.
             vertical &&
               "relative letterhead-grain-noise letterhead-grain-overlay",
@@ -95,7 +101,12 @@ export function SideTabs({
           )}
         >
           {tab.icon}
-          <span className={vertical ? undefined : "sr-only sm:not-sr-only"}>
+          <span
+            className={cn(
+              !vertical && "sr-only",
+              !vertical && !iconOnly && "sm:not-sr-only",
+            )}
+          >
             {t(`sideTabs.${tab.id}`)}
           </span>
         </button>

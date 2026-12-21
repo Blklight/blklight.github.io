@@ -467,10 +467,9 @@ Referência de aparência para estudo: https://un.ms/research.
   - quando mostrar o acerto e a explicação: na hora ou só no fim;
   - a prática, que hoje o próprio leitor marca como feita: entra na nota, e quem corrige;
   - quem vê o resultado: só o leitor, ou também o autor.
-- Em aberto no tutorial:
-  - Envio da imagem do resultado esperado (prática): não testado no navegador.
-  - Com a tela em torno de 1024px e os exercícios abertos no editor, a aba "Publicar" passa cerca de 30px da borda do papel.
-  - A lista de exercícios do visitante vem do cache da página: uma mudança do autor demora cerca de um minuto para aparecer.
+- Fechamento (2026-12-21): o rótulo "Publicar" segue a largura do papel, não a da janela; com três abas (tutorial e contrato), as abas do cabeçalho mostram só o ícone. No celular, a lista de exercícios desce os botões para baixo do título, e "Pôr no texto" fecha o painel para mostrar o bloco. Envio da imagem da prática conferido no navegador.
+- Comportamento conhecido: o visitante sem login vê mudanças do autor (texto e exercícios) com até um minuto de atraso, pelo cache da página pública (`public-api.server.ts`, `cacheLife("minutes")`). Quem está logado busca os exercícios direto da API. Encurtar isso pede invalidar a tag `doc:<user>/<slug>` ao salvar, para todos os documentos.
+- A 320px, o cabeçalho do editor passa da borda do papel: cerca de 22px em artigos (já era assim) e 40px em tutoriais.
 - Componentes do Cult UI (MIT) avaliados e não instalados. São de votação e pedem `@radix-ui/react-use-controllable-state`. Servem a ideias futuras:
   - Enquete dentro de um artigo: https://www.cult-ui.com/docs/components/poll-widget ou https://www.cult-ui.com/docs/components/choice-poll. O https://www.cult-ui.com/docs/components/feature-poll é quase igual ao choice-poll; escolher um.
   - Votação de novidades da plataforma: https://www.cult-ui.com/docs/components/feature-voting. O https://www.cult-ui.com/docs/components/vote-tally é parecido; escolher um.
