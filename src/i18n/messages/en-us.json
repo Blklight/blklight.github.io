@@ -3108,7 +3108,6 @@
   "project": {
     "label": "Project",
     "plates": "Plates",
-    "strip": "Images side by side; scroll to see them all",
     "enlarge": "Enlarge image: {alt}",
     "close": "Close image",
     "previous": "Previous image",
@@ -3126,6 +3125,8 @@
       "inProgress": "In progress",
       "done": "Finished",
       "paused": "Paused"
-    }
+    },
+    "carousel": "Images in sequence",
+    "slide": "Image {n} of {total}"
   }
 }

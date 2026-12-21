@@ -3108,7 +3108,6 @@
   "project": {
     "label": "Projeto",
     "plates": "Pranchas",
-    "strip": "Imagens lado a lado; role para ver todas",
     "enlarge": "Ampliar imagem: {alt}",
     "close": "Fechar imagem",
     "previous": "Imagem anterior",
@@ -3126,6 +3125,8 @@
       "inProgress": "Em andamento",
       "done": "Concluído",
       "paused": "Pausado"
-    }
+    },
+    "carousel": "Imagens em sequência",
+    "slide": "Imagem {n} de {total}"
   }
 }

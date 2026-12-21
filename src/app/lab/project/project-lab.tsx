@@ -8,23 +8,24 @@ import { ProjectShowcase } from "@/components/project/project-showcase";
 import { PLATE_TONES, type PlateBand } from "@/components/project/project-types";
 import { ClientCode } from "@/components/reader/client-code";
 import { codeBlockOptions } from "@/features/documents/code-block-node";
+import { FONT_OPTIONS } from "@/components/document/constants";
 import { cn } from "@/lib/utils";
 import { type Block, PROJECTS } from "./fixtures";
 
 // Lab only: the showcase over fixed data, and the first plate's band to play with.
 
-function BlockView({ block }: { block: Block }) {
+function BlockView({ block, font }: { block: Block; font: string }) {
   switch (block.kind) {
     case "text":
       return (
-        <PlateText heading={block.heading}>
+        <PlateText heading={block.heading} fontClass={font}>
           {block.paragraphs.map((p) => (
             <p key={p}>{p}</p>
           ))}
         </PlateText>
       );
     case "gallery":
-      return <PlateGallery images={block.images} layout={block.layout} ratio={block.ratio} />;
+      return <PlateGallery images={block.images} layout={block.layout} ratio={block.ratio} frame={block.frame} />;
     case "stats":
       return <PlateStats items={block.items} />;
     case "quote":
@@ -76,6 +77,8 @@ export function ProjectLab() {
   const [key, setKey] = useState(PROJECTS[0].key);
   const project = PROJECTS.find((p) => p.key === key) ?? PROJECTS[0];
   const [first, setFirst] = useState<Partial<PlateBand>>({});
+  const [font, setFont] = useState<(typeof FONT_OPTIONS)[number]["id"]>("serif");
+  const fontClass = FONT_OPTIONS.find((f) => f.id === font)?.family ?? "font-sans";
   const plates = project.plates.map((plate, i) => ({
     ...plate,
     id: `prancha-${i + 1}`,
@@ -95,6 +98,7 @@ export function ProjectLab() {
             setFirst({});
           }}
         />
+        <Choice label="Fonte" options={FONT_OPTIONS.map((f) => f.id)} value={font} onChange={setFont} />
         <Choice label="Faixa 1 · tom" options={PLATE_TONES} value={plates[0].band.tone} onChange={(tone) => setFirst((f) => ({ ...f, tone }))} />
         <Choice
           label="imagem"
@@ -103,6 +107,12 @@ export function ProjectLab() {
           onChange={(v) => setFirst((f) => ({ ...f, imageUrl: v === "com" ? project.cover.src : null }))}
         />
         <Choice label="alinhar" options={["left", "center"] as const} value={plates[0].band.align} onChange={(align) => setFirst((f) => ({ ...f, align }))} />
+        <Choice
+          label="textura"
+          options={["sim", "não"] as const}
+          value={plates[0].band.texture === false ? "não" : "sim"}
+          onChange={(v) => setFirst((f) => ({ ...f, texture: v === "sim" }))}
+        />
         <Choice label="altura" options={["low", "high"] as const} value={plates[0].band.size} onChange={(size) => setFirst((f) => ({ ...f, size }))} />
       </div>
       <ProjectShowcase
@@ -114,12 +124,13 @@ export function ProjectLab() {
         coverAlt={project.cover.alt}
         sheet={project.sheet}
         plates={plates.map((p) => ({ id: p.id, title: p.band.title }))}
+        fontClass={fontClass}
       >
         {plates.map((plate, i) => (
-          <Plate key={plate.id} id={plate.id} number={i + 1} band={plate.band}>
+          <Plate key={plate.id} id={plate.id} number={i + 1} band={plate.band} fontClass={fontClass}>
             {plate.blocks.map((block, b) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: fixed lab data
-              <BlockView key={b} block={block} />
+              <BlockView key={b} block={block} font={fontClass} />
             ))}
           </Plate>
         ))}

@@ -15,17 +15,19 @@ const TONE: Record<PlateTone, string> = {
 
 /**
  * One plate of a project: its title band across the page, then what it shows. The band's alignment carries to the
- * text below it.
+ * text below it; its title takes the document's typeface, as an article's headings do.
  */
 export function Plate({
   id,
   number,
   band,
+  fontClass,
   children,
 }: {
   id: string;
   number: number;
   band: PlateBand;
+  fontClass: string;
   children: ReactNode;
 }) {
   const image = !!band.imageUrl;
@@ -41,7 +43,10 @@ export function Plate({
           "relative isolate flex border-foreground border-b px-4 md:px-8",
           image
             ? "bg-dark text-light"
-            : cn(TONE[band.tone], "background-texture"),
+            : cn(
+                TONE[band.tone],
+                band.texture !== false && "background-texture",
+              ),
           band.size === "high"
             ? "min-h-[45svh] items-end pt-16 pb-8 md:pb-12"
             : "items-center py-6 md:py-8",
@@ -79,8 +84,10 @@ export function Plate({
           </span>
           <h2
             id={`${id}-title`}
+            data-doc-title
             className={cn(
-              "text-balance font-bold font-mono tracking-tight",
+              fontClass,
+              "text-balance font-bold tracking-tight",
               band.size === "high"
                 ? "text-4xl leading-[0.95] md:text-6xl"
                 : "text-3xl leading-tight md:text-4xl",
@@ -97,21 +104,24 @@ export function Plate({
   );
 }
 
-/** Text at a reading measure, centered under a centered band. */
+/** Text set as an article's (`.doc-prose`), at the paper's measure; centered under a centered band. */
 export function PlateText({
   heading,
+  fontClass,
   children,
 }: {
   heading?: string;
+  fontClass: string;
   children: ReactNode;
 }) {
   return (
-    <div className="max-w-[65ch] space-y-4 font-serif text-xl leading-relaxed group-data-[align=center]/plate:mx-auto">
-      {heading && (
-        <h3 className="font-bold font-mono text-lg tracking-tight">
-          {heading}
-        </h3>
+    <div
+      className={cn(
+        "doc-prose max-w-[43rem] group-data-[align=center]/plate:mx-auto",
+        fontClass,
       )}
+    >
+      {heading && <h3>{heading}</h3>}
       {children}
     </div>
   );

@@ -89,7 +89,8 @@
             "useSemanticElements": "off",
             "useKeyWithClickEvents": "off",
             "useFocusableInteractive": "off",
-            "useAriaPropsForRole": "off"
+            "useAriaPropsForRole": "off",
+            "noSvgWithoutTitle": "off"
           },
           "suspicious": {
             "noArrayIndexKey": "off",

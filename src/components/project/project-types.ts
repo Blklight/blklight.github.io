@@ -18,6 +18,8 @@ export interface PlateBand {
   imageUrl?: string | null;
   align: "left" | "center";
   size: "low" | "high";
+  /** Grain over the ink; off for a flat print. Unset reads as on. */
+  texture?: boolean;
 }
 
 export const PROJECT_STATUSES = ["inProgress", "done", "paused"] as const;
@@ -36,4 +38,10 @@ export interface PlateImage {
   src: string;
   alt: string;
   caption?: string;
+  /** The address shown in a browser frame. */
+  url?: string;
 }
+
+/** A device drawn around screenshots, or none. */
+export const PLATE_FRAMES = ["none", "browser", "iphone", "android"] as const;
+export type PlateFrame = (typeof PLATE_FRAMES)[number];

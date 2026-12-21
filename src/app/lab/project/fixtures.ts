@@ -1,10 +1,10 @@
-import type { PlateBand, PlateImage, ProjectSheet } from "@/components/project/project-types";
+import type { PlateBand, PlateFrame, PlateImage, ProjectSheet } from "@/components/project/project-types";
 
 // Lab only. The Blklight screens are real captures; the posters and wireframes are drawn here, so no image is someone else's.
 
 export type Block =
   | { kind: "text"; heading?: string; paragraphs: string[] }
-  | { kind: "gallery"; layout: "wide" | "2" | "3" | "strip"; images: PlateImage[]; ratio?: string }
+  | { kind: "gallery"; layout: "wide" | "2" | "3" | "carousel"; images: PlateImage[]; ratio?: string; frame?: PlateFrame }
   | { kind: "stats"; items: { value: string; label: string }[] }
   | { kind: "quote"; text: string; cite: string }
   | { kind: "code"; language: string; code: string };
@@ -51,9 +51,8 @@ const POSTERS: PlateImage[] = [
 /** A low-fidelity phone screen for the UX case study. */
 function wire(title: string, rows: string, accent = "#ff29ff") {
   return svg(
-    `<rect width="390" height="780" rx="36" fill="#f4f4f4" stroke="#1b1b1b" stroke-width="4"/>
-<rect x="150" y="18" width="90" height="10" rx="5" fill="#1b1b1b"/>
-<text x="28" y="92" ${FONT} font-size="26" font-weight="700" fill="#1b1b1b">${title}</text>
+    `<rect width="390" height="780" fill="#f4f4f4"/>
+<text x="28" y="112" ${FONT} font-size="26" font-weight="700" fill="#1b1b1b">${title}</text>
 ${rows}
 <rect x="28" y="680" width="334" height="56" rx="6" fill="${accent}" stroke="#1b1b1b" stroke-width="3"/>`,
     390,
@@ -111,11 +110,11 @@ export const PROJECTS: LabProject[] = [
       {
         band: { title: "Telas", tone: "tinta", align: "left", size: "low" },
         blocks: [
-          { kind: "gallery", layout: "2", images: [
-            { src: IMG("caderno"), alt: "Caderno com blocos coloridos de citação e nota", caption: "Caderno" },
-            { src: IMG("trilha"), alt: "Mesa da trilha com capa e folhas", caption: "Mesa da trilha" },
-            { src: IMG("editor"), alt: "Editor com a barra de formatação e o bloco de exercício", caption: "Editor" },
-            { src: IMG("leitura-escura"), alt: "Leitura no tema escuro", caption: "Tema escuro" },
+          { kind: "gallery", layout: "2", frame: "browser", images: [
+            { src: IMG("caderno"), alt: "Caderno com blocos coloridos de citação e nota", url: "blklight.dev/caderno", caption: "Caderno" },
+            { src: IMG("trilha"), alt: "Mesa da trilha com capa e folhas", url: "blklight.dev/trails/nova", caption: "Mesa da trilha" },
+            { src: IMG("editor"), alt: "Editor com a barra de formatação e o bloco de exercício", url: "blklight.dev/edit", caption: "Editor" },
+            { src: IMG("leitura-escura"), alt: "Leitura no tema escuro", url: "blklight.dev/ana/tipos", caption: "Tema escuro" },
           ] },
         ],
       },
@@ -162,7 +161,7 @@ export const PROJECTS: LabProject[] = [
     plates: [
       {
         band: { title: "A série", tone: "laranja", align: "left", size: "high" },
-        blocks: [{ kind: "gallery", layout: "strip", ratio: "3 / 4", images: POSTERS }],
+        blocks: [{ kind: "gallery", layout: "carousel", ratio: "3 / 4", images: POSTERS }],
       },
       {
         band: { title: "Grade", tone: "tinta", align: "center", size: "low" },
@@ -215,7 +214,7 @@ export const PROJECTS: LabProject[] = [
       },
       {
         band: { title: "Protótipos", tone: "magenta", align: "left", size: "low" },
-        blocks: [{ kind: "gallery", layout: "strip", ratio: "1 / 2", images: WIRES }],
+        blocks: [{ kind: "gallery", layout: "carousel", frame: "iphone", images: WIRES }],
       },
       {
         band: { title: "Resultado", tone: "tinta", align: "center", size: "high" },

@@ -3108,7 +3108,6 @@
   "project": {
     "label": "Proyecto",
     "plates": "Láminas",
-    "strip": "Imágenes lado a lado; desplázate para verlas todas",
     "enlarge": "Ampliar imagen: {alt}",
     "close": "Cerrar imagen",
     "previous": "Imagen anterior",
@@ -3126,6 +3125,8 @@
       "inProgress": "En curso",
       "done": "Terminado",
       "paused": "En pausa"
-    }
+    },
+    "carousel": "Imágenes en secuencia",
+    "slide": "Imagen {n} de {total}"
   }
 }

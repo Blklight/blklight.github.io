@@ -38,3 +38,11 @@ O tipo muda o que o leitor faz: no artigo ele lê, no tutorial pratica, no **pro
 ## Deixado ao construtor
 
 Medidas, tipografia e comportamento no celular, dentro do DESIGN.md (brutalismo controlado, grade de 1px, cores por tipo: projeto é magenta).
+
+## Revisão do dono (2026-12-21)
+
+- A ficha técnica usa a estética do sumário do leitor (`ContentsPanel`: papel com grão, rótulos mono, placa gravada), não o formato.
+- Títulos e texto das pranchas seguem a tipografia dos artigos: a fonte do documento e as regras de `.doc-prose`.
+- Cor chapada não vira regra: a faixa leva `background-texture` por padrão (`texture`, desligável).
+- Sem rolagem horizontal: a série de imagens usa o carrossel do shadcn (Embla), com contador e botões.
+- Capturas de tela podem vir numa moldura: navegador (Safari), iPhone ou Android, do Magic UI.
