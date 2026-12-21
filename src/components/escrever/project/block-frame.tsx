@@ -110,7 +110,7 @@ export function BlockFrame({
       className={cn(
         "z-30",
         toolbar === "sticky"
-          ? "sticky top-28 h-0"
+          ? "sticky top-14 h-0 md:top-28"
           : "absolute inset-x-0 top-full",
       )}
     >
@@ -140,7 +140,7 @@ export function BlockFrame({
       {...attrs}
       data-selected={selected || undefined}
       className={cn(
-        "group/block not-prose relative my-10 text-foreground outline-offset-4 hover:outline-1 hover:outline-foreground/40 hover:outline-dashed focus-within:outline-2 focus-within:outline-foreground focus-within:outline-solid data-selected:outline-2 data-selected:outline-foreground data-selected:outline-solid",
+        "group/block not-prose relative my-10 scroll-mt-32 text-foreground outline-offset-4 hover:outline-1 hover:outline-foreground/40 hover:outline-dashed focus-within:outline-2 focus-within:outline-foreground focus-within:outline-solid data-selected:outline-2 data-selected:outline-foreground data-selected:outline-solid",
         className,
       )}
     >

@@ -14,6 +14,7 @@ import { ImageInsertDialog } from "@/components/escrever/image-insert";
 import { SlashMenu } from "@/components/escrever/slash-command";
 import type { DocumentFormValues } from "@/components/escrever/use-document-form";
 import { typeTheme } from "@/components/feed/cards/card-theme";
+import { appendSection } from "@/features/project/append-section";
 import { cn } from "@/lib/utils";
 import { Action } from "./block-frame";
 import { PROJECT_INSERT_GROUPS } from "./project-extensions";
@@ -107,33 +108,24 @@ export function ProjectCanvas({
   const abstractRef = useRef<HTMLTextAreaElement | null>(null);
   const sections = useSections(editor);
 
-  // A new band at the end, in place of the empty line the editor keeps there; its title takes the cursor.
+  // A new band at the end; its title takes the cursor.
   const addSection = () => {
-    const { doc } = editor.state;
-    const last = doc.lastChild;
-    const end = doc.content.size;
-    const from =
-      last?.type.name === "paragraph" && last.content.size === 0
-        ? end - last.nodeSize
-        : end;
-    editor
-      .chain()
-      .insertContentAt({ from, to: end }, [
-        { type: "plate", attrs: { title: "" } },
-        { type: "paragraph" },
-      ])
-      .run();
+    appendSection(editor);
     requestAnimationFrame(() => {
       const band = [...editor.view.dom.querySelectorAll("[data-plate]")].at(-1);
       band?.scrollIntoView({ block: "center" });
       band?.querySelector("input")?.focus({ preventScroll: true });
     });
   };
+  const goTo = (i: number) =>
+    editor.view.dom
+      .querySelectorAll("[data-plate]")
+      [i]?.scrollIntoView({ behavior: "smooth", block: "start" });
   const { picker, pick } = useImagePicker(onCoverChange);
 
   return (
     <div className={cn("bg-background", fontClass)}>
-      <div className="sticky top-12 z-40 flex lg:top-[3.6rem] flex-wrap items-center gap-x-4 gap-y-2 border-foreground border-b bg-background/95 px-4 py-2 backdrop-blur-sm md:px-8">
+      <div className="z-40 flex md:sticky md:top-12 lg:top-[3.6rem] flex-wrap items-center gap-x-4 gap-y-2 border-foreground border-b bg-background/95 px-4 py-2 backdrop-blur-sm md:px-8">
         {bar}
       </div>
 
@@ -267,14 +259,20 @@ export function ProjectCanvas({
             <li
               // biome-ignore lint/suspicious/noArrayIndexKey: the index follows the bands' order
               key={i}
-              className="m-0 flex min-w-36 flex-1 flex-col justify-between gap-3 border-foreground border-r px-4 py-3"
+              className="m-0 flex min-w-36 flex-1 border-foreground border-r"
             >
-              <span className="font-pixel text-2xl tabular-nums leading-none">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="font-mono text-xs uppercase leading-snug tracking-wider">
-                {section || te("titlePlaceholder")}
-              </span>
+              <button
+                type="button"
+                onClick={() => goTo(i)}
+                className="flex flex-1 cursor-pointer flex-col justify-between gap-3 px-4 py-3 text-left outline-none hover:bg-magenta-400 hover:text-dark focus-visible:bg-magenta-400 focus-visible:text-dark"
+              >
+                <span className="font-pixel text-2xl tabular-nums leading-none">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="font-mono text-xs uppercase leading-snug tracking-wider">
+                  {section || te("titlePlaceholder")}
+                </span>
+              </button>
             </li>
           ))}
           <li className="m-0 flex min-w-36 flex-1">
