@@ -3195,7 +3195,12 @@
       "linkUrl": "Address",
       "linkAdd": "Add link",
       "linkRemove": "Remove link",
-      "statusNone": "No status"
+      "statusNone": "No status",
+      "images": "Images ({count})",
+      "coverAdd": "Add cover",
+      "coverChange": "Change cover",
+      "coverRemove": "Remove cover",
+      "coverHint": "The cover shows whole, uncropped: a poster, a screen or a photo."
     }
   }
 }

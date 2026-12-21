@@ -15,6 +15,7 @@ const LABS = [
   { href: "/lab/trail-desk", label: "Mesa da trilha" },
   { href: "/lab/tutorial", label: "Tutorial" },
   { href: "/lab/project", label: "Projeto" },
+  { href: "/lab/project/editor", label: "Editor de projeto" },
   { href: "/lab/reader-actions", label: "Ações do leitor" },
   { href: "/lab/reader-toc", label: "Sumário" },
   { href: "/lab/author-card", label: "Bloco do autor" },

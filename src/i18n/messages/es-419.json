@@ -3195,7 +3195,12 @@
       "linkUrl": "Dirección",
       "linkAdd": "Poner enlace",
       "linkRemove": "Quitar enlace",
-      "statusNone": "Sin estado"
+      "statusNone": "Sin estado",
+      "images": "Imágenes ({count})",
+      "coverAdd": "Poner portada",
+      "coverChange": "Cambiar portada",
+      "coverRemove": "Quitar portada",
+      "coverHint": "La portada se muestra entera, sin recorte: afiche, pantalla o foto."
     }
   }
 }

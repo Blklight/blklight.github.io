@@ -401,6 +401,7 @@ export function DocumentEditor({
 
                 {isProject && (
                   <ProjectSheetFields
+                    title={title ?? ""}
                     control={form.control}
                     readOnly={isDesignMode}
                   />

@@ -13,7 +13,7 @@ function Harness() {
     defaultValues: { title: "x", projectSheet: { role: "Design" } },
   });
   values = form.getValues;
-  return <ProjectSheetFields control={form.control} />;
+  return <ProjectSheetFields control={form.control} title="x" />;
 }
 
 describe("ProjectSheetFields", () => {

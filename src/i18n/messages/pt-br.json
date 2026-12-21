@@ -3195,7 +3195,12 @@
       "linkUrl": "Endereço",
       "linkAdd": "Pôr link",
       "linkRemove": "Tirar link",
-      "statusNone": "Sem situação"
+      "statusNone": "Sem situação",
+      "images": "Imagens ({count})",
+      "coverAdd": "Pôr capa",
+      "coverChange": "Trocar capa",
+      "coverRemove": "Tirar capa",
+      "coverHint": "A capa aparece inteira, sem corte: cartaz, tela ou foto."
     }
   }
 }

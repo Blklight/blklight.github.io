@@ -81,8 +81,9 @@ export function Action({
 }
 
 /**
- * A project block in the editor: what it shows, its controls under a ruled edge, and a way to take it out. Dragged by
- * its top edge.
+ * A project block in the editor, drawn as the reader shows it. Selected (or with focus inside), its controls float:
+ * under a short block (a band, a quote), or over the top of a tall one, held under the project's bar as it scrolls.
+ * They carry its name (the drag handle), its choices, and a way to take it out.
  */
 export function BlockFrame({
   name,
@@ -91,6 +92,8 @@ export function BlockFrame({
   controls,
   children,
   attrs,
+  className,
+  toolbar = "sticky",
 }: {
   name: string;
   selected: boolean;
@@ -98,38 +101,52 @@ export function BlockFrame({
   controls?: ReactNode;
   children: ReactNode;
   attrs?: Record<string, string>;
+  className?: string;
+  toolbar?: "below" | "sticky";
 }) {
   const t = useTranslations("project.editor");
-  return (
-    <NodeViewWrapper
-      contentEditable={false}
-      {...attrs}
+  const bar = (
+    <div
       className={cn(
-        "not-prose my-8 border border-foreground bg-background text-foreground",
-        selected && "outline-2 outline-offset-4 outline-foreground",
+        "z-30",
+        toolbar === "sticky"
+          ? "sticky top-28 h-0"
+          : "absolute inset-x-0 top-full",
       )}
     >
-      <div
-        data-drag-handle
-        className="flex cursor-grab items-center justify-between border-foreground border-b bg-foreground/5 py-0.5 pl-2"
-      >
-        <span className={LABEL}>{name}</span>
+      <div className="absolute inset-x-2 top-2 hidden max-h-[60svh] flex-wrap items-center gap-x-4 gap-y-2 overflow-y-auto border border-foreground bg-background p-2 text-foreground shadow-[4px_4px_0_0_var(--foreground)] group-focus-within/block:flex group-data-selected/block:flex">
+        <span
+          data-drag-handle
+          className={cn(LABEL, "cursor-grab text-foreground")}
+        >
+          {name}
+        </span>
+        {controls}
         <button
           type="button"
           aria-label={t("remove")}
           title={t("remove")}
           onClick={onRemove}
-          className="grid size-7 cursor-pointer place-items-center outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-foreground"
+          className="ml-auto grid size-7 cursor-pointer place-items-center outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-foreground"
         >
           <X aria-hidden className="size-4" />
         </button>
       </div>
-      {children}
-      {controls && (
-        <div className="space-y-2 border-foreground border-t p-2">
-          {controls}
-        </div>
+    </div>
+  );
+  return (
+    <NodeViewWrapper
+      contentEditable={false}
+      {...attrs}
+      data-selected={selected || undefined}
+      className={cn(
+        "group/block not-prose relative my-10 text-foreground outline-offset-4 hover:outline-1 hover:outline-foreground/40 hover:outline-dashed focus-within:outline-2 focus-within:outline-foreground focus-within:outline-solid data-selected:outline-2 data-selected:outline-foreground data-selected:outline-solid",
+        className,
       )}
+    >
+      {toolbar === "sticky" && bar}
+      {children}
+      {toolbar === "below" && bar}
     </NodeViewWrapper>
   );
 }
