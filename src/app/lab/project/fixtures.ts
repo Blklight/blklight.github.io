@@ -79,7 +79,7 @@ export const PROJECTS: LabProject[] = [
     label: "Blklight",
     title: "Blklight",
     abstract: "Um hub criativo e de aprendizado onde cada texto é um objeto impresso que o autor desenha.",
-    author: "Ultimate Mercer · 2018 a 2026",
+    author: "Ultimate Mercer",
     cover: { src: IMG("trilha"), alt: "Mesa da trilha no Blklight, com a capa da pasta e as folhas" },
     sheet: {
       role: "Design e desenvolvimento",

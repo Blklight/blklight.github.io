@@ -102,33 +102,68 @@ export function ProjectShowcase({
   return (
     <article className="border-foreground border-t bg-background">
       <header className="grid border-foreground border-b lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]">
-        <div className="flex flex-col justify-between gap-10 px-4 py-10 md:px-8 md:py-14">
+        <div className="background-texture relative flex flex-col justify-between gap-12 px-4 py-10 md:px-8 md:py-14">
+          {/* The type's ink as a printed edge down the cover, as a dossier's spine. */}
           <span
+            aria-hidden
             className={cn(
-              LABEL,
               typeTheme("project").solid,
-              "background-texture self-start px-2 py-1",
+              "background-texture absolute inset-y-0 left-0 w-1.5 md:w-2",
             )}
-          >
-            {t("label")}
-          </span>
+          />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span
+              className={cn(
+                LABEL,
+                typeTheme("project").solid,
+                "background-texture px-2 py-1",
+              )}
+            >
+              {t("label")}
+            </span>
+            {sheet.year && (
+              <span className={cn(LABEL, "text-muted-foreground")}>
+                {sheet.year}
+              </span>
+            )}
+          </div>
           <div>
             <h1
               data-doc-title
               className={cn(
                 fontClass,
-                "max-w-[18ch] text-balance font-bold text-5xl leading-[0.95] tracking-tight md:text-7xl",
+                "max-w-[16ch] text-balance font-bold text-5xl leading-[0.92] tracking-tight md:text-7xl xl:text-8xl",
               )}
             >
               {title}
             </h1>
             {abstract && (
-              <p className="mt-6 max-w-[52ch] text-pretty text-lg leading-relaxed">
+              <p
+                className={cn(
+                  fontClass,
+                  "mt-8 max-w-[52ch] border-foreground border-l-2 pl-4 text-pretty text-xl leading-relaxed",
+                )}
+              >
                 {abstract}
               </p>
             )}
           </div>
-          {byline && <div className={LABEL}>{byline}</div>}
+          <div
+            className={cn(
+              LABEL,
+              "flex flex-wrap items-baseline justify-between gap-4 border-foreground border-t pt-4",
+            )}
+          >
+            <span>{byline}</span>
+            {plates.length > 0 && (
+              <span>
+                <span className="font-pixel text-base tabular-nums">
+                  {String(plates.length).padStart(2, "0")}
+                </span>{" "}
+                {t("plates")}
+              </span>
+            )}
+          </div>
         </div>
         <div className="reader-desk border-foreground border-t p-4 md:p-6 lg:border-t-0 lg:border-l">
           <Sheet sheet={sheet} title={title} />
@@ -148,21 +183,37 @@ export function ProjectShowcase({
       )}
 
       {plates.length > 1 && (
-        <nav aria-label={t("plates")} className="border-foreground border-b">
-          <ol className="flex overflow-x-auto [scrollbar-width:thin]">
+        <nav
+          aria-label={t("plates")}
+          className="background-texture flex border-foreground border-b"
+        >
+          <span
+            className={cn(
+              LABEL,
+              "hidden shrink-0 items-center border-foreground border-r bg-foreground px-4 text-background md:flex md:px-8",
+            )}
+          >
+            {t("plates")}
+          </span>
+          <ol className="flex min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
             {plates.map((plate, i) => (
               <li
                 key={plate.id}
-                className="shrink-0 border-foreground border-r last:border-r-0"
+                className="min-w-36 flex-1 border-foreground border-r last:border-r-0"
               >
                 <a
                   href={`#${plate.id}`}
-                  className="flex h-12 items-center gap-3 px-4 font-mono text-sm hover:bg-foreground hover:text-background md:px-6"
+                  className={cn(
+                    "group/index flex h-full flex-col justify-between gap-3 px-4 py-3 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-foreground focus-visible:-outline-offset-4 motion-reduce:transition-none",
+                    "hover:bg-magenta-400 hover:text-dark",
+                  )}
                 >
-                  <span className="font-pixel text-lg tabular-nums">
+                  <span className="font-pixel text-2xl tabular-nums leading-none">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  {plate.title}
+                  <span className="font-mono text-xs uppercase leading-snug tracking-wider">
+                    {plate.title}
+                  </span>
                 </a>
               </li>
             ))}
