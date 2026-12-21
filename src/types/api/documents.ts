@@ -110,6 +110,8 @@ export interface DocumentFull {
   abstract: string | null;
   content: Record<string, unknown> | null;
   coverImageUrl: string | null;
+  /** A project's fact sheet; null until the author fills it. */
+  projectSheet?: Record<string, unknown> | null;
   slug: string;
   typeName: DocumentType;
   publishedAt: string;
@@ -200,6 +202,8 @@ export interface DocumentWithStyle {
   abstract: string | null;
   content: Record<string, unknown> | null;
   coverImageUrl: string | null;
+  /** A project's fact sheet; null until the author fills it. */
+  projectSheet?: Record<string, unknown> | null;
   slug: string;
   authorship: Authorship | null;
   publishedAt: string | null;

@@ -34,6 +34,7 @@ import {
   signatureAreaAttrs,
 } from "@/features/contracts/signature-area";
 import { linkLetterhead } from "@/features/documents/design/blklight-letterhead";
+import { PROJECT_NODES } from "@/features/project/project-nodes";
 import { ExercisesNode } from "@/features/tutorial/exercises-node";
 import type {
   DocumentFull,
@@ -88,6 +89,7 @@ function readExtensions() {
     CodeBlockNode,
     SignatureAreaNode,
     ExercisesNode,
+    ...PROJECT_NODES,
     Highlight.configure({ HTMLAttributes: { class: "doc-mark" } }),
     Typography,
     TextAlign.configure({ types: ["heading", "paragraph"] }),

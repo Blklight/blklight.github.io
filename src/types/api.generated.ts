@@ -1409,6 +1409,19 @@ export interface paths {
                         } | null;
                         /** Format: uri */
                         coverImageUrl?: string | null;
+                        projectSheet?: {
+                            role?: string;
+                            year?: string;
+                            client?: string;
+                            tools?: string[];
+                            /** @enum {string} */
+                            status?: "inProgress" | "done" | "paused";
+                            links?: {
+                                label: string;
+                                /** Format: uri */
+                                url: string;
+                            }[];
+                        } | null;
                         type: string;
                         slug?: string;
                         categoryId?: string | null;
@@ -1460,6 +1473,9 @@ export interface paths {
                                     [key: string]: unknown;
                                 } | null;
                                 coverImageUrl?: string | null;
+                                projectSheet?: {
+                                    [key: string]: unknown;
+                                } | null;
                                 slug?: string;
                                 authorship?: {
                                     authorName?: string;
@@ -1551,6 +1567,9 @@ export interface paths {
                                     [key: string]: unknown;
                                 } | null;
                                 coverImageUrl?: string | null;
+                                projectSheet?: {
+                                    [key: string]: unknown;
+                                } | null;
                                 slug?: string;
                                 publishedAt?: string;
                                 updatedAt?: string;
@@ -1744,6 +1763,9 @@ export interface paths {
                                     [key: string]: unknown;
                                 } | null;
                                 coverImageUrl?: string | null;
+                                projectSheet?: {
+                                    [key: string]: unknown;
+                                } | null;
                                 slug?: string;
                                 authorship?: {
                                     authorName?: string;
@@ -1857,6 +1879,19 @@ export interface paths {
                         } | null;
                         /** Format: uri */
                         coverImageUrl?: string | null;
+                        projectSheet?: {
+                            role?: string;
+                            year?: string;
+                            client?: string;
+                            tools?: string[];
+                            /** @enum {string} */
+                            status?: "inProgress" | "done" | "paused";
+                            links?: {
+                                label: string;
+                                /** Format: uri */
+                                url: string;
+                            }[];
+                        } | null;
                         type?: string;
                         slug?: string;
                         /** @enum {string} */
@@ -1910,6 +1945,9 @@ export interface paths {
                                     [key: string]: unknown;
                                 } | null;
                                 coverImageUrl?: string | null;
+                                projectSheet?: {
+                                    [key: string]: unknown;
+                                } | null;
                                 slug?: string;
                                 authorship?: {
                                     authorName?: string;
@@ -2006,6 +2044,9 @@ export interface paths {
                                     [key: string]: unknown;
                                 } | null;
                                 coverImageUrl?: string | null;
+                                projectSheet?: {
+                                    [key: string]: unknown;
+                                } | null;
                                 slug?: string;
                                 authorship?: {
                                     authorName?: string;
