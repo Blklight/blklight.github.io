@@ -76,7 +76,8 @@ export function HeaderActions({
           className="ml-1 h-8 bg-background font-mono text-xs uppercase tracking-wider text-foreground hover:bg-background/90"
         >
           <Send className="w-4 h-4" />
-          <span className="ml-2 hidden sm:inline">{t("publish")}</span>
+          {/* By the paper's width, not the window's: the exercises beside it narrow it. */}
+          <span className="ml-2 hidden @lg:inline">{t("publish")}</span>
         </Button>
       )}
       <JsonPreviewModal

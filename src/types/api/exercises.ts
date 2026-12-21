@@ -1,128 +1,89 @@
-import type { ExerciseType, SupportedLanguage } from "./base";
+import type { SupportedLanguage } from "./base";
 
 // =============================================================================
 // TUTORIAL EXERCISE TYPES
 // =============================================================================
 
-/**
- * Code exercise data (for authors)
- */
-export interface CodeExerciseData {
-  type: "code";
+/** From the easiest up. */
+export const EXERCISE_LEVELS = [
+  "beginner",
+  "intermediate",
+  "advanced",
+] as const;
+export type ExerciseLevel = (typeof EXERCISE_LEVELS)[number];
+
+/** Code shown in an exercise, to read and copy. */
+export interface ExerciseCode {
+  language: string | null;
+  text: string;
+}
+
+export interface QuizData {
+  question: string;
+  options: string[];
+  code?: ExerciseCode | null;
+  /** Only once solved, or for the author. */
+  correctIndex?: number;
+  /** Why each option is right or wrong; comes along with `correctIndex`. */
+  explanations?: string[];
+}
+
+/** Something to do outside the page; the reader compares it with the expected result. */
+export interface PracticeData {
+  prompt: string;
+  code?: ExerciseCode | null;
+  result?: string | null;
+  resultImageUrl?: string | null;
+}
+
+/** Code the API runs and checks. The front has no screen for it yet. */
+export interface CodeRunData {
   prompt: string;
   language: SupportedLanguage;
   initialCode: string;
-  expectedOutput: string;
 }
 
-/**
- * Quiz exercise data (for authors)
- */
-export interface QuizExerciseData {
-  type: "quiz";
-  question: string;
-  options: string[];
-  correctIndex: number;
-}
-
-/**
- * Code exercise data for readers (excludes expectedOutput)
- */
-export interface CodeExerciseDataSummary {
-  type: "code";
-  prompt: string;
-  language: SupportedLanguage;
-  initialCode: string;
-}
-
-/**
- * Quiz exercise data for readers (excludes correctIndex)
- */
-export interface QuizExerciseDataSummary {
-  type: "quiz";
-  question: string;
-  options: string[];
-}
-
-/**
- * Combined exercise data for readers
- * Note: correct_index and expected_output are NEVER returned to readers
- */
-export type ExerciseDataSummaryCombined =
-  | CodeExerciseDataSummary
-  | QuizExerciseDataSummary;
-
-/**
- * Exercise entity
- */
-export interface Exercise {
+/** What a reader gets: a quiz's answers come along only after it is solved. */
+export type ExerciseSummary = {
   id: string;
-  documentId: string;
-  type: ExerciseType;
-  data: CodeExerciseData | QuizExerciseData;
-  createdAt: string;
-  updatedAt: string;
-}
+  level: ExerciseLevel;
+  /** Solved by whoever asked; absent from the public, session-less read. */
+  solved?: boolean;
+} & (
+  | { type: "quiz"; data: QuizData }
+  | { type: "practice"; data: PracticeData }
+  | { type: "code"; data: CodeRunData }
+);
 
-/**
- * Exercise for readers (safe data)
- */
-export interface ExerciseSummary {
-  id: string;
-  type: ExerciseType;
-  data: ExerciseDataSummaryCombined;
-}
+/** Exercises the front shows. */
+export type PlayableExercise = Extract<
+  ExerciseSummary,
+  { type: "quiz" | "practice" }
+>;
 
-/**
- * POST /api/v1/documents/:id/exercises
- */
-export interface CreateExerciseRequest {
-  type: "code";
-  data: CodeExerciseData;
-}
+/** POST /api/v1/documents/:id/exercises and PATCH /api/v1/exercises/:id */
+export type ExerciseInput = { level: ExerciseLevel } & (
+  | {
+      type: "quiz";
+      data: QuizData & { correctIndex: number; explanations: string[] };
+    }
+  | { type: "practice"; data: PracticeData }
+);
 
-/**
- * PATCH /api/v1/exercises/:id
- */
-export interface UpdateExerciseRequest {
-  type: "code";
-  data: Partial<CodeExerciseData>;
-}
+/** What the author gets, right answer included. */
+export type AuthorExercise = ExerciseInput & { id: string; solved?: boolean };
 
-/**
- * Code submission
- */
-export interface CodeSubmission {
-  type: "code";
-  code: string;
-}
+/** What the reader is told about an answer. */
+export type Verdict = Pick<SubmissionResult, "isCorrect" | "explanation">;
 
-/**
- * Quiz submission
- */
-export interface QuizSubmission {
-  type: "quiz";
-  answerIndex: number;
-}
+/** POST /api/v1/exercises/:id/submit */
+export type SubmitAnswerRequest =
+  | { type: "quiz"; answerIndex: number }
+  | { type: "practice" };
 
-/**
- * Submit answer request
- */
-export type SubmitAnswerRequest = CodeSubmission | QuizSubmission;
-
-/**
- * Submission attempt result
- */
-export interface AttemptResult {
-  isCorrect: boolean;
-  submittedAt: string;
-  codeSubmitted: string | null;
-}
-
-/**
- * Submission result
- */
 export interface SubmissionResult {
   isCorrect: boolean;
-  attempts: AttemptResult[];
+  attemptsCount: number;
+  /** Quizzes: why the chosen option is right or wrong. */
+  explanation?: string | null;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { PracticeBlock } from "@/components/tutorial/practice-entry";
 import type { CodeBlockOptions } from "@/features/documents/code-block-node";
 import type { DocumentPart } from "@/features/documents/document-read";
 import { useHighlightedCode } from "@/hooks/use-highlighted-code";
@@ -7,7 +8,7 @@ import { CodeFrame } from "./code-frame";
 import { CodeLines } from "./code-lines";
 
 /** A code block highlighted in the browser, for views that load the document on the client. */
-function ClientCode({
+export function ClientCode({
   code,
   language,
   options,
@@ -33,7 +34,10 @@ function ClientCode({
 /** The document's parts on the client: HTML runs as they are, code blocks highlighted here. */
 export function ClientDocumentParts({ parts }: { parts: DocumentPart[] }) {
   return parts.map((part, index) =>
-    part.kind === "signature" ? null : part.kind === "code" ? (
+    part.kind === "signature" ? null : part.kind === "exercises" ? (
+      // biome-ignore lint/suspicious/noArrayIndexKey: parts are positional and never reorder
+      <PracticeBlock key={index} exerciseId={part.exerciseId} />
+    ) : part.kind === "code" ? (
       // biome-ignore lint/suspicious/noArrayIndexKey: parts are positional and never reorder
       <ClientCode key={index} {...part} />
     ) : (

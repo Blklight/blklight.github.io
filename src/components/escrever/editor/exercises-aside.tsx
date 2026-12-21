@@ -1,0 +1,128 @@
+"use client";
+
+import { type Editor, useEditorState } from "@tiptap/react";
+import { useTranslations } from "next-intl";
+import { Activity, useEffect, useState } from "react";
+import { ExercisesAuthorPanel } from "@/components/tutorial/exercises-author-panel";
+import {
+  ExercisePaper,
+  ExercisesFrame,
+} from "@/components/tutorial/exercises-frame";
+import { Button } from "@/components/ui/button";
+import {
+  placedExercises,
+  placeExercises,
+} from "@/features/tutorial/exercises-node";
+import { useExerciseActions, useExercises } from "@/features/tutorial/queries";
+import type { AuthorExercise, ExerciseSummary } from "@/types/api/exercises";
+
+const isAuthored = (e: ExerciseSummary): e is AuthorExercise =>
+  e.type === "practice" || (e.type === "quiz" && "correctIndex" in e.data);
+
+/**
+ * The exercises of a tutorial, on the half of the editor beside its text. Hidden instead of unmounted while
+ * another panel is open, so a form in progress is kept.
+ */
+export function ExercisesAside({
+  editor,
+  open,
+  documentId,
+  onClose,
+}: {
+  editor: Editor;
+  open: boolean;
+  documentId: string | undefined;
+  onClose: () => void;
+}) {
+  const t = useTranslations("exercises.editor");
+  const [dirty, setDirty] = useState(false);
+  // Here and not in the panel: hidden behind another one, its effects are off but its changes are still unsaved.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  return (
+    <Activity mode={open ? "visible" : "hidden"}>
+      <div className="fixed inset-0 z-50 bg-background p-3 font-mono lg:inset-auto lg:top-20 lg:right-0 lg:bottom-6 lg:z-20 lg:w-1/2 lg:bg-transparent lg:py-0 lg:pr-6 lg:pl-8">
+        {documentId ? (
+          <SavedExercises
+            editor={editor}
+            documentId={documentId}
+            onDirty={setDirty}
+            onClose={onClose}
+          />
+        ) : (
+          <ExercisesFrame onClose={onClose}>
+            <ExercisePaper>
+              <p className="text-sm">{t("saveFirst")}</p>
+            </ExercisePaper>
+          </ExercisesFrame>
+        )}
+      </div>
+    </Activity>
+  );
+}
+
+function SavedExercises({
+  editor,
+  documentId,
+  onDirty,
+  onClose,
+}: {
+  editor: Editor;
+  documentId: string;
+  onDirty: (dirty: boolean) => void;
+  onClose: () => void;
+}) {
+  const t = useTranslations("exercises.editor");
+  const tc = useTranslations("common");
+  const { data, isError, refetch } = useExercises(documentId);
+  const placed = useEditorState({
+    editor,
+    selector: ({ editor }) => placedExercises(editor.state.doc),
+  });
+  const { create, update, remove, reorder } = useExerciseActions(documentId);
+
+  if (!data)
+    return (
+      <ExercisesFrame onClose={onClose}>
+        {isError && (
+          <ExercisePaper>
+            <p role="alert" className="mb-4 text-sm">
+              {t("loadError")}
+            </p>
+            <Button variant="outline" onClick={() => void refetch()}>
+              {tc("retry")}
+            </Button>
+          </ExercisePaper>
+        )}
+      </ExercisesFrame>
+    );
+
+  return (
+    <ExercisesAuthorPanel
+      exercises={data.filter(isAuthored)}
+      placed={placed}
+      onPlace={(id) => {
+        placeExercises(editor, id);
+        // Narrow, the panel covers the text: get out of the way to show where the block went.
+        if (!window.matchMedia("(min-width: 64rem)").matches) onClose();
+      }}
+      onDirty={onDirty}
+      onCreate={(input) => create.mutateAsync(input)}
+      onUpdate={(id, input) => update.mutateAsync({ id, input })}
+      onDelete={(id) => remove.mutateAsync(id)}
+      onReorder={(ids) =>
+        // The API wants every exercise of the document, also those of a type without a form here.
+        reorder.mutateAsync([
+          ...ids,
+          ...data.filter((e) => !isAuthored(e)).map((e) => e.id),
+        ])
+      }
+      onClose={onClose}
+    />
+  );
+}

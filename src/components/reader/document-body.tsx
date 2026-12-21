@@ -1,3 +1,4 @@
+import { PracticeBlock } from "@/components/tutorial/practice-entry";
 import type { DocumentPart } from "@/features/documents/document-read";
 import { cn } from "@/lib/utils";
 import { DocumentCode } from "./document-code";
@@ -16,6 +17,9 @@ export function DocumentParts({
   return parts.map((part, index) =>
     part.kind === "signature" ? (
       (renderSignature?.(part, index) ?? null)
+    ) : part.kind === "exercises" ? (
+      // biome-ignore lint/suspicious/noArrayIndexKey: parts are positional and never reorder
+      <PracticeBlock key={index} exerciseId={part.exerciseId} />
     ) : part.kind === "code" ? (
       // biome-ignore lint/suspicious/noArrayIndexKey: parts are positional and never reorder
       <DocumentCode key={index} {...part} />

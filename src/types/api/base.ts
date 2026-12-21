@@ -101,11 +101,6 @@ export type FollowStatus = "accepted" | "pending" | "rejected" | null;
 export type Typography = "sans" | "serif" | "mono" | "geometric";
 
 /**
- * Exercise types
- */
-export type ExerciseType = "code" | "quiz";
-
-/**
  * Supported programming languages for exercises
  */
 export type SupportedLanguage = "javascript" | "typescript";

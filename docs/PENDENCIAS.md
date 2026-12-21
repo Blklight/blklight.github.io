@@ -442,6 +442,38 @@ Referência de aparência para estudo: https://un.ms/research.
 - Efeito de filtro da capa no hover (configurado no editor, ignorado na leitura).
 - Layout do entorno da folha (largura total vs. coluna de leitura).
 
+### Tutoriais e projetos (2026-12-18, `feat/tutorial-exercises`)
+
+- Desenho aprovado: `docs/superpowers/specs/2026-12-18-tutorial-exercises-design.md`. O tutorial é o documento (teoria) mais os exercícios (quiz e prática), que um botão abre ao lado.
+- Fora da v1 do tutorial: executar código, nível do tutorial no card, exercícios dentro do dossiê e do Caderno, desmarcar "feito".
+- Projeto, depois do tutorial e com desenho próprio: ficha técnica (papel, ano, stack, links, status) e pranchas de largura total, cada seção com faixa de título personalizável. Referência: `project-presentation-builder` no repositório `all-new-blklight`. Guardar a configuração da faixa, não HTML pronto.
+- Tutorial v1 pronto (front e API, `feat/tutorial-exercises`), não mergeado: leitura com exercícios ao lado, progresso por conta, aba "Exercícios" no editor. Visual com dados fixos em `/lab/tutorial`; documento de teste em `/feed_bruno/teste-exercicios-ao-lado-do-texto`.
+- Antes do deploy: rodar a migração `0054` (nível, ordem e exclusão em cascata das respostas) e publicar a API antes do front.
+- Ajustes do dono (2026-12-18): a entrada para os exercícios fica dentro do papel; cada exercício tem nível (`level`: beginner, intermediate, advanced); com a coluna aberta, texto e exercícios dividem a tela meio a meio.
+- Segunda rodada do dono (2026-12-18):
+  - Nada de exercícios acima do título. O autor põe o bloco no texto pela lista da aba "Exercícios" (nó `exercises`, um por exercício ou um de todos) e pode arrastá-lo. Sem bloco no texto, o de todos aparece no fim.
+  - O bloco usa o desenho dos blocos do Caderno (`Filed`), só em laranja e só para exercícios.
+  - Cada alternativa do quiz tem explicação obrigatória (`explanations`). A API a devolve junto do resultado, e o exercício resolvido volta com a resposta.
+  - O quiz não tem imagem. A prática ainda aceita a imagem do resultado esperado.
+- Terceira rodada do dono (2026-12-18):
+  - O bloco no texto tem papel próprio, em laranja mais forte que o das notas do Caderno, e botão baixo.
+  - Cabeçalho do exercício em uma linha. Embaixo da coluna, só "Anterior" e "Próximo".
+  - Alternativas separadas; a escolhida salta com `shadow-pop` (em teste pelo dono). A explicação fica num quadro abaixo das alternativas, uma por vez.
+  - Com a coluna aberta, o papel não passa da largura que tem sozinho (48rem).
+  - Tentativas livres no quiz, sem revelar a resposta após o erro. A questão resolvida tem "Refazer", que não tira o "Resolvido".
+- Ideia do dono para depois (2026-12-18): **tutorial como avaliação**, uma versão em que as respostas têm outro peso. Ainda sem desenho. O tutorial comum continua como treino, com tentativas livres e "Refazer". A decidir:
+  - o que é o "peso": nota, mínimo para passar, pontos por exercício ou por nível;
+  - tentativas: uma só ou limitadas, e se há "Refazer";
+  - quando mostrar o acerto e a explicação: na hora ou só no fim;
+  - a prática, que hoje o próprio leitor marca como feita: entra na nota, e quem corrige;
+  - quem vê o resultado: só o leitor, ou também o autor.
+- Fechamento (2026-12-21): o rótulo "Publicar" segue a largura do papel, não a da janela; com três abas (tutorial e contrato), as abas do cabeçalho mostram só o ícone. No celular, a lista de exercícios desce os botões para baixo do título, e "Pôr no texto" fecha o painel para mostrar o bloco. Envio da imagem da prática conferido no navegador.
+- Comportamento conhecido: o visitante sem login vê mudanças do autor (texto e exercícios) com até um minuto de atraso, pelo cache da página pública (`public-api.server.ts`, `cacheLife("minutes")`). Quem está logado busca os exercícios direto da API. Encurtar isso pede invalidar a tag `doc:<user>/<slug>` ao salvar, para todos os documentos.
+- A 320px, o cabeçalho do editor passa da borda do papel: cerca de 22px em artigos (já era assim) e 40px em tutoriais.
+- Componentes do Cult UI (MIT) avaliados e não instalados. São de votação e pedem `@radix-ui/react-use-controllable-state`. Servem a ideias futuras:
+  - Enquete dentro de um artigo: https://www.cult-ui.com/docs/components/poll-widget ou https://www.cult-ui.com/docs/components/choice-poll. O https://www.cult-ui.com/docs/components/feature-poll é quase igual ao choice-poll; escolher um.
+  - Votação de novidades da plataforma: https://www.cult-ui.com/docs/components/feature-voting. O https://www.cult-ui.com/docs/components/vote-tally é parecido; escolher um.
+
 ## Editor
 
 - Inserir imagem (pelo "+", "/" ou a alça) ainda usa `window.prompt`; trocar por um diálogo como o da capa.

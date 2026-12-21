@@ -14,6 +14,8 @@ import {
   ReadingTopics,
 } from "@/components/reader/reading-context";
 import { TableOfContents } from "@/components/reader/table-of-contents";
+import { PracticeBlock } from "@/components/tutorial/practice-entry";
+import { TutorialDocument } from "@/components/tutorial/tutorial-document";
 import {
   contentWordCount,
   deriveReadDesign,
@@ -81,66 +83,85 @@ export default async function PublicDocumentPage({
   const tk = await getTranslations("kinds");
   const tReader = await getTranslations("reader");
 
+  const reader = {
+    documentId: document.id,
+    source: {
+      username: document.author.username,
+      slug: document.slug,
+      title: document.title,
+    },
+    color: typeHex(document.typeName),
+    header: <TableOfContents headings={headings} variant="inline" />,
+    aside: (
+      <TableOfContents
+        headings={headings}
+        variant="aside"
+        minutes={readingMinutes(contentWordCount(document.content))}
+      />
+    ),
+    actions: (
+      <ReaderActions
+        documentId={document.id}
+        title={document.title}
+        likes={document.likes}
+      />
+    ),
+    after: (
+      <>
+        <div className="mt-8 flex flex-col items-start gap-3">
+          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+            {tReader("likedIt")}
+          </p>
+          <ReaderActions
+            documentId={document.id}
+            title={document.title}
+            likes={document.likes}
+          />
+        </div>
+        <AuthorMore author={document.author} currentSlug={document.slug} />
+      </>
+    ),
+  };
+  const parts = documentParts(document.content);
+  // Without a block of the author's in the text, the exercises come after it.
+  const placed = parts.some(
+    (part) =>
+      part.kind === "exercises" &&
+      (part.exerciseId === null ||
+        document.exercises?.some((e) => e.id === part.exerciseId)),
+  );
+  const paper = (
+    <DocumentPaper
+      document={document}
+      design={design}
+      typeLabel={tk(`${typeKey(document.typeName)}.label`)}
+      meta={<ReadingMeta document={document} paper={paperColors} />}
+      topics={
+        <>
+          {!placed && <PracticeBlock exerciseId={null} />}
+          <ReadingTopics document={document} paper={paperColors} />
+        </>
+      }
+    >
+      <DocumentBody parts={parts} className={fontClass} style={proseStyle} />
+    </DocumentPaper>
+  );
+
   return (
     <>
       <Navbar />
       <div className="reader-desk min-h-screen py-12">
-        <ArticleReader
-          documentId={document.id}
-          source={{
-            username: document.author.username,
-            slug: document.slug,
-            title: document.title,
-          }}
-          color={typeHex(document.typeName)}
-          header={<TableOfContents headings={headings} variant="inline" />}
-          aside={
-            <TableOfContents
-              headings={headings}
-              variant="aside"
-              minutes={readingMinutes(contentWordCount(document.content))}
-            />
-          }
-          actions={
-            <ReaderActions
-              documentId={document.id}
-              title={document.title}
-              likes={document.likes}
-            />
-          }
-          after={
-            <>
-              <div className="mt-8 flex flex-col items-start gap-3">
-                <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                  {tReader("likedIt")}
-                </p>
-                <ReaderActions
-                  documentId={document.id}
-                  title={document.title}
-                  likes={document.likes}
-                />
-              </div>
-              <AuthorMore
-                author={document.author}
-                currentSlug={document.slug}
-              />
-            </>
-          }
-        >
-          <DocumentPaper
-            document={document}
-            design={design}
-            typeLabel={tk(`${typeKey(document.typeName)}.label`)}
-            meta={<ReadingMeta document={document} paper={paperColors} />}
-            topics={<ReadingTopics document={document} paper={paperColors} />}
+        {document.typeName === "tutorial" ? (
+          <TutorialDocument
+            {...reader}
+            path={`/${username}/${slug}`}
+            exercises={document.exercises}
           >
-            <DocumentBody
-              parts={documentParts(document.content)}
-              className={fontClass}
-              style={proseStyle}
-            />
-          </DocumentPaper>
-        </ArticleReader>
+            {paper}
+          </TutorialDocument>
+        ) : (
+          <ArticleReader {...reader}>{paper}</ArticleReader>
+        )}
       </div>
     </>
   );
