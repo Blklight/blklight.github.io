@@ -3201,7 +3201,8 @@
       "coverAdd": "Add cover",
       "coverChange": "Change cover",
       "coverRemove": "Remove cover",
-      "coverHint": "The cover shows whole, uncropped: a poster, a screen or a photo."
+      "coverHint": "The cover shows whole, uncropped: a poster, a screen or a photo.",
+      "sectionAdd": "Add section"
     }
   }
 }

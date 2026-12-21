@@ -3201,7 +3201,8 @@
       "coverAdd": "Pôr capa",
       "coverChange": "Trocar capa",
       "coverRemove": "Tirar capa",
-      "coverHint": "A capa aparece inteira, sem corte: cartaz, tela ou foto."
+      "coverHint": "A capa aparece inteira, sem corte: cartaz, tela ou foto.",
+      "sectionAdd": "Pôr seção"
     }
   }
 }

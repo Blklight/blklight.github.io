@@ -139,7 +139,7 @@ export function PlateView({
             )}
           />
           <input
-            value={band.title}
+            value={node.attrs.title ?? ""}
             maxLength={200}
             placeholder={t("titlePlaceholder")}
             aria-label={t("titlePlaceholder")}

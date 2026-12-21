@@ -3201,7 +3201,8 @@
       "coverAdd": "Poner portada",
       "coverChange": "Cambiar portada",
       "coverRemove": "Quitar portada",
-      "coverHint": "La portada se muestra entera, sin recorte: afiche, pantalla o foto."
+      "coverHint": "La portada se muestra entera, sin recorte: afiche, pantalla o foto.",
+      "sectionAdd": "Poner sección"
     }
   }
 }

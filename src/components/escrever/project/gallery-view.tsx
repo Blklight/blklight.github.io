@@ -32,7 +32,10 @@ export function GalleryView({
 }: NodeViewProps) {
   const t = useTranslations("project.editor");
   const tb = useTranslations("blocks.items");
-  const images = plateImages(node.attrs.images);
+  // As typed, so a space at the end of a caption survives the next key; the preview gets them cleaned.
+  const images: PlateImage[] = (
+    Array.isArray(node.attrs.images) ? node.attrs.images : []
+  ).filter((image: PlateImage) => safeSrc(image?.src));
   // Uploads land one after another: each appends to the list as it is by then.
   const latest = useRef(images);
   latest.current = images;
@@ -218,7 +221,7 @@ export function GalleryView({
         // As the reader shows it; editing happens in the bar, so the preview takes no clicks.
         <div inert className="pointer-events-none">
           <PlateGallery
-            images={images}
+            images={plateImages(images)}
             layout={layout}
             ratio={
               RATIOS.includes(node.attrs.ratio) ? node.attrs.ratio : "16 / 10"

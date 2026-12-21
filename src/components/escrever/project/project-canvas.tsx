@@ -1,7 +1,7 @@
 "use client";
 
 import { type Editor, EditorContent, useEditorState } from "@tiptap/react";
-import { ImagePlus, Trash2 } from "lucide-react";
+import { ImagePlus, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useRef } from "react";
 import { type Control, useController } from "react-hook-form";
@@ -24,11 +24,37 @@ const LABEL = "font-mono text-xs uppercase tracking-widest";
 
 /** Text at the reader's measure, bands and blocks across the page (see ProjectBlocks); bands numbered in order. */
 const CANVAS = cn(
-  "[&_.ProseMirror]:pb-32 [&_.ProseMirror]:[counter-reset:plate]",
+  "[&_.ProseMirror]:pb-8 [&_.ProseMirror]:[counter-reset:plate]",
   "[&_.ProseMirror>*]:max-w-[47rem] [&_.ProseMirror>*]:px-4 md:[&_.ProseMirror>*]:max-w-[49rem] md:[&_.ProseMirror>*]:px-8",
   "[&_.ProseMirror>:is(.node-plate,.node-plateGallery,.node-plateStats,.node-plateQuote,[data-plate-columns])]:max-w-none",
   "[&_.ProseMirror>.node-plate]:px-0 md:[&_.ProseMirror>.node-plate]:px-0",
 );
+
+function AddSection({
+  onClick,
+  className,
+}: {
+  onClick: () => void;
+  className?: string;
+}) {
+  const te = useTranslations("project.editor");
+  const tb = useTranslations("blocks.items");
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={te("sectionAdd")}
+      className={cn(
+        LABEL,
+        "flex flex-1 cursor-pointer items-center justify-center gap-2 px-4 py-3 outline-none hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background",
+        className,
+      )}
+    >
+      <Plus aria-hidden className="size-4" />
+      {tb("plate")}
+    </button>
+  );
+}
 
 /** The bands' titles, in order, for the index. */
 function useSections(editor: Editor) {
@@ -80,11 +106,34 @@ export function ProjectCanvas({
   const { field: abstract } = useController({ control, name: "subtitle" });
   const abstractRef = useRef<HTMLTextAreaElement | null>(null);
   const sections = useSections(editor);
+
+  // A new band at the end, in place of the empty line the editor keeps there; its title takes the cursor.
+  const addSection = () => {
+    const { doc } = editor.state;
+    const last = doc.lastChild;
+    const end = doc.content.size;
+    const from =
+      last?.type.name === "paragraph" && last.content.size === 0
+        ? end - last.nodeSize
+        : end;
+    editor
+      .chain()
+      .insertContentAt({ from, to: end }, [
+        { type: "plate", attrs: { title: "" } },
+        { type: "paragraph" },
+      ])
+      .run();
+    requestAnimationFrame(() => {
+      const band = [...editor.view.dom.querySelectorAll("[data-plate]")].at(-1);
+      band?.scrollIntoView({ block: "center" });
+      band?.querySelector("input")?.focus({ preventScroll: true });
+    });
+  };
   const { picker, pick } = useImagePicker(onCoverChange);
 
   return (
     <div className={cn("bg-background", fontClass)}>
-      <div className="sticky top-12 z-40 flex flex-wrap items-center gap-x-4 gap-y-2 border-foreground border-b bg-background/95 px-4 py-2 backdrop-blur-sm md:px-8">
+      <div className="sticky top-12 z-40 flex lg:top-[3.6rem] flex-wrap items-center gap-x-4 gap-y-2 border-foreground border-b bg-background/95 px-4 py-2 backdrop-blur-sm md:px-8">
         {bar}
       </div>
 
@@ -201,37 +250,38 @@ export function ProjectCanvas({
         {picker}
       </div>
 
-      {sections.length > 1 && (
-        <nav
-          aria-label={t("plates")}
-          className="background-texture flex border-foreground border-b"
+      <nav
+        aria-label={t("plates")}
+        className="background-texture flex border-foreground border-b"
+      >
+        <span
+          className={cn(
+            LABEL,
+            "hidden shrink-0 items-center border-foreground border-r bg-foreground px-4 text-background md:flex md:px-8",
+          )}
         >
-          <span
-            className={cn(
-              LABEL,
-              "hidden shrink-0 items-center border-foreground border-r bg-foreground px-4 text-background md:flex md:px-8",
-            )}
-          >
-            {t("plates")}
-          </span>
-          <ol className="m-0 flex min-w-0 flex-1 list-none overflow-x-auto p-0 [scrollbar-width:none]">
-            {sections.map((section, i) => (
-              <li
-                // biome-ignore lint/suspicious/noArrayIndexKey: the index follows the bands' order
-                key={i}
-                className="m-0 flex min-w-36 flex-1 flex-col justify-between gap-3 border-foreground border-r px-4 py-3 last:border-r-0"
-              >
-                <span className="font-pixel text-2xl tabular-nums leading-none">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="font-mono text-xs uppercase leading-snug tracking-wider">
-                  {section || te("titlePlaceholder")}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )}
+          {t("plates")}
+        </span>
+        <ol className="m-0 flex min-w-0 flex-1 list-none overflow-x-auto p-0 [scrollbar-width:none]">
+          {sections.map((section, i) => (
+            <li
+              // biome-ignore lint/suspicious/noArrayIndexKey: the index follows the bands' order
+              key={i}
+              className="m-0 flex min-w-36 flex-1 flex-col justify-between gap-3 border-foreground border-r px-4 py-3"
+            >
+              <span className="font-pixel text-2xl tabular-nums leading-none">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="font-mono text-xs uppercase leading-snug tracking-wider">
+                {section || te("titlePlaceholder")}
+              </span>
+            </li>
+          ))}
+          <li className="m-0 flex min-w-36 flex-1">
+            <AddSection onClick={addSection} />
+          </li>
+        </ol>
+      </nav>
 
       <div
         data-testid="editor-content"
@@ -243,6 +293,12 @@ export function ProjectCanvas({
         )}
       >
         <EditorContent editor={editor} />
+        <div className="flex justify-center px-4 pb-24">
+          <AddSection
+            onClick={addSection}
+            className="flex-none border border-foreground border-dashed px-8 py-4"
+          />
+        </div>
         <EditorBubbleMenu editor={editor} onShowLinkModal={onShowLinkModal} />
         <EditorBlockMenu editor={editor} groups={PROJECT_INSERT_GROUPS} />
         <BlockHandle editor={editor} />
