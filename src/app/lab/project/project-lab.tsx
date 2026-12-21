@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Navbar } from "@/components/navbar";
-import { Plate, PlateQuote, PlateStats, PlateText } from "@/components/project/plate";
+import { Plate, PlateColumns, PlateQuote, PlateStats, PlateText } from "@/components/project/plate";
 import { PlateGallery } from "@/components/project/plate-gallery";
 import { ProjectShowcase } from "@/components/project/project-showcase";
 import { PLATE_TONES, type PlateBand } from "@/components/project/project-types";
@@ -30,6 +30,15 @@ function BlockView({ block, font }: { block: Block; font: string }) {
       return <PlateStats items={block.items} />;
     case "quote":
       return <PlateQuote text={block.text} cite={block.cite} />;
+    case "columns":
+      return (
+        <PlateColumns>
+          {block.blocks.map((inner, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: fixed lab data
+            <BlockView key={i} block={inner} font={font} />
+          ))}
+        </PlateColumns>
+      );
     case "code":
       return (
         <div className="max-w-3xl group-data-[align=center]/plate:mx-auto">

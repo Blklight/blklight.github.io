@@ -7,7 +7,8 @@ export type Block =
   | { kind: "gallery"; layout: "wide" | "2" | "3" | "carousel"; images: PlateImage[]; ratio?: string; frame?: PlateFrame }
   | { kind: "stats"; items: { value: string; label: string }[] }
   | { kind: "quote"; text: string; cite: string }
-  | { kind: "code"; language: string; code: string };
+  | { kind: "code"; language: string; code: string }
+  | { kind: "columns"; blocks: [Block, Block] };
 
 export interface LabProject {
   key: string;
@@ -128,8 +129,10 @@ export const PROJECTS: LabProject[] = [
       {
         band: { title: "Arquitetura", tone: "papel", align: "left", size: "low" },
         blocks: [
-          { kind: "text", paragraphs: ["O documento é um JSON do editor. A mesma árvore vira papel na leitura, folha no dossiê e página no livro; cada tipo só muda a forma de mostrar."] },
-          { kind: "code", language: "ts", code: "// A leitura divide o documento em partes: texto, código, exercícios…\nexport function documentParts(content: JSONContent) {\n  return content.content?.map(toPart) ?? [];\n}" },
+          { kind: "columns", blocks: [
+            { kind: "text", paragraphs: ["O documento é um JSON do editor. A mesma árvore vira papel na leitura, folha no dossiê e página no livro; cada tipo só muda a forma de mostrar.", "A leitura não guarda HTML: ela percorre a árvore e entrega cada parte ao seu componente, então um bloco novo só precisa de um nó e de quem o desenhe."] },
+            { kind: "code", language: "ts", code: "// A leitura divide o documento em partes: texto, código, exercícios…\nexport function documentParts(content: JSONContent) {\n  return content.content?.map(toPart) ?? [];\n}" },
+          ] },
         ],
       },
       {

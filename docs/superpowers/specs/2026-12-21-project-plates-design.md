@@ -43,6 +43,7 @@ Medidas, tipografia e comportamento no celular, dentro do DESIGN.md (brutalismo 
 
 - A ficha técnica usa a estética do sumário do leitor (`ContentsPanel`: papel com grão, rótulos mono, placa gravada), não o formato.
 - Títulos e texto das pranchas seguem a tipografia dos artigos: a fonte do documento e as regras de `.doc-prose`.
-- Cor chapada não vira regra: a faixa leva `background-texture` por padrão (`texture`, desligável).
+- Cor chapada não vira regra: faixa e corpo da prancha levam `background-texture` por padrão (`texture`, desligável).
+- Em telas largas, dois blocos podem ficar lado a lado (`PlateColumns`), como o texto e seu código.
 - Sem rolagem horizontal: a série de imagens usa o carrossel do shadcn (Embla), com contador e botões.
 - Capturas de tela podem vir numa moldura: navegador (Safari), iPhone ou Android, do Magic UI.

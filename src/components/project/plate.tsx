@@ -97,7 +97,12 @@ export function Plate({
           </h2>
         </div>
       </header>
-      <div className="space-y-10 px-4 py-10 md:space-y-14 md:px-8 md:py-16">
+      <div
+        className={cn(
+          "space-y-10 px-4 py-10 md:space-y-14 md:px-8 md:py-16",
+          band.texture !== false && "background-texture",
+        )}
+      >
         {children}
       </div>
     </section>
@@ -122,6 +127,15 @@ export function PlateText({
       )}
     >
       {heading && <h3>{heading}</h3>}
+      {children}
+    </div>
+  );
+}
+
+/** Two blocks side by side on wide screens (text beside its code, say); stacked below that. */
+export function PlateColumns({ children }: { children: ReactNode }) {
+  return (
+    <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14 [&>*]:min-w-0 [&>*]:max-w-none">
       {children}
     </div>
   );

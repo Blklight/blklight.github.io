@@ -18,7 +18,7 @@ export interface PlateBand {
   imageUrl?: string | null;
   align: "left" | "center";
   size: "low" | "high";
-  /** Grain over the ink; off for a flat print. Unset reads as on. */
+  /** Grain over the band and the plate's body; off for a flat print. Unset reads as on. */
   texture?: boolean;
 }
 
