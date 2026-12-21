@@ -3104,5 +3104,28 @@
     "nextExercise": "Next exercise",
     "backToText": "Back to the text",
     "allSolved": "You solved every exercise."
+  },
+  "project": {
+    "label": "Project",
+    "plates": "Plates",
+    "strip": "Images side by side; scroll to see them all",
+    "enlarge": "Enlarge image: {alt}",
+    "close": "Close image",
+    "previous": "Previous image",
+    "next": "Next image",
+    "sheet": {
+      "title": "Fact sheet",
+      "role": "Role",
+      "client": "Client",
+      "year": "Year",
+      "status": "Status",
+      "tools": "Tools",
+      "links": "Links"
+    },
+    "status": {
+      "inProgress": "In progress",
+      "done": "Finished",
+      "paused": "Paused"
+    }
   }
 }

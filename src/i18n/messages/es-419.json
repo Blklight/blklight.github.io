@@ -3104,5 +3104,28 @@
     "nextExercise": "Siguiente ejercicio",
     "backToText": "Volver al texto",
     "allSolved": "Resolviste todos los ejercicios."
+  },
+  "project": {
+    "label": "Proyecto",
+    "plates": "Láminas",
+    "strip": "Imágenes lado a lado; desplázate para verlas todas",
+    "enlarge": "Ampliar imagen: {alt}",
+    "close": "Cerrar imagen",
+    "previous": "Imagen anterior",
+    "next": "Imagen siguiente",
+    "sheet": {
+      "title": "Ficha técnica",
+      "role": "Rol",
+      "client": "Cliente",
+      "year": "Año",
+      "status": "Estado",
+      "tools": "Herramientas",
+      "links": "Enlaces"
+    },
+    "status": {
+      "inProgress": "En curso",
+      "done": "Terminado",
+      "paused": "En pausa"
+    }
   }
 }
