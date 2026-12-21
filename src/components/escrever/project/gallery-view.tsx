@@ -17,7 +17,14 @@ import {
   safeSrc,
 } from "@/features/project/project-read";
 import { cn } from "@/lib/utils";
-import { Action, BlockFrame, Choice, FIELD, LABEL } from "./block-frame";
+import {
+  Action,
+  BlockFrame,
+  Choice,
+  FIELD,
+  LABEL,
+  leaveBlock,
+} from "./block-frame";
 import { useImagePicker } from "./use-image-picker";
 
 const RATIOS = ["16 / 10", "4 / 3", "1 / 1", "3 / 4", "1 / 2"] as const;
@@ -29,6 +36,8 @@ export function GalleryView({
   updateAttributes,
   deleteNode,
   selected,
+  editor,
+  getPos,
 }: NodeViewProps) {
   const t = useTranslations("project.editor");
   const tb = useTranslations("blocks.items");
@@ -70,6 +79,7 @@ export function GalleryView({
       name={tb("plateGallery")}
       selected={selected}
       onRemove={deleteNode}
+      onLeave={leaveBlock({ editor, getPos, node })}
       attrs={{ "data-plate-gallery": "" }}
       controls={
         <>

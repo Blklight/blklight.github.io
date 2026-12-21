@@ -1,9 +1,10 @@
 "use client";
 
-import { NodeViewWrapper } from "@tiptap/react";
+import { Selection } from "@tiptap/pm/state";
+import { type NodeViewProps, NodeViewWrapper } from "@tiptap/react";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export const FIELD =
@@ -94,6 +95,7 @@ export function BlockFrame({
   attrs,
   className,
   toolbar = "sticky",
+  onLeave,
 }: {
   name: string;
   selected: boolean;
@@ -103,6 +105,8 @@ export function BlockFrame({
   attrs?: Record<string, string>;
   className?: string;
   toolbar?: "below" | "sticky";
+  /** Esc in the block's fields hands the cursor back to the text after it, which closes its controls. */
+  onLeave?: () => void;
 }) {
   const t = useTranslations("project.editor");
   const bar = (
@@ -139,6 +143,12 @@ export function BlockFrame({
       contentEditable={false}
       {...attrs}
       data-selected={selected || undefined}
+      onKeyDown={(e: KeyboardEvent) => {
+        if (e.key !== "Escape" || !onLeave) return;
+        e.preventDefault();
+        e.stopPropagation();
+        onLeave();
+      }}
       className={cn(
         "group/block not-prose relative my-10 scroll-mt-32 text-foreground outline-offset-4 hover:outline-1 hover:outline-foreground/40 hover:outline-dashed focus-within:outline-2 focus-within:outline-foreground focus-within:outline-solid data-selected:outline-2 data-selected:outline-foreground data-selected:outline-solid",
         className,
@@ -150,3 +160,27 @@ export function BlockFrame({
     </NodeViewWrapper>
   );
 }
+
+/** The cursor to the first text after a block (before it, at the very end), for its frame's Esc. */
+export const leaveBlock =
+  ({
+    editor,
+    getPos,
+    node,
+  }: Pick<NodeViewProps, "editor" | "getPos" | "node">) =>
+  () => {
+    const pos = getPos();
+    if (typeof pos !== "number") return;
+    editor
+      .chain()
+      .focus()
+      .command(({ tr }) => {
+        const $after = tr.doc.resolve(pos + node.nodeSize);
+        const text =
+          Selection.findFrom($after, 1, true) ??
+          Selection.findFrom($after, -1, true);
+        if (text) tr.setSelection(text);
+        return true;
+      })
+      .run();
+  };

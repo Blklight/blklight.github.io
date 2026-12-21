@@ -7,7 +7,7 @@ import { TONE } from "@/components/project/plate";
 import { PLATE_TONES } from "@/components/project/project-types";
 import { plateBand } from "@/features/project/project-read";
 import { cn } from "@/lib/utils";
-import { Action, BlockFrame, Choice, LABEL } from "./block-frame";
+import { Action, BlockFrame, Choice, LABEL, leaveBlock } from "./block-frame";
 import { useImagePicker } from "./use-image-picker";
 
 /**
@@ -19,6 +19,8 @@ export function PlateView({
   updateAttributes,
   deleteNode,
   selected,
+  editor,
+  getPos,
 }: NodeViewProps) {
   const t = useTranslations("project.editor");
   const tb = useTranslations("blocks.items");
@@ -32,6 +34,7 @@ export function PlateView({
       name={tb("plate")}
       selected={selected}
       onRemove={deleteNode}
+      onLeave={leaveBlock({ editor, getPos, node })}
       attrs={{ "data-plate": "" }}
       className="mt-24 mb-10 border-foreground border-y"
       toolbar="below"
@@ -164,6 +167,8 @@ export function QuoteView({
   updateAttributes,
   deleteNode,
   selected,
+  editor,
+  getPos,
 }: NodeViewProps) {
   const t = useTranslations("project.editor");
   const tb = useTranslations("blocks.items");
@@ -172,6 +177,7 @@ export function QuoteView({
       name={tb("plateQuote")}
       selected={selected}
       onRemove={deleteNode}
+      onLeave={leaveBlock({ editor, getPos, node })}
       attrs={{ "data-plate-quote": "" }}
       toolbar="below"
     >
@@ -206,6 +212,8 @@ export function StatsView({
   updateAttributes,
   deleteNode,
   selected,
+  editor,
+  getPos,
 }: NodeViewProps) {
   const t = useTranslations("project.editor");
   const tb = useTranslations("blocks.items");
@@ -218,6 +226,7 @@ export function StatsView({
       name={tb("plateStats")}
       selected={selected}
       onRemove={deleteNode}
+      onLeave={leaveBlock({ editor, getPos, node })}
       attrs={{ "data-plate-stats": "" }}
       toolbar="below"
       controls={
