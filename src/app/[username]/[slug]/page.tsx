@@ -6,6 +6,7 @@ import { getPaperProseStyle } from "@/components/document/paper-prose-style";
 import { typeHex, typeKey } from "@/components/feed/cards/card-theme";
 import { Navbar } from "@/components/navbar";
 import { ArticleReader } from "@/components/notes/article-reader";
+import { ProjectReader } from "@/components/project/project-reader";
 import { AuthorMore } from "@/components/reader/author-more";
 import { DocumentBody } from "@/components/reader/document-body";
 import { ReaderActions } from "@/components/reader/reader-actions";
@@ -146,6 +147,18 @@ export default async function PublicDocumentPage({
       <DocumentBody parts={parts} className={fontClass} style={proseStyle} />
     </DocumentPaper>
   );
+
+  if (document.typeName === "project")
+    return (
+      <>
+        <Navbar />
+        <ProjectReader
+          document={document}
+          fontClass={fontClass}
+          after={reader.after}
+        />
+      </>
+    );
 
   return (
     <>

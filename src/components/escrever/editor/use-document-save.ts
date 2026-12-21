@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useAutosave } from "@/components/escrever/use-autosave";
 import type { DocumentFormValues } from "@/components/escrever/use-document-form";
 import { useSaveDocument } from "@/features/documents/queries";
+import { projectSheet } from "@/features/project/project-read";
 import {
   type createDocumentDesignStore,
   selectDesignState,
@@ -14,7 +15,12 @@ import {
 import type { DocumentType, UpdateDocumentRequest } from "@/types/api.types";
 import { toSaveSnapshot } from "./design-config";
 
-type SaveData = { title?: string; subtitle?: string; content?: object | null };
+type SaveData = {
+  title?: string;
+  subtitle?: string;
+  content?: object | null;
+  projectSheet?: object | null;
+};
 
 /**
  * Manual save, debounced autosave and "open the publish page". Edits start with
@@ -61,7 +67,11 @@ export function useDocumentSave({
         type: docType,
         abstract: data.subtitle || null,
         content: (data.content as Record<string, unknown> | null) ?? null,
-        coverImageUrl: design.coverImage || undefined,
+        coverImageUrl: design.coverImage || null,
+        // Only what the API takes: empty fields and unfinished links stay in the editor.
+        ...(docType === "project"
+          ? { projectSheet: projectSheet(data.projectSheet) }
+          : {}),
         ...(metadata?.categoryId ? { categoryId: metadata.categoryId } : {}),
         ...(metadata?.tags && metadata.tags.length > 0
           ? { tags: metadata.tags }

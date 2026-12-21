@@ -573,7 +573,8 @@
     "contractPanel": "Contrato",
     "contractSaveFirst": "Salve o documento antes de preencher as partes e os valores.",
     "coverFrame": "Capa · enquadramento",
-    "coverLook": "Capa · aparência"
+    "coverLook": "Capa · aparência",
+    "font": "Fonte"
   },
   "admin": {
     "crumbOverview": "admin / visão geral",
@@ -854,7 +855,12 @@
       "signExternal": "Assinatura externa (gov.br)",
       "signHandwritten": "Assinatura à mão",
       "subpage": "Página",
-      "note": "Nota"
+      "note": "Nota",
+      "plate": "Seção",
+      "plateGallery": "Galeria",
+      "plateStats": "Números",
+      "plateQuote": "Citação com autor",
+      "plateColumns": "Duas colunas"
     },
     "groups": {
       "text": "Texto",
@@ -862,7 +868,8 @@
       "blocks": "Blocos",
       "media": "Mídia",
       "dates": "Datas",
-      "signatures": "Assinaturas"
+      "signatures": "Assinaturas",
+      "project": "Projeto"
     },
     "none": "Nenhum bloco encontrado",
     "insert": "Inserir bloco",
@@ -3104,5 +3111,98 @@
     "nextExercise": "Próximo exercício",
     "backToText": "Voltar ao texto",
     "allSolved": "Você resolveu todos os exercícios."
+  },
+  "project": {
+    "label": "Projeto",
+    "plates": "Seções",
+    "enlarge": "Ampliar imagem: {alt}",
+    "close": "Fechar imagem",
+    "previous": "Imagem anterior",
+    "next": "Próxima imagem",
+    "sheet": {
+      "title": "Ficha técnica",
+      "role": "Papel",
+      "client": "Cliente",
+      "year": "Ano",
+      "status": "Situação",
+      "tools": "Ferramentas",
+      "links": "Links"
+    },
+    "status": {
+      "inProgress": "Em andamento",
+      "done": "Concluído",
+      "paused": "Pausado"
+    },
+    "carousel": "Imagens em sequência",
+    "slide": "Imagem {n} de {total}",
+    "editor": {
+      "titlePlaceholder": "Título da seção",
+      "tone": "Cor",
+      "align": "Alinhar",
+      "alignLeft": "À esquerda",
+      "alignCenter": "Ao centro",
+      "size": "Altura",
+      "sizeLow": "Baixa",
+      "sizeHigh": "Alta",
+      "texture": "Textura",
+      "image": "Imagem de fundo",
+      "imageAdd": "Pôr imagem",
+      "imageRemove": "Tirar imagem",
+      "remove": "Tirar o bloco",
+      "upload": "Enviar imagens",
+      "urlAdd": "Por endereço",
+      "urlPlaceholder": "https://…",
+      "add": "Pôr",
+      "layout": "Arranjo",
+      "frame": "Moldura",
+      "ratio": "Proporção",
+      "layouts": {
+        "wide": "Largura toda",
+        "2": "Duas colunas",
+        "3": "Três colunas",
+        "carousel": "Carrossel"
+      },
+      "frames": {
+        "none": "Sem moldura",
+        "browser": "Navegador",
+        "iphone": "iPhone",
+        "android": "Android"
+      },
+      "alt": "Descrição da imagem",
+      "caption": "Legenda",
+      "address": "Endereço na barra",
+      "moveUp": "Subir imagem",
+      "moveDown": "Descer imagem",
+      "imageDelete": "Tirar imagem",
+      "galleryEmpty": "Nenhuma imagem ainda. Envie arquivos ou cole um endereço.",
+      "value": "Número",
+      "label": "O que ele mede",
+      "statAdd": "Pôr número",
+      "statRemove": "Tirar número",
+      "quote": "Fala",
+      "cite": "Quem disse",
+      "tones": {
+        "tinta": "Tinta",
+        "papel": "Papel",
+        "amarelo": "Amarelo",
+        "laranja": "Laranja",
+        "magenta": "Magenta",
+        "violeta": "Violeta",
+        "azul": "Azul"
+      },
+      "sheetHint": "Aparece ao lado do título. Campos vazios não aparecem.",
+      "toolsPlaceholder": "Separe por vírgula",
+      "linkLabel": "Nome do link",
+      "linkUrl": "Endereço",
+      "linkAdd": "Pôr link",
+      "linkRemove": "Tirar link",
+      "statusNone": "Sem situação",
+      "images": "Imagens ({count})",
+      "coverAdd": "Pôr capa",
+      "coverChange": "Trocar capa",
+      "coverRemove": "Tirar capa",
+      "coverHint": "A capa aparece inteira, sem corte: cartaz, tela ou foto.",
+      "sectionAdd": "Pôr seção"
+    }
   }
 }

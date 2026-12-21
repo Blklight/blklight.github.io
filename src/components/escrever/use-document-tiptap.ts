@@ -10,6 +10,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { useRef } from "react";
 import { CodeBlockWithLanguage } from "@/components/escrever/code-block-view";
 import {
+  type BlockGroup,
   BOOK_INSERT_GROUPS,
   CONTRACT_INSERT_GROUPS,
   NOTEBOOK_INSERT_GROUPS,
@@ -35,12 +36,15 @@ export function useDocumentTiptap({
   className = "focus:outline-none min-h-[50vh] text-foreground",
   variant = "document",
   extensions = [],
+  groups,
 }: {
   content?: Content | null;
   /** A book section offers only the blocks a book page takes; every extension stays loaded so older text keeps its nodes. */
   variant?: "document" | "book" | "contract" | "notebook";
   /** Nodes and behaviour only this editor needs (a notebook page's subpages and cells). Read once. */
   extensions?: Extensions;
+  /** What "/" offers, over the variant's own (a project's blocks). Read once. */
+  groups?: BlockGroup[];
   /** Read on each render, so a language switch shows without rebuilding the editor. */
   placeholder: string;
   onUpdate?: (editor: Editor) => void;
@@ -83,13 +87,15 @@ export function useDocumentTiptap({
       }),
       Typography,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
-      variant === "book"
-        ? SlashCommand.configure({ groups: BOOK_INSERT_GROUPS })
-        : variant === "contract"
-          ? SlashCommand.configure({ groups: CONTRACT_INSERT_GROUPS })
-          : variant === "notebook"
-            ? SlashCommand.configure({ groups: NOTEBOOK_INSERT_GROUPS })
-            : SlashCommand,
+      groups
+        ? SlashCommand.configure({ groups })
+        : variant === "book"
+          ? SlashCommand.configure({ groups: BOOK_INSERT_GROUPS })
+          : variant === "contract"
+            ? SlashCommand.configure({ groups: CONTRACT_INSERT_GROUPS })
+            : variant === "notebook"
+              ? SlashCommand.configure({ groups: NOTEBOOK_INSERT_GROUPS })
+              : SlashCommand,
       ...extensions,
     ],
     editorProps: {

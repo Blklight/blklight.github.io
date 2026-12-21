@@ -20,7 +20,8 @@ import type {
  *
  * `"use cache"` with the `minutes` profile dedupes the call shared by
  * `generateMetadata` and the page and keeps repeat reads fast; an edit shows up
- * within about a minute. A 404 result (`null`) is cached too.
+ * within about a minute. A 404 result (`null`) is kept for seconds only, so a
+ * page opened before its document was published shows it right after.
  */
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -29,7 +30,6 @@ async function fetchPublicDocument(
   slug: string,
 ): Promise<DocumentFull | null> {
   "use cache";
-  cacheLife("minutes");
   cacheTag(`doc:${username}/${slug}`);
 
   const url = `${API_BASE_URL}/api/v1/documents/${encodeURIComponent(username)}/${encodeURIComponent(slug)}`;
@@ -38,7 +38,10 @@ async function fetchPublicDocument(
 
   // 404 covers: missing doc, non-published doc, and deleted user/doc — the
   // backend collapses all of them into "Document not found".
-  if (response.status === 404) return null;
+  if (response.status === 404) {
+    cacheLife("seconds");
+    return null;
+  }
 
   if (!response.ok) {
     throw new Error(
@@ -46,6 +49,7 @@ async function fetchPublicDocument(
     );
   }
 
+  cacheLife("minutes");
   const body = (await response.json()) as ApiResponse<DocumentFull>;
   return body.data;
 }

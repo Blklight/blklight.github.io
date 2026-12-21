@@ -10,14 +10,7 @@ import {
   EditorStyles,
   useDocumentDesign,
 } from "@/components/document";
-import {
-  DocumentFooterRenderer,
-  DocumentHeaderRenderer,
-} from "@/components/document/letterhead-renderer";
-import {
-  isSignatureVisible,
-  SignatureBlock,
-} from "@/components/document/signature-block";
+import { DocumentHeaderRenderer } from "@/components/document/letterhead-renderer";
 import type { DesignTab } from "@/components/escrever/design/sidebar";
 import { DocumentPaperFooter } from "@/components/escrever/document-paper-footer";
 import {
@@ -38,12 +31,15 @@ import {
   TUTORIAL_EXTENSIONS,
 } from "@/components/escrever/editor/exercises-in-text";
 import { HeaderActions } from "@/components/escrever/editor/header-actions";
+import { PaperEnd } from "@/components/escrever/editor/paper-end";
 import { TitleFields } from "@/components/escrever/editor/title-fields";
 import { useContractParties } from "@/components/escrever/editor/use-contract-parties";
 import { useDocumentSave } from "@/components/escrever/editor/use-document-save";
 import { useEditorPanels } from "@/components/escrever/editor/use-editor-panels";
 import { useLetterheadContext } from "@/components/escrever/editor/use-letterhead-context";
 import { CONTRACT_TEXT_BLOCKS } from "@/components/escrever/editor-toolbar";
+import { ProjectEditorPage } from "@/components/escrever/project/project-editor-page";
+import { PROJECT_TIPTAP } from "@/components/escrever/project/project-extensions";
 import {
   DesignRegion,
   type SidePanel,
@@ -86,6 +82,7 @@ export function DocumentEditor({
   const docType = kind.type;
   const isContract = docType === "contract";
   const isTutorial = docType === "tutorial";
+  const isProject = docType === "project";
   const typeLabel = tk(`${kind.type}.label`);
   const [mounted, setMounted] = useState(false);
 
@@ -97,6 +94,7 @@ export function DocumentEditor({
             title: initialValues.title,
             subtitle: initialValues.abstract ?? undefined,
             content: initialValues.content ?? undefined,
+            projectSheet: initialValues.projectSheet ?? null,
           }
         : undefined,
     );
@@ -169,7 +167,9 @@ export function DocumentEditor({
     content: initialValues?.content as Content | null | undefined,
     placeholder: tk(`${kind.type}.contentPlaceholder`),
     variant: isContract ? "contract" : "document",
-    extensions: isTutorial ? TUTORIAL_EXTENSIONS : undefined,
+    ...(isProject
+      ? PROJECT_TIPTAP
+      : { extensions: isTutorial ? TUTORIAL_EXTENSIONS : undefined }),
     onUpdate: (e) => {
       const text = e.getText();
       setValue("content", e.getJSON(), { shouldDirty: true });
@@ -256,6 +256,39 @@ export function DocumentEditor({
     );
   }
 
+  const actions = (
+    <HeaderActions
+      isSaving={isSaving}
+      onSave={handleSubmit(onSave)}
+      buildPreview={() =>
+        buildSavePayload({
+          title: form.getValues("title"),
+          subtitle: form.getValues("subtitle"),
+          content: editor.getJSON(),
+        })
+      }
+      isContract={isContract}
+      documentId={documentId}
+      saveNow={() => onSave(form.getValues())}
+      canPublish={isValid && !!title?.trim() && !isPublishing}
+      onPublish={() => void openPublish()}
+    />
+  );
+
+  if (isProject)
+    return (
+      <ProjectEditorPage
+        editor={editor}
+        form={form}
+        designStore={designStore}
+        author={letterheadContext.author}
+        status={documentStatus}
+        save={{ lastSaved, isSaving }}
+        wordCount={wordCount}
+        actions={actions}
+      />
+    );
+
   const region = (tab: DesignTab) => ({
     active: isDesignMode,
     tab,
@@ -305,24 +338,7 @@ export function DocumentEditor({
                 type={kind.type}
                 typeLabel={typeLabel}
                 locked={isDesignMode}
-                actions={
-                  <HeaderActions
-                    isSaving={isSaving}
-                    onSave={handleSubmit(onSave)}
-                    buildPreview={() =>
-                      buildSavePayload({
-                        title: form.getValues("title"),
-                        subtitle: form.getValues("subtitle"),
-                        content: editor.getJSON(),
-                      })
-                    }
-                    isContract={isContract}
-                    documentId={documentId}
-                    saveNow={() => onSave(form.getValues())}
-                    canPublish={isValid && !!title?.trim() && !isPublishing}
-                    onPublish={() => void openPublish()}
-                  />
-                }
+                actions={actions}
                 save={{ lastSaved, isSaving }}
                 extraTabs={
                   <SideTabs
@@ -428,30 +444,14 @@ export function DocumentEditor({
                   />
                 </ExercisesInText>
 
-                {/* Signature */}
-                {!isContract && isSignatureVisible(signatureContext) && (
-                  <DesignRegion {...region("signature")} className="mt-12">
-                    <SignatureBlock
-                      context={signatureContext}
-                      color={paperColors?.text}
-                      background={paperColors?.bg}
-                    />
-                  </DesignRegion>
-                )}
-
-                {/* Footer Letterhead */}
-                {documentFooter.enabled && (
-                  <DesignRegion
-                    {...region("letterhead")}
-                    label={t("footer")}
-                    className="mt-4"
-                  >
-                    <DocumentFooterRenderer
-                      footer={documentFooter}
-                      textContext={letterheadContext}
-                    />
-                  </DesignRegion>
-                )}
+                <PaperEnd
+                  isContract={isContract}
+                  signatureContext={signatureContext}
+                  letterheadContext={letterheadContext}
+                  footer={documentFooter}
+                  paperColors={paperColors}
+                  region={region}
+                />
               </PaperSurface>
               {/* Paper status footer */}
               <DocumentPaperFooter

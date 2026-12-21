@@ -10,6 +10,8 @@ export const documentFormSchema = z.object({
   title: z.string().min(1, "required").max(200, "too_long"),
   subtitle: z.string().max(300, "too_long").optional(),
   content: z.record(z.string(), z.unknown()).nullable().optional(),
+  /** A project's fact sheet as typed; cleaned on save. */
+  projectSheet: z.record(z.string(), z.unknown()).nullable().optional(),
 });
 
 export type DocumentFormValues = z.infer<typeof documentFormSchema>;
