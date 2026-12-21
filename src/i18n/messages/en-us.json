@@ -573,7 +573,8 @@
     "contractPanel": "Contract",
     "contractSaveFirst": "Save the document before filling in the parties and values.",
     "coverFrame": "Cover · framing",
-    "coverLook": "Cover · look"
+    "coverLook": "Cover · look",
+    "font": "Font"
   },
   "admin": {
     "crumbOverview": "admin / overview",

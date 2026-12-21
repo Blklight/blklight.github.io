@@ -38,11 +38,8 @@ import { useDocumentSave } from "@/components/escrever/editor/use-document-save"
 import { useEditorPanels } from "@/components/escrever/editor/use-editor-panels";
 import { useLetterheadContext } from "@/components/escrever/editor/use-letterhead-context";
 import { CONTRACT_TEXT_BLOCKS } from "@/components/escrever/editor-toolbar";
-import {
-  PROJECT_EXTENSIONS,
-  PROJECT_INSERT_GROUPS,
-} from "@/components/escrever/project/project-extensions";
-import { ProjectSheetFields } from "@/components/escrever/project/project-sheet-fields";
+import { ProjectEditorPage } from "@/components/escrever/project/project-editor-page";
+import { PROJECT_TIPTAP } from "@/components/escrever/project/project-extensions";
 import {
   DesignRegion,
   type SidePanel,
@@ -170,12 +167,9 @@ export function DocumentEditor({
     content: initialValues?.content as Content | null | undefined,
     placeholder: tk(`${kind.type}.contentPlaceholder`),
     variant: isContract ? "contract" : "document",
-    extensions: isTutorial
-      ? TUTORIAL_EXTENSIONS
-      : isProject
-        ? PROJECT_EXTENSIONS
-        : undefined,
-    groups: isProject ? PROJECT_INSERT_GROUPS : undefined,
+    ...(isProject
+      ? PROJECT_TIPTAP
+      : { extensions: isTutorial ? TUTORIAL_EXTENSIONS : undefined }),
     onUpdate: (e) => {
       const text = e.getText();
       setValue("content", e.getJSON(), { shouldDirty: true });
@@ -262,6 +256,38 @@ export function DocumentEditor({
     );
   }
 
+  const actions = (
+    <HeaderActions
+      isSaving={isSaving}
+      onSave={handleSubmit(onSave)}
+      buildPreview={() =>
+        buildSavePayload({
+          title: form.getValues("title"),
+          subtitle: form.getValues("subtitle"),
+          content: editor.getJSON(),
+        })
+      }
+      isContract={isContract}
+      documentId={documentId}
+      saveNow={() => onSave(form.getValues())}
+      canPublish={isValid && !!title?.trim() && !isPublishing}
+      onPublish={() => void openPublish()}
+    />
+  );
+
+  if (isProject)
+    return (
+      <ProjectEditorPage
+        editor={editor}
+        form={form}
+        designStore={designStore}
+        author={letterheadContext.author}
+        status={documentStatus}
+        save={{ lastSaved, isSaving }}
+        actions={actions}
+      />
+    );
+
   const region = (tab: DesignTab) => ({
     active: isDesignMode,
     tab,
@@ -311,24 +337,7 @@ export function DocumentEditor({
                 type={kind.type}
                 typeLabel={typeLabel}
                 locked={isDesignMode}
-                actions={
-                  <HeaderActions
-                    isSaving={isSaving}
-                    onSave={handleSubmit(onSave)}
-                    buildPreview={() =>
-                      buildSavePayload({
-                        title: form.getValues("title"),
-                        subtitle: form.getValues("subtitle"),
-                        content: editor.getJSON(),
-                      })
-                    }
-                    isContract={isContract}
-                    documentId={documentId}
-                    saveNow={() => onSave(form.getValues())}
-                    canPublish={isValid && !!title?.trim() && !isPublishing}
-                    onPublish={() => void openPublish()}
-                  />
-                }
+                actions={actions}
                 save={{ lastSaved, isSaving }}
                 extraTabs={
                   <SideTabs
@@ -399,14 +408,6 @@ export function DocumentEditor({
                   />
                 </DesignRegion>
 
-                {isProject && (
-                  <ProjectSheetFields
-                    title={title ?? ""}
-                    control={form.control}
-                    readOnly={isDesignMode}
-                  />
-                )}
-
                 {/* Cover Image (contracts carry none: a logo belongs in the letterhead) */}
                 {!isContract && (
                   <div className="mb-10">
@@ -438,7 +439,6 @@ export function DocumentEditor({
                     typography={typography}
                     paperColors={paperColors}
                     contractParties={contractParties}
-                    insertGroups={isProject ? PROJECT_INSERT_GROUPS : undefined}
                     onShowLinkModal={() => setShowLinkModal(true)}
                   />
                 </ExercisesInText>

@@ -102,3 +102,9 @@ export const PROJECT_INSERT_GROUPS: BlockGroup[] = [
   { id: "project", blocks: PROJECT_BLOCKS },
   ...INSERT_GROUPS,
 ];
+
+/** What a project's editor adds: its blocks, and the slash menu that offers them first. */
+export const PROJECT_TIPTAP = {
+  extensions: PROJECT_EXTENSIONS,
+  groups: PROJECT_INSERT_GROUPS,
+};

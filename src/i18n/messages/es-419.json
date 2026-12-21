@@ -573,7 +573,8 @@
     "contractPanel": "Contrato",
     "contractSaveFirst": "Guarda el documento antes de completar las partes y los valores.",
     "coverFrame": "Portada · encuadre",
-    "coverLook": "Portada · apariencia"
+    "coverLook": "Portada · apariencia",
+    "font": "Fuente"
   },
   "admin": {
     "crumbOverview": "admin / resumen",

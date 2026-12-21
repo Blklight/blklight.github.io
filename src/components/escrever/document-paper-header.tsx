@@ -82,7 +82,7 @@ const Dip = ({ flip = false }: { flip?: boolean }) => (
  * then "Salvo às 14:32" (ultraviolet), rising from below and fading out. The
  * 32px slot clips it, so it never spills past the dip.
  */
-function SavePill({
+export function SavePill({
   lastSaved,
   isSaving,
 }: {
