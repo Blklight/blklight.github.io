@@ -854,7 +854,12 @@
       "signExternal": "External signature (gov.br)",
       "signHandwritten": "Handwritten signature",
       "subpage": "Page",
-      "note": "Note"
+      "note": "Note",
+      "plate": "Section",
+      "plateGallery": "Gallery",
+      "plateStats": "Figures",
+      "plateQuote": "Quote with author",
+      "plateColumns": "Two columns"
     },
     "groups": {
       "text": "Text",
@@ -862,7 +867,8 @@
       "blocks": "Blocks",
       "media": "Media",
       "dates": "Dates",
-      "signatures": "Signatures"
+      "signatures": "Signatures",
+      "project": "Project"
     },
     "none": "No blocks found",
     "insert": "Insert block",
@@ -3127,6 +3133,69 @@
       "paused": "Paused"
     },
     "carousel": "Images in sequence",
-    "slide": "Image {n} of {total}"
+    "slide": "Image {n} of {total}",
+    "editor": {
+      "titlePlaceholder": "Section title",
+      "tone": "Color",
+      "align": "Align",
+      "alignLeft": "Left",
+      "alignCenter": "Center",
+      "size": "Height",
+      "sizeLow": "Low",
+      "sizeHigh": "High",
+      "texture": "Texture",
+      "image": "Background image",
+      "imageAdd": "Add image",
+      "imageRemove": "Remove image",
+      "remove": "Remove block",
+      "upload": "Upload images",
+      "urlAdd": "By address",
+      "urlPlaceholder": "https://…",
+      "add": "Add",
+      "layout": "Layout",
+      "frame": "Frame",
+      "ratio": "Ratio",
+      "layouts": {
+        "wide": "Full width",
+        "2": "Two columns",
+        "3": "Three columns",
+        "carousel": "Carousel"
+      },
+      "frames": {
+        "none": "No frame",
+        "browser": "Browser",
+        "iphone": "iPhone",
+        "android": "Android"
+      },
+      "alt": "Image description",
+      "caption": "Caption",
+      "address": "Address in the bar",
+      "moveUp": "Move image up",
+      "moveDown": "Move image down",
+      "imageDelete": "Remove image",
+      "galleryEmpty": "No images yet. Upload files or paste an address.",
+      "value": "Figure",
+      "label": "What it measures",
+      "statAdd": "Add figure",
+      "statRemove": "Remove figure",
+      "quote": "Words",
+      "cite": "Who said it",
+      "tones": {
+        "tinta": "Ink",
+        "papel": "Paper",
+        "amarelo": "Yellow",
+        "laranja": "Orange",
+        "magenta": "Magenta",
+        "violeta": "Violet",
+        "azul": "Blue"
+      },
+      "sheetHint": "Shown beside the title. Empty fields are left out.",
+      "toolsPlaceholder": "Separate with commas",
+      "linkLabel": "Link name",
+      "linkUrl": "Address",
+      "linkAdd": "Add link",
+      "linkRemove": "Remove link",
+      "statusNone": "No status"
+    }
   }
 }

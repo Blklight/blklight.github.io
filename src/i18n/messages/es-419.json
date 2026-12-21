@@ -854,7 +854,12 @@
       "signExternal": "Firma externa (gov.br)",
       "signHandwritten": "Firma a mano",
       "subpage": "Página",
-      "note": "Nota"
+      "note": "Nota",
+      "plate": "Sección",
+      "plateGallery": "Galería",
+      "plateStats": "Cifras",
+      "plateQuote": "Cita con autor",
+      "plateColumns": "Dos columnas"
     },
     "groups": {
       "text": "Texto",
@@ -862,7 +867,8 @@
       "blocks": "Bloques",
       "media": "Multimedia",
       "dates": "Fechas",
-      "signatures": "Firmas"
+      "signatures": "Firmas",
+      "project": "Proyecto"
     },
     "none": "No se encontró ningún bloque",
     "insert": "Insertar bloque",
@@ -3127,6 +3133,69 @@
       "paused": "En pausa"
     },
     "carousel": "Imágenes en secuencia",
-    "slide": "Imagen {n} de {total}"
+    "slide": "Imagen {n} de {total}",
+    "editor": {
+      "titlePlaceholder": "Título de la sección",
+      "tone": "Color",
+      "align": "Alinear",
+      "alignLeft": "A la izquierda",
+      "alignCenter": "Al centro",
+      "size": "Altura",
+      "sizeLow": "Baja",
+      "sizeHigh": "Alta",
+      "texture": "Textura",
+      "image": "Imagen de fondo",
+      "imageAdd": "Poner imagen",
+      "imageRemove": "Quitar imagen",
+      "remove": "Quitar el bloque",
+      "upload": "Subir imágenes",
+      "urlAdd": "Por dirección",
+      "urlPlaceholder": "https://…",
+      "add": "Poner",
+      "layout": "Disposición",
+      "frame": "Marco",
+      "ratio": "Proporción",
+      "layouts": {
+        "wide": "Ancho completo",
+        "2": "Dos columnas",
+        "3": "Tres columnas",
+        "carousel": "Carrusel"
+      },
+      "frames": {
+        "none": "Sin marco",
+        "browser": "Navegador",
+        "iphone": "iPhone",
+        "android": "Android"
+      },
+      "alt": "Descripción de la imagen",
+      "caption": "Leyenda",
+      "address": "Dirección en la barra",
+      "moveUp": "Subir imagen",
+      "moveDown": "Bajar imagen",
+      "imageDelete": "Quitar imagen",
+      "galleryEmpty": "Aún no hay imágenes. Sube archivos o pega una dirección.",
+      "value": "Cifra",
+      "label": "Qué mide",
+      "statAdd": "Poner cifra",
+      "statRemove": "Quitar cifra",
+      "quote": "Palabras",
+      "cite": "Quién lo dijo",
+      "tones": {
+        "tinta": "Tinta",
+        "papel": "Papel",
+        "amarelo": "Amarillo",
+        "laranja": "Naranja",
+        "magenta": "Magenta",
+        "violeta": "Violeta",
+        "azul": "Azul"
+      },
+      "sheetHint": "Aparece junto al título. Los campos vacíos no se muestran.",
+      "toolsPlaceholder": "Separa con comas",
+      "linkLabel": "Nombre del enlace",
+      "linkUrl": "Dirección",
+      "linkAdd": "Poner enlace",
+      "linkRemove": "Quitar enlace",
+      "statusNone": "Sin estado"
+    }
   }
 }

@@ -49,3 +49,10 @@ Medidas, tipografia e comportamento no celular, dentro do DESIGN.md (brutalismo 
 - Capturas de tela podem vir numa moldura: navegador (Safari), iPhone ou Android, do Magic UI.
 
 - Na interface, as partes do projeto se chamam **Seções** (pedido do dono, 2026-12-21); "prancha" e `Plate` ficam só como nome interno no código.
+
+## Construído (2026-12-21)
+
+- API (`feat/project-sheet`): coluna `documents.project_sheet` (migração `0055`), validada no create/update, devolvida no documento completo e no do autor.
+- Leitura: nós `plate`, `plateGallery`, `plateStats`, `plateQuote`, `plateColumns`/`plateColumn` (`src/features/project/project-nodes.ts`); `projectSections` corta o documento em cada faixa e limpa os atributos na leitura; a rota pública usa `ProjectReader` quando o tipo é projeto.
+- Editor: os blocos entram pelo "/" e pelo "+" (grupo Projeto); a faixa se edita no lugar (título, cor, alinhamento, altura, textura, imagem); galeria com envio, endereço, ordem, descrição, legenda, arranjo e moldura; a ficha fica no papel, sob o título, e é limpa ao salvar.
+- Fora por enquanto: prévia da vitrine dentro do editor (o editor mostra o papel), imagem da galeria por arrastar e soltar, vídeo e embed.

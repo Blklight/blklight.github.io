@@ -10,14 +10,7 @@ import {
   EditorStyles,
   useDocumentDesign,
 } from "@/components/document";
-import {
-  DocumentFooterRenderer,
-  DocumentHeaderRenderer,
-} from "@/components/document/letterhead-renderer";
-import {
-  isSignatureVisible,
-  SignatureBlock,
-} from "@/components/document/signature-block";
+import { DocumentHeaderRenderer } from "@/components/document/letterhead-renderer";
 import type { DesignTab } from "@/components/escrever/design/sidebar";
 import { DocumentPaperFooter } from "@/components/escrever/document-paper-footer";
 import {
@@ -38,12 +31,18 @@ import {
   TUTORIAL_EXTENSIONS,
 } from "@/components/escrever/editor/exercises-in-text";
 import { HeaderActions } from "@/components/escrever/editor/header-actions";
+import { PaperEnd } from "@/components/escrever/editor/paper-end";
 import { TitleFields } from "@/components/escrever/editor/title-fields";
 import { useContractParties } from "@/components/escrever/editor/use-contract-parties";
 import { useDocumentSave } from "@/components/escrever/editor/use-document-save";
 import { useEditorPanels } from "@/components/escrever/editor/use-editor-panels";
 import { useLetterheadContext } from "@/components/escrever/editor/use-letterhead-context";
 import { CONTRACT_TEXT_BLOCKS } from "@/components/escrever/editor-toolbar";
+import {
+  PROJECT_EXTENSIONS,
+  PROJECT_INSERT_GROUPS,
+} from "@/components/escrever/project/project-extensions";
+import { ProjectSheetFields } from "@/components/escrever/project/project-sheet-fields";
 import {
   DesignRegion,
   type SidePanel,
@@ -86,6 +85,7 @@ export function DocumentEditor({
   const docType = kind.type;
   const isContract = docType === "contract";
   const isTutorial = docType === "tutorial";
+  const isProject = docType === "project";
   const typeLabel = tk(`${kind.type}.label`);
   const [mounted, setMounted] = useState(false);
 
@@ -97,6 +97,7 @@ export function DocumentEditor({
             title: initialValues.title,
             subtitle: initialValues.abstract ?? undefined,
             content: initialValues.content ?? undefined,
+            projectSheet: initialValues.projectSheet ?? null,
           }
         : undefined,
     );
@@ -169,7 +170,12 @@ export function DocumentEditor({
     content: initialValues?.content as Content | null | undefined,
     placeholder: tk(`${kind.type}.contentPlaceholder`),
     variant: isContract ? "contract" : "document",
-    extensions: isTutorial ? TUTORIAL_EXTENSIONS : undefined,
+    extensions: isTutorial
+      ? TUTORIAL_EXTENSIONS
+      : isProject
+        ? PROJECT_EXTENSIONS
+        : undefined,
+    groups: isProject ? PROJECT_INSERT_GROUPS : undefined,
     onUpdate: (e) => {
       const text = e.getText();
       setValue("content", e.getJSON(), { shouldDirty: true });
@@ -393,6 +399,13 @@ export function DocumentEditor({
                   />
                 </DesignRegion>
 
+                {isProject && (
+                  <ProjectSheetFields
+                    control={form.control}
+                    readOnly={isDesignMode}
+                  />
+                )}
+
                 {/* Cover Image (contracts carry none: a logo belongs in the letterhead) */}
                 {!isContract && (
                   <div className="mb-10">
@@ -424,34 +437,19 @@ export function DocumentEditor({
                     typography={typography}
                     paperColors={paperColors}
                     contractParties={contractParties}
+                    insertGroups={isProject ? PROJECT_INSERT_GROUPS : undefined}
                     onShowLinkModal={() => setShowLinkModal(true)}
                   />
                 </ExercisesInText>
 
-                {/* Signature */}
-                {!isContract && isSignatureVisible(signatureContext) && (
-                  <DesignRegion {...region("signature")} className="mt-12">
-                    <SignatureBlock
-                      context={signatureContext}
-                      color={paperColors?.text}
-                      background={paperColors?.bg}
-                    />
-                  </DesignRegion>
-                )}
-
-                {/* Footer Letterhead */}
-                {documentFooter.enabled && (
-                  <DesignRegion
-                    {...region("letterhead")}
-                    label={t("footer")}
-                    className="mt-4"
-                  >
-                    <DocumentFooterRenderer
-                      footer={documentFooter}
-                      textContext={letterheadContext}
-                    />
-                  </DesignRegion>
-                )}
+                <PaperEnd
+                  isContract={isContract}
+                  signatureContext={signatureContext}
+                  letterheadContext={letterheadContext}
+                  footer={documentFooter}
+                  paperColors={paperColors}
+                  region={region}
+                />
               </PaperSurface>
               {/* Paper status footer */}
               <DocumentPaperFooter

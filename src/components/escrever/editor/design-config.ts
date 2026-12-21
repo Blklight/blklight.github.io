@@ -48,11 +48,13 @@ export function toSaveSnapshot(values: {
   title?: string;
   subtitle?: string;
   content?: unknown;
+  projectSheet?: unknown;
 }) {
   return {
     title: values.title ?? "",
     subtitle: values.subtitle ?? "",
     content: values.content ?? null,
+    projectSheet: values.projectSheet ?? null,
   };
 }
 

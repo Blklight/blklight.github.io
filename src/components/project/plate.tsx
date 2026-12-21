@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import type { PlateBand, PlateTone } from "./project-types";
 
 /** Inks print with ink text in every theme; ink and paper follow it. */
-const TONE: Record<PlateTone, string> = {
+export const TONE: Record<PlateTone, string> = {
   tinta: "bg-foreground text-background",
   papel: "bg-background text-foreground",
   amarelo: "bg-cyber-yellow-300 text-dark",
