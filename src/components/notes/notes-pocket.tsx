@@ -82,7 +82,7 @@ export function NotesPocket({
         <button
           type="button"
           onClick={() => onOpenBoard()}
-          className="bg-[oklch(0.94_0.012_85)] px-3 py-1.5 font-bold text-[oklch(0.2_0_0)] shadow-[2px_3px_0_rgb(0_0_0/0.35)] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+          className="touch-target bg-[oklch(0.94_0.012_85)] px-3 py-1.5 font-bold text-[oklch(0.2_0_0)] shadow-[2px_3px_0_rgb(0_0_0/0.35)] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
         >
           {t("openBoard")} →
         </button>

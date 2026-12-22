@@ -193,7 +193,7 @@ export function ReadingNotesPage() {
             href="/notebook"
             className={cn(
               LABEL,
-              "inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground",
+              "touch-target inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground",
             )}
           >
             <ArrowLeft className="size-3.5" />

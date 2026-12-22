@@ -80,7 +80,7 @@ export function TrailDesk({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground">
           <Link
             href="/write"
-            className="text-foreground underline-offset-4 hover:underline"
+            className="touch-target text-foreground underline-offset-4 hover:underline"
           >
             {t("back")}
           </Link>
@@ -94,7 +94,7 @@ export function TrailDesk({
             <button
               type="button"
               onClick={() => setConfirm("unpublish")}
-              className="font-mono text-xs uppercase tracking-widest text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              className="touch-target font-mono text-xs uppercase tracking-widest text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               {t("unpublish")}
             </button>

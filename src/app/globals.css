@@ -554,10 +554,23 @@
 }
 
 /* The serif document title, as its headings (see .doc-prose); unlayered to beat the font-serif and font-bold utilities. */
-[data-doc-title].font-serif {
+[data-doc-title].font-serif,
+.font-serif textarea[data-band-title] {
   font-family: var(--font-dm-serif), "DM Serif Display", ui-serif, serif;
   font-weight: 400;
   letter-spacing: 0;
+}
+
+/* A small text action keeps its look and takes a finger-sized touch on a touch screen. */
+@utility touch-target {
+  @media (pointer: coarse) {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -0.75rem -0.25rem;
+    }
+  }
 }
 
 /* Shiki tokens follow the theme; a fixed paper color wins over it. */
