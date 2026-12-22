@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AxiosError } from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -72,6 +72,14 @@ beforeEach(() => {
   vi.mocked(api.getAssessment).mockResolvedValue(STATUS);
 });
 
+/** The dialog's own button: the one behind it has the same name. */
+const confirm = async () =>
+  userEvent.click(
+    within(await screen.findByRole("alertdialog")).getByRole("button", {
+      name: "Entregar",
+    }),
+  );
+
 /** Answers the first and the last question, and asks to hand in. */
 async function answerTwo() {
   await click("Fazer avaliação");
@@ -100,8 +108,7 @@ describe("a graded tutorial", () => {
 
     for (let i = 0; i < 3; i++) await click("Próximo");
     await click("Entregar");
-    await screen.findByRole("alertdialog");
-    await click("Entregar");
+    await confirm();
     expect(await screen.findByText("Sua nota: A, 88%")).toBeInTheDocument();
     expect(api.handInAttempt).toHaveBeenCalledWith("d", [
       { exerciseId: "q1", answer: "Outra" },
@@ -118,8 +125,7 @@ describe("a graded tutorial", () => {
     vi.mocked(api.handInAttempt).mockRejectedValue(conflict());
     const { unmount } = show();
     await answerTwo();
-    await screen.findByRole("alertdialog");
-    await click("Entregar");
+    await confirm();
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "As questões mudaram",
     );
