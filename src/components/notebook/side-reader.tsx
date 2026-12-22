@@ -13,6 +13,7 @@ import {
   useContentVersion,
   useTextHighlights,
 } from "@/components/notes/use-text-highlights";
+import { PollScope } from "@/components/polls/poll-block";
 import { ClientDocumentParts } from "@/components/reader/client-code";
 import { PracticeBlock } from "@/components/tutorial/practice-entry";
 import { WithExercises } from "@/components/tutorial/with-exercises";
@@ -225,7 +226,9 @@ export function SideReader({
                     className={cn(design.fontClass, "doc-prose")}
                     style={getPaperProseStyle(design.paperColors)}
                   >
-                    <ClientDocumentParts parts={parts} />
+                    <PollScope documentId={doc.data.id} path={pathname}>
+                      <ClientDocumentParts parts={parts} />
+                    </PollScope>
                   </div>
                 </DocumentPaper>
               </WithExercises>

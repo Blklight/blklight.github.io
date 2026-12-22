@@ -3,6 +3,7 @@ import {
   Asterisk,
   CalendarDays,
   CalendarRange,
+  ChartBarBig,
   FileCode2,
   FileText,
   Heading1,
@@ -25,6 +26,7 @@ import {
 import type { Messages } from "next-intl";
 import type { ReactNode } from "react";
 import { useImageInsertStore } from "@/components/escrever/image-insert";
+import { insertPoll } from "@/features/polls/poll-node";
 
 export type BlockId = keyof Messages["blocks"]["items"];
 
@@ -213,6 +215,19 @@ export const INSERT_GROUPS: BlockGroup[] = [
   { id: "media", blocks: (["image"] as const).map(byId) },
   { id: "dates", blocks: DATE_BLOCKS },
 ];
+
+const POLL_BLOCK: Block = {
+  id: "poll",
+  icon: <ChartBarBig />,
+  run: insertPoll,
+};
+
+/** An article's blocks: the document's, plus a poll. */
+export const ARTICLE_INSERT_GROUPS: BlockGroup[] = INSERT_GROUPS.map((group) =>
+  group.id === "blocks"
+    ? { ...group, blocks: [...group.blocks, POLL_BLOCK] }
+    : group,
+);
 
 const noCode = (block: Block) => block.id !== "codeBlock";
 

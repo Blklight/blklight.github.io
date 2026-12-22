@@ -1,5 +1,6 @@
 "use client";
 
+import { PollBlock } from "@/components/polls/poll-block";
 import { PracticeBlock } from "@/components/tutorial/practice-entry";
 import type { CodeBlockOptions } from "@/features/documents/code-block-node";
 import type { DocumentPart } from "@/features/documents/document-read";
@@ -37,6 +38,8 @@ export function ClientDocumentParts({ parts }: { parts: DocumentPart[] }) {
     part.kind === "signature" ? null : part.kind === "exercises" ? (
       // biome-ignore lint/suspicious/noArrayIndexKey: parts are positional and never reorder
       <PracticeBlock key={index} exerciseId={part.exerciseId} />
+    ) : part.kind === "poll" ? (
+      <PollBlock key={part.poll.id} poll={part.poll} />
     ) : part.kind === "code" ? (
       // biome-ignore lint/suspicious/noArrayIndexKey: parts are positional and never reorder
       <ClientCode key={index} {...part} />

@@ -860,7 +860,8 @@
       "plateGallery": "Galería",
       "plateStats": "Cifras",
       "plateQuote": "Cita con autor",
-      "plateColumns": "Dos columnas"
+      "plateColumns": "Dos columnas",
+      "poll": "Encuesta"
     },
     "groups": {
       "text": "Texto",
@@ -3205,5 +3206,41 @@
       "coverHint": "La portada se muestra entera, sin recorte: afiche, pantalla o foto.",
       "sectionAdd": "Poner sección"
     }
+  },
+  "poll": {
+    "title": "Encuesta",
+    "closed": "Cerrada",
+    "multipleHint": "Marca todas las que quieras",
+    "vote": "Votar",
+    "voting": "Enviando…",
+    "change": "Cambiar voto",
+    "keep": "Mantener mi voto",
+    "signIn": "Iniciar sesión para votar",
+    "total": "{count, plural, =0 {Aún no hay votos} one {# voto} other {# votos}}",
+    "votes": "{count, plural, one {# voto} other {# votos}}",
+    "mine": "Tu voto",
+    "pick": "Elige una opción para votar.",
+    "error": "Tu voto no se envió. Inténtalo de nuevo.",
+    "loadError": "No se pudieron cargar los votos.",
+    "retry": "Intentar de nuevo",
+    "result": "Resultado: {question}",
+    "editor": {
+      "question": "Pregunta",
+      "questionPlaceholder": "¿Qué quieres preguntar?",
+      "option": "Opción {n}",
+      "addOption": "Opción",
+      "removeOption": "Quitar opción {n}",
+      "kind": "Cuántas opciones marca el lector",
+      "single": "Una",
+      "multiple": "Varias",
+      "kindLocked": "Ya hay votos: no se puede cambiar entre una y varias.",
+      "close": "Cerrar",
+      "reopen": "Reabrir",
+      "saveHint": "Vale para los lectores cuando guardes.",
+      "unfinished": "El lector solo ve la encuesta con la pregunta y dos opciones completas.",
+      "hasVotes": "Ya hay votos. Quitar una opción descarta sus votos; cambiar el texto los mantiene.",
+      "remove": "Quitar la encuesta del texto"
+    },
+    "back": "Volver al resultado"
   }
 }

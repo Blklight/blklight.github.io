@@ -1,6 +1,7 @@
 import { type Editor, mergeAttributes, Node } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { NodeSelection, TextSelection } from "@tiptap/pm/state";
+import { insertTopLevel } from "@/lib/insert-top-level";
 
 /**
  * Where a tutorial's text sends its reader to the exercises: one of them, or all of them while `exerciseId` is
@@ -45,15 +46,12 @@ export function placedExercises(doc: PMNode): (string | null)[] {
 export function placeExercises(editor: Editor, exerciseId: string | null) {
   const { state, view } = editor;
   const { doc, selection, tr } = state;
-  const { $to } = selection;
   const block = state.schema.nodes[ExercisesNode.name].create({ exerciseId });
 
   // An untouched editor keeps its cursor at the very start: the end of the text is the better guess.
   if (selection instanceof TextSelection && selection.to <= 1)
     tr.insert(doc.content.size, block);
-  else if ($to.depth === 1 && $to.parent.content.size === 0)
-    tr.replaceWith($to.before(1), $to.after(1), block);
-  else tr.insert($to.depth ? $to.after(1) : selection.to, block);
+  else insertTopLevel(tr, block);
 
   doc.descendants((node, pos) => {
     if (node.type === block.type && node.attrs.exerciseId === exerciseId) {

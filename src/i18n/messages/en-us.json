@@ -860,7 +860,8 @@
       "plateGallery": "Gallery",
       "plateStats": "Figures",
       "plateQuote": "Quote with author",
-      "plateColumns": "Two columns"
+      "plateColumns": "Two columns",
+      "poll": "Poll"
     },
     "groups": {
       "text": "Text",
@@ -3205,5 +3206,41 @@
       "coverHint": "The cover shows whole, uncropped: a poster, a screen or a photo.",
       "sectionAdd": "Add section"
     }
+  },
+  "poll": {
+    "title": "Poll",
+    "closed": "Closed",
+    "multipleHint": "Pick as many as you like",
+    "vote": "Vote",
+    "voting": "Sending…",
+    "change": "Change vote",
+    "keep": "Keep my vote",
+    "signIn": "Sign in to vote",
+    "total": "{count, plural, =0 {No votes yet} one {# vote} other {# votes}}",
+    "votes": "{count, plural, one {# vote} other {# votes}}",
+    "mine": "Your vote",
+    "pick": "Pick an option to vote.",
+    "error": "Your vote was not sent. Try again.",
+    "loadError": "The votes could not be loaded.",
+    "retry": "Try again",
+    "result": "Result: {question}",
+    "editor": {
+      "question": "Question",
+      "questionPlaceholder": "What do you want to ask?",
+      "option": "Option {n}",
+      "addOption": "Option",
+      "removeOption": "Remove option {n}",
+      "kind": "How many options the reader picks",
+      "single": "One",
+      "multiple": "Several",
+      "kindLocked": "There are votes already: it can no longer change between one and several.",
+      "close": "Close",
+      "reopen": "Reopen",
+      "saveHint": "Readers see it once you save.",
+      "unfinished": "Readers only see the poll once the question and two options are filled in.",
+      "hasVotes": "There are votes already. Removing an option discards its votes; changing its text keeps them.",
+      "remove": "Take the poll out of the text"
+    },
+    "back": "Back to the result"
   }
 }

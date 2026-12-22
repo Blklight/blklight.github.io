@@ -6,6 +6,7 @@ import { use } from "react";
 import { DocumentPaper } from "@/components/document/document-paper";
 import { getPaperProseStyle } from "@/components/document/paper-prose-style";
 import { typeKey } from "@/components/feed/cards/card-theme";
+import { PollScope } from "@/components/polls/poll-block";
 import { ClientDocumentParts } from "@/components/reader/client-code";
 import {
   ReadingMeta,
@@ -30,10 +31,11 @@ export function OpenDocument({ document }: { document: DocumentFull }) {
   const design = deriveReadDesign(document);
   const { paperColors, fontClass } = design;
   const parts = documentParts(document.content);
+  const path = `${pathname}?doc=${encodeURIComponent(document.slug)}`;
   return (
     <WithExercises
       document={document}
-      path={`${pathname}?doc=${encodeURIComponent(document.slug)}`}
+      path={path}
       slot={slot}
       onOpenChange={setOpen}
     >
@@ -56,7 +58,9 @@ export function OpenDocument({ document }: { document: DocumentFull }) {
           className={cn("doc-prose", fontClass)}
           style={getPaperProseStyle(paperColors)}
         >
-          <ClientDocumentParts parts={parts} />
+          <PollScope documentId={document.id} path={path}>
+            <ClientDocumentParts parts={parts} />
+          </PollScope>
         </div>
       </DocumentPaper>
     </WithExercises>
