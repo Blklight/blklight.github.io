@@ -3,12 +3,20 @@
 import type { NodeViewProps } from "@tiptap/react";
 import { ImagePlus, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { KeyboardEvent } from "react";
 import { TONE } from "@/components/project/plate";
 import { PLATE_TONES } from "@/components/project/project-types";
 import { plateBand } from "@/features/project/project-read";
 import { cn } from "@/lib/utils";
 import { Action, BlockFrame, Choice, LABEL, leaveBlock } from "./block-frame";
 import { useImagePicker } from "./use-image-picker";
+
+/** A one-line field that wraps where it is narrow, as its text does for the reader. The padding keeps descenders. */
+const WRAPPING =
+  "field-sizing-content -mb-[0.15em] block w-full resize-none overflow-hidden bg-transparent pb-[0.15em] outline-none";
+const oneLine = (e: KeyboardEvent) => {
+  if (e.key === "Enter") e.preventDefault();
+};
 
 /**
  * A section's band as the reader prints it, its title written in place. Numbered by a CSS counter the project canvas
@@ -141,14 +149,18 @@ export function PlateView({
               band.size === "high" ? "text-3xl md:text-4xl" : "text-2xl",
             )}
           />
-          <input
+          <textarea
             value={node.attrs.title ?? ""}
+            rows={1}
+            data-band-title
+            onKeyDown={oneLine}
             maxLength={200}
             placeholder={t("titlePlaceholder")}
             aria-label={t("titlePlaceholder")}
             onChange={(e) => updateAttributes({ title: e.target.value })}
             className={cn(
-              "w-full min-w-0 bg-transparent font-bold tracking-tight outline-none placeholder:text-current placeholder:opacity-40",
+              WRAPPING,
+              "min-w-0 text-balance font-bold tracking-tight placeholder:text-current placeholder:opacity-40",
               band.size === "high"
                 ? "text-4xl leading-[0.95] md:text-6xl"
                 : "text-3xl leading-tight md:text-4xl",
@@ -255,13 +267,18 @@ export function StatsView({
               onChange={(e) => edit(i, { value: e.target.value })}
               className="w-full min-w-0 bg-transparent font-pixel text-5xl tabular-nums leading-none outline-none placeholder:text-muted-foreground md:text-7xl"
             />
-            <input
+            <textarea
               value={item.label}
+              rows={1}
+              onKeyDown={oneLine}
               maxLength={80}
               placeholder={t("label")}
               aria-label={t("label")}
               onChange={(e) => edit(i, { label: e.target.value })}
-              className="w-full bg-transparent font-mono text-xs uppercase leading-relaxed tracking-widest outline-none placeholder:text-muted-foreground"
+              className={cn(
+                WRAPPING,
+                "font-mono text-xs uppercase leading-relaxed tracking-widest placeholder:text-muted-foreground",
+              )}
             />
             <button
               type="button"

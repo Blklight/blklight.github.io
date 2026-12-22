@@ -1,9 +1,10 @@
 "use client";
 
+import { NodeSelection, Selection } from "@tiptap/pm/state";
 import { type Editor, EditorContent, useEditorState } from "@tiptap/react";
 import { ImagePlus, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { type Control, useController } from "react-hook-form";
 import { BlockHandle } from "@/components/escrever/block-handle";
 import {
@@ -108,13 +109,21 @@ export function ProjectCanvas({
   const abstractRef = useRef<HTMLTextAreaElement | null>(null);
   const sections = useSections(editor);
 
+  // A project opens on a band, which the editor takes as selected: its controls would cover the text unasked.
+  useEffect(() => {
+    const { doc, selection, tr } = editor.state;
+    if (editor.isFocused || !(selection instanceof NodeSelection)) return;
+    const text = Selection.findFrom(doc.resolve(0), 1, true);
+    if (text) editor.view.dispatch(tr.setSelection(text));
+  }, [editor]);
+
   // A new band at the end; its title takes the cursor.
   const addSection = () => {
     appendSection(editor);
     requestAnimationFrame(() => {
       const band = [...editor.view.dom.querySelectorAll("[data-plate]")].at(-1);
       band?.scrollIntoView({ block: "center" });
-      band?.querySelector("input")?.focus({ preventScroll: true });
+      band?.querySelector("textarea")?.focus({ preventScroll: true });
     });
   };
   const goTo = (i: number) =>
@@ -163,7 +172,7 @@ export function ProjectCanvas({
               data-doc-title
               className={cn(
                 fontClass,
-                "field-sizing-content block w-full max-w-[16ch] resize-none overflow-hidden text-balance bg-transparent font-bold text-5xl leading-[0.92] tracking-tight outline-none placeholder:text-foreground/30 md:text-7xl xl:text-8xl",
+                "field-sizing-content -mb-[0.15em] block w-full max-w-[16ch] pb-[0.15em] resize-none overflow-hidden text-balance bg-transparent font-bold text-5xl leading-[0.92] tracking-tight outline-none placeholder:text-foreground/30 md:text-7xl xl:text-8xl",
               )}
             />
             <textarea
@@ -198,7 +207,7 @@ export function ProjectCanvas({
             </span>
           </div>
         </div>
-        <div className="reader-desk border-foreground border-t p-4 md:p-6 lg:border-t-0 lg:border-l">
+        <div className="reader-desk border-foreground font-mono border-t p-4 md:p-6 lg:border-t-0 lg:border-l">
           <ProjectSheetFields control={control} title={title.value} />
         </div>
       </header>
