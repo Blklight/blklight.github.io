@@ -34,6 +34,12 @@ import {
   signatureAreaAttrs,
 } from "@/features/contracts/signature-area";
 import { linkLetterhead } from "@/features/documents/design/blklight-letterhead";
+import {
+  type Poll,
+  PollNode,
+  pollAttrs,
+  pollReady,
+} from "@/features/polls/poll-node";
 import { PROJECT_NODES } from "@/features/project/project-nodes";
 import { ExercisesNode } from "@/features/tutorial/exercises-node";
 import type {
@@ -89,6 +95,7 @@ function readExtensions() {
     CodeBlockNode,
     SignatureAreaNode,
     ExercisesNode,
+    PollNode,
     ...PROJECT_NODES,
     Highlight.configure({ HTMLAttributes: { class: "doc-mark" } }),
     Typography,
@@ -122,12 +129,13 @@ export type DocumentPart =
       options: CodeBlockOptions;
     }
   | ({ kind: "signature" } & SignatureAreaAttrs)
-  | { kind: "exercises"; exerciseId: string | null };
+  | { kind: "exercises"; exerciseId: string | null }
+  | { kind: "poll"; poll: Poll };
 
 /**
  * The document split for the reader: runs of HTML, and each top-level code
  * block on its own so it can be highlighted on the server. Signature areas and
- * a tutorial's exercise blocks are components too. Heading ids carry
+ * a tutorial's exercise blocks and polls are components too. Heading ids carry
  * on across the HTML runs, as in renderDocumentContent.
  */
 export function documentParts(content: unknown): DocumentPart[] {
@@ -173,6 +181,14 @@ export function documentParts(content: unknown): DocumentPart[] {
         kind: "exercises",
         exerciseId: typeof id === "string" ? id : null,
       });
+    } else if (node.type === PollNode.name) {
+      flush();
+      const poll = pollAttrs(node.attrs);
+      // One of each: votes are counted by the poll's id.
+      const repeated = parts.some(
+        (part) => part.kind === "poll" && part.poll.id === poll.id,
+      );
+      if (pollReady(poll) && !repeated) parts.push({ kind: "poll", poll });
     } else {
       run.push(node);
     }

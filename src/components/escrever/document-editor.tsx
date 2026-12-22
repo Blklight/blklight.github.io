@@ -26,12 +26,10 @@ import { EditPaperButton } from "@/components/escrever/editor/edit-paper-button"
 import { EditorArea } from "@/components/escrever/editor/editor-area";
 import { EditorDialogs } from "@/components/escrever/editor/editor-dialogs";
 import { ExercisesAside } from "@/components/escrever/editor/exercises-aside";
-import {
-  ExercisesInText,
-  TUTORIAL_EXTENSIONS,
-} from "@/components/escrever/editor/exercises-in-text";
+import { ExercisesInText } from "@/components/escrever/editor/exercises-in-text";
 import { HeaderActions } from "@/components/escrever/editor/header-actions";
 import { PaperEnd } from "@/components/escrever/editor/paper-end";
+import { TIPTAP_BY_TYPE } from "@/components/escrever/editor/tiptap-by-type";
 import { TitleFields } from "@/components/escrever/editor/title-fields";
 import { useContractParties } from "@/components/escrever/editor/use-contract-parties";
 import { useDocumentSave } from "@/components/escrever/editor/use-document-save";
@@ -39,7 +37,6 @@ import { useEditorPanels } from "@/components/escrever/editor/use-editor-panels"
 import { useLetterheadContext } from "@/components/escrever/editor/use-letterhead-context";
 import { CONTRACT_TEXT_BLOCKS } from "@/components/escrever/editor-toolbar";
 import { ProjectEditorPage } from "@/components/escrever/project/project-editor-page";
-import { PROJECT_TIPTAP } from "@/components/escrever/project/project-extensions";
 import {
   DesignRegion,
   type SidePanel,
@@ -48,6 +45,7 @@ import {
 import { useDocumentForm } from "@/components/escrever/use-document-form";
 import { useDocumentTiptap } from "@/components/escrever/use-document-tiptap";
 import { Navbar } from "@/components/navbar";
+import { PollScope } from "@/components/polls/poll-block";
 import { PaperSurface } from "@/features/documents/design/paper-surface";
 import {
   type DocumentKind,
@@ -167,9 +165,7 @@ export function DocumentEditor({
     content: initialValues?.content as Content | null | undefined,
     placeholder: tk(`${kind.type}.contentPlaceholder`),
     variant: isContract ? "contract" : "document",
-    ...(isProject
-      ? PROJECT_TIPTAP
-      : { extensions: isTutorial ? TUTORIAL_EXTENSIONS : undefined }),
+    ...TIPTAP_BY_TYPE[docType],
     onUpdate: (e) => {
       const text = e.getText();
       setValue("content", e.getJSON(), { shouldDirty: true });
@@ -433,15 +429,18 @@ export function DocumentEditor({
                   open={isExercisesMode}
                   onOpen={() => setSidePanel("exercises")}
                 >
-                  <EditorArea
-                    editor={editor}
-                    isDesignMode={isDesignMode}
-                    isContract={isContract}
-                    typography={typography}
-                    paperColors={paperColors}
-                    contractParties={contractParties}
-                    onShowLinkModal={() => setShowLinkModal(true)}
-                  />
+                  <PollScope documentId={documentId}>
+                    <EditorArea
+                      editor={editor}
+                      isDesignMode={isDesignMode}
+                      isContract={isContract}
+                      typography={typography}
+                      paperColors={paperColors}
+                      contractParties={contractParties}
+                      onShowLinkModal={() => setShowLinkModal(true)}
+                      insertGroups={TIPTAP_BY_TYPE[docType]?.groups}
+                    />
+                  </PollScope>
                 </ExercisesInText>
 
                 <PaperEnd

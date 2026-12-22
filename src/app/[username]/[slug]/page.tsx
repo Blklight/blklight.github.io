@@ -6,6 +6,7 @@ import { getPaperProseStyle } from "@/components/document/paper-prose-style";
 import { typeHex, typeKey } from "@/components/feed/cards/card-theme";
 import { Navbar } from "@/components/navbar";
 import { ArticleReader } from "@/components/notes/article-reader";
+import { PollScope } from "@/components/polls/poll-block";
 import { ProjectReader } from "@/components/project/project-reader";
 import { AuthorMore } from "@/components/reader/author-more";
 import { DocumentBody } from "@/components/reader/document-body";
@@ -168,7 +169,11 @@ export default async function PublicDocumentPage({
             {paper}
           </TutorialDocument>
         ) : (
-          <ArticleReader {...reader}>{paper}</ArticleReader>
+          <ArticleReader {...reader}>
+            <PollScope documentId={document.id} path={`/${username}/${slug}`}>
+              {paper}
+            </PollScope>
+          </ArticleReader>
         )}
       </div>
     </>
