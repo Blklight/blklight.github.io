@@ -44,6 +44,7 @@ export function ExercisesAuthorPanel({
   onDelete,
   onReorder,
   placed,
+  graded,
   onPlace,
   onDirty,
   onClose,
@@ -56,6 +57,8 @@ export function ExercisesAuthorPanel({
   onReorder: (ids: string[]) => Promise<unknown>;
   /** The exercises with a block in the text; null is the block of them all. */
   placed: (string | null)[];
+  /** Worth a grade: readers get only the quizzes. */
+  graded?: boolean;
   onPlace: (id: string | null) => void;
   /** Whether a form has changes that were not saved. */
   onDirty: (dirty: boolean) => void;
@@ -191,6 +194,7 @@ export function ExercisesAuthorPanel({
             onAdd={(type) => openForm(null, emptyDraft(type))}
             onMove={move}
             placed={placed}
+            graded={graded}
             onPlace={onPlace}
             onDelete={(id) => {
               setAsk("confirmDelete");

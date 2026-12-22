@@ -26,6 +26,7 @@ import {
   exercisesPlaced,
 } from "@/features/documents/document-read";
 import { getPublicDocument } from "@/features/documents/public-api.server";
+import { placedInContent } from "@/features/tutorial/order";
 import { readingMinutes } from "@/lib/reading-time";
 import type { DocumentFull } from "@/types/api.types";
 
@@ -166,6 +167,7 @@ export default async function PublicDocumentPage({
             path={`/${username}/${slug}`}
             exercises={document.exercises}
             isAssessment={document.isAssessment}
+            placed={placedInContent(document.content)}
           >
             {paper}
           </TutorialDocument>

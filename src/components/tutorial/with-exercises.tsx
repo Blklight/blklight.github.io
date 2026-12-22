@@ -1,7 +1,8 @@
 "use client";
 
-import { type ReactNode, useEffect, useEffectEvent } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useMemo } from "react";
 import { createPortal } from "react-dom";
+import { placedInContent } from "@/features/tutorial/order";
 import { useTutorialExercises } from "@/features/tutorial/use-tutorial-exercises";
 import type { DocumentFull } from "@/types/api.types";
 import { PracticeContext } from "./practice-entry";
@@ -30,11 +31,16 @@ export function WithExercises(props: Props) {
 }
 
 function Exercises({ document, path, slot, onOpenChange, children }: Props) {
+  const placed = useMemo(
+    () => placedInContent(document.content),
+    [document.content],
+  );
   const answers = useTutorialExercises(
     document.id,
     path,
     document.exercises,
     document.isAssessment,
+    placed,
   );
   const { exercises, assessment } = answers;
   const { current, go, toggle, close, paper } = useExercisesColumn(

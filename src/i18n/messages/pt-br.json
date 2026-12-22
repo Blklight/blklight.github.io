@@ -3105,7 +3105,8 @@
       "topicPlaceholder": "Efeitos",
       "topicHint": "Se o tutorial valer nota, o leitor vê este assunto entre os pontos a melhorar.",
       "automaticBlock": "O leitor vê esta caixa aqui, no fim. Ao pôr uma no texto pelo painel, esta some.",
-      "blockHidden": "O leitor não vê este bloco: numa avaliação só entram os quizzes."
+      "blockHidden": "O leitor não vê este bloco: numa avaliação só entram os quizzes.",
+      "orderHint": "A ordem segue o texto: a primeira caixa é o exercício 1. Os que não estão no texto vêm depois."
     },
     "level": "Nível",
     "levelRange": "{from} a {to}",

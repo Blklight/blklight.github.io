@@ -42,7 +42,12 @@ describe("TutorialDocument", () => {
   const show = (exercises: ExerciseSummary[]) =>
     renderWithIntl(
       <QueryProvider>
-        <TutorialDocument documentId="d" path="/ana/x" exercises={exercises}>
+        <TutorialDocument
+          placed={[]}
+          documentId="d"
+          path="/ana/x"
+          exercises={exercises}
+        >
           <p>Teoria</p>
           <PracticeBlock exerciseId={null} />
         </TutorialDocument>

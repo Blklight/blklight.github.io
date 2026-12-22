@@ -23,6 +23,7 @@ import {
   ExercisesNode,
   placedExercises,
 } from "@/features/tutorial/exercises-node";
+import { inTextOrder } from "@/features/tutorial/order";
 import { useExercises } from "@/features/tutorial/queries";
 import { cn } from "@/lib/utils";
 
@@ -116,9 +117,10 @@ export function ExercisesInText({
   // Whether the author solved it says nothing to them here.
   const exercises = documentId
     ? data &&
-      playable(data)
-        .filter((e) => !isAssessment || e.type === "quiz")
-        .map((e) => ({ ...e, solved: false }))
+      inTextOrder(
+        playable(data).filter((e) => !isAssessment || e.type === "quiz"),
+        placed,
+      ).map((e) => ({ ...e, solved: false }))
     : [];
   const automatic =
     !!exercises?.length &&
