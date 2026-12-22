@@ -3276,6 +3276,7 @@
     "signedBy": "Tutorial assinado por {name}: abrir perfil",
     "passportOf": "Passaporte de {name}",
     "subtitle": "Registro de avaliações",
-    "identity": "Identificação"
+    "identity": "Identificação",
+    "signature": "Assinatura do tutorial"
   }
 }

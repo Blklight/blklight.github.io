@@ -3276,6 +3276,7 @@
     "signedBy": "Tutorial signed by {name}: open profile",
     "passportOf": "{name}’s passport",
     "subtitle": "Assessment record",
-    "identity": "Identification"
+    "identity": "Identification",
+    "signature": "Tutorial signature"
   }
 }

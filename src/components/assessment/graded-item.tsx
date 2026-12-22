@@ -251,6 +251,7 @@ export function GradedItem({
                 signature={author.name}
                 registry={`@${author.username}`}
                 timestamp={publishedAt}
+                label={t("signature")}
               />
             </Link>
           )}

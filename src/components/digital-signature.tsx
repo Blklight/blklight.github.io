@@ -51,6 +51,7 @@ export const DigitalSignature = ({
   color,
   background,
   dateText,
+  label = "Assinatura",
 }: {
   signature: string;
   registry: string;
@@ -63,6 +64,8 @@ export const DigitalSignature = ({
   background?: string;
   /** Already formatted date (dd/mm/aaaa), from resolveSignature. */
   dateText?: string;
+  /** What is signed, when it is not the document around it. */
+  label?: string;
 }) => {
   const hasTheme = !!color;
 
@@ -103,7 +106,7 @@ export const DigitalSignature = ({
         )}
         style={hasTheme ? { color, opacity: 0.6 } : undefined}
       >
-        Assinatura:{" "}
+        {label}:{" "}
       </span>
 
       <div
