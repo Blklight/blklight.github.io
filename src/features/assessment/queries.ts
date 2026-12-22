@@ -38,6 +38,9 @@ export function useHandIn(documentId: string) {
   return useMutation({
     mutationFn: (answers: AttemptAnswer[]) =>
       handInAttempt(documentId, answers),
+    // Only when no answer came back: a refusal would be the same again.
+    retry: (failures, error) =>
+      failures < 1 && isAxiosError(error) && !error.response,
     onSuccess: (status) => {
       queryClient.setQueryData<AssessmentStatus>(
         assessmentKey(documentId),

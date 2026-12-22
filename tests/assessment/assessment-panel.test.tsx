@@ -51,6 +51,7 @@ const show = () =>
   renderWithIntl(
     <QueryProvider>
       <TutorialDocument
+        placed={[]}
         documentId="d"
         path="/ana/x"
         exercises={QUESTIONS}
@@ -131,6 +132,7 @@ describe("a graded tutorial", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "As questões mudaram",
     );
+    expect(api.handInAttempt).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(api.getAssessment).toHaveBeenCalledTimes(2));
     expect(screen.getByRole("radio", { name: /Uma/ })).toBeChecked();
 
