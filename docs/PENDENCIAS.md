@@ -508,6 +508,10 @@ Referência de aparência para estudo: https://un.ms/research.
 - Depois que alguém responde, o autor não pode mais ligar nem desligar "Vale nota".
 - O resultado mostra os pontos de melhoria da melhor tentativa. Se a nova for pior, o leitor vê só a porcentagem dela.
 - As respostas ainda não entregues ficam só no aparelho em que foram dadas.
+- O texto manda na ordem dos exercícios (`src/features/tutorial/order.ts`): número, "Próximo" e lista do autor seguem as caixas do texto; os que não têm caixa vêm depois, na ordem da lista. A API guarda a ordem da lista e não lê o texto.
+- Sem caixa no texto, o editor mostra no fim a mesma caixa que o leitor recebe.
+- O dono escolhe o que aparece no perfil em `/profile/edit?tab=passport` ou no próprio item do Passaporte.
+- Falta conferir: a ordem pelo texto na trilha e no Caderno, arrastar a caixa com o mouse, e o Safari.
 - Ficou fora: correção pelo autor, cronômetro, sorteio de questões, certificado em PDF, credencial, estatísticas para o autor e avaliação de outros tipos de documento.
 
 ## Editor
