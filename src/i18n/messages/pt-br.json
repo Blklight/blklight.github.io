@@ -76,7 +76,8 @@
       "documents": "Documentos",
       "books": "Livros",
       "trails": "Trilhas",
-      "experience": "Experiência"
+      "experience": "Experiência",
+      "passport": "Passaporte"
     },
     "about": "Sobre",
     "links": "Links",
@@ -3099,7 +3100,10 @@
       "unplace": "Tirar do texto",
       "blockGone": "Este exercício foi excluído. O leitor não vê este bloco.",
       "blockEmpty": "Crie um exercício para este bloco aparecer ao leitor.",
-      "loading": "Carregando exercícios…"
+      "loading": "Carregando exercícios…",
+      "topic": "Assunto (opcional)",
+      "topicPlaceholder": "Efeitos",
+      "topicHint": "Se o tutorial valer nota, o leitor vê este assunto entre os pontos a melhorar."
     },
     "level": "Nível",
     "levelRange": "{from} a {to}",
@@ -3277,6 +3281,47 @@
     "passportOf": "Passaporte de {name}",
     "subtitle": "Registro de avaliações",
     "identity": "Identificação",
-    "signature": "Assinatura do tutorial"
+    "signature": "Assinatura do tutorial",
+    "title": "Avaliação",
+    "worth": "Este tutorial vale nota.",
+    "yourGrade": "Sua nota: {grade}, {percent}%",
+    "take": "Fazer avaliação",
+    "signIn": "Entrar para fazer",
+    "start": "Começar",
+    "rules": {
+      "count": "São {count} questões, na ordem que você quiser.",
+      "once": "Você entrega todas de uma vez e recebe a nota na hora.",
+      "open": "Pode consultar o texto. Não há limite de tempo.",
+      "again": "Depois de entregar, só dá para refazer em 7 dias. Vale a melhor nota.",
+      "private": "O resultado é só seu, até você escolher mostrar no perfil."
+    },
+    "loading": "Carregando avaliação…",
+    "loadError": "Não foi possível carregar a avaliação.",
+    "isAuthor": "Este tutorial é seu, então você não faz a avaliação. Os leitores respondem às questões aqui.",
+    "tooFew": "Esta avaliação ainda não está pronta: faltam questões.",
+    "answered": "{answered} de {total} respondidas",
+    "handIn": "Entregar",
+    "handingIn": "Entregando…",
+    "changed": "As questões mudaram enquanto você respondia. Confira e entregue de novo.",
+    "failed": "Não foi possível entregar. Suas respostas estão guardadas: tente de novo.",
+    "thisAttempt": "Nesta tentativa você fez {percent}%. Abaixo está a sua melhor nota, que é a que vale.",
+    "confirm": {
+      "title": "Entregar a avaliação?",
+      "blank": "{count, plural, =0 {Você respondeu a todas as questões.} one {# questão está em branco e conta como erro.} other {# questões estão em branco e contam como erro.}}",
+      "body": "Depois de entregar, só dá para refazer em 7 dias.",
+      "cancel": "Continuar respondendo",
+      "toBlank": "Ir para a questão em branco"
+    },
+    "passportError": "Não foi possível carregar o passaporte.",
+    "publicError": "A mudança não foi salva. Tente de novo.",
+    "author": {
+      "switch": "Vale nota",
+      "off": "Os leitores treinam à vontade. Ligue para dar uma nota a eles.",
+      "on": "Os leitores respondem aos quizzes, entregam tudo de uma vez e recebem uma nota.",
+      "missing": "{count, plural, one {Falta # quiz} other {Faltam # quizzes}} para os leitores poderem fazer. O mínimo é {min}.",
+      "practices": "{count, plural, one {A prática não aparece} other {As # práticas não aparecem}} aos leitores: só os quizzes valem nota.",
+      "locked": "Leitores já responderam a este tutorial, então não dá mais para mudar.",
+      "failed": "A mudança não foi salva. Tente de novo."
+    }
   }
 }

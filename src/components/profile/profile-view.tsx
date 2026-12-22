@@ -13,9 +13,16 @@ import { ProfileAbout } from "./profile-about";
 import { ProfileDocuments } from "./profile-documents";
 import { ProfileExperience } from "./profile-experience";
 import { ProfileHeader } from "./profile-header";
+import { ProfilePassport } from "./profile-passport";
 import { useTabCounts } from "./use-tab-counts";
 
-const TABS = ["documents", "books", "trails", "experience"] as const;
+const TABS = [
+  "documents",
+  "books",
+  "trails",
+  "passport",
+  "experience",
+] as const;
 type Tab = (typeof TABS)[number];
 
 /**
@@ -130,6 +137,9 @@ export function ProfileView({ username, initialProfile }: ProfileViewProps) {
               )}
               {active === "trails" && (
                 <TrailShelfView username={username} embedded />
+              )}
+              {active === "passport" && (
+                <ProfilePassport profile={profile} joined={joined} />
               )}
               {active === "experience" && (
                 <ProfileExperience

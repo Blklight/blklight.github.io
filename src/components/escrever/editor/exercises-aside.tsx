@@ -8,7 +8,10 @@ import {
   ExercisePaper,
   ExercisesFrame,
 } from "@/components/tutorial/exercises-frame";
+import { GradingSwitch } from "@/components/tutorial/grading-switch";
 import { Button } from "@/components/ui/button";
+import { useSetAssessment } from "@/features/assessment/queries";
+import { useMyDocument } from "@/features/documents/queries";
 import {
   placedExercises,
   placeExercises,
@@ -84,6 +87,8 @@ function SavedExercises({
     editor,
     selector: ({ editor }) => placedExercises(editor.state.doc),
   });
+  const { data: document } = useMyDocument(documentId);
+  const setAssessment = useSetAssessment(documentId);
   const { create, update, remove, reorder } = useExerciseActions(documentId);
 
   if (!data)
@@ -102,9 +107,12 @@ function SavedExercises({
       </ExercisesFrame>
     );
 
+  const exercises = data.filter(isAuthored);
+  const quizzes = exercises.filter((e) => e.type === "quiz").length;
+
   return (
     <ExercisesAuthorPanel
-      exercises={data.filter(isAuthored)}
+      exercises={exercises}
       placed={placed}
       onPlace={(id) => {
         placeExercises(editor, id);
@@ -123,6 +131,15 @@ function SavedExercises({
         ])
       }
       onClose={onClose}
-    />
+    >
+      {document && (
+        <GradingSwitch
+          enabled={document.isAssessment ?? false}
+          quizzes={quizzes}
+          practices={exercises.length - quizzes}
+          onChange={(enabled) => setAssessment.mutateAsync(enabled)}
+        />
+      )}
+    </ExercisesAuthorPanel>
   );
 }

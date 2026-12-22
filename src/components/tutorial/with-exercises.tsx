@@ -4,8 +4,8 @@ import { type ReactNode, useEffect, useEffectEvent } from "react";
 import { createPortal } from "react-dom";
 import { useTutorialExercises } from "@/features/tutorial/use-tutorial-exercises";
 import type { DocumentFull } from "@/types/api.types";
-import { ExercisesPanel } from "./exercises-panel";
 import { PracticeContext } from "./practice-entry";
+import { TutorialPanel } from "./tutorial-panel";
 import { useExercisesColumn } from "./use-exercises-column";
 
 interface Props {
@@ -30,8 +30,13 @@ export function WithExercises(props: Props) {
 }
 
 function Exercises({ document, path, slot, onOpenChange, children }: Props) {
-  const answers = useTutorialExercises(document.id, path, document.exercises);
-  const { exercises } = answers;
+  const answers = useTutorialExercises(
+    document.id,
+    path,
+    document.exercises,
+    document.isAssessment,
+  );
+  const { exercises, assessment } = answers;
   const { current, go, toggle, close, paper } = useExercisesColumn(
     exercises,
     onOpenChange,
@@ -41,13 +46,13 @@ function Exercises({ document, path, slot, onOpenChange, children }: Props) {
   useEffect(() => () => left(), []);
 
   return (
-    <PracticeContext value={{ exercises, current, toggle }}>
+    <PracticeContext value={{ exercises, current, toggle, assessment }}>
       <div ref={paper}>{children}</div>
       {slot &&
         current !== null &&
         exercises.length > 0 &&
         createPortal(
-          <ExercisesPanel
+          <TutorialPanel
             {...answers}
             current={current}
             onGo={go}

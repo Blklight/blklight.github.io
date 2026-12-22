@@ -10,17 +10,20 @@ export const LABEL = "font-mono text-xs uppercase tracking-widest";
 
 /** The column beside a tutorial's text, for its reader and its author: a desk holding one sheet at a time. */
 export function ExercisesFrame({
+  title,
   meta,
   onClose,
   footer,
   children,
 }: {
+  title?: string;
   meta?: ReactNode;
   onClose: () => void;
   footer?: ReactNode;
   children: ReactNode;
 }) {
   const t = useTranslations("exercises");
+  const name = title ?? t("title");
   const root = useRef<HTMLElement>(null);
 
   // The column opens away from the button that opened it: take the keyboard there.
@@ -30,7 +33,7 @@ export function ExercisesFrame({
     <section
       ref={root}
       tabIndex={-1}
-      aria-label={t("title")}
+      aria-label={name}
       className="reader-desk flex h-full flex-col rounded-2xl border border-foreground/15 outline-none"
     >
       <header className="flex items-center gap-3 border-b border-foreground/15 px-4 py-2.5">
@@ -42,7 +45,7 @@ export function ExercisesFrame({
           )}
         >
           <PencilRuler aria-hidden className="size-3.5" />
-          {t("title")}
+          {name}
         </span>
         <span className={cn(LABEL, "min-w-0 truncate text-muted-foreground")}>
           {meta}

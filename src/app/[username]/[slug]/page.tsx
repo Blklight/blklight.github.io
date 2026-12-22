@@ -165,6 +165,7 @@ export default async function PublicDocumentPage({
             {...reader}
             path={`/${username}/${slug}`}
             exercises={document.exercises}
+            isAssessment={document.isAssessment}
           >
             {paper}
           </TutorialDocument>

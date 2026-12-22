@@ -10,18 +10,20 @@ export function TutorialDocument({
   documentId,
   path,
   exercises,
+  isAssessment,
   ...reader
 }: Omit<
   ComponentProps<typeof TutorialReader>,
-  "exercises" | "onSubmit" | "onClear" | "signInHref"
+  "exercises" | "onSubmit" | "onClear" | "signInHref" | "assessment"
 > & {
   path: string;
   exercises: ExerciseSummary[] | undefined;
+  isAssessment?: boolean;
 }) {
   return (
     <TutorialReader
       {...reader}
-      {...useTutorialExercises(documentId, path, exercises)}
+      {...useTutorialExercises(documentId, path, exercises, isAssessment)}
       documentId={documentId}
     />
   );

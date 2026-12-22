@@ -76,7 +76,8 @@
       "documents": "Documents",
       "books": "Books",
       "trails": "Trails",
-      "experience": "Experience"
+      "experience": "Experience",
+      "passport": "Passport"
     },
     "about": "About",
     "links": "Links",
@@ -3099,7 +3100,10 @@
       "unplace": "Take out of the text",
       "blockGone": "This exercise was deleted. Readers do not see this block.",
       "blockEmpty": "Create an exercise for readers to see this block.",
-      "loading": "Loading exercises…"
+      "loading": "Loading exercises…",
+      "topic": "Topic (optional)",
+      "topicPlaceholder": "Effects",
+      "topicHint": "If the tutorial is graded, readers see this topic among what to improve."
     },
     "level": "Level",
     "levelRange": "{from} to {to}",
@@ -3277,6 +3281,47 @@
     "passportOf": "{name}’s passport",
     "subtitle": "Assessment record",
     "identity": "Identification",
-    "signature": "Tutorial signature"
+    "signature": "Tutorial signature",
+    "title": "Assessment",
+    "worth": "This tutorial is graded.",
+    "yourGrade": "Your grade: {grade}, {percent}%",
+    "take": "Take the assessment",
+    "signIn": "Sign in to take it",
+    "start": "Start",
+    "rules": {
+      "count": "There are {count} questions, in any order you like.",
+      "once": "You hand them all in at once and get your grade right away.",
+      "open": "You may look at the text. There is no time limit.",
+      "again": "After handing in, you can only retake it in 7 days. Your best grade counts.",
+      "private": "Only you see the result, until you choose to show it on your profile."
+    },
+    "loading": "Loading assessment…",
+    "loadError": "The assessment could not be loaded.",
+    "isAuthor": "This tutorial is yours, so you do not take the assessment. Readers answer the questions here.",
+    "tooFew": "This assessment is not ready yet: it needs more questions.",
+    "answered": "{answered} of {total} answered",
+    "handIn": "Hand in",
+    "handingIn": "Handing in…",
+    "changed": "The questions changed while you were answering. Check them and hand in again.",
+    "failed": "It could not be handed in. Your answers are saved: try again.",
+    "thisAttempt": "You got {percent}% this time. Below is your best grade, the one that counts.",
+    "confirm": {
+      "title": "Hand in the assessment?",
+      "blank": "{count, plural, =0 {You answered every question.} one {# question is blank and counts as wrong.} other {# questions are blank and count as wrong.}}",
+      "body": "After handing in, you can only retake it in 7 days.",
+      "cancel": "Keep answering",
+      "toBlank": "Go to the blank question"
+    },
+    "passportError": "The passport could not be loaded.",
+    "publicError": "The change was not saved. Try again.",
+    "author": {
+      "switch": "Graded",
+      "off": "Readers practice freely. Turn on to give them a grade.",
+      "on": "Readers answer the quizzes, hand them in at once and get a grade.",
+      "missing": "{count, plural, one {# more quiz is} other {# more quizzes are}} needed before readers can take it. The minimum is {min}.",
+      "practices": "{count, plural, one {The practice is not shown} other {The # practices are not shown}} to readers: only quizzes are graded.",
+      "locked": "Readers have already answered this tutorial, so this can no longer change.",
+      "failed": "The change was not saved. Try again."
+    }
   }
 }

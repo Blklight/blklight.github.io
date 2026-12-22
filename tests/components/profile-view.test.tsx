@@ -94,7 +94,7 @@ describe("ProfileView", () => {
 
   it("shows the owner every tab, empty or not", () => {
     renderProfile({ ...base, isSelf: true });
-    expect(screen.getAllByRole("tab")).toHaveLength(4);
+    expect(screen.getAllByRole("tab")).toHaveLength(5);
   });
 
   it("reads the tab from the URL", () => {

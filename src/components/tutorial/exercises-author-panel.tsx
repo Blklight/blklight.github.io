@@ -2,7 +2,7 @@
 
 import { ChevronLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useEffectEvent, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -47,6 +47,7 @@ export function ExercisesAuthorPanel({
   onPlace,
   onDirty,
   onClose,
+  children,
 }: {
   exercises: AuthorExercise[];
   onCreate: (input: ExerciseInput) => Promise<unknown>;
@@ -59,6 +60,8 @@ export function ExercisesAuthorPanel({
   /** Whether a form has changes that were not saved. */
   onDirty: (dirty: boolean) => void;
   onClose: () => void;
+  /** Above the list. */
+  children?: ReactNode;
 }) {
   const t = useTranslations("exercises");
   const te = useTranslations("exercises.editor");
@@ -176,22 +179,25 @@ export function ExercisesAuthorPanel({
           </div>
         </>
       ) : (
-        <ExerciseList
-          exercises={exercises}
-          busy={busy}
-          onOpen={(id) => {
-            const exercise = exercises.find((e) => e.id === id);
-            if (exercise) openForm(id, toDraft(exercise));
-          }}
-          onAdd={(type) => openForm(null, emptyDraft(type))}
-          onMove={move}
-          placed={placed}
-          onPlace={onPlace}
-          onDelete={(id) => {
-            setAsk("confirmDelete");
-            setDeleting(id);
-          }}
-        />
+        <>
+          {children}
+          <ExerciseList
+            exercises={exercises}
+            busy={busy}
+            onOpen={(id) => {
+              const exercise = exercises.find((e) => e.id === id);
+              if (exercise) openForm(id, toDraft(exercise));
+            }}
+            onAdd={(type) => openForm(null, emptyDraft(type))}
+            onMove={move}
+            placed={placed}
+            onPlace={onPlace}
+            onDelete={(id) => {
+              setAsk("confirmDelete");
+              setDeleting(id);
+            }}
+          />
+        </>
       )}
 
       <AlertDialog

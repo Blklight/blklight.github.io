@@ -43,6 +43,8 @@ export interface DocumentCard {
   organization: OrganizationRef | null;
   /** Distinct levels of a tutorial's quizzes and practices, in no order. */
   exerciseLevels?: ExerciseLevel[];
+  /** A tutorial worth a grade. */
+  isAssessment?: boolean;
   /** Design preview; present on the public and organization feeds. */
   style?: DocumentCardStyle | null;
 }
@@ -114,6 +116,8 @@ export interface DocumentFull {
   coverImageUrl: string | null;
   /** A project's fact sheet; null until the author fills it. */
   projectSheet?: Record<string, unknown> | null;
+  /** A tutorial worth a grade. */
+  isAssessment?: boolean;
   slug: string;
   typeName: DocumentType;
   publishedAt: string;
@@ -206,6 +210,8 @@ export interface DocumentWithStyle {
   coverImageUrl: string | null;
   /** A project's fact sheet; null until the author fills it. */
   projectSheet?: Record<string, unknown> | null;
+  /** A tutorial worth a grade. */
+  isAssessment?: boolean;
   slug: string;
   authorship: Authorship | null;
   publishedAt: string | null;

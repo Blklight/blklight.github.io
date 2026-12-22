@@ -8,6 +8,7 @@ import { type ReactNode, useId, useRef, useState } from "react";
 import { DigitalSignature } from "@/components/digital-signature";
 import { LevelRange } from "@/components/tutorial/exercise-level";
 import { AccordionContent, AccordionItem } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
 import { CornerFrame } from "@/components/ui/corner-frame";
 import {
   Popover,
@@ -52,9 +53,15 @@ function Piece({
  */
 export function GradedItem({
   item,
+  defaultOpen = false,
+  onRetry,
   onPublicChange,
 }: {
   item: GradedTutorial;
+  /** The `Accordion` around has to start with it open too. */
+  defaultOpen?: boolean;
+  /** Takes it again right here; without it, there is a link to the tutorial. */
+  onRetry?: () => void;
   onPublicChange?: (isPublic: boolean) => void;
 }) {
   const t = useTranslations("assessment");
@@ -63,7 +70,7 @@ export function GradedItem({
   const switchId = useId();
   const titleId = useId();
   const stripId = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const block = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLButtonElement>(null);
   const { title, abstract, author, href, percent, questions, own } = item;
@@ -221,6 +228,10 @@ export function GradedItem({
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 font-mono text-xs">
                 {own.retryAt ? (
                   <span>{t("retryAt", { date: date(own.retryAt) })}</span>
+                ) : onRetry ? (
+                  <Button variant="outline" onClick={onRetry}>
+                    {t("retry")}
+                  </Button>
                 ) : (
                   href && <Link href={href}>{t("retry")}</Link>
                 )}

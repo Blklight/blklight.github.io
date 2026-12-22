@@ -132,19 +132,33 @@ export function AuthorLink({
   );
 }
 
-/** A tutorial's level, from its exercises; other documents have none. */
-export const CardLevel = ({
+/** A tutorial's level, from its exercises, and whether it is worth a grade; other documents have neither. */
+export function CardLevel({
   doc,
   className,
 }: {
   doc: DocumentCard;
   className?: string;
-}) => (
-  <LevelRange
-    levels={doc.exerciseLevels ?? []}
-    className={cn("font-mono text-xs uppercase tracking-wider", className)}
-  />
-);
+}) {
+  const t = useTranslations("assessment");
+  const levels = doc.exerciseLevels ?? [];
+  if (!doc.isAssessment && levels.length === 0) return null;
+  return (
+    <span
+      className={cn(
+        "inline-flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-wider",
+        className,
+      )}
+    >
+      {doc.isAssessment && (
+        <span className="border border-current px-1.5 font-bold">
+          {t("title")}
+        </span>
+      )}
+      <LevelRange levels={levels} />
+    </span>
+  );
+}
 
 export function CardMeta({
   doc,

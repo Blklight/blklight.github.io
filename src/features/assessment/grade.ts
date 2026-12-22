@@ -1,6 +1,9 @@
 export const GRADES = ["S", "A", "B", "C", "D", "E", "F"] as const;
 export type Grade = (typeof GRADES)[number];
 
+/** What the API asks before a tutorial can be handed in. */
+export const MIN_QUESTIONS = 5;
+
 /** The least percentage each letter asks for. */
 const FLOOR: Record<Grade, number> = {
   S: 95,

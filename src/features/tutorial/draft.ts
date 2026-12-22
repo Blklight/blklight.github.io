@@ -16,6 +16,8 @@ export interface ExerciseDraft {
   level: ExerciseLevel;
   /** The quiz's question or the practice's instructions. */
   text: string;
+  /** What the question is about, to name what to improve in a graded tutorial. */
+  topic: string;
   options: string[];
   correct: number;
   /** Why each option is right or wrong, in the order of `options`. */
@@ -30,6 +32,7 @@ export const emptyDraft = (type: ExerciseDraft["type"]): ExerciseDraft => ({
   type,
   level: "beginner",
   text: "",
+  topic: "",
   options: ["", ""],
   correct: 0,
   explanations: ["", ""],
@@ -42,10 +45,12 @@ export function toDraft(exercise: AuthorExercise): ExerciseDraft {
   const base = { ...emptyDraft(exercise.type), level: exercise.level };
   const code = exercise.data.code ?? base.code;
   if (exercise.type === "quiz") {
-    const { question, options, correctIndex, explanations } = exercise.data;
+    const { question, topic, options, correctIndex, explanations } =
+      exercise.data;
     return {
       ...base,
       text: question,
+      topic: topic ?? "",
       options,
       correct: correctIndex,
       // Quizzes from before explanations have none.
@@ -96,6 +101,7 @@ export function toInput(draft: ExerciseDraft): ExerciseInput {
       level: draft.level,
       data: {
         question: draft.text.trim(),
+        topic: draft.topic.trim() || null,
         options: draft.options.map((o) => o.trim()),
         correctIndex: draft.correct,
         explanations: draft.explanations.map((e) => e.trim()),

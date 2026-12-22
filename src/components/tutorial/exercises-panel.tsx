@@ -11,7 +11,8 @@ import type {
 import { ACTION, ExerciseSheet } from "./exercise-sheet";
 import { ExercisesFrame } from "./exercises-frame";
 
-const STEP = "h-11 px-4 font-mono text-xs uppercase tracking-widest sm:h-9";
+export const STEP =
+  "h-11 px-4 font-mono text-xs uppercase tracking-widest sm:h-9";
 
 /** A tutorial's exercises for its reader, one at a time and in any order. */
 export function ExercisesPanel({

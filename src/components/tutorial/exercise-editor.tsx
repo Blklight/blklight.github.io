@@ -207,6 +207,24 @@ export function ExerciseEditor({
           </Field>
 
           {isQuiz && (
+            <Field id={`${id}-topic`} label={t("topic")}>
+              <Input
+                id={`${id}-topic`}
+                value={draft.topic}
+                maxLength={60}
+                placeholder={t("topicPlaceholder")}
+                aria-describedby={`${id}-topic-hint`}
+                onChange={(e) => patch({ topic: e.target.value })}
+              />
+              <p
+                id={`${id}-topic-hint`}
+                className="text-sm text-muted-foreground"
+              >
+                {t("topicHint")}
+              </p>
+            </Field>
+          )}
+          {isQuiz && (
             <fieldset className="grid gap-2">
               <legend className={cn(LABEL, "mb-1")}>{t("options")}</legend>
               <p className="text-sm text-muted-foreground">

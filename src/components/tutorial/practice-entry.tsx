@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { createContext, type MouseEvent, type ReactNode, use } from "react";
 import { Filed } from "@/components/notebook/filed";
 import { Button } from "@/components/ui/button";
+import { gradeOf } from "@/features/assessment/grade";
 import { NOT_QUOTED } from "@/features/notes/anchor";
 import { cn } from "@/lib/utils";
 import type { PlayableExercise } from "@/types/api/exercises";
@@ -22,6 +23,8 @@ export const PracticeContext = createContext<{
     exerciseId: string | null,
     event: MouseEvent<HTMLButtonElement>,
   ) => void;
+  /** Set when they are worth a grade; the reader's own one once handed in. */
+  assessment?: { percent: number | null };
 } | null>(null);
 
 export const exerciseText = (exercise: PlayableExercise) =>
@@ -65,6 +68,7 @@ export function ExercisesFiled({
  */
 export function PracticeBlock({ exerciseId }: { exerciseId: string | null }) {
   const t = useTranslations("exercises");
+  const ta = useTranslations("assessment");
   const practice = use(PracticeContext);
   const exercises = practice?.exercises ?? [];
   const index = exercises.findIndex((e) => e.id === exerciseId);
@@ -75,19 +79,31 @@ export function PracticeBlock({ exerciseId }: { exerciseId: string | null }) {
   const open = exercise
     ? practice.current === exercise.id
     : practice.current !== null;
-  const solved = exercises.filter((e) => e.solved).length;
+  const { assessment } = practice;
+  const percent = assessment?.percent ?? null;
+  const solved = assessment ? 0 : exercises.filter((e) => e.solved).length;
+  const action = !assessment
+    ? t("practice")
+    : ta(percent === null ? "take" : "open");
 
   return (
     <ExercisesFiled
       tab={
-        exercise &&
-        `${t("goTo", { n: index + 1 })} · ${t(`types.${exercise.type}`)}`
+        exercise
+          ? `${t("goTo", { n: index + 1 })} · ${t(`types.${exercise.type}`)}`
+          : assessment && ta("title")
       }
     >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="line-clamp-3 text-pretty text-lg font-bold leading-snug">
-            {exercise ? exerciseText(exercise) : t("endTitle")}
+            {exercise
+              ? exerciseText(exercise)
+              : !assessment
+                ? t("endTitle")
+                : percent === null
+                  ? ta("worth")
+                  : ta("yourGrade", { grade: gradeOf(percent), percent })}
           </div>
           <div
             className={cn(
@@ -107,7 +123,7 @@ export function PracticeBlock({ exerciseId }: { exerciseId: string | null }) {
                 <LevelRange levels={exercises.map((e) => e.level)} />
               </>
             )}
-            {exercise?.solved && (
+            {!assessment && exercise?.solved && (
               <span className="inline-flex items-center gap-1 font-bold">
                 <Check aria-hidden className="size-3.5" />
                 {t("solved")}
@@ -118,13 +134,12 @@ export function PracticeBlock({ exerciseId }: { exerciseId: string | null }) {
         <Button
           aria-expanded={open}
           aria-label={
-            exercise &&
-            `${t("practice")}: ${index + 1}, ${exerciseText(exercise)}`
+            exercise && `${action}: ${index + 1}, ${exerciseText(exercise)}`
           }
           onClick={(event) => practice.toggle(exerciseId, event)}
           className="relative h-8 shrink-0 justify-between gap-4 bg-dark px-3 text-xs after:absolute after:-inset-1.5 uppercase tracking-widest text-light hover:bg-dark/85"
         >
-          {t("practice")}
+          {action}
           <ArrowRight
             aria-hidden
             className={cn(
