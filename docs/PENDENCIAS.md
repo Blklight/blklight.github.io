@@ -29,7 +29,6 @@ Tudo o que foi construído até aqui está em `main` (tutorial: front #64, API #
 4. **Próxima funcionalidade, a escolher pelo dono** (cada uma pede desenho antes):
    - **Tutorial como avaliação:** respostas com peso. Decisões em aberto na seção "Tutoriais e projetos".
    - **Sandbox executável:** bloco "Exemplo executável" só em tutoriais e projetos (seção "Sandbox executável").
-   - **Pendências do tutorial:** nível no card, exercícios dentro do dossiê e do Caderno, desmarcar "feito".
    - **Enquete num artigo e votação de novidades:** componentes do Cult UI já avaliados (seção "Tutoriais e projetos").
    - **Filtros de imagem:** a capa de livro não aceita os presets (`books.zod.ts`), há dois "Sépia" parecidos no seletor, e a texturização é fase futura.
 5. **Débito técnico** (sem pressa): aviso de "instant navigation" nas páginas logadas e rotas com `instant = false`; alertas do Dependabot e branches antigas; destino de `legacy-content/`; avisos herdados do Biome.
@@ -473,7 +472,13 @@ Referência de aparência para estudo: https://un.ms/research.
 ### Tutoriais e projetos (2026-12-18, `feat/tutorial-exercises`)
 
 - Desenho aprovado: `docs/superpowers/specs/2026-12-18-tutorial-exercises-design.md`. O tutorial é o documento (teoria) mais os exercícios (quiz e prática), que um botão abre ao lado.
-- Fora da v1 do tutorial: executar código, nível do tutorial no card, exercícios dentro do dossiê e do Caderno, desmarcar "feito".
+- Fora da v1 do tutorial: executar código.
+- Pendências da v1 feitas em 2026-12-21 (front e API, `feat/tutorial-everywhere`; sem migração). Desenho em `docs/superpowers/specs/2026-12-21-tutorial-everywhere-design.md`:
+  - O card mostra a faixa de nível dos exercícios (`exerciseLevels`), também na prévia da publicação.
+  - A prática feita pode ser desmarcada (`DELETE /exercises/:id/submission`); quiz resolvido continua resolvido.
+  - Os exercícios abrem dentro da trilha (ao lado, meio a meio) e no Caderno (sobre o texto da coluna de leitura). Conferido no navegador em `/feed_bruno/trails/teste-de-exercicios-na-trilha`.
+  - As anotações ignoram os blocos de exercício ao guardar e procurar o trecho (`NOT_QUOTED` em `features/notes/anchor.ts`), porque o texto deles muda com o progresso.
+  - Fora desta rodada: nível na folha do dossiê, filtro do feed por nível, tirar do progresso um quiz já resolvido.
 - Projeto (2026-12-21, `feat/project-design`): lido fora do papel, como vitrine. Desenho em `docs/superpowers/specs/2026-12-21-project-plates-design.md`; visual aprovado em `/lab/project`; leitura e editor feitos; mergeado em 2026-12-21 (front #65, API #33, migração `0055`). O editor é a própria vitrine, editável no lugar (barra flutuante por bloco, "+ Seção" no índice e no fim); conferido em claro, escuro, livro e celular. Contagem de palavras na barra do projeto; sem área de design, de propósito (ela serve ao papel). Esc num bloco fecha a barra e devolve o cursor ao texto. Publicar pela página de publicação conferido no navegador, inclusive quando o endereço foi visitado antes (o 404 deixou de ficar em cache). Ideia original: ficha técnica (papel, ano, stack, links, status) e pranchas de largura total, cada seção com faixa de título personalizável. Referência: `project-presentation-builder` no repositório `all-new-blklight`. Guardar a configuração da faixa, não HTML pronto.
 - Tutorial v1 (front e API, `feat/tutorial-exercises`), mergeado em 2026-12-21 (front #64, API #32): leitura com exercícios ao lado, progresso por conta, aba "Exercícios" no editor. Visual com dados fixos em `/lab/tutorial`; documento de teste em `/feed_bruno/teste-exercicios-ao-lado-do-texto`.
 - Antes do deploy: rodar a migração `0054` (nível, ordem e exclusão em cascata das respostas) e publicar a API antes do front.
