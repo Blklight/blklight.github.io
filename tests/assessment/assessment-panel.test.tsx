@@ -118,6 +118,8 @@ describe("a graded tutorial", () => {
       { exerciseId: "q5", answer: "Uma" },
     ]);
     expect(screen.getByRole("heading", { name: "React" })).toBeInTheDocument();
+    expect(screen.getByText("5 questões")).toBeInTheDocument();
+    expect(screen.queryByText("Abrir o tutorial")).toBeNull();
     expect(localStorage.getItem("assessment::d")).toBeNull();
   });
 

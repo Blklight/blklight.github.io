@@ -3322,6 +3322,8 @@
       "practices": "{count, plural, one {A prática não aparece} other {As # práticas não aparecem}} aos leitores: só os quizzes valem nota.",
       "locked": "Leitores já responderam a este tutorial, então não dá mais para mudar.",
       "failed": "A mudança não foi salva. Tente de novo."
-    }
+    },
+    "count": "{count, plural, one {# questão} other {# questões}}",
+    "goTo": "Questão {n}"
   }
 }

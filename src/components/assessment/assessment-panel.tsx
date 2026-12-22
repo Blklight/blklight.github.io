@@ -173,7 +173,7 @@ export function AssessmentPanel({
         <Accordion defaultValue={[documentId]}>
           <GradedItem
             item={status.result}
-            defaultOpen
+            inTutorial
             onRetry={
               questions.length >= status.minQuestions ? start : undefined
             }

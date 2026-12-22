@@ -90,7 +90,7 @@ export function PracticeBlock({ exerciseId }: { exerciseId: string | null }) {
     <ExercisesFiled
       tab={
         exercise
-          ? `${t("goTo", { n: index + 1 })} · ${t(`types.${exercise.type}`)}`
+          ? `${(assessment ? ta : t)("goTo", { n: index + 1 })} · ${t(`types.${exercise.type}`)}`
           : assessment && ta("title")
       }
     >
@@ -118,7 +118,9 @@ export function PracticeBlock({ exerciseId }: { exerciseId: string | null }) {
                 <span>
                   {solved > 0
                     ? t("solvedCount", { solved, total: exercises.length })
-                    : t("count", { count: exercises.length })}
+                    : (assessment ? ta : t)("count", {
+                        count: exercises.length,
+                      })}
                 </span>
                 <LevelRange levels={exercises.map((e) => e.level)} />
               </>

@@ -3322,6 +3322,8 @@
       "practices": "{count, plural, one {The practice is not shown} other {The # practices are not shown}} to readers: only quizzes are graded.",
       "locked": "Readers have already answered this tutorial, so this can no longer change.",
       "failed": "The change was not saved. Try again."
-    }
+    },
+    "count": "{count, plural, one {# question} other {# questions}}",
+    "goTo": "Question {n}"
   }
 }

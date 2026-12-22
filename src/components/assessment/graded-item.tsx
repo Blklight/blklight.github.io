@@ -53,13 +53,13 @@ function Piece({
  */
 export function GradedItem({
   item,
-  defaultOpen = false,
+  inTutorial = false,
   onRetry,
   onPublicChange,
 }: {
   item: GradedTutorial;
-  /** The `Accordion` around has to start with it open too. */
-  defaultOpen?: boolean;
+  /** Beside the tutorial itself: starts open, as the `Accordion` around must too, and has no link to it. */
+  inTutorial?: boolean;
   /** Takes it again right here; without it, there is a link to the tutorial. */
   onRetry?: () => void;
   onPublicChange?: (isPublic: boolean) => void;
@@ -70,7 +70,7 @@ export function GradedItem({
   const switchId = useId();
   const titleId = useId();
   const stripId = useId();
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(inTutorial);
   const block = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLButtonElement>(null);
   const { title, abstract, author, href, percent, questions, own } = item;
@@ -157,16 +157,20 @@ export function GradedItem({
             {t("close")}
             <X aria-hidden className="size-4" />
           </button>
-          <Piece title={t("material")}>
-            {abstract && <p className="text-pretty">{abstract}</p>}
-            <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
-              {href ? (
-                <Link href={href}>{t("openTutorial")}</Link>
-              ) : (
-                <span>{t("gone")}</span>
+          {(abstract || !inTutorial) && (
+            <Piece title={t("material")}>
+              {abstract && <p className="text-pretty">{abstract}</p>}
+              {!inTutorial && (
+                <p className="mt-2">
+                  {href ? (
+                    <Link href={href}>{t("openTutorial")}</Link>
+                  ) : (
+                    <span>{t("gone")}</span>
+                  )}
+                </p>
               )}
-            </p>
-          </Piece>
+            </Piece>
+          )}
           {/* The owner reads it in the answers by level. */}
           {!own && (
             <Piece className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 font-mono text-xs">
