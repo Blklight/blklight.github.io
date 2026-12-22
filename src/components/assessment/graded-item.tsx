@@ -24,13 +24,10 @@ const LABEL = "font-mono text-xs uppercase tracking-widest";
 /** A piece of the result, held by corners in the grade's color. */
 function Piece({
   title,
-  action,
   className,
   children,
 }: {
   title?: string;
-  /** Across from the title. */
-  action?: ReactNode;
   className?: string;
   children: ReactNode;
 }) {
@@ -42,12 +39,7 @@ function Piece({
       withTexture
       className={cn("p-4", className)}
     >
-      {title && (
-        <div className="mb-2 flex items-center justify-between gap-4">
-          <h4 className={cn(LABEL, "font-bold")}>{title}</h4>
-          {action}
-        </div>
-      )}
+      {title && <h4 className={cn(LABEL, "mb-2 font-bold")}>{title}</h4>}
       {children}
     </CornerFrame>
   );
@@ -128,7 +120,7 @@ export function GradedItem({
           {author && (
             <p className="mt-0.5 text-xs">{t("by", { name: author.name })}</p>
           )}
-          <dl className="mt-auto flex flex-col gap-1.5 pt-6 font-mono text-xs sm:text-sm">
+          <dl className="mt-4 flex flex-col gap-1.5 font-mono text-xs sm:text-sm">
             {infos.map(([label, value]) => (
               <div key={label} className="flex flex-wrap gap-x-2">
                 <dt className="font-bold uppercase">{label}:</dt>
@@ -146,23 +138,19 @@ export function GradedItem({
       <AccordionContent className="p-0">
         {/* Over the sheet's grain, which is drawn on top of everything in it. */}
         <div className="background-texture relative z-1 mx-1 flex flex-col gap-3 bg-background p-3 text-foreground sm:mx-1.5 sm:gap-4 sm:p-5 [&_p]:mb-0!">
-          <Piece
-            title={t("material")}
-            action={
-              <button
-                type="button"
-                onClick={() => {
-                  strip.current?.click();
-                  // This button goes away with the body.
-                  strip.current?.focus({ preventScroll: true });
-                }}
-                className="relative inline-flex cursor-pointer items-center gap-1 font-mono text-xs uppercase tracking-widest after:absolute after:-inset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
-              >
-                {t("close")}
-                <X aria-hidden className="size-4" />
-              </button>
-            }
+          <button
+            type="button"
+            onClick={() => {
+              strip.current?.click();
+              // This button goes away with the body.
+              strip.current?.focus({ preventScroll: true });
+            }}
+            className="relative inline-flex self-end cursor-pointer items-center gap-1 font-mono text-xs uppercase tracking-widest after:absolute after:-inset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
           >
+            {t("close")}
+            <X aria-hidden className="size-4" />
+          </button>
+          <Piece title={t("material")}>
             {abstract && <p className="text-pretty">{abstract}</p>}
             <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
               {href ? (
