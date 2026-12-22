@@ -425,6 +425,7 @@ export function DocumentEditor({
                 )}
 
                 <ExercisesInText
+                  editor={editor}
                   documentId={isTutorial ? documentId : undefined}
                   open={isExercisesMode}
                   onOpen={() => setSidePanel("exercises")}

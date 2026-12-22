@@ -3103,7 +3103,9 @@
       "loading": "Cargando ejercicios…",
       "topic": "Tema (opcional)",
       "topicPlaceholder": "Efectos",
-      "topicHint": "Si el tutorial lleva nota, el lector ve este tema entre los puntos a mejorar."
+      "topicHint": "Si el tutorial lleva nota, el lector ve este tema entre los puntos a mejorar.",
+      "automaticBlock": "El lector ve esta caja aquí, al final. Al poner una en el texto desde el panel, esta desaparece.",
+      "blockHidden": "El lector no ve este bloque: en una evaluación solo entran los quizzes."
     },
     "level": "Nivel",
     "levelRange": "{from} a {to}",
