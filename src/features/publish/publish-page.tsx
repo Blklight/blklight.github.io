@@ -26,6 +26,7 @@ import { refreshPublicDocument } from "@/features/documents/refresh-public-docum
 import { feedCardType } from "@/features/documents/to-bento-item";
 import { useCategoryName } from "@/features/documents/use-category-name";
 import { useMyOrganizations } from "@/features/organizations/queries";
+import { useExercises } from "@/features/tutorial/queries";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/useAuthStore";
 import type { DocumentCard, MyDocumentDetail } from "@/types/api.types";
@@ -89,6 +90,8 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
   const { data: allCategories } = useCategories();
   const category = allCategories?.find((c) => c.id === categoryId) ?? null;
   const categoryName = useCategoryName();
+  const isTutorial = document.typeName === "tutorial";
+  const { data: exercises } = useExercises(document.id, isTutorial);
 
   const cardDoc = useMemo<DocumentCard>(
     () => ({
@@ -113,6 +116,7 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
         : null,
       tags: tags.map((name) => ({ id: name, name, slug: name })),
       organization: null,
+      exerciseLevels: exercises?.map((e) => e.level),
       style: {
         typography: document.style.typography,
         paperStyle: document.style.paperStyle,
@@ -120,7 +124,7 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
         coverSettings: document.style.coverSettings,
       },
     }),
-    [document, author, category, tags],
+    [document, author, category, tags, exercises],
   );
 
   const confirm = async () => {

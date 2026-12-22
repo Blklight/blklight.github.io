@@ -6,8 +6,8 @@ import { createContext, type MouseEvent, type ReactNode, use } from "react";
 import { Filed } from "@/components/notebook/filed";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { EXERCISE_LEVELS, type PlayableExercise } from "@/types/api/exercises";
-import { LevelMark } from "./exercise-level";
+import type { PlayableExercise } from "@/types/api/exercises";
+import { LevelMark, LevelRange } from "./exercise-level";
 import { LABEL } from "./exercises-frame";
 
 /** From the tutorial's reader, or its editor, to the blocks printed in the text. */
@@ -71,9 +71,6 @@ export function PracticeBlock({ exerciseId }: { exerciseId: string | null }) {
   const open = exercise
     ? practice.current === exercise.id
     : practice.current !== null;
-  const levels = EXERCISE_LEVELS.filter((level) =>
-    exercises.some((e) => e.level === level),
-  );
   const solved = exercises.filter((e) => e.solved).length;
 
   return (
@@ -103,14 +100,7 @@ export function PracticeBlock({ exerciseId }: { exerciseId: string | null }) {
                     ? t("solvedCount", { solved, total: exercises.length })
                     : t("count", { count: exercises.length })}
                 </span>
-                <span>
-                  {levels.length > 1
-                    ? t("levelRange", {
-                        from: t(`levels.${levels[0]}`),
-                        to: t(`levels.${levels[levels.length - 1]}`),
-                      })
-                    : t(`levels.${levels[0]}`)}
-                </span>
+                <LevelRange levels={exercises.map((e) => e.level)} />
               </>
             )}
             {exercise?.solved && (

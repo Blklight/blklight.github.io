@@ -36,6 +36,7 @@ const FIXTURES: DocumentCard[] = [
   base("lab-a", {}),
   base("lab-b", {
     typeName: "tutorial",
+    exerciseLevels: ["advanced", "beginner"],
     title: "Como montar um timbre que aguenta qualquer papel",
     abstract:
       "Cabeçalho, rodapé e assinatura: as três peças que fazem um texto parecer documento. Este tutorial monta cada uma, testa no claro e no escuro e mostra onde a tipografia do autor entra.",

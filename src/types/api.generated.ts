@@ -1363,6 +1363,7 @@ export interface paths {
                                         orgname?: string;
                                         name?: string;
                                     } | null;
+                                    exerciseLevels?: string[];
                                     style?: {
                                         typography?: string;
                                         paperStyle?: {
@@ -2597,6 +2598,50 @@ export interface paths {
             };
         };
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exercises/{id}/submission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unmark a practice done by the current profile */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {object|null} */
+                            data?: never | null;
+                            /** @enum {object|null} */
+                            error?: never | null;
+                            message?: string;
+                        };
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -7931,6 +7976,7 @@ export interface paths {
                                         orgname?: string;
                                         name?: string;
                                     } | null;
+                                    exerciseLevels?: string[];
                                     style?: {
                                         typography?: string;
                                         paperStyle?: {
