@@ -49,8 +49,8 @@ export function PollScope({
   return <PollContext value={{ documentId, path }}>{children}</PollContext>;
 }
 
-/** The article's own color, filed as a tutorial's exercises are in theirs. */
-const POLL_PAPER = { tab: "bg-cyber-yellow-400", body: "bg-cyber-yellow-200" };
+/** Filed as a tutorial's exercises are, in the article's own color. The body stays light: inside, yellow tells the vote. */
+const POLL_PAPER = { tab: "bg-cyber-yellow-400", body: "bg-light" };
 const ACTION =
   "h-10 justify-between gap-4 rounded-xs bg-dark px-4 font-mono text-xs uppercase tracking-widest text-light hover:bg-dark/85 focus-visible:ring-dark/50";
 
@@ -300,7 +300,7 @@ function Ballot({
                   );
                 }}
                 className={cn(
-                  "gap-0 rounded-xs border-dark bg-cyber-yellow-50 p-0 text-dark shadow-none hover:bg-cyber-yellow-100 has-[>input:focus-visible]:border-dark has-[>input:focus-visible]:ring-dark/50 data-checked:border-dark data-checked:bg-cyber-yellow-50 data-disabled:opacity-100 dark:bg-cyber-yellow-50 dark:data-checked:bg-cyber-yellow-50",
+                  "gap-0 rounded-xs border-dark bg-white p-0 text-dark shadow-none hover:bg-cyber-yellow-50 has-[>input:focus-visible]:border-dark has-[>input:focus-visible]:ring-dark/50 data-checked:border-dark data-checked:bg-white data-disabled:opacity-100 dark:bg-white dark:hover:bg-cyber-yellow-50 dark:data-checked:bg-white",
                   // The letter in front stands for it.
                   "[&>[data-slot=questionnaire-choice-indicator]]:hidden",
                 )}
@@ -310,7 +310,7 @@ function Ballot({
                     aria-hidden
                     className={cn(
                       "grid w-10 shrink-0 place-items-center border-r border-dark font-pixel text-lg",
-                      checked && "bg-dark text-light",
+                      checked && "bg-cyber-yellow-400",
                     )}
                   >
                     {checked ? <Check className="size-4" /> : optionLetter(i)}
@@ -434,10 +434,13 @@ function Result({
               </div>
               <div
                 aria-hidden
-                className="mt-1.5 h-3 border border-dark bg-cyber-yellow-50"
+                className="mt-1.5 h-3 border border-dark bg-white"
               >
                 <div
-                  className="h-full bg-dark"
+                  className={cn(
+                    "h-full bg-cyber-yellow-400",
+                    share > 0 && share < 1 && "border-r border-dark",
+                  )}
                   style={{ width: `${share * 100}%` }}
                 />
               </div>

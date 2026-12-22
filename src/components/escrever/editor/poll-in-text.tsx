@@ -85,7 +85,7 @@ function PollView({
             {options.map((option, i) => (
               <li
                 key={option.id}
-                className="m-0 flex min-h-11 items-stretch border border-dark bg-cyber-yellow-50"
+                className="m-0 flex min-h-11 items-stretch border border-dark bg-white"
               >
                 <span
                   aria-hidden
