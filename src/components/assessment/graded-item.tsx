@@ -1,13 +1,19 @@
 "use client";
 
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Info } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { type ReactNode, useId, useRef, useState } from "react";
+import { DigitalSignature } from "@/components/digital-signature";
 import { LevelRange } from "@/components/tutorial/exercise-level";
 import { AccordionContent, AccordionItem } from "@/components/ui/accordion";
 import { CornerFrame } from "@/components/ui/corner-frame";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
 import { GRADE_INK, gradeOf } from "@/features/assessment/grade";
 import type { GradedTutorial } from "@/features/assessment/types";
@@ -60,17 +66,15 @@ export function GradedItem({
   const [open, setOpen] = useState(false);
   const block = useRef<HTMLDivElement>(null);
   const { title, abstract, author, href, percent, questions, own } = item;
+  const { publishedAt } = item;
   const grade = gradeOf(percent);
   const date = (value: string) =>
     format.dateTime(new Date(value), { dateStyle: "medium" });
 
-  const infos: [string, ReactNode][] = [
-    ...(author ? ([[t("item.author"), author.name]] as const) : []),
+  const infos = [
     [t("item.submitted"), date(item.submittedAt)],
-    [t("item.level"), <LevelRange key="level" levels={item.levels} />],
-    [t("item.questions"), t("right", questions)],
     [t("item.attempts"), item.attempts],
-  ].map(([label, value]) => [label as string, value]);
+  ];
 
   return (
     <AccordionItem
@@ -87,7 +91,7 @@ export function GradedItem({
     >
       <div
         ref={block}
-        className="flex scroll-mt-20 items-center gap-4 p-4 sm:gap-8 sm:p-5"
+        className="flex scroll-mt-20 items-center gap-4 p-4 sm:gap-8 sm:p-5 sm:pr-10"
       >
         <div className="min-w-0 flex-1">
           <h3
@@ -96,7 +100,10 @@ export function GradedItem({
           >
             {title}
           </h3>
-          <dl className="mt-3 flex flex-col gap-1 font-mono text-xs sm:text-sm">
+          {author && (
+            <p className="mt-0.5 text-xs">{t("by", { name: author.name })}</p>
+          )}
+          <dl className="mt-4 flex flex-col gap-1 font-mono text-xs">
             {infos.map(([label, value]) => (
               <div key={label} className="flex flex-wrap gap-x-2">
                 <dt className="font-bold uppercase">{label}:</dt>
@@ -105,15 +112,25 @@ export function GradedItem({
             ))}
           </dl>
         </div>
-        <p className="flex shrink-0 flex-col items-center">
-          <span className="sr-only">{t("grade")}: </span>
-          <span className="text-7xl font-bold leading-none sm:text-9xl">
+        <div className="flex min-w-16 shrink-0 flex-col items-center sm:min-w-20">
+          <p className="text-5xl font-bold leading-none sm:text-7xl">
+            <span className="sr-only">{t("grade")}: </span>
             {grade}
-          </span>
-          <span className="mt-1 font-mono text-base font-bold tabular-nums sm:text-lg">
-            {percent}%
-          </span>
-        </p>
+          </p>
+          <Popover>
+            <PopoverTrigger
+              aria-label={t("aboutGrade", { percent })}
+              className="relative z-1 mt-1 flex min-h-6 cursor-pointer items-center gap-1 font-mono text-sm font-bold tabular-nums after:absolute after:-inset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-current"
+            >
+              {percent}%
+              <Info aria-hidden className="size-3.5" />
+            </PopoverTrigger>
+            <PopoverContent className="w-60 gap-1 rounded-none font-mono text-xs">
+              <p className="text-sm font-bold">{t("right", questions)}</p>
+              <p>{t("weight")}</p>
+            </PopoverContent>
+          </Popover>
+        </div>
       </div>
 
       <AccordionContent className="p-0">
@@ -121,15 +138,13 @@ export function GradedItem({
         <div className="background-texture relative z-1 mx-1 flex flex-col gap-3 bg-background p-3 text-foreground sm:mx-1.5 sm:gap-4 sm:p-5 [&_p]:mb-0!">
           <Piece title={t("material")}>
             {abstract && <p className="text-pretty">{abstract}</p>}
-            <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+            <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
               {href ? (
                 <Link href={href}>{t("openTutorial")}</Link>
               ) : (
                 <span>{t("gone")}</span>
               )}
-              {author && (
-                <Link href={`/${author.username}`}>@{author.username}</Link>
-              )}
+              <LevelRange levels={item.levels} className="font-mono text-xs" />
             </p>
           </Piece>
           {own && (
@@ -203,6 +218,19 @@ export function GradedItem({
               </div>
             </>
           )}
+          {author && publishedAt && (
+            <Link
+              href={`/${author.username}`}
+              aria-label={t("signedBy", { name: author.name })}
+              className="block no-underline! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+            >
+              <DigitalSignature
+                signature={author.name}
+                registry={`@${author.username}`}
+                timestamp={publishedAt}
+              />
+            </Link>
+          )}
         </div>
       </AccordionContent>
 
@@ -210,7 +238,7 @@ export function GradedItem({
         aria-labelledby={`${stripId} ${titleId}`}
         className={cn(
           LABEL,
-          "group/strip flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 border-t border-current/40 px-4 font-bold transition-colors hover:bg-current/10 focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-solid focus-visible:outline-current sm:px-5",
+          "group/strip flex min-h-9 w-full cursor-pointer items-center justify-between gap-4 px-4 font-bold transition-colors hover:bg-current/10 focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-solid focus-visible:outline-current sm:px-5",
         )}
       >
         <span id={stripId}>{t(open ? "close" : "open")}</span>

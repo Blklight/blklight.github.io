@@ -18,6 +18,7 @@ const PERCENTS = [100, 88, 79, 67, 52, 34, 12];
 const ITEMS: GradedTutorial[] = TITLES.map((title, i) => ({
   documentId: `d${i}`,
   title,
+  publishedAt: "2026-11-05T15:00:00Z",
   abstract:
     "Do primeiro exemplo ao que costuma dar errado, com exercícios em cada parte.",
   author: { name: "Bruno Lima", username: "feed_bruno" },

@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { FooterBlklight } from "@/components/document/footer-presets";
 import { HeaderBlklight } from "@/components/document/header-presets";
+import { ContentsPanel } from "@/components/reader/contents-panel";
 import { Accordion } from "@/components/ui/accordion";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CornerFrame } from "@/components/ui/corner-frame";
@@ -14,6 +15,14 @@ const DOTS = {
   backgroundImage: "radial-gradient(circle, currentColor 1px, transparent 1px)",
   backgroundSize: "24px 24px",
 };
+
+/** The line of a real passport a machine would read: name in capitals, no accents, filled with "<". */
+const machineLine = (name: string) =>
+  `P<BLK${name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "<")}`.padEnd(72, "<");
 
 /** Everything someone was graded on, on a document of the platform with who they are. */
 export function Passport({
@@ -35,18 +44,24 @@ export function Passport({
   const t = useTranslations("assessment");
   const format = useFormatter();
   const { name, username, avatarUrl, joined } = person;
+  const month = (value: Date) =>
+    format.dateTime(value, { month: "long", year: "numeric" });
+  const last = items
+    .map((item) => item.submittedAt)
+    .sort()
+    .at(-1);
   const fields = [
-    [t("fields.name"), name],
     [t("fields.username"), `@${username}`],
-    ...(joined
+    ...(joined ? [[t("fields.since"), month(joined)]] : []),
+    [t("fields.count"), String(items.length)],
+    ...(last
       ? [
           [
-            t("fields.since"),
-            format.dateTime(joined, { month: "long", year: "numeric" }),
+            t("fields.last"),
+            format.dateTime(new Date(last), { dateStyle: "medium" }),
           ],
         ]
       : []),
-    [t("fields.count"), String(items.length)],
   ];
 
   return (
@@ -59,27 +74,48 @@ export function Passport({
       contentClassName="p-4 sm:p-8"
     >
       <section aria-label={t("passport")}>
-        <HeaderBlklight lines={["Blklight", t("passport")]} className="mb-6" />
-        <div className="flex items-start gap-4 border-b border-foreground pb-6 sm:gap-6">
-          <Avatar className="size-20 rounded-none after:rounded-none after:border-foreground sm:size-32">
-            <AvatarImage
-              src={avatarUrl ?? undefined}
-              alt=""
-              className="rounded-none"
-            />
-            <AvatarFallback className="rounded-none bg-foreground text-3xl font-bold text-background">
-              {name.charAt(0).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <dl className="grid min-w-0 flex-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-            {fields.map(([label, value]) => (
-              <div key={label} className="min-w-0">
-                <dt className="font-mono text-xs uppercase">{label}</dt>
-                <dd className="break-words font-bold">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <HeaderBlklight
+          lines={["Blklight", t("passportOf", { name }), t("subtitle")]}
+          className="mb-6"
+        />
+        <ContentsPanel
+          title={name}
+          meta={t("identity")}
+          footer={
+            <span aria-hidden className="block w-0 min-w-full overflow-hidden text-nowrap">
+              {machineLine(name)}
+            </span>
+          }
+          className="max-w-none border border-foreground/25"
+        >
+          <div className="flex items-center gap-5 sm:gap-8">
+            <Avatar className="size-24 rounded-[0.25rem] after:rounded-[0.25rem] sm:size-32">
+              <AvatarImage
+                src={avatarUrl ?? undefined}
+                alt=""
+                className="rounded-[0.25rem]"
+              />
+              <AvatarFallback className="rounded-[0.25rem] bg-foreground text-4xl font-bold text-background [text-shadow:none]">
+                {name.charAt(0).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <dl className="flex min-w-0 flex-1 flex-col gap-2 font-mono text-xs sm:text-sm">
+              {fields.map(([label, value]) => (
+                <div
+                  key={label}
+                  className="flex flex-col sm:flex-row sm:items-baseline sm:gap-2"
+                >
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <span
+                    aria-hidden
+                    className="hidden flex-1 -translate-y-1 border-b-2 border-dotted border-current opacity-30 sm:block"
+                  />
+                  <dd className="break-words font-bold">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </ContentsPanel>
         <div className="py-6">
           {items.length === 0 ? (
             <CornerFrame withTexture className="px-4 py-10 text-center">

@@ -10,6 +10,8 @@ export interface Improvement {
 export interface GradedTutorial {
   documentId: string;
   title: string;
+  /** When the tutorial itself was published. */
+  publishedAt: string | null;
   abstract: string | null;
   author: { name: string; username: string } | null;
   /** Null once the tutorial can no longer be read. */

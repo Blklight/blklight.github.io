@@ -3257,21 +3257,25 @@
     "empty": "No assessments to show.",
     "emptySelf": "Your assessments will show here. Take a graded tutorial to get the first one.",
     "fields": {
-      "name": "Name",
       "username": "Username",
       "since": "Since",
-      "count": "Assessments"
+      "count": "Assessments",
+      "last": "Last handed in"
     },
     "item": {
-      "author": "Author",
       "submitted": "Handed in",
-      "level": "Level",
-      "questions": "Right answers",
       "attempts": "Attempts"
     },
     "open": "See result",
     "close": "Close",
     "right": "{right} of {total} questions",
-    "openTutorial": "Open the tutorial"
+    "openTutorial": "Open the tutorial",
+    "by": "by {name}",
+    "aboutGrade": "{percent}%: about this grade",
+    "weight": "Harder questions are worth more points, so the percentage may differ from this count.",
+    "signedBy": "Tutorial signed by {name}: open profile",
+    "passportOf": "{name}’s passport",
+    "subtitle": "Assessment record",
+    "identity": "Identification"
   }
 }

@@ -9,6 +9,7 @@ import { renderWithIntl } from "../utils/render";
 const ITEM: GradedTutorial = {
   documentId: "d",
   title: "React",
+  publishedAt: "2026-11-05T15:00:00Z",
   abstract: "Do zero.",
   author: { name: "Bruno", username: "bruno" },
   href: "/bruno/react",
@@ -61,7 +62,9 @@ describe("Passport", () => {
       />,
     );
     expect(screen.getByRole("heading", { name: "React" })).toBeInTheDocument();
-    expect(screen.getByText("88%")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^88%/ }));
+    expect(await screen.findByText("3 de 4 questões")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
     const block = screen.getByRole("button", { name: "Ver resultado React" });
     expect(block).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByText("Efeitos")).not.toBeInTheDocument();

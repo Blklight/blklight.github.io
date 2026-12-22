@@ -3257,21 +3257,25 @@
     "empty": "Nenhuma avaliação para mostrar.",
     "emptySelf": "Suas avaliações vão aparecer aqui. Faça um tutorial que vale nota para receber a primeira.",
     "fields": {
-      "name": "Nome",
       "username": "Usuário",
       "since": "Desde",
-      "count": "Avaliações"
+      "count": "Avaliações",
+      "last": "Última entrega"
     },
     "item": {
-      "author": "Autor",
       "submitted": "Entregue em",
-      "level": "Nível",
-      "questions": "Acertos",
       "attempts": "Tentativas"
     },
     "open": "Ver resultado",
     "close": "Fechar",
     "right": "{right} de {total} questões",
-    "openTutorial": "Abrir o tutorial"
+    "openTutorial": "Abrir o tutorial",
+    "by": "por {name}",
+    "aboutGrade": "{percent}%: entenda a nota",
+    "weight": "Questões mais difíceis valem mais pontos, então a porcentagem pode ser diferente dessa conta.",
+    "signedBy": "Tutorial assinado por {name}: abrir perfil",
+    "passportOf": "Passaporte de {name}",
+    "subtitle": "Registro de avaliações",
+    "identity": "Identificação"
   }
 }
