@@ -29,7 +29,8 @@ Tudo o que foi construído até aqui está em `main` (tutorial: front #64, API #
 4. **Próxima funcionalidade, a escolher pelo dono** (cada uma pede desenho antes):
    - **Tutorial como avaliação:** respostas com peso. Decisões em aberto na seção "Tutoriais e projetos".
    - **Sandbox executável:** bloco "Exemplo executável" só em tutoriais e projetos (seção "Sandbox executável").
-   - **Enquete num artigo e votação de novidades:** componentes do Cult UI já avaliados (seção "Tutoriais e projetos").
+   - **Votação de novidades:** componentes do Cult UI já avaliados (seção "Tutoriais e projetos").
+   - Feito: **enquete num artigo** (2026-12-21), ver "Enquete num artigo".
    - **Filtros de imagem:** a capa de livro não aceita os presets (`books.zod.ts`), há dois "Sépia" parecidos no seletor, e a texturização é fase futura.
 5. **Débito técnico** (sem pressa): aviso de "instant navigation" nas páginas logadas e rotas com `instant = false`; alertas do Dependabot e branches antigas; destino de `legacy-content/`; avisos herdados do Biome.
 
@@ -503,7 +504,7 @@ Referência de aparência para estudo: https://un.ms/research.
 - Fechamento (2026-12-21): o rótulo "Publicar" segue a largura do papel, não a da janela; com três abas (tutorial e contrato), as abas do cabeçalho mostram só o ícone. No celular, a lista de exercícios desce os botões para baixo do título, e "Pôr no texto" fecha o painel para mostrar o bloco. Envio da imagem da prática conferido no navegador.
 - Comportamento conhecido: o visitante sem login vê mudanças do autor (texto e exercícios) com até um minuto de atraso, pelo cache da página pública (`public-api.server.ts`, `cacheLife("minutes")`). Quem está logado busca os exercícios direto da API. Publicar e "Salvar alterações" na página de publicação já limpam a tag `doc:<user>/<slug>` (`refreshPublicDocument`, 2026-12-21); salvar pelo editor e mudar os exercícios também (`refreshIfPublished`). O atraso vale só para mudanças feitas por outros caminhos (perfil do autor, por exemplo).
 - Componentes do Cult UI (MIT) avaliados e não instalados. São de votação e pedem `@radix-ui/react-use-controllable-state`. Servem a ideias futuras:
-  - Enquete dentro de um artigo: https://www.cult-ui.com/docs/components/poll-widget ou https://www.cult-ui.com/docs/components/choice-poll. O https://www.cult-ui.com/docs/components/feature-poll é quase igual ao choice-poll; escolher um.
+  - Enquete dentro de um artigo: feita em 2026-12-21 sem o Cult UI, sobre o `Questionnaire` do projeto.
   - Votação de novidades da plataforma: https://www.cult-ui.com/docs/components/feature-voting. O https://www.cult-ui.com/docs/components/vote-tally é parecido; escolher um.
 
 ## Editor
@@ -530,6 +531,14 @@ Referência de aparência para estudo: https://un.ms/research.
 - Serifada = Crimson Pro (saiu a EB Garamond); nova tipografia `geometric` = Lexend (API aceita).
 - Títulos da serifada (e o título do documento) em DM Serif Display. Parágrafo vazio continua como linha inteira.
 - Bloco de código com opções no editor: nome do arquivo, destacar linhas, começar na linha, números on/off, legenda, visual de erro. O editor ainda não pinta as linhas destacadas (só o leitor).
+
+### Enquete num artigo (2026-12-21)
+
+- Desenho em `docs/superpowers/specs/2026-12-21-article-poll-design.md`; todos os estados em `/lab/polls`. A pergunta e as opções ficam no texto (nó `poll`); os votos, na tabela `poll_votes` da API (migração 0056, pendente fora do banco local).
+- O resultado aparece para quem votou, para o autor e, com a enquete encerrada, para todos. Antes disso a API nem envia a contagem.
+- Limite conhecido: mudar o texto de uma opção mantém os votos dela. O bloco avisa o autor, mas não impede.
+- Limite conhecido: uma enquete arrastada para dentro de uma citação ou lista não aparece para o leitor, como o bloco de exercícios. O menu sempre a põe direto no texto.
+- Ficou fora: data de término, imagem nas opções, opção "outro" com texto livre, enquete no card do feed e em outros tipos de documento.
 
 ### Sandbox executável (ideia futura)
 
