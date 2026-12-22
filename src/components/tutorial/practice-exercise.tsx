@@ -86,16 +86,18 @@ export function PracticeExercise({
       )}
       {exercise.solved ? (
         <WayOn key="done" focus={changed}>
-          {next}
-          <Button
-            variant="ghost"
-            onClick={() => void send(onClear)}
-            disabled={state === "sending"}
-            className="mt-3 h-11 px-3 font-mono text-xs uppercase tracking-widest sm:h-9"
-          >
-            <Undo2 aria-hidden />
-            {t("unmark")}
-          </Button>
+          <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
+            <div className="w-full sm:w-auto">{next}</div>
+            <Button
+              variant="ghost"
+              onClick={() => void send(onClear)}
+              disabled={state === "sending"}
+              className="h-12 px-3 font-mono text-xs uppercase tracking-widest"
+            >
+              <Undo2 aria-hidden />
+              {t("unmark")}
+            </Button>
+          </div>
         </WayOn>
       ) : signInHref ? (
         <Button

@@ -41,7 +41,6 @@ export function useExercisesColumn(
     setCurrent(id);
     onOpenChange?.(id !== null);
   };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the column opens or closes
   useLayoutEffect(() => {
     // The paper changes width with the column, so its text wraps anew: keep the same block where it was.
     if (place.current) {

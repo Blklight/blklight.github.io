@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { createContext, type MouseEvent, type ReactNode, use } from "react";
 import { Filed } from "@/components/notebook/filed";
 import { Button } from "@/components/ui/button";
+import { NOT_QUOTED } from "@/features/notes/anchor";
 import { cn } from "@/lib/utils";
 import type { PlayableExercise } from "@/types/api/exercises";
 import { LevelMark, LevelRange } from "./exercise-level";
@@ -39,7 +40,10 @@ export function ExercisesFiled({
 }) {
   const t = useTranslations("exercises");
   return (
-    <div className="not-prose my-10 text-left font-mono indent-0 hyphens-none">
+    <div
+      {...NOT_QUOTED}
+      className="not-prose my-10 text-left font-mono indent-0 hyphens-none"
+    >
       <Filed
         color={EXERCISE_PAPER}
         tab={

@@ -67,4 +67,29 @@ describe("text quote anchors", () => {
     collapsed.setStart(root, 0);
     expect(quoteFromRange(root, collapsed)).toBeNull();
   });
+
+  it("skips what is printed in the text without being part of it", () => {
+    const text = (block: string) =>
+      body(
+        `<p>Leia o passo 3, com calma. Fim.</p>${block}<p>Leia o passo 4, com calma. Fim.</p>`,
+      );
+    const block = (state: string) =>
+      `<div data-not-quoted><p>Exercício 2 ${state}</p></div>`;
+    const plain = text("");
+    const quote = quoteFromRange(plain, select(plain, "Leia o passo", 1));
+    if (!quote) throw new Error("no quote");
+
+    const root = text(block("Resolvido"));
+    const range = rangeFromQuote(root, quote);
+    expect(range?.startContainer.textContent).toContain("passo 4");
+    expect(quoteFromRange(root, select(root, "Leia o passo", 1))).toEqual(
+      quote,
+    );
+    expect(quoteFromRange(root, select(root, "Exercício 2"))).toBeNull();
+
+    const across = document.createRange();
+    across.setStart(root.children[0].firstChild as Text, 27);
+    across.setEnd(root.children[2].firstChild as Text, 4);
+    expect(quoteFromRange(root, across)?.exact).toBe("Fim.Leia");
+  });
 });

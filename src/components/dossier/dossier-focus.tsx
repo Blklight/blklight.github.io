@@ -147,7 +147,7 @@ export function DossierFocus({
         ref={setSlot}
         className={
           besideOpen
-            ? "fixed inset-0 bg-background p-3 lg:sticky lg:inset-auto lg:top-[4.5rem] lg:mt-6 lg:h-[calc(100svh-6rem)] lg:bg-transparent lg:p-0"
+            ? "fixed inset-0 z-30 bg-background p-3 lg:sticky lg:inset-auto lg:top-[4.5rem] lg:mt-6 lg:h-[calc(100svh-6rem)] lg:bg-transparent lg:p-0"
             : "hidden"
         }
       />
