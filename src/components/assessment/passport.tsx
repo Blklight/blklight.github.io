@@ -82,7 +82,10 @@ export function Passport({
           title={name}
           meta={t("identity")}
           footer={
-            <span aria-hidden className="block w-0 min-w-full overflow-hidden text-nowrap">
+            <span
+              aria-hidden
+              className="block w-0 min-w-full overflow-hidden text-nowrap"
+            >
               {machineLine(name)}
             </span>
           }
