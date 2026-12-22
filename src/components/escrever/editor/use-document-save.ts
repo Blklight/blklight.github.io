@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useAutosave } from "@/components/escrever/use-autosave";
 import type { DocumentFormValues } from "@/components/escrever/use-document-form";
 import { useSaveDocument } from "@/features/documents/queries";
+import { refreshIfPublished } from "@/features/documents/refresh-if-published";
 import { projectSheet } from "@/features/project/project-read";
 import {
   type createDocumentDesignStore,
@@ -126,6 +127,7 @@ export function useDocumentSave({
         });
         const saved = await saveMutation.mutateAsync(payload);
         if (saved?.id) persistDocumentId(saved.id);
+        void refreshIfPublished(saved);
         markSaved(snapshot);
         setLastSaved(new Date());
         return true;
