@@ -18,14 +18,18 @@ const PERCENTS = [100, 88, 79, 67, 52, 34, 12];
 const ITEMS: GradedTutorial[] = TITLES.map((title, i) => ({
   documentId: `d${i}`,
   title,
+  abstract:
+    "Do primeiro exemplo ao que costuma dar errado, com exercícios em cada parte.",
   author: { name: "Bruno Lima", username: "feed_bruno" },
   href: i === 6 ? null : "/lab/tutorial",
   percent: PERCENTS[i],
   submittedAt: `2026-12-${22 - i * 2}T15:00:00Z`,
   attempts: (i % 3) + 1,
+  levels: ["beginner", "intermediate", "advanced"],
+  questions: { right: [9, 7, 7, 6, 6, 6, 3][i], total: 9 },
   own: {
     isPublic: i < 2,
-    levels: [
+    byLevel: [
       { level: "beginner", right: i === 6 ? 1 : 4, total: 4 },
       { level: "intermediate", right: i === 0 ? 3 : 2, total: 3 },
       { level: "advanced", right: i === 0 ? 2 : i < 3 ? 1 : 0, total: 2 },

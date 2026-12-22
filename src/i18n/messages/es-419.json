@@ -3245,12 +3245,9 @@
   },
   "assessment": {
     "passport": "Pasaporte",
-    "by": "por {name}",
-    "attempts": "{count, plural, one {# intento} other {# intentos}}",
     "grade": "Nota",
     "material": "Sobre el material",
-    "gone": "{title} (ya no está disponible)",
-    "author": "Por <link>{name}</link>",
+    "gone": "Este tutorial ya no está disponible.",
     "byLevel": "Aciertos por nivel",
     "improve": "Puntos por mejorar",
     "nothingToImprove": "Nada que mejorar: acertaste todo.",
@@ -3264,6 +3261,17 @@
       "username": "Usuario",
       "since": "Desde",
       "count": "Evaluaciones"
-    }
+    },
+    "item": {
+      "author": "Autor",
+      "submitted": "Entregado el",
+      "level": "Nivel",
+      "questions": "Aciertos",
+      "attempts": "Intentos"
+    },
+    "open": "Ver resultado",
+    "close": "Cerrar",
+    "right": "{right} de {total} preguntas",
+    "openTutorial": "Abrir el tutorial"
   }
 }

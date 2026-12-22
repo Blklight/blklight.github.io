@@ -9,14 +9,17 @@ import { renderWithIntl } from "../utils/render";
 const ITEM: GradedTutorial = {
   documentId: "d",
   title: "React",
+  abstract: "Do zero.",
   author: { name: "Bruno", username: "bruno" },
   href: "/bruno/react",
   percent: 88,
   submittedAt: "2026-12-22T15:00:00Z",
   attempts: 2,
+  levels: ["beginner"],
+  questions: { right: 3, total: 4 },
   own: {
     isPublic: false,
-    levels: [{ level: "beginner", right: 3, total: 4 }],
+    byLevel: [{ level: "beginner", right: 3, total: 4 }],
     improve: [
       {
         topic: "Efeitos",
@@ -57,13 +60,16 @@ describe("Passport", () => {
         onPublicChange={onPublicChange}
       />,
     );
-    const block = screen.getByRole("button", { name: /React.*Nota: A.*88%/ });
+    expect(screen.getByRole("heading", { name: "React" })).toBeInTheDocument();
+    expect(screen.getByText("88%")).toBeInTheDocument();
+    const block = screen.getByRole("button", { name: "Ver resultado React" });
     expect(block).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByText("Efeitos")).not.toBeInTheDocument();
 
     block.focus();
     await userEvent.keyboard("{Enter}");
     expect(block).toHaveAttribute("aria-expanded", "true");
+    expect(block).toHaveAccessibleName("Fechar React");
     expect(screen.getByText("Efeitos")).toBeInTheDocument();
     expect(screen.getByText("3/4")).toBeInTheDocument();
 
@@ -82,10 +88,9 @@ describe("Passport", () => {
       />,
     );
     await userEvent.click(screen.getByRole("button", { name: /React/ }));
-    expect(screen.getByRole("link", { name: "React" })).toHaveAttribute(
-      "href",
-      "/bruno/react",
-    );
+    expect(
+      screen.getByRole("link", { name: "Abrir o tutorial" }),
+    ).toHaveAttribute("href", "/bruno/react");
     expect(screen.queryByText("Pontos de melhoria")).not.toBeInTheDocument();
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   });

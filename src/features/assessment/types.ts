@@ -10,16 +10,20 @@ export interface Improvement {
 export interface GradedTutorial {
   documentId: string;
   title: string;
+  abstract: string | null;
   author: { name: string; username: string } | null;
   /** Null once the tutorial can no longer be read. */
   href: string | null;
   percent: number;
   submittedAt: string;
   attempts: number;
+  /** Of the questions answered. */
+  levels: ExerciseLevel[];
+  questions: { right: number; total: number };
   /** Only its owner gets these; a visitor sees the grade and the material. */
   own: {
     isPublic: boolean;
-    levels: { level: ExerciseLevel; right: number; total: number }[];
+    byLevel: { level: ExerciseLevel; right: number; total: number }[];
     improve: Improvement[];
     /** When it can be taken again; null when it already can. */
     retryAt: string | null;

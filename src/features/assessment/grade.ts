@@ -15,13 +15,13 @@ const FLOOR: Record<Grade, number> = {
 export const gradeOf = (percent: number): Grade =>
   GRADES.find((grade) => percent >= FLOOR[grade]) ?? "F";
 
-/** The block and the strip that closes it. The hues are Lumen's tiers, each with the ink that reads on it. */
+/** The letter's color, as `--grade`, and the ink that reads on it. */
 export const GRADE_INK: Record<Grade, string> = {
-  S: "bg-blklight-600 text-light",
-  A: "bg-blue-600 text-light",
-  B: "bg-sky-400 text-dark",
-  C: "bg-teal-400 text-dark",
-  D: "bg-cyber-yellow-500 text-dark",
-  E: "bg-green-400 text-dark",
-  F: "bg-neutral-400 text-dark",
+  S: "[--grade:var(--color-blklight-600)] text-light",
+  A: "[--grade:var(--color-blue-600)] text-light",
+  B: "[--grade:var(--color-sky-400)] text-dark",
+  C: "[--grade:var(--color-teal-400)] text-dark",
+  D: "[--grade:var(--color-cyber-yellow-500)] text-dark",
+  E: "[--grade:var(--color-orange-400)] text-dark",
+  F: "[--grade:var(--color-red-600)] text-light",
 };

@@ -3245,12 +3245,9 @@
   },
   "assessment": {
     "passport": "Passport",
-    "by": "by {name}",
-    "attempts": "{count, plural, one {# attempt} other {# attempts}}",
     "grade": "Grade",
     "material": "About the material",
-    "gone": "{title} (no longer available)",
-    "author": "By <link>{name}</link>",
+    "gone": "This tutorial is no longer available.",
     "byLevel": "Right answers by level",
     "improve": "What to improve",
     "nothingToImprove": "Nothing to improve: you got everything right.",
@@ -3264,6 +3261,17 @@
       "username": "Username",
       "since": "Since",
       "count": "Assessments"
-    }
+    },
+    "item": {
+      "author": "Author",
+      "submitted": "Handed in",
+      "level": "Level",
+      "questions": "Right answers",
+      "attempts": "Attempts"
+    },
+    "open": "See result",
+    "close": "Close",
+    "right": "{right} of {total} questions",
+    "openTutorial": "Open the tutorial"
   }
 }
