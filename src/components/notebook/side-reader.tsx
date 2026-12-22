@@ -135,7 +135,8 @@ export function SideReader({
     >
       <div
         inert={practicing}
-        className="reader-desk flex h-full flex-col rounded-2xl border border-foreground/15"
+        // isolate: the paper's own layers must stay under the exercises laid over it.
+        className="reader-desk isolate flex h-full flex-col rounded-2xl border border-foreground/15"
       >
         <header className="flex items-center justify-between gap-3 border-b border-foreground/15 px-4 py-2.5">
           <span
