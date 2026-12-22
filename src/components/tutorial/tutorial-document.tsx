@@ -1,13 +1,11 @@
 "use client";
 
-import { type ComponentProps, useMemo } from "react";
-import { playable } from "@/features/tutorial/draft";
-import { useExercises, useSubmitAnswer } from "@/features/tutorial/queries";
-import { useSignedIn } from "@/hooks/use-signed-in";
+import type { ComponentProps } from "react";
+import { useTutorialExercises } from "@/features/tutorial/use-tutorial-exercises";
 import type { ExerciseSummary } from "@/types/api/exercises";
 import { TutorialReader } from "./tutorial-reader";
 
-/** A published tutorial: its exercises come with the page, and with a session also what the reader solved. */
+/** A published tutorial on its own page. */
 export function TutorialDocument({
   documentId,
   path,
@@ -15,28 +13,16 @@ export function TutorialDocument({
   ...reader
 }: Omit<
   ComponentProps<typeof TutorialReader>,
-  "exercises" | "onSubmit" | "signInHref"
+  "exercises" | "onSubmit" | "onClear" | "signInHref"
 > & {
-  /** The page's own address, to come back to after signing in. */
   path: string;
   exercises: ExerciseSummary[] | undefined;
 }) {
-  const signedIn = useSignedIn();
-  const { data } = useExercises(documentId, signedIn === true);
-  const submit = useSubmitAnswer(documentId);
-  const list = useMemo(() => playable(data ?? exercises), [data, exercises]);
-
   return (
     <TutorialReader
       {...reader}
+      {...useTutorialExercises(documentId, path, exercises)}
       documentId={documentId}
-      exercises={list}
-      onSubmit={(id, answer) => submit.mutateAsync({ id, answer })}
-      signInHref={
-        signedIn === false
-          ? `/auth?next=${encodeURIComponent(path)}`
-          : undefined
-      }
     />
   );
 }

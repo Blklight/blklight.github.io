@@ -2,25 +2,44 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { EXERCISE_LEVELS, type ExerciseLevel } from "@/types/api/exercises";
 
-/** How hard an exercise is: the word, with one to three filled squares. */
-export function LevelMark({ level }: { level: ExerciseLevel }) {
+/** From the easiest to the hardest of some exercises, in words and in squares. Nothing without any. */
+export function LevelRange({
+  levels,
+  className,
+}: {
+  levels: readonly ExerciseLevel[];
+  className?: string;
+}) {
   const t = useTranslations("exercises");
-  const rank = EXERCISE_LEVELS.indexOf(level);
+  const ranks = levels.map((level) => EXERCISE_LEVELS.indexOf(level));
+  if (ranks.length === 0) return null;
+  const low = Math.min(...ranks);
+  const high = Math.max(...ranks);
   return (
-    <span className="inline-flex items-center gap-1.5">
-      <span aria-hidden className="inline-flex gap-0.5">
-        {EXERCISE_LEVELS.map((l, i) => (
+    <span className={cn("inline-flex items-center gap-1.5", className)}>
+      <span aria-hidden className="inline-flex shrink-0 gap-0.5">
+        {EXERCISE_LEVELS.map((level, i) => (
           <span
-            key={l}
+            key={level}
             className={cn(
               "size-2 border border-current",
-              i <= rank && "bg-current",
+              i <= high && "bg-current",
             )}
           />
         ))}
       </span>
       <span className="sr-only">{t("level")}: </span>
-      {t(`levels.${level}`)}
+      {low === high
+        ? t(`levels.${EXERCISE_LEVELS[low]}`)
+        : t("levelRange", {
+            from: t(`levels.${EXERCISE_LEVELS[low]}`),
+            to: t(`levels.${EXERCISE_LEVELS[high]}`),
+          })}
     </span>
   );
 }
+
+/** How hard one exercise is. */
+export const LevelMark = ({ level }: { level: ExerciseLevel }) => (
+  <LevelRange levels={[level]} />
+);

@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DocumentPaper } from "@/components/document/document-paper";
@@ -13,9 +14,12 @@ import {
   useTextHighlights,
 } from "@/components/notes/use-text-highlights";
 import { ClientDocumentParts } from "@/components/reader/client-code";
+import { PracticeBlock } from "@/components/tutorial/practice-entry";
+import { WithExercises } from "@/components/tutorial/with-exercises";
 import {
   deriveReadDesign,
   documentParts,
+  exercisesPlaced,
 } from "@/features/documents/document-read";
 import { getDocumentRef } from "@/features/notebook/api";
 import type { SourceAttrs } from "@/features/notebook/source-node";
@@ -118,96 +122,122 @@ export function SideReader({
   }, [root, doc.data, version, anchor]);
 
   const design = doc.data ? deriveReadDesign(doc.data) : null;
+  const parts = useMemo(() => documentParts(doc.data?.content), [doc.data]);
+  const pathname = usePathname();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [practicing, setPracticing] = useState(false);
 
   return (
     <section
       aria-label={t("readingLabel", { title: source.title })}
-      className="reader-desk flex h-full flex-col rounded-2xl border border-foreground/15"
+      className="relative h-full"
     >
-      <header className="flex items-center justify-between gap-3 border-b border-foreground/15 px-4 py-2.5">
-        <span
-          className={cn(
-            LABEL,
-            "flex min-w-0 items-center gap-2 text-muted-foreground",
-          )}
-        >
-          <TypeChip typeName={source.typeName} />
-          <span className="truncate normal-case tracking-normal">
-            {t("reading")}
-          </span>
-        </span>
-        <span className="flex shrink-0 items-center gap-1">
-          <Link
-            href={`/${doc.data?.username ?? source.username}/${doc.data?.slug ?? source.slug}`}
+      <div
+        inert={practicing}
+        className="reader-desk flex h-full flex-col rounded-2xl border border-foreground/15"
+      >
+        <header className="flex items-center justify-between gap-3 border-b border-foreground/15 px-4 py-2.5">
+          <span
             className={cn(
               LABEL,
-              "inline-flex h-7 items-center gap-1 rounded-xs px-2 hover:bg-foreground/10",
+              "flex min-w-0 items-center gap-2 text-muted-foreground",
             )}
           >
-            {t("openPage")}
-            <ArrowUpRight aria-hidden className="size-3" />
-          </Link>
-          <button
-            type="button"
-            aria-label={t("close")}
-            onClick={onClose}
-            className="grid size-7 place-items-center rounded-xs hover:bg-foreground/10"
-          >
-            <X className="size-4" />
-          </button>
-        </span>
-      </header>
-      {lost && (
-        <p
-          className={cn(
-            LABEL,
-            "border-b border-foreground/15 px-4 py-2 text-muted-foreground",
-          )}
-        >
-          {t("lost")}
-        </p>
-      )}
-      <div
-        data-reader-scroll
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3"
-      >
-        {doc.isPending ? (
-          <output
-            aria-label={t("loading")}
-            className="mx-auto mt-12 block size-6 animate-spin border-2 border-foreground border-t-transparent"
-          />
-        ) : doc.isError || !doc.data || !design ? (
-          <p className={cn(LABEL, "mt-12 text-center text-muted-foreground")}>
-            {t("error")}
-          </p>
-        ) : (
-          <div className="mx-auto max-w-[48rem]">
-            <DocumentPaper
-              document={doc.data}
-              design={design}
-              typeLabel={tk(`${typeKey(doc.data.typeName)}.label`)}
-              titleAs="h2"
-              meta={
-                <p
-                  className={cn(LABEL, "mb-4 text-muted-foreground")}
-                  style={{ color: design.paperColors?.muted || undefined }}
-                >
-                  {source.author}
-                </p>
-              }
+            <TypeChip typeName={source.typeName} />
+            <span className="truncate normal-case tracking-normal">
+              {t("reading")}
+            </span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1">
+            <Link
+              href={`/${doc.data?.username ?? source.username}/${doc.data?.slug ?? source.slug}`}
+              className={cn(
+                LABEL,
+                "inline-flex h-7 items-center gap-1 rounded-xs px-2 hover:bg-foreground/10",
+              )}
             >
-              <div
-                ref={setRoot}
-                lang="pt-BR"
-                className={cn(design.fontClass, "doc-prose")}
-                style={getPaperProseStyle(design.paperColors)}
-              >
-                <ClientDocumentParts parts={documentParts(doc.data.content)} />
-              </div>
-            </DocumentPaper>
-          </div>
+              {t("openPage")}
+              <ArrowUpRight aria-hidden className="size-3" />
+            </Link>
+            <button
+              type="button"
+              aria-label={t("close")}
+              onClick={onClose}
+              className="grid size-7 place-items-center rounded-xs hover:bg-foreground/10"
+            >
+              <X className="size-4" />
+            </button>
+          </span>
+        </header>
+        {lost && (
+          <p
+            className={cn(
+              LABEL,
+              "border-b border-foreground/15 px-4 py-2 text-muted-foreground",
+            )}
+          >
+            {t("lost")}
+          </p>
         )}
+        <div
+          data-reader-scroll
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3"
+        >
+          {doc.isPending ? (
+            <output
+              aria-label={t("loading")}
+              className="mx-auto mt-12 block size-6 animate-spin border-2 border-foreground border-t-transparent"
+            />
+          ) : doc.isError || !doc.data || !design ? (
+            <p className={cn(LABEL, "mt-12 text-center text-muted-foreground")}>
+              {t("error")}
+            </p>
+          ) : (
+            <div className="mx-auto max-w-[48rem]">
+              <WithExercises
+                document={doc.data}
+                path={pathname}
+                slot={slot}
+                onOpenChange={setPracticing}
+              >
+                <DocumentPaper
+                  document={doc.data}
+                  design={design}
+                  typeLabel={tk(`${typeKey(doc.data.typeName)}.label`)}
+                  titleAs="h2"
+                  topics={
+                    !exercisesPlaced(parts, doc.data.exercises) && (
+                      <PracticeBlock exerciseId={null} />
+                    )
+                  }
+                  meta={
+                    <p
+                      className={cn(LABEL, "mb-4 text-muted-foreground")}
+                      style={{ color: design.paperColors?.muted || undefined }}
+                    >
+                      {source.author}
+                    </p>
+                  }
+                >
+                  <div
+                    ref={setRoot}
+                    lang="pt-BR"
+                    className={cn(design.fontClass, "doc-prose")}
+                    style={getPaperProseStyle(design.paperColors)}
+                  >
+                    <ClientDocumentParts parts={parts} />
+                  </div>
+                </DocumentPaper>
+              </WithExercises>
+            </div>
+          )}
+        </div>
       </div>
+      {/* Over the text, which stays laid out: hidden, it would lose its scroll. */}
+      <div
+        ref={setSlot}
+        className={practicing ? "absolute inset-0" : "hidden"}
+      />
     </section>
   );
 }

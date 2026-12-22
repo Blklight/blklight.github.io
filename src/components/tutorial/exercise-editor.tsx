@@ -167,6 +167,7 @@ export function ExerciseEditor({
           exercise={{ id: "preview", ...toInput(draft) }}
           number={number}
           total={total}
+          onClear={async () => {}}
           onSubmit={async (answer) =>
             answer.type === "practice"
               ? { isCorrect: true }

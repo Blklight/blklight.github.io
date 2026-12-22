@@ -8,7 +8,7 @@ import { useCategoryName } from "@/features/documents/use-category-name";
 import { cn } from "@/lib/utils";
 import type { DocumentCard } from "@/types/api.types";
 import { typeKey } from "../card-theme";
-import { AuthorLink, CardTitle, cardFont, TypeTab } from "../parts";
+import { AuthorLink, CardLevel, CardTitle, cardFont, TypeTab } from "../parts";
 import { type CardProps, Shell, tall, wide } from "../shell";
 
 const PAPER = "#dcdcd6";
@@ -78,6 +78,7 @@ export function PostalCard({ data, size }: CardProps) {
               {data.abstract}
             </p>
           )}
+          <CardLevel doc={data} className="mt-3" />
         </div>
         <span
           aria-hidden

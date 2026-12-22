@@ -109,6 +109,10 @@ export function TutorialLab() {
         {...common}
         exercises={exercises}
         onSubmit={submit}
+        onClear={async (id) => {
+          await wait();
+          setExercises((list) => list.map((e) => (e.id === id ? { ...e, solved: false } : e)));
+        }}
         signInHref={mode === "visitor" ? "/auth" : undefined}
       >
         <Paper />

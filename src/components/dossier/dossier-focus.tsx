@@ -3,16 +3,24 @@
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
+  createContext,
   type ReactNode,
   Suspense,
   use,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DossierBody, DossierSheetData } from "@/features/dossier/types";
 import { cn } from "@/lib/utils";
+
+/** For what the open document puts beside itself (a tutorial's exercises), in place of the index and the notes. */
+export const BesideContext = createContext<{
+  slot: HTMLElement | null;
+  setOpen: (open: boolean) => void;
+}>({ slot: null, setOpen: () => {} });
 
 function Opened({
   promise,
@@ -61,6 +69,8 @@ export function DossierFocus({
   onClose,
   aside,
   actions,
+  besideOpen,
+  onBesideChange,
 }: {
   sheet: DossierSheetData;
   bodyPromise: Promise<DossierBody>;
@@ -71,10 +81,18 @@ export function DossierFocus({
   aside?: (root: HTMLElement | null) => ReactNode;
   /** Extra buttons next to the one that goes back to the folder. */
   actions?: ReactNode;
+  /** The document opened something beside itself: it shares the width half and half, or covers a narrow screen. */
+  besideOpen: boolean;
+  onBesideChange: (open: boolean) => void;
 }) {
   const t = useTranslations("trail");
   const paperRef = useRef<HTMLDivElement>(null);
   const [root, setRoot] = useState<HTMLElement | null>(null);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const beside = useMemo(
+    () => ({ slot, setOpen: onBesideChange }),
+    [slot, onBesideChange],
+  );
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -82,9 +100,16 @@ export function DossierFocus({
   }, []);
 
   return (
-    <div className="relative z-10 grid gap-8 pb-24 lg:grid-cols-[minmax(20rem,1fr)_minmax(0,45rem)_minmax(0,1fr)]">
+    <div
+      className={cn(
+        "relative grid gap-8 pb-24",
+        besideOpen
+          ? "z-[110] lg:z-10 lg:grid-cols-[repeat(2,minmax(0,48rem))] lg:justify-center lg:gap-x-6 lg:px-6"
+          : "z-10 lg:grid-cols-[minmax(20rem,1fr)_minmax(0,45rem)_minmax(0,1fr)]",
+      )}
+    >
       {/* The index's column: the dossier pins it there (DossierDock). */}
-      <div aria-hidden className="hidden lg:block" />
+      <div aria-hidden className={cn("hidden", !besideOpen && "lg:block")} />
       <div className="min-w-0 px-4 lg:px-0">
         <div className="sticky top-12 z-20 flex justify-end pt-6 pb-3 lg:top-[3.5625rem]">
           <div className="flex gap-2">
@@ -108,12 +133,24 @@ export function DossierFocus({
         >
           <div ref={setRoot}>
             <Suspense fallback={renderDocument()}>
-              <Opened promise={bodyPromise}>{renderDocument}</Opened>
+              <BesideContext value={beside}>
+                <Opened promise={bodyPromise}>{renderDocument}</Opened>
+              </BesideContext>
             </Suspense>
           </div>
         </section>
       </div>
-      <div className="relative min-w-0">{aside?.(root)}</div>
+      <div className={cn("relative min-w-0", besideOpen && "hidden")}>
+        {aside?.(root)}
+      </div>
+      <div
+        ref={setSlot}
+        className={
+          besideOpen
+            ? "fixed inset-0 z-30 bg-background p-3 lg:sticky lg:inset-auto lg:top-[4.5rem] lg:mt-6 lg:h-[calc(100svh-6rem)] lg:bg-transparent lg:p-0"
+            : "hidden"
+        }
+      />
     </div>
   );
 }

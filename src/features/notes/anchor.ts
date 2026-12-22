@@ -2,36 +2,49 @@ import type { TextQuote } from "./types";
 
 const CONTEXT = 32;
 
+/**
+ * On what is printed in the text without being the author's words (a tutorial's exercise blocks). It changes with the
+ * reader and with where the document is read, so quotes skip it.
+ */
+export const NOT_QUOTED = { "data-not-quoted": "" };
+
 function textNodes(root: Node): Text[] {
   const walker = root.ownerDocument?.createTreeWalker(
     root,
     NodeFilter.SHOW_TEXT,
   );
   const nodes: Text[] = [];
-  while (walker?.nextNode()) nodes.push(walker.currentNode as Text);
+  while (walker?.nextNode()) {
+    const node = walker.currentNode as Text;
+    if (!node.parentElement?.closest("[data-not-quoted]")) nodes.push(node);
+  }
   return nodes;
-}
-
-function offsetOf(root: Node, node: Node, offset: number) {
-  const range = root.ownerDocument?.createRange();
-  if (!range) return 0;
-  range.setStart(root, 0);
-  range.setEnd(node, offset);
-  return range.toString().length;
 }
 
 /** Quote of `range`, with some text around it to tell repeats apart. */
 export function quoteFromRange(root: Node, range: Range): TextQuote | null {
   if (!root.contains(range.commonAncestorContainer)) return null;
-  const exact = range.toString();
+  let before = "";
+  let exact = "";
+  let after = "";
+  for (const node of textNodes(root)) {
+    const { data } = node;
+    if (!range.intersectsNode(node)) {
+      if (exact) after += data;
+      else before += data;
+      continue;
+    }
+    const from = node === range.startContainer ? range.startOffset : 0;
+    const to = node === range.endContainer ? range.endOffset : data.length;
+    before += data.slice(0, from);
+    exact += data.slice(from, to);
+    after += data.slice(to);
+  }
   if (!exact.trim()) return null;
-  const text = root.textContent ?? "";
-  const start = offsetOf(root, range.startContainer, range.startOffset);
-  const end = start + exact.length;
   return {
     exact,
-    prefix: text.slice(Math.max(0, start - CONTEXT), start),
-    suffix: text.slice(end, end + CONTEXT),
+    prefix: before.slice(-CONTEXT),
+    suffix: after.slice(0, CONTEXT),
   };
 }
 

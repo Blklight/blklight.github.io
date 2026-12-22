@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
@@ -12,6 +12,7 @@ import { ACTION, type ExerciseProps, SheetCode, WayOn } from "./exercise-sheet";
 export function PracticeExercise({
   exercise,
   onSubmit,
+  onClear,
   signInHref,
   next,
 }: ExerciseProps<"practice">) {
@@ -19,16 +20,17 @@ export function PracticeExercise({
   const { prompt, code, result, resultImageUrl } = exercise.data;
   const [shown, setShown] = useState(false);
   const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
-  const [finished, setFinished] = useState(false);
+  /** Marked or unmarked here: the button that was used is gone, and the keyboard goes to the one in its place. */
+  const [changed, setChanged] = useState(false);
   const resultId = useId();
   const hasResult = !!(result || resultImageUrl);
 
-  const finish = async () => {
+  const send = async (request: () => Promise<unknown>) => {
     setState("sending");
     try {
-      await onSubmit({ type: "practice" });
+      await request();
       setState("idle");
-      setFinished(true);
+      setChanged(true);
     } catch {
       setState("failed");
     }
@@ -83,7 +85,20 @@ export function PracticeExercise({
         </p>
       )}
       {exercise.solved ? (
-        <WayOn focus={finished}>{next}</WayOn>
+        <WayOn key="done" focus={changed}>
+          <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
+            <div className="w-full sm:w-auto">{next}</div>
+            <Button
+              variant="ghost"
+              onClick={() => void send(onClear)}
+              disabled={state === "sending"}
+              className="h-12 px-3 font-mono text-xs uppercase tracking-widest"
+            >
+              <Undo2 aria-hidden />
+              {t("unmark")}
+            </Button>
+          </div>
+        </WayOn>
       ) : signInHref ? (
         <Button
           nativeButton={false}
@@ -93,14 +108,16 @@ export function PracticeExercise({
           {t("signInDone")}
         </Button>
       ) : (
-        <Button
-          onClick={() => void finish()}
-          disabled={state === "sending"}
-          className={cn(ACTION, "self-start")}
-        >
-          {t("markDone")}
-          <Check aria-hidden />
-        </Button>
+        <WayOn key="todo" focus={changed}>
+          <Button
+            onClick={() => void send(() => onSubmit({ type: "practice" }))}
+            disabled={state === "sending"}
+            className={ACTION}
+          >
+            {t("markDone")}
+            <Check aria-hidden />
+          </Button>
+        </WayOn>
       )}
     </div>
   );

@@ -2,6 +2,7 @@ import { Heart } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { LevelRange } from "@/components/tutorial/exercise-level";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Corner } from "@/components/ui/chamfer-utils";
 import { cn } from "@/lib/utils";
@@ -131,6 +132,20 @@ export function AuthorLink({
   );
 }
 
+/** A tutorial's level, from its exercises; other documents have none. */
+export const CardLevel = ({
+  doc,
+  className,
+}: {
+  doc: DocumentCard;
+  className?: string;
+}) => (
+  <LevelRange
+    levels={doc.exerciseLevels ?? []}
+    className={cn("font-mono text-xs uppercase tracking-wider", className)}
+  />
+);
+
 export function CardMeta({
   doc,
   className,
@@ -144,27 +159,30 @@ export function CardMeta({
   const formatDate = useFormatDate();
   const name = doc.author.displayName || doc.author.username;
   return (
-    <div className={cn("flex items-center gap-2 text-xs", className)}>
-      <AuthorLink doc={doc} className="flex items-center gap-2 min-w-0">
-        <Avatar aria-hidden className="size-6 rounded-xs after:rounded-xs">
-          <AvatarImage src={doc.author.avatarUrl ?? undefined} alt="" />
-          <AvatarFallback className="rounded-xs bg-foreground text-background ring-1 ring-inset ring-current font-sans text-xs font-bold">
-            {name.charAt(0).toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
-        <span className="truncate font-medium">{name}</span>
-      </AuthorLink>
-      <span aria-hidden className={muted}>
-        ·
-      </span>
-      <time dateTime={doc.publishedAt} className={cn("shrink-0", muted)}>
-        {formatDate(doc.publishedAt)}
-      </time>
-      <span className={cn("ml-auto flex shrink-0 items-center gap-1", muted)}>
-        <Heart className="size-3.5" aria-hidden />
-        {doc.likesCount}
-        <span className="sr-only">{t("likes")}</span>
-      </span>
+    <div className={cn("text-xs", className)}>
+      <CardLevel doc={doc} className="mb-2 flex" />
+      <div className="flex items-center gap-2">
+        <AuthorLink doc={doc} className="flex items-center gap-2 min-w-0">
+          <Avatar aria-hidden className="size-6 rounded-xs after:rounded-xs">
+            <AvatarImage src={doc.author.avatarUrl ?? undefined} alt="" />
+            <AvatarFallback className="rounded-xs bg-foreground text-background ring-1 ring-inset ring-current font-sans text-xs font-bold">
+              {name.charAt(0).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+          <span className="truncate font-medium">{name}</span>
+        </AuthorLink>
+        <span aria-hidden className={muted}>
+          ·
+        </span>
+        <time dateTime={doc.publishedAt} className={cn("shrink-0", muted)}>
+          {formatDate(doc.publishedAt)}
+        </time>
+        <span className={cn("ml-auto flex shrink-0 items-center gap-1", muted)}>
+          <Heart className="size-3.5" aria-hidden />
+          {doc.likesCount}
+          <span className="sr-only">{t("likes")}</span>
+        </span>
+      </div>
     </div>
   );
 }

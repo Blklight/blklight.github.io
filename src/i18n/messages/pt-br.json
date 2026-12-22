@@ -3024,6 +3024,7 @@
     "hideResult": "Esconder resultado",
     "result": "Resultado esperado",
     "markDone": "Marcar como feito",
+    "unmark": "Desmarcar",
     "resultImage": "Imagem do resultado esperado",
     "editor": {
       "empty": "Nenhum exercício ainda. O leitor verá só o texto.",

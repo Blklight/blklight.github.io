@@ -1,5 +1,5 @@
 import type { DocumentStatus, DocumentType, Typography } from "./base";
-import type { ExerciseSummary } from "./exercises";
+import type { ExerciseLevel, ExerciseSummary } from "./exercises";
 import type { JsonBody, Query } from "./spec";
 
 // =============================================================================
@@ -41,6 +41,8 @@ export interface DocumentCard {
   tags: TagSummary[];
   /** Organization the document is published under, null when it is personal. */
   organization: OrganizationRef | null;
+  /** Distinct levels of a tutorial's quizzes and practices, in no order. */
+  exerciseLevels?: ExerciseLevel[];
   /** Design preview; present on the public and organization feeds. */
   style?: DocumentCardStyle | null;
 }

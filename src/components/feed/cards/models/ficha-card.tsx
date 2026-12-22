@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { typeKey } from "../card-theme";
 import {
   AuthorLink,
+  CardLevel,
   CardTitle,
   cardFont,
   TypeTab,
@@ -65,6 +66,7 @@ export function FichaCard({ data, size }: CardProps) {
               {data.abstract}
             </p>
           )}
+          <CardLevel doc={data} className="mt-3" />
         </div>
         <dl className="mt-auto w-full border-t-2 border-foreground font-mono text-[0.7rem] uppercase tracking-wider">
           {shown.map(([label, value], i) => (

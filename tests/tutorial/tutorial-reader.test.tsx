@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { QueryProvider } from "@/components/query-provider";
@@ -51,6 +52,7 @@ function renderReader(
       documentId="d"
       exercises={[QUIZ, PRACTICE]}
       onSubmit={onSubmit}
+      onClear={async () => {}}
       {...props}
     >
       <p>A teoria</p>
@@ -177,6 +179,54 @@ describe("TutorialReader", () => {
       screen.getByRole("button", { name: "Marcar como feito" }),
     );
     expect(onSubmit).toHaveBeenCalledWith("p", { type: "practice" });
+  });
+
+  it("takes back a practice done, and keeps the keyboard on the sheet", async () => {
+    let fail = true;
+    const onClear = vi.fn();
+    function Stateful() {
+      const [solved, setSolved] = useState(true);
+      return (
+        <TutorialReader
+          documentId="d"
+          exercises={[{ ...PRACTICE, solved }]}
+          onSubmit={async () => {
+            setSolved(true);
+            return { isCorrect: true };
+          }}
+          onClear={async (id) => {
+            onClear(id);
+            if (fail) throw new Error("offline");
+            setSolved(false);
+          }}
+        >
+          <PracticeBlock exerciseId={null} />
+        </TutorialReader>
+      );
+    }
+    wrap(<Stateful />);
+    await open();
+    const undo = screen.getByRole("button", { name: "Desmarcar" });
+    await userEvent.click(undo);
+    expect(await screen.findByRole("alert")).toBeVisible();
+    fail = false;
+    await userEvent.click(undo);
+    const done = await screen.findByRole("button", {
+      name: "Marcar como feito",
+    });
+    expect(done).toHaveFocus();
+    expect(onClear).toHaveBeenLastCalledWith("p");
+    expect(screen.queryByRole("alert")).toBeNull();
+    await userEvent.click(done);
+    expect(
+      await screen.findByRole("button", { name: "Voltar ao texto" }),
+    ).toHaveFocus();
+  });
+
+  it("offers no undo for a solved quiz", async () => {
+    renderReader({ exercises: [{ ...QUIZ, solved: true }] });
+    await open();
+    expect(screen.queryByRole("button", { name: "Desmarcar" })).toBeNull();
   });
 
   it("shows a visitor everything and sends them to sign in to answer", async () => {
