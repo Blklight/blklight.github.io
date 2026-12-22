@@ -42,7 +42,7 @@ export function ExercisesFiled({
   return (
     <div
       {...NOT_QUOTED}
-      className="not-prose my-10 text-left font-mono indent-0 hyphens-none"
+      className="not-prose my-5 text-left font-mono indent-0 hyphens-none"
     >
       <Filed
         color={EXERCISE_PAPER}
