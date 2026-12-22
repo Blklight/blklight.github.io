@@ -52,7 +52,7 @@ export function PollScope({
 /** The article's own color, filed as a tutorial's exercises are in theirs. */
 const POLL_PAPER = { tab: "bg-cyber-yellow-400", body: "bg-cyber-yellow-200" };
 const ACTION =
-  "h-auto min-h-10 max-w-full shrink justify-between gap-4 rounded-xs bg-dark px-4 font-mono text-xs uppercase tracking-widest text-light no-underline whitespace-normal hover:bg-dark/85 focus-visible:ring-dark/50";
+  "h-10 justify-between gap-4 rounded-xs bg-dark px-4 font-mono text-xs uppercase tracking-widest text-light hover:bg-dark/85 focus-visible:ring-dark/50";
 
 export const optionLetter = (i: number) => String.fromCharCode(65 + i);
 
@@ -334,7 +334,15 @@ function Ballot({
       )}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         {signInHref ? (
-          <Link href={signInHref} className={cn(buttonVariants(), ACTION)}>
+          <Link
+            href={signInHref}
+            className={cn(
+              buttonVariants(),
+              ACTION,
+              // Longer than "Votar": on a narrow phone it takes two lines.
+              "h-auto min-h-10 max-w-full shrink whitespace-normal no-underline",
+            )}
+          >
             {t("signIn")}
             <ArrowRight aria-hidden />
           </Link>
