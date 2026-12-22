@@ -143,6 +143,28 @@ describe("a graded tutorial", () => {
     expect(screen.getByRole("radio", { name: /Outra/ })).toBeChecked();
   });
 
+  it("starts at the question whose block was opened, numbered as in the text", async () => {
+    renderWithIntl(
+      <QueryProvider>
+        <TutorialDocument
+          placed={["q4", "q2"]}
+          documentId="d"
+          path="/ana/x"
+          exercises={QUESTIONS}
+          isAssessment
+        >
+          <PracticeBlock exerciseId="q2" />
+        </TutorialDocument>
+      </QueryProvider>,
+    );
+    await click("Fazer avaliação: 2, Pergunta 2");
+    await click("Começar");
+    const panel = within(screen.getByRole("region", { name: "Avaliação" }));
+    expect(await panel.findByText("Pergunta 2")).toBeInTheDocument();
+    await click("Anterior");
+    expect(panel.getByText("Pergunta 4")).toBeInTheDocument();
+  });
+
   it("waits to be taken again, then starts over from the result", async () => {
     vi.mocked(api.getAssessment).mockResolvedValue({
       ...STATUS,

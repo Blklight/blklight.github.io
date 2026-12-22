@@ -158,8 +158,11 @@ export function AssessmentPanel({
 
   const start = () => {
     handIn.reset();
-    onGo(questions[0].id);
     setTaking(true);
+  };
+  const retry = () => {
+    onGo(questions[0].id);
+    start();
   };
   if (status.result) {
     const last = handIn.data?.attempt.percent;
@@ -175,7 +178,7 @@ export function AssessmentPanel({
             item={status.result}
             inTutorial
             onRetry={
-              questions.length >= status.minQuestions ? start : undefined
+              questions.length >= status.minQuestions ? retry : undefined
             }
           />
         </Accordion>
