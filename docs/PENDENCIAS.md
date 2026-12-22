@@ -10,11 +10,11 @@ Ordem combinada em 2026-12-01: rodada de a11y + feed (só front) → Faturas P2 
 
 Tudo o que foi construído até aqui está em `main` (tutorial: front #64, API #32; projeto: front #65, API #33). Nada foi publicado em produção. Ordem sugerida, do menor ao maior:
 
-1. **Fechar o ciclo de tutoriais e projetos** (pequeno, só front):
-   - Salvar pelo editor um documento já publicado deve chamar `refreshPublicDocument` (`src/features/documents/refresh-public-document.ts`), como a página de publicação já faz. Hoje o visitante vê a mudança com até um minuto de atraso.
-   - Limpar o banco de desenvolvimento: 4 projetos de teste publicados na conta `feed_bruno` ("Teste projeto novo C", "Teste cache publicar", "Teste cache dois", "Teste cache tres"). Não há como despublicar documentos; só apagando.
-   - A 320px, o cabeçalho do editor passa da borda do papel (cerca de 22px em artigos e 40px em tutoriais).
-2. **Primeiro deploy** (ver "Pré-produção" e "Retomar aqui"):
+1. ~~**Fechar o ciclo de tutoriais e projetos**~~ Feito em 2026-12-21 (branch `fix/published-edits`):
+   - Salvar pelo editor um documento já publicado, ou mudar os exercícios de um tutorial, atualiza a página pública na próxima visita (`refreshIfPublished`).
+   - O cabeçalho do editor cabe no papel a 320px em artigo, tutorial e contrato (o contrato passava também a 360px). No papel mais estreito, o contrato esconde o atalho para o painel de contratos.
+   - Os projetos de teste do banco local ficam (decisão do dono).
+2. **Primeiro deploy**, o próximo da fila (ver "Pré-produção" e "Retomar aqui"):
    - Configurar o deploy do front com `NEXT_PUBLIC_API_URL`, e o CORS e o cookie de refresh da API para `blklight.dev`.
    - Gerar `CONTRACT_SEAL_KEY` e guardá-la só no cofre de segredos.
    - Rodar todas as migrações até a `0055` (Caderno `0050`–`0052`, trilha `0053`, tutorial `0054`, projeto `0055`).
@@ -490,8 +490,7 @@ Referência de aparência para estudo: https://un.ms/research.
   - a prática, que hoje o próprio leitor marca como feita: entra na nota, e quem corrige;
   - quem vê o resultado: só o leitor, ou também o autor.
 - Fechamento (2026-12-21): o rótulo "Publicar" segue a largura do papel, não a da janela; com três abas (tutorial e contrato), as abas do cabeçalho mostram só o ícone. No celular, a lista de exercícios desce os botões para baixo do título, e "Pôr no texto" fecha o painel para mostrar o bloco. Envio da imagem da prática conferido no navegador.
-- Comportamento conhecido: o visitante sem login vê mudanças do autor (texto e exercícios) com até um minuto de atraso, pelo cache da página pública (`public-api.server.ts`, `cacheLife("minutes")`). Quem está logado busca os exercícios direto da API. Publicar e "Salvar alterações" na página de publicação já limpam a tag `doc:<user>/<slug>` (`refreshPublicDocument`, 2026-12-21); salvar pelo editor ainda não (ver "Próximos passos").
-- A 320px, o cabeçalho do editor passa da borda do papel: cerca de 22px em artigos (já era assim) e 40px em tutoriais.
+- Comportamento conhecido: o visitante sem login vê mudanças do autor (texto e exercícios) com até um minuto de atraso, pelo cache da página pública (`public-api.server.ts`, `cacheLife("minutes")`). Quem está logado busca os exercícios direto da API. Publicar e "Salvar alterações" na página de publicação já limpam a tag `doc:<user>/<slug>` (`refreshPublicDocument`, 2026-12-21); salvar pelo editor e mudar os exercícios também (`refreshIfPublished`). O atraso vale só para mudanças feitas por outros caminhos (perfil do autor, por exemplo).
 - Componentes do Cult UI (MIT) avaliados e não instalados. São de votação e pedem `@radix-ui/react-use-controllable-state`. Servem a ideias futuras:
   - Enquete dentro de um artigo: https://www.cult-ui.com/docs/components/poll-widget ou https://www.cult-ui.com/docs/components/choice-poll. O https://www.cult-ui.com/docs/components/feature-poll é quase igual ao choice-poll; escolher um.
   - Votação de novidades da plataforma: https://www.cult-ui.com/docs/components/feature-voting. O https://www.cult-ui.com/docs/components/vote-tally é parecido; escolher um.
@@ -575,6 +574,8 @@ Vindo de `NEXT_STEPS.md` (migração, 07/11).
 ## Ambiente
 
 - O servidor de dev (Turbopack) às vezes para de atualizar o `src/app/globals.css`. Reiniciar o `bun run dev` ou editar o arquivo (não só `touch`) resolve.
+- O relógio do WSL2 desta máquina salta cerca de 25 s para a frente por instantes (medido em 2026-12-21). O Next grava a hora da invalidação com `Date.now()` e a compara com outro relógio; num salto, `updateTag` só vale uns 25 s depois e a página pública parece não atualizar. Com o relógio estável, 50 de 50 atualizações apareceram na hora. Não é defeito do código; `wsl --shutdown` pode resolver (não testado).
+- A API local aceita 100 requisições por minuto; passar disso (429) pode derrubar a sessão do navegador.
 - O Tally (`../../workspace/tally`) está no Next 16.4.2, versão com vulnerabilidade conhecida (o Blklight está em 16.4.6).
 - Contas de teste no backend local (e-mail `@example.test`):
   - `editor_check1@example.test`, com o documento publicado "Teste de tipografia";

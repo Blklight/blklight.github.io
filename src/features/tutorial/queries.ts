@@ -1,9 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { documentKeys } from "@/features/documents/queries";
+import { refreshIfPublished } from "@/features/documents/refresh-if-published";
 import type {
   ExerciseInput,
   ExerciseSummary,
   SubmitAnswerRequest,
 } from "@/types/api/exercises";
+import type { MyDocumentDetail } from "@/types/api.types";
 import {
   createExercise,
   deleteExercise,
@@ -26,8 +29,17 @@ export const useExercises = (documentId: string, enabled = true) =>
 /** The author's changes. Each one resolves once the list is up to date, so the form closes over the new list. */
 export function useExerciseActions(documentId: string) {
   const queryClient = useQueryClient();
-  const onSuccess = () =>
-    queryClient.invalidateQueries({ queryKey: exercisesKey(documentId) });
+  const onSuccess = () => {
+    // The public page carries the exercises too.
+    void refreshIfPublished(
+      queryClient.getQueryData<MyDocumentDetail>(
+        documentKeys.detail(documentId),
+      ),
+    );
+    return queryClient.invalidateQueries({
+      queryKey: exercisesKey(documentId),
+    });
+  };
   const create = useMutation({
     mutationFn: (input: ExerciseInput) => createExercise(documentId, input),
     onSuccess,
