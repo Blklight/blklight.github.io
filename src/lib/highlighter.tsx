@@ -63,12 +63,21 @@ const aliases: Record<string, keyof typeof languages> = {
   zsh: "bash",
 };
 
+const COLORS = {
+  themes: { light: "github-light-high-contrast", dark: "github-dark" },
+  // The comments' grays fall under 4.5:1 on the book theme's paper and on the dark one.
+  colorReplacements: {
+    "github-light-high-contrast": { "#66707b": "#5f6973" },
+    "github-dark": { "#6a737d": "#959da5" },
+  },
+};
+
 let highlighter: Promise<HighlighterCore> | undefined;
 
 function getHighlighter() {
   highlighter ??= createHighlighterCore({
     themes: [
-      import("shiki/themes/github-light.mjs"),
+      import("shiki/themes/github-light-high-contrast.mjs"),
       import("shiki/themes/github-dark.mjs"),
     ],
     langs: [],
@@ -114,7 +123,7 @@ export async function loadHighlighter(language: string) {
       const tokenize = (text: string) =>
         shiki.codeToTokens(text, {
           lang,
-          themes: { light: "github-light", dark: "github-dark" },
+          ...COLORS,
           defaultColor: false,
           grammarState: state,
         }).tokens;
@@ -146,7 +155,7 @@ export async function loadHighlighter(language: string) {
     tokens(code: string) {
       return shiki.codeToTokens(code, {
         lang,
-        themes: { light: "github-light", dark: "github-dark" },
+        ...COLORS,
         defaultColor: false,
       }).tokens;
     },

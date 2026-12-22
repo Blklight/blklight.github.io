@@ -105,7 +105,7 @@ export function NotebookContext({
             aria-controls="nb-context-panel"
             onClick={() => setTab(key)}
             className={cn(
-              "flex items-baseline gap-1 border-b-2 pb-1 font-mono text-xs uppercase tracking-wider",
+              "flex items-baseline gap-1 border-b-2 pt-0.5 pb-1 font-mono text-xs uppercase tracking-wider",
               tab === key
                 ? "border-foreground font-bold"
                 : "border-transparent text-muted-foreground hover:text-foreground",

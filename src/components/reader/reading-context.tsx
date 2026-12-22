@@ -62,14 +62,18 @@ export function ReadingMeta({
           minutes: readingMinutes(contentWordCount(document.content)),
         })}
       </span>
-      <span aria-hidden>·</span>
+      <span aria-hidden className="max-sm:hidden">
+        ·
+      </span>
       <span>
         {t("published")}{" "}
         <time dateTime={document.publishedAt}>{date(published)}</time>
       </span>
       {showUpdated && (
         <>
-          <span aria-hidden>·</span>
+          <span aria-hidden className="max-sm:hidden">
+            ·
+          </span>
           <span>
             {t("updated")}{" "}
             <time dateTime={document.updatedAt}>{date(updated)}</time>

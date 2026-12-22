@@ -203,7 +203,7 @@ export function Dossier<T>({
         aria-label={cover.title}
         inert={focused ? true : undefined}
         className={cn(
-          "flex h-[calc(100dvh-3.5rem)] flex-col px-4 pt-5 pb-4 transition-[filter,transform,opacity] duration-500",
+          "flex h-[calc(100dvh-3.5rem)] flex-col px-4 pt-5 pb-4 max-md:pb-16 transition-[filter,transform,opacity] duration-500",
           focused &&
             "pointer-events-none fixed inset-x-0 top-14 bottom-0 z-0 scale-[0.94] opacity-60 blur-[3px] brightness-75",
         )}
@@ -354,7 +354,11 @@ export function Dossier<T>({
                     )}
                   />
                   <div
-                    className="absolute bottom-0 flex h-16 items-center justify-between font-mono text-[0.68rem] uppercase tracking-widest text-[oklch(0.92_0.012_85)]"
+                    className={cn(
+                      "absolute bottom-0 flex h-16 items-center justify-between font-mono text-[0.68rem] uppercase tracking-widest text-[oklch(0.92_0.012_85)]",
+                      // One page at a time is a phone: the folder is drawn at about half its size.
+                      single && "text-base tracking-wide",
+                    )}
                     style={{
                       left: PANEL_PAD_X,
                       width: SHEET_W,
@@ -365,7 +369,7 @@ export function Dossier<T>({
                       type="button"
                       disabled={!isOpen}
                       onClick={() => dispatch({ type: "prev" })}
-                      className="px-2 py-1 hover:underline disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-current"
+                      className="self-stretch px-4 hover:underline disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-current"
                     >
                       ← {t("previous")}
                     </button>
@@ -376,7 +380,7 @@ export function Dossier<T>({
                       type="button"
                       disabled={state.index === notesIndex}
                       onClick={() => dispatch({ type: "next" })}
-                      className="px-2 py-1 hover:underline disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-current"
+                      className="self-stretch px-4 hover:underline disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-current"
                     >
                       {t("next")} →
                     </button>

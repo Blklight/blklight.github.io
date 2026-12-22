@@ -103,7 +103,7 @@ export function ArticleCard({
           onClick={onOpen}
           onPointerEnter={onPrefetch}
           onFocus={onPrefetch}
-          className="mt-4 flex w-full items-center justify-between bg-foreground px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-background [clip-path:polygon(0.6rem_0,100%_0,100%_calc(100%-0.6rem),calc(100%-0.6rem)_100%,0_100%,0_0.6rem)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="mt-4 flex w-full items-center justify-between bg-foreground px-4 py-2.5 max-md:py-5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-background [clip-path:polygon(0.6rem_0,100%_0,100%_calc(100%-0.6rem),calc(100%-0.6rem)_100%,0_100%,0_0.6rem)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {t("openDocument")}
           <span aria-hidden>→</span>

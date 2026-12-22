@@ -134,7 +134,7 @@ export function TrailCard({
           <button
             type="button"
             onClick={onDelete}
-            className="font-mono text-xs uppercase tracking-widest underline underline-offset-4 opacity-70 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current focus-visible:opacity-100"
+            className="touch-target font-mono text-xs uppercase tracking-widest underline underline-offset-4 opacity-70 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current focus-visible:opacity-100"
           >
             {t("delete")}
           </button>
