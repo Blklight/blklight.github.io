@@ -14,12 +14,17 @@ Tudo o que foi construído até aqui está em `main` (tutorial: front #64, API #
    - Salvar pelo editor um documento já publicado, ou mudar os exercícios de um tutorial, atualiza a página pública na próxima visita (`refreshIfPublished`).
    - O cabeçalho do editor cabe no papel a 320px em artigo, tutorial e contrato (o contrato passava também a 360px). No papel mais estreito, o contrato esconde o atalho para o painel de contratos.
    - Os projetos de teste do banco local ficam (decisão do dono).
-2. **Primeiro deploy**, o próximo da fila (ver "Pré-produção" e "Retomar aqui"):
+2. **Primeiro deploy**, ainda distante (dono, 2026-12-21); os itens 3 e 4 vêm antes (ver "Pré-produção" e "Retomar aqui"):
    - Configurar o deploy do front com `NEXT_PUBLIC_API_URL`, e o CORS e o cookie de refresh da API para `blklight.dev`.
    - Gerar `CONTRACT_SEAL_KEY` e guardá-la só no cofre de segredos.
    - Rodar todas as migrações até a `0055` (Caderno `0050`–`0052`, trilha `0053`, tutorial `0054`, projeto `0055`).
    - Subir a API antes do front.
-3. **Conferências que faltam** (ver "Não verificado"): celular (390px e 320px), tema livro, `prefers-reduced-motion` e Safari nas telas novas (Caderno, trilha, tutorial, projeto).
+3. **Conferências das telas novas** (2026-12-21, branch `fix/narrow-screens`): Caderno, trilha, tutorial e projeto a 320px e 390px, temas claro, escuro e livro, e `prefers-reduced-motion`.
+   - Nenhuma tela rola de lado, e nada se desloca com movimento reduzido.
+   - Corrigido no editor de projeto: título cortado embaixo; título de seção e legenda dos números cortados em tela estreita; controles da primeira seção abertos ao entrar; fontes diferentes da leitura.
+   - Corrigido na trilha: "Estante" e "Voltar à mesa" cobriam a pasta; "Anterior", "Próxima" e os botões de abrir eram pequenos demais para o dedo.
+   - Corrigido em outros lugares: separadores soltos na linha de datas do leitor; área de toque dos links pequenos (`touch-target`).
+   - Falta: Safari (precisa de um aparelho), o quadro de anotações da trilha no celular, o Caderno com muitas páginas e notas, e o contraste do código no claro e no livro (3,1:1 a 4,3:1 em algumas cores do Shiki, em todos os documentos).
 4. **Próxima funcionalidade, a escolher pelo dono** (cada uma pede desenho antes):
    - **Tutorial como avaliação:** respostas com peso. Decisões em aberto na seção "Tutoriais e projetos".
    - **Sandbox executável:** bloco "Exemplo executável" só em tutoriais e projetos (seção "Sandbox executável").
