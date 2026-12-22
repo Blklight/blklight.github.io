@@ -2738,7 +2738,8 @@
       "images": "Imágenes",
       "about": "Sobre mí",
       "links": "Enlaces",
-      "experience": "Experiencia"
+      "experience": "Experiencia",
+      "passport": "Pasaporte"
     },
     "photoLead": "Aparece en tu credencial, tus textos y tus comentarios.",
     "coverImage": "Imagen",
@@ -2771,7 +2772,8 @@
     "newJobLead": "Entra en la lista por su fecha de inicio.",
     "jobKind": "Trabajo",
     "badgeCaption": "Tu credencial, como la ven los demás.",
-    "badgeSoon": "Modelos pronto"
+    "badgeSoon": "Modelos pronto",
+    "passportLead": "Elige qué evaluaciones ven los visitantes. Cada cambio se guarda al instante. Tu nombre y tu foto vienen de tu perfil."
   },
   "notebook": {
     "app": {

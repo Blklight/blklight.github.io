@@ -2738,7 +2738,8 @@
       "images": "Imagens",
       "about": "Sobre",
       "links": "Links",
-      "experience": "Experiência"
+      "experience": "Experiência",
+      "passport": "Passaporte"
     },
     "photoLead": "Aparece no crachá, nos seus textos e nos comentários.",
     "coverImage": "Imagem",
@@ -2771,7 +2772,8 @@
     "newJobLead": "Entra na lista pela data de início.",
     "jobKind": "Trabalho",
     "badgeCaption": "Seu crachá, como os outros veem.",
-    "badgeSoon": "Modelos em breve"
+    "badgeSoon": "Modelos em breve",
+    "passportLead": "Escolha quais avaliações os visitantes veem. Cada mudança é salva na hora. Nome e foto vêm do seu perfil."
   },
   "notebook": {
     "app": {

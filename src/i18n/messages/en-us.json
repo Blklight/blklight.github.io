@@ -2738,7 +2738,8 @@
       "images": "Images",
       "about": "About",
       "links": "Links",
-      "experience": "Experience"
+      "experience": "Experience",
+      "passport": "Passport"
     },
     "photoLead": "Shown on your badge, your writing and your comments.",
     "coverImage": "Image",
@@ -2771,7 +2772,8 @@
     "newJobLead": "It joins the list by its start date.",
     "jobKind": "Job",
     "badgeCaption": "Your badge, as others see it.",
-    "badgeSoon": "More models soon"
+    "badgeSoon": "More models soon",
+    "passportLead": "Choose which assessments visitors see. Each change is saved right away. Your name and photo come from your profile."
   },
   "notebook": {
     "app": {

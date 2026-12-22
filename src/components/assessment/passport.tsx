@@ -70,7 +70,7 @@ export function Passport({
       paperTexture={{ type: "dots", opacity: 0.15 }}
       textureStyle={DOTS}
       grains={["background-texture", "texture-item"]}
-      className="bg-background shadow-xl"
+      className="mx-auto w-full max-w-3xl bg-background shadow-xl"
       contentClassName="p-4 sm:p-8"
     >
       <section aria-label={t("passport")}>
