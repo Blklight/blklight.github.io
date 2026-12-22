@@ -3242,5 +3242,28 @@
       "remove": "Quitar la encuesta del texto"
     },
     "back": "Volver al resultado"
+  },
+  "assessment": {
+    "passport": "Pasaporte",
+    "by": "por {name}",
+    "attempts": "{count, plural, one {# intento} other {# intentos}}",
+    "grade": "Nota",
+    "material": "Sobre el material",
+    "gone": "{title} (ya no está disponible)",
+    "author": "Por <link>{name}</link>",
+    "byLevel": "Aciertos por nivel",
+    "improve": "Puntos por mejorar",
+    "nothingToImprove": "Nada que mejorar: acertaste todo.",
+    "retry": "Volver a hacer la evaluación",
+    "retryAt": "Puedes volver a hacerla a partir del {date}",
+    "showOnProfile": "Mostrar en el perfil",
+    "empty": "No hay evaluaciones para mostrar.",
+    "emptySelf": "Tus evaluaciones aparecerán aquí. Haz un tutorial con nota para recibir la primera.",
+    "fields": {
+      "name": "Nombre",
+      "username": "Usuario",
+      "since": "Desde",
+      "count": "Evaluaciones"
+    }
   }
 }

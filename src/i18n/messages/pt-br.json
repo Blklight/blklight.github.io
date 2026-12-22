@@ -3242,5 +3242,28 @@
       "remove": "Tirar a enquete do texto"
     },
     "back": "Voltar ao resultado"
+  },
+  "assessment": {
+    "passport": "Passaporte",
+    "by": "por {name}",
+    "attempts": "{count, plural, one {# tentativa} other {# tentativas}}",
+    "grade": "Nota",
+    "material": "Sobre o material",
+    "gone": "{title} (não está mais disponível)",
+    "author": "Por <link>{name}</link>",
+    "byLevel": "Acertos por nível",
+    "improve": "Pontos de melhoria",
+    "nothingToImprove": "Nada a melhorar: você acertou tudo.",
+    "retry": "Refazer a avaliação",
+    "retryAt": "Você pode refazer a partir de {date}",
+    "showOnProfile": "Mostrar no perfil",
+    "empty": "Nenhuma avaliação para mostrar.",
+    "emptySelf": "Suas avaliações vão aparecer aqui. Faça um tutorial que vale nota para receber a primeira.",
+    "fields": {
+      "name": "Nome",
+      "username": "Usuário",
+      "since": "Desde",
+      "count": "Avaliações"
+    }
   }
 }
