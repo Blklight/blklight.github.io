@@ -65,8 +65,11 @@ const aliases: Record<string, keyof typeof languages> = {
 
 const COLORS = {
   themes: { light: "github-light-high-contrast", dark: "github-dark" },
-  // The comments' gray, a step darker: 4.5:1 on the book theme's paper too.
-  colorReplacements: { "github-light-high-contrast": { "#66707b": "#5f6973" } },
+  // The comments' grays fall under 4.5:1 on the book theme's paper and on the dark one.
+  colorReplacements: {
+    "github-light-high-contrast": { "#66707b": "#5f6973" },
+    "github-dark": { "#6a737d": "#959da5" },
+  },
 };
 
 let highlighter: Promise<HighlighterCore> | undefined;

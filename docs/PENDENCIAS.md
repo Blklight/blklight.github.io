@@ -25,7 +25,7 @@ Tudo o que foi construído até aqui está em `main` (tutorial: front #64, API #
    - Corrigido na trilha: "Estante" e "Voltar à mesa" cobriam a pasta; "Anterior", "Próxima" e os botões de abrir eram pequenos demais para o dedo.
    - Corrigido em outros lugares: separadores soltos na linha de datas do leitor; área de toque dos links pequenos (`touch-target`).
    - Falta: Safari (precisa de um aparelho), o quadro de anotações da trilha no celular e o Caderno com muitas páginas e notas.
-   - Código no claro e no livro: tema `github-light-high-contrast` do Shiki, com os comentários um tom mais escuros (decisão do dono, 2026-12-21). No escuro, os comentários ainda têm 3,2:1 (`github-dark`).
+   - Código no claro e no livro: tema `github-light-high-contrast` do Shiki, com os comentários um tom mais escuros; no escuro, `github-dark` com os comentários mais claros (decisão do dono, 2026-12-21).
 4. **Próxima funcionalidade, a escolher pelo dono** (cada uma pede desenho antes):
    - **Tutorial como avaliação:** respostas com peso. Decisões em aberto na seção "Tutoriais e projetos".
    - **Sandbox executável:** bloco "Exemplo executável" só em tutoriais e projetos (seção "Sandbox executável").
