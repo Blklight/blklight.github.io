@@ -22,6 +22,7 @@ import {
   deriveReadDesign,
   documentHeadings,
   documentParts,
+  exercisesPlaced,
 } from "@/features/documents/document-read";
 import { getPublicDocument } from "@/features/documents/public-api.server";
 import { readingMinutes } from "@/lib/reading-time";
@@ -124,13 +125,7 @@ export default async function PublicDocumentPage({
     ),
   };
   const parts = documentParts(document.content);
-  // Without a block of the author's in the text, the exercises come after it.
-  const placed = parts.some(
-    (part) =>
-      part.kind === "exercises" &&
-      (part.exerciseId === null ||
-        document.exercises?.some((e) => e.id === part.exerciseId)),
-  );
+  const placed = exercisesPlaced(parts, document.exercises);
   const paper = (
     <DocumentPaper
       document={document}

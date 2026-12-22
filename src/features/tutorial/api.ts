@@ -41,6 +41,10 @@ export const deleteExercise = (id: string) =>
 export const reorderExercises = (documentId: string, ids: string[]) =>
   apiClient.patch(`/api/v1/documents/${documentId}/exercises/reorder`, { ids });
 
+/** Takes back a practice marked as done. */
+export const clearAnswer = (id: string) =>
+  apiClient.delete(`/api/v1/exercises/${id}/submission`);
+
 export const submitAnswer = (
   id: string,
   body: SubmitAnswerRequest,

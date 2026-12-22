@@ -26,6 +26,8 @@ export interface ExerciseProps<T extends PlayableExercise["type"]> {
   exercise: Extract<PlayableExercise, { type: T }>;
   /** Rejects when the answer could not be sent. */
   onSubmit: (answer: SubmitAnswerRequest) => Promise<Verdict>;
+  /** Unmarks a practice done. Rejects when it could not be sent. */
+  onClear: () => Promise<unknown>;
   /** Where a reader without a session goes to answer; undefined with one. */
   signInHref?: string;
   /** The way on, once this one is solved. */

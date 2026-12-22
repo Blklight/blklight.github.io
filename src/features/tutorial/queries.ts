@@ -8,6 +8,7 @@ import type {
 } from "@/types/api/exercises";
 import type { MyDocumentDetail } from "@/types/api.types";
 import {
+  clearAnswer,
   createExercise,
   deleteExercise,
   getExercises,
@@ -57,21 +58,26 @@ export function useExerciseActions(documentId: string) {
   return { create, update, remove, reorder };
 }
 
-export function useSubmitAnswer(documentId: string) {
+export function useAnswerActions(documentId: string) {
   const queryClient = useQueryClient();
-  return useMutation({
+  const setSolved = (id: string, solved: boolean) => {
+    queryClient.setQueryData<ExerciseSummary[]>(
+      exercisesKey(documentId),
+      (list) => list?.map((e) => (e.id === id ? { ...e, solved } : e)),
+    );
+    // Solved, a quiz comes with its answer, to be read again later.
+    void queryClient.invalidateQueries({ queryKey: exercisesKey(documentId) });
+  };
+  const submit = useMutation({
     mutationFn: ({ id, answer }: { id: string; answer: SubmitAnswerRequest }) =>
       submitAnswer(id, answer),
     onSuccess: ({ isCorrect }, { id }) => {
-      if (!isCorrect) return;
-      queryClient.setQueryData<ExerciseSummary[]>(
-        exercisesKey(documentId),
-        (list) => list?.map((e) => (e.id === id ? { ...e, solved: true } : e)),
-      );
-      // Solved, it comes with its answer, to be read again later.
-      void queryClient.invalidateQueries({
-        queryKey: exercisesKey(documentId),
-      });
+      if (isCorrect) setSolved(id, true);
     },
   });
+  const clear = useMutation({
+    mutationFn: clearAnswer,
+    onSuccess: (_, id) => setSolved(id, false),
+  });
+  return { submit, clear };
 }

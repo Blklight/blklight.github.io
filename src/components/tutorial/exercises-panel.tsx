@@ -19,6 +19,7 @@ export function ExercisesPanel({
   current,
   onGo,
   onSubmit,
+  onClear,
   signInHref,
   onClose,
 }: {
@@ -27,6 +28,7 @@ export function ExercisesPanel({
   current: string | null;
   onGo: (id: string) => void;
   onSubmit: (id: string, answer: SubmitAnswerRequest) => Promise<Verdict>;
+  onClear: (id: string) => Promise<unknown>;
   signInHref?: string;
   onClose: () => void;
 }) {
@@ -77,6 +79,7 @@ export function ExercisesPanel({
         number={index + 1}
         total={exercises.length}
         onSubmit={(answer) => onSubmit(exercise.id, answer)}
+        onClear={() => onClear(exercise.id)}
         signInHref={signInHref}
         next={
           <>

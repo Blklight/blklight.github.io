@@ -181,6 +181,18 @@ export function documentParts(content: unknown): DocumentPart[] {
   return parts;
 }
 
+/** Whether the author put a block of these exercises in the text; without one, a block for all comes after it. */
+export const exercisesPlaced = (
+  parts: DocumentPart[],
+  exercises: { id: string }[] | undefined,
+) =>
+  parts.some(
+    (part) =>
+      part.kind === "exercises" &&
+      (part.exerciseId === null ||
+        exercises?.some((e) => e.id === part.exerciseId)),
+  );
+
 export type ReadCoverSettings = CoverLook;
 
 export interface ReadDesign {

@@ -141,12 +141,15 @@ export function Dossier<T>({
     [focusedId],
   );
   const single = !!fit?.single;
+  /** The open document has something beside it (a tutorial's exercises), in the index's place. */
+  const [besideOpen, setBesideOpen] = useState(false);
 
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
   keyRef.current = (e) => {
     if (state.mode === "focus") {
-      // Escape first puts away an index lying over the document.
-      if (e.key === "Escape" && !(dockOpen && !beside)) unfocus();
+      // Escape first puts away what is beside the document, or an index lying over it.
+      if (e.key === "Escape" && !besideOpen && !(dockOpen && !beside))
+        unfocus();
       return;
     }
     if (
@@ -462,12 +465,14 @@ export function Dossier<T>({
           bodyPromise={getBody(focused)}
           renderDocument={(body) => renderDocument(focused, body)}
           onClose={unfocus}
+          besideOpen={besideOpen}
+          onBesideChange={setBesideOpen}
           actions={renderActions?.(focused)}
           aside={renderAside ? (root) => renderAside(focused, root) : undefined}
         />
       )}
       <DossierDock
-        state={!docked ? "away" : dockOpen ? "open" : "tab"}
+        state={!docked || besideOpen ? "away" : dockOpen ? "open" : "tab"}
         onDismiss={beside ? undefined : () => setDockChoice(undefined)}
       >
         {index({

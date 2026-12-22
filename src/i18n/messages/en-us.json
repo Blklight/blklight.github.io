@@ -3024,6 +3024,7 @@
     "hideResult": "Hide result",
     "result": "Expected result",
     "markDone": "Mark as done",
+    "unmark": "Unmark",
     "resultImage": "Image of the expected result",
     "editor": {
       "empty": "No exercises yet. Readers will see only the text.",
