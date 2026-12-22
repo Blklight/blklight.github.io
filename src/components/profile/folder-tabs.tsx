@@ -1,6 +1,12 @@
 "use client";
 
-import { type KeyboardEvent, type ReactNode, useId, useRef } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export const INK =
@@ -69,6 +75,17 @@ export function FolderTabs<T extends string>({
   const id = useId();
   const listRef = useRef<HTMLDivElement>(null);
   const tabId = (v: T) => `${id}-tab-${v}`;
+
+  // Tabs also come in later, once known to hold something, and push the open one along.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: both move the open tab
+  useEffect(() => {
+    const list = listRef.current;
+    const tab = list?.querySelector<HTMLElement>("[aria-selected=true]");
+    if (!list || !tab) return;
+    const row = list.getBoundingClientRect();
+    const { left, width } = tab.getBoundingClientRect();
+    list.scrollLeft += left - row.left - (row.width - width) / 2;
+  }, [value, tabs.length]);
 
   const onKeyDown = (event: KeyboardEvent) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];

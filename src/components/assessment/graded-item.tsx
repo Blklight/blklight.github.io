@@ -144,7 +144,7 @@ export function GradedItem({
 
       <AccordionContent className="p-0">
         {/* Over the sheet's grain, which is drawn on top of everything in it. */}
-        <div className="background-texture relative z-1 mx-1 flex flex-col gap-3 bg-background p-3 text-foreground sm:mx-1.5 sm:gap-4 sm:p-5 [&_p]:mb-0!">
+        <div className="background-texture @container relative z-1 mx-1 flex flex-col gap-3 bg-background p-3 text-foreground sm:mx-1.5 sm:gap-4 sm:p-5 [&_p]:mb-0!">
           <button
             type="button"
             onClick={() => {
@@ -181,7 +181,7 @@ export function GradedItem({
             <>
               <dl
                 aria-label={t("byLevel")}
-                className="grid gap-3 sm:auto-cols-fr sm:grid-flow-col sm:gap-4"
+                className="grid gap-3 @xl:auto-cols-fr @xl:grid-flow-col @xl:gap-4"
               >
                 {own.byLevel.map(({ level, right, total }) => (
                   <Piece

@@ -91,7 +91,7 @@ export function Passport({
           }
           className="max-w-none shadow-none border border-foreground/25"
         >
-          <div className="flex items-center gap-5 sm:gap-8">
+          <div className="flex flex-col gap-5 min-[24rem]:flex-row min-[24rem]:items-center sm:gap-8">
             <Avatar className="size-24 rounded-[0.25rem] after:rounded-[0.25rem] sm:size-32">
               <AvatarImage
                 src={avatarUrl ?? undefined}
@@ -102,7 +102,7 @@ export function Passport({
                 {name.charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            <dl className="flex min-w-0 flex-1 flex-col gap-2 font-mono text-xs sm:text-sm">
+            <dl className="flex min-w-0 flex-col gap-2 min-[24rem]:flex-1 font-mono text-xs sm:text-sm">
               {fields.map(([label, value]) => (
                 <div
                   key={label}
