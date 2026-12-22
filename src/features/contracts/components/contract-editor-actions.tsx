@@ -10,7 +10,7 @@ import { ContractApiError, sendContract } from "../api";
 import { useContract, useContractMutation } from "../queries";
 
 const BAR =
-  "ml-1 h-8 bg-background font-mono text-xs uppercase tracking-wider text-foreground hover:bg-background/90";
+  "ml-1 @max-sm:ml-0 h-8 bg-background font-mono text-xs uppercase tracking-wider text-foreground hover:bg-background/90";
 
 /**
  * The contract editor's bar actions, in place of publishing: send (saving
@@ -50,7 +50,8 @@ export function ContractEditorActions({
         title={t("title")}
         className={cn(
           buttonVariants({ size: "sm", variant: "ghost" }),
-          "ml-1 h-8 px-1.5",
+          // On the narrowest paper only sending fits the bar.
+          "ml-1 h-8 px-1.5 @max-sm:ml-0 @max-sm:px-1 @max-xs:hidden",
         )}
       >
         <FileSignature className="size-4" />

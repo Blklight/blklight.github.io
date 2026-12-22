@@ -60,14 +60,18 @@ const DIP_MASK = `url("data:image/svg+xml,${encodeURIComponent(
 
 /**
  * S-curve joining a raised tab to the lower middle edge: the tabs' grained
- * surface cut by a mask, so the joins match. 48px tall (32px wide below sm,
- * 56px above; the mask stretches), so the 32px drop matches the h-12 tabs and
- * the h-4 middle exactly.
+ * surface cut by a mask, so the joins match. 48px tall (16px wide on a paper
+ * under 21rem, 32px below sm, 56px above; the mask stretches), so the 32px
+ * drop matches the h-12 tabs and the h-4 middle exactly.
  */
 const Dip = ({ flip = false }: { flip?: boolean }) => (
   <div
     aria-hidden
-    className={cn("h-12 w-8 shrink-0 sm:w-14", INK, flip && "-scale-x-100")}
+    className={cn(
+      "h-12 w-8 shrink-0 @max-[21rem]:w-4 sm:w-14",
+      INK,
+      flip && "-scale-x-100",
+    )}
     style={{
       maskImage: DIP_MASK,
       WebkitMaskImage: DIP_MASK,
@@ -187,11 +191,15 @@ export function DocumentPaperHeader({
       <div className="flex items-end">
         <div
           className={cn(
-            "flex h-12 shrink-0 items-start gap-1.5 pt-2 rounded-tl-xl pr-1 pl-2.5",
+            "flex h-12 shrink-0 items-start gap-1.5 pt-2 rounded-tl-xl pr-1 pl-2.5 @max-[21rem]:pr-0 @max-[21rem]:pl-2",
             INK,
           )}
         >
-          <span className={cn(chip, typeTheme(type).solid)}>{typeLabel}</span>
+          <span
+            className={cn(chip, "@max-[21rem]:px-2", typeTheme(type).solid)}
+          >
+            {typeLabel}
+          </span>
           {status && (
             <span
               className={cn(
@@ -213,7 +221,7 @@ export function DocumentPaperHeader({
         <Dip flip />
         <div
           className={cn(
-            "flex h-12 shrink-0 items-start gap-1 pt-1.5 rounded-tr-xl pr-2.5 pl-1",
+            "flex h-12 shrink-0 items-start gap-1 pt-1.5 rounded-tr-xl pr-2.5 pl-1 @max-[21rem]:pr-2 @max-[21rem]:pl-0",
             INK,
           )}
         >
