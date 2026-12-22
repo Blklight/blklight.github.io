@@ -17,11 +17,11 @@ export const gradeOf = (percent: number): Grade =>
 
 /** The letter's color, as `--grade`, and the ink that reads on it. */
 export const GRADE_INK: Record<Grade, string> = {
-  S: "[--grade:var(--color-blklight-600)] text-light",
+  S: "[--grade:var(--color-blklight-500)] text-light",
   A: "[--grade:var(--color-blue-600)] text-light",
   B: "[--grade:var(--color-sky-400)] text-dark",
   C: "[--grade:var(--color-teal-400)] text-dark",
-  D: "[--grade:var(--color-cyber-yellow-500)] text-dark",
-  E: "[--grade:var(--color-orange-400)] text-dark",
+  D: "[--grade:var(--color-yellow-400)] text-dark",
+  E: "[--grade:var(--color-orange-500)] text-dark",
   F: "[--grade:var(--color-red-600)] text-light",
 };

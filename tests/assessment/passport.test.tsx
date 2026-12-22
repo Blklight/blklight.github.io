@@ -80,6 +80,10 @@ describe("Passport", () => {
       screen.getByRole("switch", { name: "Mostrar no perfil" }),
     );
     expect(onPublicChange).toHaveBeenCalledWith("d", true);
+
+    await userEvent.click(screen.getByRole("button", { name: "Fechar" }));
+    expect(block).toHaveAttribute("aria-expanded", "false");
+    expect(block).toHaveFocus();
   });
 
   it("shows a visitor the material, never what went wrong", async () => {

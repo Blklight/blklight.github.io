@@ -89,7 +89,7 @@ export function Passport({
               {machineLine(name)}
             </span>
           }
-          className="max-w-none border border-foreground/25"
+          className="max-w-none shadow-none border border-foreground/25"
         >
           <div className="flex items-center gap-5 sm:gap-8">
             <Avatar className="size-24 rounded-[0.25rem] after:rounded-[0.25rem] sm:size-32">
