@@ -46,7 +46,7 @@ export function OpenDocument({ document }: { document: DocumentFull }) {
         meta={<ReadingMeta document={document} paper={paperColors} />}
         topics={
           <>
-            {!exercisesPlaced(parts, document.exercises) && (
+            {!exercisesPlaced(parts, document) && (
               <PracticeBlock exerciseId={null} />
             )}
             <ReadingTopics document={document} paper={paperColors} />

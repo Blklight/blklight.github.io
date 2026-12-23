@@ -3108,7 +3108,10 @@
       "topicHint": "Se o tutorial valer nota, o leitor vê este assunto entre os pontos a melhorar.",
       "automaticBlock": "O leitor vê esta caixa aqui, no fim. Ao pôr uma no texto pelo painel, esta some.",
       "blockHidden": "O leitor não vê este bloco: numa avaliação só entram os quizzes.",
-      "orderHint": "A ordem segue o texto: a primeira caixa é o exercício 1. Os que não estão no texto vêm depois."
+      "orderHint": "A ordem segue o texto: a primeira caixa é o exercício 1. Os que não estão no texto vêm depois.",
+      "gradedBlockHint": "Numa avaliação, o leitor vê só esta caixa. Fora do texto, ela aparece no fim.",
+      "questionHidden": "O leitor não vê esta caixa: numa avaliação, ela só marca a ordem da questão.",
+      "automaticGraded": "O leitor vê esta caixa aqui, no fim. Para mudar o lugar, ponha no texto o bloco de todos os exercícios."
     },
     "level": "Nível",
     "levelRange": "{from} a {to}",

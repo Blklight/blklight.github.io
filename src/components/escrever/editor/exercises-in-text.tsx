@@ -13,6 +13,7 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, use } from "react";
 import {
   ExercisesFiled,
+  exerciseText,
   PracticeBlock,
   PracticeContext,
 } from "@/components/tutorial/practice-entry";
@@ -30,12 +31,13 @@ import { cn } from "@/lib/utils";
 /** The reader's own block, with a way to take it out of the text. */
 function ExercisesView({ node, deleteNode, selected }: NodeViewProps) {
   const t = useTranslations("exercises.editor");
+  const ta = useTranslations("assessment");
   const practice = use(PracticeContext);
   const exercises = practice?.exercises;
   const exerciseId = node.attrs.exerciseId as string | null;
-  const found = exerciseId
-    ? exercises?.some((e) => e.id === exerciseId)
-    : !!exercises?.length;
+  const index = exercises?.findIndex((e) => e.id === exerciseId) ?? -1;
+  const question = practice?.assessment && exercises?.[index];
+  const found = exerciseId ? index >= 0 : !!exercises?.length;
   return (
     <NodeViewWrapper
       contentEditable={false}
@@ -46,7 +48,14 @@ function ExercisesView({ node, deleteNode, selected }: NodeViewProps) {
         selected && "outline-2 outline-foreground",
       )}
     >
-      {found ? (
+      {question ? (
+        <ExercisesFiled tab={ta("goTo", { n: index + 1 })}>
+          <div className="text-lg font-bold leading-snug">
+            {exerciseText(question)}
+          </div>
+          <div className="mt-3 text-xs">{t("questionHidden")}</div>
+        </ExercisesFiled>
+      ) : found ? (
         <PracticeBlock exerciseId={exerciseId} />
       ) : (
         <ExercisesFiled>
@@ -124,7 +133,10 @@ export function ExercisesInText({
     : [];
   const automatic =
     !!exercises?.length &&
-    !placed.some((id) => id === null || exercises.some((e) => e.id === id));
+    !placed.some(
+      (id) =>
+        id === null || (!isAssessment && exercises.some((e) => e.id === id)),
+    );
   return (
     <PracticeContext
       value={{
@@ -138,7 +150,9 @@ export function ExercisesInText({
       {automatic && (
         <div className="mt-8 border border-dashed border-current/50 px-3 pb-3">
           <PracticeBlock exerciseId={null} />
-          <p className="font-mono text-xs">{t("automaticBlock")}</p>
+          <p className="font-mono text-xs">
+            {t(isAssessment ? "automaticGraded" : "automaticBlock")}
+          </p>
         </div>
       )}
     </PracticeContext>

@@ -166,7 +166,13 @@ export function ExerciseList({
           <p className="min-w-0 flex-1 basis-60 text-sm">
             <span className="block font-medium">{te("allBlock")}</span>
             <span className="text-xs text-muted-foreground">
-              {te(placed.length > 0 ? "allBlockHint" : "unplacedHint")}
+              {te(
+                graded
+                  ? "gradedBlockHint"
+                  : placed.length > 0
+                    ? "allBlockHint"
+                    : "unplacedHint",
+              )}
             </span>
           </p>
           <PlaceButton

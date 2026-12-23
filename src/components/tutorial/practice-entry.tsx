@@ -64,7 +64,8 @@ export function ExercisesFiled({
 
 /**
  * The way from the theory to its exercises, in the middle of the text: to one of them, or to all. Renders nothing
- * on a paper shown outside its tutorial's reader, nor for an exercise that is gone.
+ * on a paper shown outside its tutorial's reader, for an exercise that is gone, nor for one question of an assessment,
+ * which has a single block.
  */
 export function PracticeBlock({ exerciseId }: { exerciseId: string | null }) {
   const t = useTranslations("exercises");
@@ -75,6 +76,7 @@ export function PracticeBlock({ exerciseId }: { exerciseId: string | null }) {
   const exercise = exercises[index];
   if (!practice || (exerciseId ? !exercise : exercises.length === 0))
     return null;
+  if (practice.assessment && exerciseId) return null;
 
   const open = exercise
     ? practice.current === exercise.id
@@ -90,7 +92,7 @@ export function PracticeBlock({ exerciseId }: { exerciseId: string | null }) {
     <ExercisesFiled
       tab={
         exercise
-          ? `${(assessment ? ta : t)("goTo", { n: index + 1 })} · ${t(`types.${exercise.type}`)}`
+          ? `${t("goTo", { n: index + 1 })} · ${t(`types.${exercise.type}`)}`
           : assessment && ta("title")
       }
     >

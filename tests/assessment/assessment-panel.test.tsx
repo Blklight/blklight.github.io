@@ -143,7 +143,7 @@ describe("a graded tutorial", () => {
     expect(screen.getByRole("radio", { name: /Outra/ })).toBeChecked();
   });
 
-  it("starts at the question whose block was opened, numbered as in the text", async () => {
+  it("has a single way in, and asks the questions in the text's order", async () => {
     renderWithIntl(
       <QueryProvider>
         <TutorialDocument
@@ -153,16 +153,20 @@ describe("a graded tutorial", () => {
           exercises={QUESTIONS}
           isAssessment
         >
+          <PracticeBlock exerciseId="q4" />
           <PracticeBlock exerciseId="q2" />
+          <PracticeBlock exerciseId={null} />
         </TutorialDocument>
       </QueryProvider>,
     );
-    await click("Fazer avaliação: 2, Pergunta 2");
+    expect(
+      screen.getAllByRole("button", { name: /Fazer avaliação/ }),
+    ).toHaveLength(1);
+    await click("Fazer avaliação");
     await click("Começar");
-    const panel = within(screen.getByRole("region", { name: "Avaliação" }));
-    expect(await panel.findByText("Pergunta 2")).toBeInTheDocument();
-    await click("Anterior");
-    expect(panel.getByText("Pergunta 4")).toBeInTheDocument();
+    expect(await screen.findByText("Pergunta 4")).toBeInTheDocument();
+    await click("Próximo");
+    expect(screen.getByText("Pergunta 2")).toBeInTheDocument();
   });
 
   it("waits to be taken again, then starts over from the result", async () => {

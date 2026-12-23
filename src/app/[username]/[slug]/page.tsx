@@ -127,7 +127,7 @@ export default async function PublicDocumentPage({
     ),
   };
   const parts = documentParts(document.content);
-  const placed = exercisesPlaced(parts, document.exercises);
+  const placed = exercisesPlaced(parts, document);
   const paper = (
     <DocumentPaper
       document={document}

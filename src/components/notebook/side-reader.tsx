@@ -208,7 +208,7 @@ export function SideReader({
                   typeLabel={tk(`${typeKey(doc.data.typeName)}.label`)}
                   titleAs="h2"
                   topics={
-                    !exercisesPlaced(parts, doc.data.exercises) && (
+                    !exercisesPlaced(parts, doc.data) && (
                       <PracticeBlock exerciseId={null} />
                     )
                   }

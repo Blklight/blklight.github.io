@@ -204,10 +204,10 @@ describe("ExercisesInText", () => {
       </QueryProvider>,
     );
     expect(await screen.findByText("1 questão")).toBeInTheDocument();
-    // Readers of an assessment do not get the practice, so its block does not count.
-    act(() => placeExercises(editor, "p"));
-    expect(screen.getByText("1 questão")).toBeInTheDocument();
+    // An assessment has one block for all: the one of a question only sets its order.
     act(() => placeExercises(editor, "q"));
+    expect(screen.getByText("1 questão")).toBeInTheDocument();
+    act(() => placeExercises(editor, null));
     await waitFor(() => expect(screen.queryByText("1 questão")).toBeNull());
   });
 });

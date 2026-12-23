@@ -197,16 +197,22 @@ export function documentParts(content: unknown): DocumentPart[] {
   return parts;
 }
 
-/** Whether the author put a block of these exercises in the text; without one, a block for all comes after it. */
+/**
+ * Whether the author put a block of these exercises in the text; without one, a block for all comes after it.
+ * An assessment is one thing, handed in at once: only the block for all counts.
+ */
 export const exercisesPlaced = (
   parts: DocumentPart[],
-  exercises: { id: string }[] | undefined,
+  {
+    exercises,
+    isAssessment,
+  }: { exercises?: { id: string }[]; isAssessment?: boolean },
 ) =>
   parts.some(
     (part) =>
       part.kind === "exercises" &&
       (part.exerciseId === null ||
-        exercises?.some((e) => e.id === part.exerciseId)),
+        (!isAssessment && exercises?.some((e) => e.id === part.exerciseId))),
   );
 
 export type ReadCoverSettings = CoverLook;

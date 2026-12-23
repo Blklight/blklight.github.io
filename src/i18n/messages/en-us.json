@@ -3108,7 +3108,10 @@
       "topicHint": "If the tutorial is graded, readers see this topic among what to improve.",
       "automaticBlock": "Readers see this box here, at the end. It goes away once you place one in the text from the panel.",
       "blockHidden": "Readers do not see this block: only quizzes are part of an assessment.",
-      "orderHint": "The order follows the text: the first box is exercise 1. The ones not in the text come after."
+      "orderHint": "The order follows the text: the first box is exercise 1. The ones not in the text come after.",
+      "gradedBlockHint": "In an assessment, readers see only this box. Outside the text, it goes at the end.",
+      "questionHidden": "Readers do not see this box: in an assessment, it only sets the order of the question.",
+      "automaticGraded": "Readers see this box here, at the end. To move it, place the block for all exercises in the text."
     },
     "level": "Level",
     "levelRange": "{from} to {to}",
