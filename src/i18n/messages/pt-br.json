@@ -378,7 +378,6 @@
   "write": {
     "title": "O que você vai escrever?",
     "lead": "Cada tipo abre o mesmo editor, preparado para ele. Artigos, tutoriais e projetos vão para o feed.",
-    "outsideFeed": "Fora do feed",
     "trails": "Trilhas",
     "books": "Livros"
   },
