@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { AppFooter } from "@/components/app-footer";
 import { Navbar } from "@/components/navbar";
 import { ProfileView } from "@/components/profile/profile-view";
 import { getPublicProfile } from "@/features/documents/public-api.server";
@@ -71,6 +72,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
           <ProfileView username={username} initialProfile={profile} />
         </Suspense>
       </main>
+      <AppFooter />
     </>
   );
 }

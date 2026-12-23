@@ -11,6 +11,8 @@ Ordem combinada em 2026-12-01: rodada de a11y + feed (só front) → Faturas P2 
 - **Fundo geral:** a textura e o quadriculado da home ficam no `LayoutBase` e valem para todas as páginas. Uma página nova não pinta fundo próprio; papéis e listas usam `bg-background` por cima. A leitura, o editor e o Caderno também entraram, no lugar da mesa cinza (`.reader-desk` continua nos painéis).
 - **Dashboard:** o card "Continuar escrevendo" usa o mesmo material dos cards de apps; as listas ficam numa folha opaca, e só o que não está publicado leva etiqueta. A seção de apps não mudou.
 - **Editorial (`/write`):** artigo, tutorial e projeto numa linha (sem nota: ela se escreve no Caderno, decisão do dono), trilhas como pastas e livros com a própria capa, lado a lado.
+- **Rodapé interno (`AppFooter`):** uma pasta na cor da tinta do tema, com os links do feed e da conta. Fica nas páginas de lista, perfil, conta e leitura; o rodapé grande (`SiteFooter`) é só da home. Editores, Caderno, leitores de trilha e de livro, publicar e páginas abertas por link (contrato, fatura, verificar) ficam sem rodapé.
+- Navbar a 768px: a busca fica por cima do menu e do perfil.
 - A conferir: abrir um rascunho no editor, sem mudar nada, parece atualizar a data "Editado em" (visto em 2026-12-23, já era assim).
 
 ## Próximos passos (2026-12-21)

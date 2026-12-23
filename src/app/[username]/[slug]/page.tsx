@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { AppFooter } from "@/components/app-footer";
 import { DocumentPaper } from "@/components/document/document-paper";
 import { getPaperProseStyle } from "@/components/document/paper-prose-style";
 import { typeHex, typeKey } from "@/components/feed/cards/card-theme";
@@ -152,6 +153,7 @@ export default async function PublicDocumentPage({
           fontClass={fontClass}
           after={reader.after}
         />
+        <AppFooter />
       </>
     );
 
@@ -177,6 +179,7 @@ export default async function PublicDocumentPage({
           </ArticleReader>
         )}
       </div>
+      <AppFooter />
     </>
   );
 }

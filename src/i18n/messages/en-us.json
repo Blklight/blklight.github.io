@@ -30,6 +30,8 @@
     "hidePassword": "Hide password"
   },
   "footer": {
+    "verify": "Verify a signature",
+    "toTop": "Top",
     "tagline": "Write, shape the paper and publish on your profile.",
     "read": "Read",
     "account": "Account",

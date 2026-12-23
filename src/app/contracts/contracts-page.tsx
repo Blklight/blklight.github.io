@@ -3,6 +3,7 @@
 import { FileSignature } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { AppFooter } from "@/components/app-footer";
 import { Navbar } from "@/components/navbar";
 import {
   ActionStatus,
@@ -106,6 +107,7 @@ export function ContractsPage() {
           )}
         </div>
       </section>
+      <AppFooter />
     </>
   );
 }

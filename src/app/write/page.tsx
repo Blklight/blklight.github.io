@@ -3,6 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { AppFooter } from "@/components/app-footer";
 import { FEED_TYPES, TYPE_THEME } from "@/components/feed/cards/card-theme";
 import { Navbar } from "@/components/navbar";
 import { CornerBrackets } from "@/components/onboarding/corner-brackets";
@@ -82,6 +83,7 @@ export default function EscreverPage() {
           <MyBooks />
         </div>
       </div>
+      <AppFooter />
     </RequireAuth>
   );
 }

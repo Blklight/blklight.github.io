@@ -3,6 +3,7 @@
 import { Info } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { AppFooter } from "@/components/app-footer";
 import { Navbar } from "@/components/navbar";
 import {
   EYEBROW,
@@ -80,7 +81,14 @@ export function AppActivate({
 }
 
 /** Same shell as /dashboard and /account: textured grid paper under the navbar. */
-export function InvoicesShell({ children }: { children: React.ReactNode }) {
+export function InvoicesShell({
+  children,
+  footer = true,
+}: {
+  children: React.ReactNode;
+  /** Off in the editor. */
+  footer?: boolean;
+}) {
   usePrimaryEnter();
   return (
     <RequireAuth>
@@ -94,6 +102,7 @@ export function InvoicesShell({ children }: { children: React.ReactNode }) {
           </AppGate>
         </div>
       </section>
+      {footer && <AppFooter />}
     </RequireAuth>
   );
 }

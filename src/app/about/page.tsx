@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { AppFooter } from "@/components/app-footer";
 import { Navbar } from "@/components/navbar";
-import { SiteFooter } from "@/components/site-footer";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("about");
@@ -53,7 +53,7 @@ export default async function AboutPage() {
           </ul>
         </section>
       </main>
-      <SiteFooter />
+      <AppFooter />
     </>
   );
 }

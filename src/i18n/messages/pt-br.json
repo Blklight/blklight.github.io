@@ -30,6 +30,8 @@
     "hidePassword": "Ocultar senha"
   },
   "footer": {
+    "verify": "Verificar assinatura",
+    "toTop": "Topo",
     "tagline": "Escreva, dê forma ao papel e publique no seu perfil.",
     "read": "Ler",
     "account": "Conta",

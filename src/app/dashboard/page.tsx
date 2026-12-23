@@ -5,6 +5,7 @@ import { ArrowRight, FileText, PenLine } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { AppFooter } from "@/components/app-footer";
 import { typeKey, typeTheme } from "@/components/feed/cards/card-theme";
 import { Navbar } from "@/components/navbar";
 import { useAppMeta } from "@/components/onboarding/app-meta";
@@ -356,6 +357,7 @@ export default function DashboardPage() {
     <RequireAuth>
       <Navbar />
       <Dashboard />
+      <AppFooter />
     </RequireAuth>
   );
 }
