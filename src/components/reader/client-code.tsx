@@ -37,7 +37,7 @@ export function ClientDocumentParts({ parts }: { parts: DocumentPart[] }) {
   return parts.map((part, index) =>
     part.kind === "signature" ? null : part.kind === "exercises" ? (
       // biome-ignore lint/suspicious/noArrayIndexKey: parts are positional and never reorder
-      <PracticeBlock key={index} exerciseId={part.exerciseId} />
+      <PracticeBlock key={index} block={part.block} />
     ) : part.kind === "poll" ? (
       <PollBlock key={part.poll.id} poll={part.poll} />
     ) : part.kind === "code" ? (

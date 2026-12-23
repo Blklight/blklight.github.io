@@ -6,14 +6,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ExercisesAside } from "@/components/escrever/editor/exercises-aside";
 import { ExercisesInText } from "@/components/escrever/editor/exercises-in-text";
 import { QueryProvider } from "@/components/query-provider";
-import { PracticeBlock } from "@/components/tutorial/practice-entry";
+import { PracticeEnd } from "@/components/tutorial/practice-entry";
 import { TutorialDocument } from "@/components/tutorial/tutorial-document";
 import { getMyDocumentById } from "@/features/documents/api";
 import * as api from "@/features/tutorial/api";
 import {
   ExercisesNode,
-  placedExercises,
-  placeExercises,
+  moveExercise,
+  placeBlock,
+  placedBlocks,
+  removeBlock,
+  renameBlock,
 } from "@/features/tutorial/exercises-node";
 import { getQueryClient } from "@/lib/query-client";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -43,13 +46,13 @@ describe("TutorialDocument", () => {
     renderWithIntl(
       <QueryProvider>
         <TutorialDocument
-          placed={[]}
+          blocks={[]}
           documentId="d"
           path="/ana/x"
           exercises={exercises}
         >
           <p>Teoria</p>
-          <PracticeBlock exerciseId={null} />
+          <PracticeEnd />
         </TutorialDocument>
       </QueryProvider>,
     );
@@ -98,44 +101,64 @@ describe("TutorialDocument", () => {
 const textEditor = (content = "<p>Um</p><p>Dois</p>") =>
   new Editor({ extensions: [StarterKit, ExercisesNode], content });
 
-describe("placeExercises", () => {
+describe("blocks in the text", () => {
   // jsdom has no layout to scroll.
   beforeEach(() => {
     Element.prototype.scrollIntoView = vi.fn();
   });
 
-  const blocks = (editor: Editor) =>
-    editor.getJSON().content?.map((n) => n.attrs?.exerciseId ?? n.type);
+  const nodes = (editor: Editor) =>
+    editor
+      .getJSON()
+      .content?.map((n) =>
+        n.type === "exercises"
+          ? (n.attrs?.blockId ?? n.attrs?.exerciseId ?? "rest")
+          : n.type,
+      )
+      .slice(0, 3);
+  const groups = (editor: Editor) =>
+    placedBlocks(editor.state.doc).map((b) => [b.key, b.ids, b.title]);
 
-  it("puts the block after the cursor's paragraph and moves it instead of repeating", () => {
+  it("goes after the cursor's paragraph and moves with its group instead of repeating", () => {
     const editor = textEditor();
     editor.commands.setTextSelection(3);
-    placeExercises(editor, "q");
-    expect(blocks(editor)?.slice(0, 3)).toEqual([
-      "paragraph",
-      "q",
-      "paragraph",
-    ]);
+    placeBlock(editor, "k", "a");
+    expect(nodes(editor)).toEqual(["paragraph", "k", "paragraph"]);
+    renameBlock(editor, "k", "useState");
+    moveExercise(editor, "b", "k");
 
     editor.commands.setTextSelection(7);
-    placeExercises(editor, "q");
-    expect(blocks(editor)?.slice(0, 3)).toEqual([
-      "paragraph",
-      "paragraph",
-      "q",
+    placeBlock(editor, "k");
+    expect(nodes(editor)).toEqual(["paragraph", "paragraph", "k"]);
+    placeBlock(editor, "rest");
+    expect(groups(editor)).toEqual([
+      ["k", ["a", "b"], "useState"],
+      ["rest", null, ""],
     ]);
-    placeExercises(editor, null);
-    expect(placedExercises(editor.state.doc)).toEqual(["q", null]);
   });
 
   it("goes to the end of a text nobody clicked yet", () => {
     const editor = textEditor();
-    placeExercises(editor, "q");
-    expect(blocks(editor)?.slice(0, 3)).toEqual([
-      "paragraph",
-      "paragraph",
-      "q",
+    placeBlock(editor, "k");
+    expect(nodes(editor)).toEqual(["paragraph", "paragraph", "k"]);
+  });
+
+  it("keeps each exercise in one block, also in the older ones and in a copy as HTML", () => {
+    const editor = textEditor('<div data-exercises="a"></div><p>Um</p>');
+    expect(groups(editor)).toEqual([["a", ["a"], ""]]);
+    moveExercise(editor, "b", "a");
+    renameBlock(editor, "a", "Efeitos");
+    editor.commands.setTextSelection(3);
+    placeBlock(editor, "k", "a");
+    expect(groups(editor)).toEqual([
+      ["a", ["b"], "Efeitos"],
+      ["k", ["a"], ""],
     ]);
+    expect(groups(textEditor(editor.getHTML()))).toEqual(groups(editor));
+    moveExercise(editor, "a", null);
+    expect(groups(textEditor(editor.getHTML()))[1]).toEqual(["k", [], ""]);
+    removeBlock(editor, "a");
+    expect(groups(editor)).toEqual([["k", [], ""]]);
   });
 });
 
@@ -205,9 +228,33 @@ describe("ExercisesInText", () => {
     );
     expect(await screen.findByText("1 questão")).toBeInTheDocument();
     // An assessment has one block for all: the one of a question only sets its order.
-    act(() => placeExercises(editor, "q"));
+    act(() => placeBlock(editor, "k", "q"));
     expect(screen.getByText("1 questão")).toBeInTheDocument();
-    act(() => placeExercises(editor, null));
+    act(() => placeBlock(editor, "rest"));
     await waitFor(() => expect(screen.queryByText("1 questão")).toBeNull());
+  });
+
+  it("shows the end block while some exercise is in no block", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    vi.mocked(getMyDocumentById).mockResolvedValue({} as never);
+    vi.mocked(api.getExercises).mockResolvedValue([QUIZ, { ...QUIZ, id: "r" }]);
+    const editor = textEditor();
+    renderWithIntl(
+      <QueryProvider>
+        <ExercisesInText
+          editor={editor}
+          documentId="d"
+          open={false}
+          onOpen={() => {}}
+        >
+          <p>Texto</p>
+        </ExercisesInText>
+      </QueryProvider>,
+    );
+    expect(await screen.findByText("2 exercícios")).toBeInTheDocument();
+    act(() => placeBlock(editor, "k", "q"));
+    expect(await screen.findByText("1 exercício")).toBeInTheDocument();
+    act(() => moveExercise(editor, "r", "k"));
+    await waitFor(() => expect(screen.queryByText("1 exercício")).toBeNull());
   });
 });

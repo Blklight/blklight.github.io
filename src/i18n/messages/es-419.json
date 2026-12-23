@@ -3008,7 +3008,6 @@
     "close": "Cerrar ejercicios",
     "previous": "Anterior",
     "next": "Siguiente",
-    "goTo": "Ejercicio {n}",
     "position": "Ejercicio {n} de {total}",
     "types": {
       "quiz": "Quiz",
@@ -3096,22 +3095,34 @@
       "moveHint": "Ya está en el texto. Haz clic para moverlo al cursor",
       "placeNamed": "Poner en el texto: {title}",
       "movePlaced": "Mover al cursor: {title}",
-      "allBlock": "Bloque de todos los ejercicios",
-      "allBlockHint": "Se abre en el primero que el lector no ha resuelto.",
-      "unplacedHint": "Sin ningún bloque en el texto, este aparece al final.",
       "unplace": "Quitar del texto",
-      "blockGone": "Este ejercicio fue eliminado. El lector no ve este bloque.",
-      "blockEmpty": "Crea un ejercicio para que el lector vea este bloque.",
+      "blockEmpty": "Caja vacía. El lector solo la ve cuando tenga ejercicios.",
       "loading": "Cargando ejercicios…",
       "topic": "Tema (opcional)",
       "topicPlaceholder": "Efectos",
       "topicHint": "Si el tutorial lleva nota, el lector ve este tema entre los puntos a mejorar.",
-      "automaticBlock": "El lector ve esta caja aquí, al final. Al poner una en el texto desde el panel, esta desaparece.",
-      "blockHidden": "El lector no ve este bloque: en una evaluación solo entran los quizzes.",
-      "orderHint": "El orden sigue el texto: la primera caja es el ejercicio 1. Los que no están en el texto van después.",
-      "gradedBlockHint": "En una evaluación, el lector ve solo esta caja. Fuera del texto, aparece al final.",
-      "questionHidden": "El lector no ve esta caja: en una evaluación, solo marca el orden de la pregunta.",
-      "automaticGraded": "El lector ve esta caja aquí, al final. Para cambiarla de lugar, pon en el texto el bloque de todos los ejercicios."
+      "automaticBlock": "El lector ve esta caja aquí, al final, con los ejercicios que no están en ninguna otra.",
+      "blockHidden": "El lector no ve esta caja: en una evaluación solo entran los quizzes.",
+      "gradedBlockHint": "En una evaluación, el lector ve solo esta caja, con todas las preguntas. Fuera del texto, aparece al final.",
+      "questionHidden": "El lector no ve esta caja: en una evaluación, solo marca el orden de las preguntas.",
+      "automaticGraded": "El lector ve esta caja aquí, al final, con todas las preguntas. Para cambiarla de lugar, ponla en el texto desde “Más ejercicios”.",
+      "box": "Caja {n}",
+      "boxName": "Nombre de la caja {n}",
+      "boxPlaceholder": "Caja {n}: ponle un nombre (opcional)",
+      "newBox": "Nueva caja en el texto",
+      "newBoxHere": "Nueva caja, donde está el cursor",
+      "boxesHint": "Cada caja abre solo sus ejercicios. Pon una después de cada parte.",
+      "boxesHintGraded": "Las cajas agrupan las preguntas y dan el orden. El lector ve una sola, con todas.",
+      "moveTo": "Cambiar de caja",
+      "moveToNamed": "Cambiar de caja: {title}",
+      "rest": "Más ejercicios",
+      "restHint": "Los que no están en ninguna caja aparecen juntos, al final del texto.",
+      "restPlacedHint": "Los que no están en ninguna caja aparecen donde pusiste esta.",
+      "unplaceHint": "Quitar del texto. Los ejercicios no se borran.",
+      "unplaceNamed": "Quitar del texto: {title}",
+      "restEmpty": "Todos los ejercicios ya están en cajas. El lector no ve esta.",
+      "fill": "Crear ejercicios",
+      "questions": "{count, plural, one {Pregunta {from}} other {Preguntas {from} a {to}}}"
     },
     "level": "Nivel",
     "levelRange": "{from} a {to}",
@@ -3124,7 +3135,9 @@
     "redo": "Rehacer",
     "nextExercise": "Siguiente ejercicio",
     "backToText": "Volver al texto",
-    "allSolved": "Resolviste todos los ejercicios."
+    "allSolved": "Resolviste todos los ejercicios.",
+    "blockTitle": "Practica lo que acabas de leer.",
+    "restTitle": "Más ejercicios"
   },
   "project": {
     "label": "Proyecto",
@@ -3331,7 +3344,6 @@
       "locked": "Los lectores ya respondieron este tutorial, así que ya no se puede cambiar.",
       "failed": "El cambio no se guardó. Inténtalo de nuevo."
     },
-    "count": "{count, plural, one {# pregunta} other {# preguntas}}",
-    "goTo": "Pregunta {n}"
+    "count": "{count, plural, one {# pregunta} other {# preguntas}}"
   }
 }

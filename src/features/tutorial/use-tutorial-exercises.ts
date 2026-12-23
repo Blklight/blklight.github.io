@@ -5,8 +5,8 @@ import type {
   ExerciseSummary,
   SubmitAnswerRequest,
 } from "@/types/api/exercises";
+import { type ExerciseBlock, inTextOrder } from "./blocks";
 import { playable } from "./draft";
-import { inTextOrder } from "./order";
 import { useAnswerActions, useExercises } from "./queries";
 
 /** A published tutorial's exercises for its reader: they come with the document, and with a session also what was solved. */
@@ -17,8 +17,8 @@ export function useTutorialExercises(
   exercises: ExerciseSummary[] | undefined,
   /** Worth a grade: only its questions are shown, and they are answered all at once. */
   isAssessment: boolean | undefined,
-  /** The ones with a block in the text, in its order. */
-  placed: string[],
+  /** The blocks in the text, in its order. */
+  blocks: ExerciseBlock[],
 ) {
   const signedIn = useSignedIn();
   const { data } = useExercises(documentId, signedIn === true);
@@ -31,10 +31,12 @@ export function useTutorialExercises(
           playable(data ?? exercises).filter(
             (e) => !isAssessment || e.type === "quiz",
           ),
-          placed,
+          blocks,
         ),
-      [data, exercises, isAssessment, placed],
+      [data, exercises, isAssessment, blocks],
     ),
+    // An assessment is one thing, handed in at once: its questions are not split.
+    blocks: isAssessment ? blocks.filter((b) => !b.ids) : blocks,
     assessment: isAssessment
       ? { documentId, percent: status.data?.result?.percent ?? null }
       : undefined,

@@ -16,6 +16,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
+  type ExerciseBlock,
+  exercisesOf,
+  REST_BLOCK,
+} from "@/features/tutorial/blocks";
+import {
   type ExerciseDraft,
   emptyDraft,
   toDraft,
@@ -23,12 +28,14 @@ import {
 } from "@/features/tutorial/draft";
 import type { AuthorExercise, ExerciseInput } from "@/types/api/exercises";
 import { ExerciseEditor } from "./exercise-editor";
-import { ExerciseList } from "./exercise-list";
+import { type BlockActions, ExerciseList } from "./exercise-list";
 import { ExercisesFrame } from "./exercises-frame";
 
 /** What the open form edits: a saved exercise, or a new one while `id` is null. */
 interface OpenForm {
   id: string | null;
+  /** The block a new one goes in. */
+  block: string;
   saved: ExerciseDraft;
   draft: ExerciseDraft;
 }
@@ -43,29 +50,29 @@ export function ExercisesAuthorPanel({
   onUpdate,
   onDelete,
   onReorder,
-  placed,
+  blocks,
   graded,
-  onPlace,
   onDirty,
   onClose,
   children,
+  ...actions
 }: {
   exercises: AuthorExercise[];
-  onCreate: (input: ExerciseInput) => Promise<unknown>;
+  /** Creates it in the block with this key. */
+  onCreate: (input: ExerciseInput, key: string) => Promise<unknown>;
   onUpdate: (id: string, input: ExerciseInput) => Promise<unknown>;
   onDelete: (id: string) => Promise<unknown>;
   onReorder: (ids: string[]) => Promise<unknown>;
-  /** The exercises with a block in the text; null is the block of them all. */
-  placed: (string | null)[];
+  /** The blocks in the text, in its order. */
+  blocks: ExerciseBlock[];
   /** Worth a grade: readers get only the quizzes. */
   graded?: boolean;
-  onPlace: (id: string | null) => void;
   /** Whether a form has changes that were not saved. */
   onDirty: (dirty: boolean) => void;
   onClose: () => void;
   /** Above the list. */
   children?: ReactNode;
-}) {
+} & BlockActions) {
   const t = useTranslations("exercises");
   const te = useTranslations("exercises.editor");
   const [form, setForm] = useState<OpenForm | null>(null);
@@ -78,9 +85,13 @@ export function ExercisesAuthorPanel({
   const [ask, setAsk] = useState<"discard" | "confirmDelete">("discard");
   const dirty = !!form && !same(form.draft, form.saved);
 
-  const openForm = (id: string | null, draft: ExerciseDraft) => {
+  const openForm = (
+    id: string | null,
+    draft: ExerciseDraft,
+    block = REST_BLOCK.key,
+  ) => {
     setState("idle");
-    setForm({ id, saved: draft, draft });
+    setForm({ id, block, saved: draft, draft });
   };
   const closeForm = () => {
     setForm(null);
@@ -116,7 +127,7 @@ export function ExercisesAuthorPanel({
     const input = toInput(form.draft);
     setState("saving");
     try {
-      await (form.id ? onUpdate(form.id, input) : onCreate(input));
+      await (form.id ? onUpdate(form.id, input) : onCreate(input, form.block));
       setState("idle");
       closeForm();
     } catch {
@@ -134,13 +145,15 @@ export function ExercisesAuthorPanel({
       setBusy(false);
     }
   };
-  const move = (index: number, dir: -1 | 1) => {
-    const ids = exercises.map((e) => e.id);
-    [ids[index], ids[index + dir]] = [ids[index + dir], ids[index]];
-    void run(() => onReorder(ids), te("orderError"));
-  };
-
-  const position = exercises.findIndex((e) => e.id === form?.id);
+  // The sheet shows the same number the reader sees: its place in its block.
+  const inBlock = exercisesOf(
+    blocks.find((b) =>
+      form?.id ? b.ids?.includes(form.id) : b.key === form?.block,
+    ) ?? REST_BLOCK,
+    exercises,
+    blocks,
+  );
+  const position = inBlock.findIndex((e) => e.id === form?.id);
 
   return (
     <ExercisesFrame
@@ -172,8 +185,8 @@ export function ExercisesAuthorPanel({
               onChange={(update) =>
                 setForm((f) => f && { ...f, draft: update(f.draft) })
               }
-              number={position < 0 ? exercises.length + 1 : position + 1}
-              total={position < 0 ? exercises.length + 1 : exercises.length}
+              number={position < 0 ? inBlock.length + 1 : position + 1}
+              total={position < 0 ? inBlock.length + 1 : inBlock.length}
               dirty={dirty}
               saving={state === "saving"}
               failed={state === "failed"}
@@ -191,11 +204,22 @@ export function ExercisesAuthorPanel({
               const exercise = exercises.find((e) => e.id === id);
               if (exercise) openForm(id, toDraft(exercise));
             }}
-            onAdd={(type) => openForm(null, emptyDraft(type))}
-            onMove={move}
-            placed={placed}
+            onAdd={(type, key) => openForm(null, emptyDraft(type), key)}
+            onOrderRest={(ids) =>
+              void run(
+                () =>
+                  onReorder([
+                    ...exercises
+                      .map((e) => e.id)
+                      .filter((id) => !ids.includes(id)),
+                    ...ids,
+                  ]),
+                te("orderError"),
+              )
+            }
+            blocks={blocks}
             graded={graded}
-            onPlace={onPlace}
+            {...actions}
             onDelete={(id) => {
               setAsk("confirmDelete");
               setDeleting(id);

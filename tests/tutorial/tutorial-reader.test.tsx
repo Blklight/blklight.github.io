@@ -1,12 +1,16 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { QueryProvider } from "@/components/query-provider";
 import { ExercisesAuthorPanel } from "@/components/tutorial/exercises-author-panel";
-import { PracticeBlock } from "@/components/tutorial/practice-entry";
+import {
+  PracticeBlock,
+  PracticeEnd,
+} from "@/components/tutorial/practice-entry";
 import { TutorialReader } from "@/components/tutorial/tutorial-reader";
+import type { ExerciseBlock } from "@/features/tutorial/blocks";
 import type {
   AuthorExercise,
   PlayableExercise,
@@ -25,6 +29,12 @@ const PRACTICE: PlayableExercise = {
   level: "advanced",
   data: { prompt: "Faça o perfil", result: "Olá!" },
 };
+
+const block = (title: string, ...ids: string[]): ExerciseBlock => ({
+  key: `${title}${ids}`,
+  ids,
+  title,
+});
 
 const wrap = (ui: React.ReactNode) =>
   render(
@@ -51,14 +61,16 @@ function renderReader(
     <TutorialReader
       documentId="d"
       exercises={[QUIZ, PRACTICE]}
+      blocks={[]}
       onSubmit={onSubmit}
       onClear={async () => {}}
       {...props}
     >
       <p>A teoria</p>
-      <PracticeBlock exerciseId={null} />
-      <PracticeBlock exerciseId="p" />
-      <PracticeBlock exerciseId="gone" />
+      {props.blocks?.map((b) => (
+        <PracticeBlock key={b.key} block={b} />
+      ))}
+      <PracticeEnd />
     </TutorialReader>,
   );
   return onSubmit;
@@ -144,15 +156,37 @@ describe("TutorialReader", () => {
     expect(screen.queryByRole("region", { name: "Exercícios" })).toBeNull();
   });
 
-  it("opens the exercise of the block that was used, and only blocks that lead somewhere show", async () => {
-    renderReader();
+  it("opens only the exercises of the block that was used", async () => {
+    const more: PlayableExercise = {
+      ...PRACTICE,
+      id: "r",
+      data: { prompt: "Faça o contador" },
+    };
+    renderReader({
+      exercises: [QUIZ, PRACTICE, more],
+      blocks: [block("useState", "p", "r"), block("", "gone"), block("vazia")],
+    });
+    // The group, and the one for the exercise in none: the others lead nowhere.
     expect(screen.getAllByRole("button", { name: /praticar/i })).toHaveLength(
       2,
     );
+    const group = screen.getByRole("button", { name: "Praticar: useState" });
+    await userEvent.click(group);
+    const panel = within(screen.getByRole("region", { name: "useState" }));
+    expect(panel.getByText("0 de 2 resolvidos")).toBeVisible();
+    expect(panel.getByRole("article")).toHaveTextContent("Faça o perfil");
+    await userEvent.click(panel.getByRole("button", { name: "Próximo" }));
+    expect(panel.getByRole("article")).toHaveTextContent("Faça o contador");
+    expect(panel.queryByRole("button", { name: "Próximo" })).toBeNull();
     await userEvent.click(
-      screen.getByRole("button", { name: "Praticar: 2, Faça o perfil" }),
+      panel.getByRole("button", { name: "Voltar ao texto" }),
     );
-    expect(screen.getByRole("article")).toHaveTextContent("Faça o perfil");
+    expect(screen.queryByRole("region", { name: "useState" })).toBeNull();
+    expect(group).toHaveFocus();
+
+    expect(screen.getByText("Mais exercícios")).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Praticar" }));
+    expect(screen.getByRole("article")).toHaveTextContent("Qual é a certa?");
   });
 
   it("says so when the answer could not be sent", async () => {
@@ -190,6 +224,7 @@ describe("TutorialReader", () => {
         <TutorialReader
           documentId="d"
           exercises={[{ ...PRACTICE, solved }]}
+          blocks={[]}
           onSubmit={async () => {
             setSolved(true);
             return { isCorrect: true };
@@ -200,7 +235,7 @@ describe("TutorialReader", () => {
             setSolved(false);
           }}
         >
-          <PracticeBlock exerciseId={null} />
+          <PracticeEnd />
         </TutorialReader>
       );
     }
@@ -255,7 +290,7 @@ describe("ExercisesAuthorPanel", () => {
       },
     },
   ];
-  const renderPanel = () => {
+  const renderPanel = (blocks: ExerciseBlock[] = []) => {
     const handlers = {
       onCreate: vi.fn(async () => {}),
       onUpdate: vi.fn(async () => {}),
@@ -263,9 +298,15 @@ describe("ExercisesAuthorPanel", () => {
       onReorder: vi.fn(async () => {}),
       onClose: vi.fn(),
       onPlace: vi.fn(),
+      onUnplace: vi.fn(),
+      onRename: vi.fn(),
+      onOrder: vi.fn(),
+      onMoveTo: vi.fn(),
       onDirty: vi.fn(),
     };
-    wrap(<ExercisesAuthorPanel exercises={saved} placed={[]} {...handlers} />);
+    wrap(
+      <ExercisesAuthorPanel exercises={saved} blocks={blocks} {...handlers} />,
+    );
     return handlers;
   };
 
@@ -294,16 +335,56 @@ describe("ExercisesAuthorPanel", () => {
     );
     await userEvent.click(save);
     await waitFor(() =>
-      expect(onCreate).toHaveBeenCalledWith({
-        type: "practice",
-        level: "intermediate",
-        data: {
-          prompt: "Monte",
-          code: null,
-          result: null,
-          resultImageUrl: null,
+      expect(onCreate).toHaveBeenCalledWith(
+        {
+          type: "practice",
+          level: "intermediate",
+          data: {
+            prompt: "Monte",
+            code: null,
+            result: null,
+            resultImageUrl: null,
+          },
         },
-      }),
+        "rest",
+      ),
+    );
+  });
+
+  it("shows the exercises by block, creates in one, and moves between them", async () => {
+    const { onCreate, onMoveTo, onRename, onPlace } = renderPanel([
+      { ...block("useState", "q"), key: "s" },
+      { ...block(""), key: "e" },
+    ]);
+    const box = within(screen.getByRole("region", { name: "useState" }));
+    expect(box.getByRole("button", { name: "Editar Qual?" })).toBeVisible();
+    await userEvent.type(screen.getByLabelText("Nome da caixa 2"), "u");
+    expect(onRename).toHaveBeenCalledWith("e", "u");
+
+    await userEvent.click(
+      box.getByRole("button", { name: "Mudar de caixa: Qual?" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Caixa 2" }),
+    );
+    expect(onMoveTo).toHaveBeenCalledWith("q", "e");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Nova caixa no texto" }),
+    );
+    expect(onPlace).toHaveBeenCalledWith();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Prática: Caixa 2" }),
+    );
+    await userEvent.type(screen.getByLabelText("O que fazer"), "Monte");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Salvar exercício" }),
+    );
+    await waitFor(() =>
+      expect(onCreate).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "practice" }),
+        "e",
+      ),
     );
   });
 

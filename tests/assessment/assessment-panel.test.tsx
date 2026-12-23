@@ -4,11 +4,15 @@ import { AxiosError } from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { GradingSwitch } from "@/components/tutorial/grading-switch";
-import { PracticeBlock } from "@/components/tutorial/practice-entry";
+import {
+  PracticeBlock,
+  PracticeEnd,
+} from "@/components/tutorial/practice-entry";
 import { TutorialDocument } from "@/components/tutorial/tutorial-document";
 import * as api from "@/features/assessment/api";
 import type { GradedTutorial } from "@/features/assessment/types";
 import * as tutorialApi from "@/features/tutorial/api";
+import { type ExerciseBlock, REST_BLOCK } from "@/features/tutorial/blocks";
 import { getQueryClient } from "@/lib/query-client";
 import { useAuthStore } from "@/store/useAuthStore";
 import type { ExerciseSummary } from "@/types/api/exercises";
@@ -44,6 +48,11 @@ const STATUS = {
   retryAt: null,
   result: null,
 };
+const block = (...ids: string[]): ExerciseBlock => ({
+  key: ids.join(),
+  ids,
+  title: "",
+});
 const conflict = () =>
   new AxiosError("", "", undefined, undefined, { status: 409 } as never);
 
@@ -51,13 +60,13 @@ const show = () =>
   renderWithIntl(
     <QueryProvider>
       <TutorialDocument
-        placed={[]}
+        blocks={[]}
         documentId="d"
         path="/ana/x"
         exercises={QUESTIONS}
         isAssessment
       >
-        <PracticeBlock exerciseId={null} />
+        <PracticeEnd />
       </TutorialDocument>
     </QueryProvider>,
   );
@@ -147,15 +156,16 @@ describe("a graded tutorial", () => {
     renderWithIntl(
       <QueryProvider>
         <TutorialDocument
-          placed={["q4", "q2"]}
+          blocks={[block("q4"), block("q2"), REST_BLOCK]}
           documentId="d"
           path="/ana/x"
           exercises={QUESTIONS}
           isAssessment
         >
-          <PracticeBlock exerciseId="q4" />
-          <PracticeBlock exerciseId="q2" />
-          <PracticeBlock exerciseId={null} />
+          <PracticeBlock block={block("q4")} />
+          <PracticeBlock block={block("q2")} />
+          <PracticeBlock block={REST_BLOCK} />
+          <PracticeEnd />
         </TutorialDocument>
       </QueryProvider>,
     );

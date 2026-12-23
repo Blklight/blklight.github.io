@@ -6,6 +6,11 @@ import {
   useRef,
   useState,
 } from "react";
+import {
+  type ExerciseBlock,
+  exercisesOf,
+  REST_BLOCK,
+} from "@/features/tutorial/blocks";
 import type { PlayableExercise } from "@/types/api/exercises";
 
 /** What the reader is looking at: the first block of the paper still under the navbar. */
@@ -26,6 +31,7 @@ function blockInView(paper: HTMLElement) {
  */
 export function useExercisesColumn(
   exercises: PlayableExercise[],
+  blocks: ExerciseBlock[],
   /** Called together with the change, for a layout that lives further up. */
   onOpenChange?: (open: boolean) => void,
 ) {
@@ -57,12 +63,13 @@ export function useExercisesColumn(
   }, [open]);
 
   const toggle = (
-    exerciseId: string | null,
+    block: ExerciseBlock,
     event: MouseEvent<HTMLButtonElement>,
   ) => {
     trigger.current = event.currentTarget;
-    if (exerciseId ? current === exerciseId : open) return show(null);
-    show(exerciseId ?? (exercises.find((e) => !e.solved) ?? exercises[0]).id);
+    const inside = exercisesOf(block, exercises, blocks);
+    if (inside.some((e) => e.id === current)) return show(null);
+    show((inside.find((e) => !e.solved) ?? inside[0]).id);
   };
   const close = () => {
     giveFocusBack.current = true;
@@ -80,5 +87,18 @@ export function useExercisesColumn(
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  return { current, go: setCurrent, toggle, close, paper };
+  const block =
+    blocks.find((b) => current !== null && b.ids?.includes(current)) ??
+    REST_BLOCK;
+
+  return {
+    current,
+    /** What goes beside the text: only the exercises of the block that was opened. */
+    shown: open ? exercisesOf(block, exercises, blocks) : [],
+    title: block.title || undefined,
+    go: setCurrent,
+    toggle,
+    close,
+    paper,
+  };
 }

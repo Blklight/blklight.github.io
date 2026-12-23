@@ -11,12 +11,15 @@ export const LABEL = "font-mono text-xs uppercase tracking-widest";
 /** The column beside a tutorial's text, for its reader and its author: a desk holding one sheet at a time. */
 export function ExercisesFrame({
   title,
+  asWritten,
   meta,
   onClose,
   footer,
   children,
 }: {
   title?: string;
+  /** The title is a name someone gave, so it keeps its capitals. */
+  asWritten?: boolean;
   meta?: ReactNode;
   onClose: () => void;
   footer?: ReactNode;
@@ -41,11 +44,12 @@ export function ExercisesFrame({
           className={cn(
             LABEL,
             typeTheme("tutorial").solid,
-            "inline-flex items-center gap-1.5 rounded-xs px-2 py-1",
+            "inline-flex min-w-0 items-center gap-1.5 rounded-xs px-2 py-1",
+            asWritten && "normal-case",
           )}
         >
-          <PencilRuler aria-hidden className="size-3.5" />
-          {name}
+          <PencilRuler aria-hidden className="size-3.5 shrink-0" />
+          <span className="truncate">{name}</span>
         </span>
         <span className={cn(LABEL, "min-w-0 truncate text-muted-foreground")}>
           {meta}

@@ -16,17 +16,16 @@ import {
   ReadingTopics,
 } from "@/components/reader/reading-context";
 import { TableOfContents } from "@/components/reader/table-of-contents";
-import { PracticeBlock } from "@/components/tutorial/practice-entry";
+import { PracticeEnd } from "@/components/tutorial/practice-entry";
 import { TutorialDocument } from "@/components/tutorial/tutorial-document";
 import {
   contentWordCount,
   deriveReadDesign,
   documentHeadings,
   documentParts,
-  exercisesPlaced,
 } from "@/features/documents/document-read";
 import { getPublicDocument } from "@/features/documents/public-api.server";
-import { placedInContent } from "@/features/tutorial/order";
+import { blocksInContent } from "@/features/tutorial/blocks";
 import { readingMinutes } from "@/lib/reading-time";
 import type { DocumentFull } from "@/types/api.types";
 
@@ -127,7 +126,6 @@ export default async function PublicDocumentPage({
     ),
   };
   const parts = documentParts(document.content);
-  const placed = exercisesPlaced(parts, document);
   const paper = (
     <DocumentPaper
       document={document}
@@ -136,7 +134,7 @@ export default async function PublicDocumentPage({
       meta={<ReadingMeta document={document} paper={paperColors} />}
       topics={
         <>
-          {!placed && <PracticeBlock exerciseId={null} />}
+          <PracticeEnd />
           <ReadingTopics document={document} paper={paperColors} />
         </>
       }
@@ -167,7 +165,7 @@ export default async function PublicDocumentPage({
             path={`/${username}/${slug}`}
             exercises={document.exercises}
             isAssessment={document.isAssessment}
-            placed={placedInContent(document.content)}
+            blocks={blocksInContent(document.content)}
           >
             {paper}
           </TutorialDocument>

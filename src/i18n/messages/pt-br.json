@@ -3008,7 +3008,6 @@
     "close": "Fechar exercícios",
     "previous": "Anterior",
     "next": "Próximo",
-    "goTo": "Exercício {n}",
     "position": "Exercício {n} de {total}",
     "types": {
       "quiz": "Quiz",
@@ -3096,22 +3095,34 @@
       "moveHint": "Já está no texto. Clique para mover até o cursor",
       "placeNamed": "Pôr no texto: {title}",
       "movePlaced": "Mover até o cursor: {title}",
-      "allBlock": "Bloco de todos os exercícios",
-      "allBlockHint": "Abre no primeiro que o leitor ainda não resolveu.",
-      "unplacedHint": "Sem nenhum bloco no texto, este aparece no fim.",
       "unplace": "Tirar do texto",
-      "blockGone": "Este exercício foi excluído. O leitor não vê este bloco.",
-      "blockEmpty": "Crie um exercício para este bloco aparecer ao leitor.",
+      "blockEmpty": "Caixa vazia. O leitor só a vê quando tiver exercícios.",
       "loading": "Carregando exercícios…",
       "topic": "Assunto (opcional)",
       "topicPlaceholder": "Efeitos",
       "topicHint": "Se o tutorial valer nota, o leitor vê este assunto entre os pontos a melhorar.",
-      "automaticBlock": "O leitor vê esta caixa aqui, no fim. Ao pôr uma no texto pelo painel, esta some.",
-      "blockHidden": "O leitor não vê este bloco: numa avaliação só entram os quizzes.",
-      "orderHint": "A ordem segue o texto: a primeira caixa é o exercício 1. Os que não estão no texto vêm depois.",
-      "gradedBlockHint": "Numa avaliação, o leitor vê só esta caixa. Fora do texto, ela aparece no fim.",
-      "questionHidden": "O leitor não vê esta caixa: numa avaliação, ela só marca a ordem da questão.",
-      "automaticGraded": "O leitor vê esta caixa aqui, no fim. Para mudar o lugar, ponha no texto o bloco de todos os exercícios."
+      "automaticBlock": "O leitor vê esta caixa aqui, no fim, com os exercícios que não estão em nenhuma outra.",
+      "blockHidden": "O leitor não vê esta caixa: numa avaliação só entram os quizzes.",
+      "gradedBlockHint": "Numa avaliação, o leitor vê só esta caixa, com todas as questões. Fora do texto, ela aparece no fim.",
+      "questionHidden": "O leitor não vê esta caixa: numa avaliação, ela só marca a ordem das questões.",
+      "automaticGraded": "O leitor vê esta caixa aqui, no fim, com todas as questões. Para mudar o lugar, use “Pôr no texto” em “Mais exercícios”.",
+      "box": "Caixa {n}",
+      "boxName": "Nome da caixa {n}",
+      "boxPlaceholder": "Caixa {n}: dê um nome (opcional)",
+      "newBox": "Nova caixa no texto",
+      "newBoxHere": "Nova caixa, onde está o cursor",
+      "boxesHint": "Cada caixa abre só os exercícios dela. Ponha uma depois de cada trecho.",
+      "boxesHintGraded": "As caixas agrupam as questões e dão a ordem. O leitor vê uma só, com todas.",
+      "moveTo": "Mudar de caixa",
+      "moveToNamed": "Mudar de caixa: {title}",
+      "rest": "Mais exercícios",
+      "restHint": "Os que não estão em nenhuma caixa aparecem juntos, no fim do texto.",
+      "restPlacedHint": "Os que não estão em nenhuma caixa aparecem onde você pôs esta.",
+      "unplaceHint": "Tirar do texto. Os exercícios não são apagados.",
+      "unplaceNamed": "Tirar do texto: {title}",
+      "restEmpty": "Todos os exercícios já estão em caixas. O leitor não vê esta.",
+      "fill": "Criar exercícios",
+      "questions": "{count, plural, one {Questão {from}} other {Questões {from} a {to}}}"
     },
     "level": "Nível",
     "levelRange": "{from} a {to}",
@@ -3124,7 +3135,9 @@
     "redo": "Refazer",
     "nextExercise": "Próximo exercício",
     "backToText": "Voltar ao texto",
-    "allSolved": "Você resolveu todos os exercícios."
+    "allSolved": "Você resolveu todos os exercícios.",
+    "blockTitle": "Pratique o que acabou de ler.",
+    "restTitle": "Mais exercícios"
   },
   "project": {
     "label": "Projeto",
@@ -3331,7 +3344,6 @@
       "locked": "Leitores já responderam a este tutorial, então não dá mais para mudar.",
       "failed": "A mudança não foi salva. Tente de novo."
     },
-    "count": "{count, plural, one {# questão} other {# questões}}",
-    "goTo": "Questão {n}"
+    "count": "{count, plural, one {# questão} other {# questões}}"
   }
 }
