@@ -10,6 +10,9 @@ type Identified = { id: string };
 
 export const REST_BLOCK: ExerciseBlock = { key: "rest", ids: null, title: "" };
 
+/** Where the contents lead to. */
+export const blockAnchor = ({ key }: ExerciseBlock) => `exercises-${key}`;
+
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
 /** Reads a block's attributes. Before groups, a block had only `exerciseId`: it is a group of one. */

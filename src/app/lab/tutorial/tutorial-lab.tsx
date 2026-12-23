@@ -12,8 +12,9 @@ import { ExercisesAuthorPanel } from "@/components/tutorial/exercises-author-pan
 import { PracticeEnd } from "@/components/tutorial/practice-entry";
 import { TutorialReader } from "@/components/tutorial/tutorial-reader";
 import { Button } from "@/components/ui/button";
-import { deriveReadDesign, documentHeadings, documentParts } from "@/features/documents/document-read";
+import { deriveReadDesign, documentParts } from "@/features/documents/document-read";
 import { blocksInContent } from "@/features/tutorial/blocks";
+import { tutorialOutline } from "@/features/tutorial/outline";
 import type { AuthorExercise, SubmitAnswerRequest } from "@/types/api/exercises";
 import { EXERCISES, TUTORIAL } from "./fixtures";
 
@@ -50,7 +51,7 @@ export function TutorialLab() {
   const [exercises, setExercises] = useState<AuthorExercise[]>(EXERCISES);
   const [authoring, setAuthoring] = useState(true);
   const [blocks, setBlocks] = useState(() => blocksInContent(TUTORIAL.content));
-  const headings = documentHeadings(TUTORIAL.content);
+  const headings = tutorialOutline(TUTORIAL.content, exercises);
 
   const submit = async (id: string, answer: SubmitAnswerRequest) => {
     await wait();

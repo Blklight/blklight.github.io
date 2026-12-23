@@ -14,7 +14,11 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-export type RailTocItem = { id: string; label: string; depth?: number };
+export type RailTocItem = {
+  id: string;
+  label: React.ReactNode;
+  depth?: number;
+};
 
 const RAIL_X = 5;
 const LABEL_GAP = 14;
