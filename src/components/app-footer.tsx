@@ -43,7 +43,8 @@ export function AppFooter() {
 
   return (
     <footer className="relative z-10 mt-auto pt-16 font-mono text-xs uppercase tracking-wider text-background print:hidden">
-      <div className="flex h-10 w-fit items-center bg-foreground px-10 background-texture [clip-path:polygon(1.5rem_0,calc(100%-1.5rem)_0,100%_100%,0_100%)]">
+      {/* 208×40, ending in the same curve as the profile's and the editor's folders. */}
+      <div className="flex h-[40px] w-[208px] items-center bg-foreground pl-4 background-texture [clip-path:path('M0_0H144C176_0_176_40_208_40H0Z')] md:pl-8">
         <Link
           href="/feed"
           className={cn(LINK, "font-sans text-base font-bold normal-case")}
