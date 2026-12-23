@@ -101,6 +101,8 @@ export function AsciiArt({ scene, duration = 3200, className }: Props) {
 
     const size = new ResizeObserver(() => {
       // Measured: at these sizes the browser may round a letter's width.
+      // Both layers share the same box, so the other one must not stretch it.
+      under.textContent = "";
       pre.textContent = "0".repeat(100);
       cols = Math.floor(el.clientWidth / (pre.offsetWidth / 100));
       rows = Math.floor(el.clientHeight / pre.offsetHeight);

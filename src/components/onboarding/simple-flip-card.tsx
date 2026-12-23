@@ -89,7 +89,12 @@ export const SimpleFlipCard = ({
       style={FLAT}
       className="group relative"
     >
-      <TiltContent className="perspective-1000 h-96 relative">
+      <TiltContent
+        className={cn(
+          "perspective-1000 relative",
+          art ? "h-[27.5rem]" : "h-96",
+        )}
+      >
         {/* biome-ignore lint/a11y/useSemanticElements: card 3D com conteúdo em bloco e botão interno não cabe em <button> */}
         <div
           role="button"

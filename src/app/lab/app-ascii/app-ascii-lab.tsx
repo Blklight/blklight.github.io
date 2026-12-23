@@ -37,7 +37,7 @@ export function AppAsciiLab() {
         <section key={name}>
           <h2 className="mb-4 font-bold">{name}</h2>
           <div className="flex flex-wrap items-start gap-5">
-            <div className="w-full max-w-[26rem]">
+            <div className="w-full max-w-[28rem]">
               <SimpleFlipCard
                 app={NOTEBOOK}
                 selected={selected}
