@@ -51,7 +51,6 @@ function AppTileDemo() {
     <div className="grid max-w-md grid-cols-3 gap-3">
       <AppTile app={PUBLISHER} />
       <AppTile app={PUBLISHER} selected />
-      <AppTile app={READER} />
     </div>
   );
 }

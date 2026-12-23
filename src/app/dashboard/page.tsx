@@ -13,23 +13,14 @@ import { RequireAuth } from "@/components/require-auth";
 import { buttonVariants } from "@/components/ui/button";
 import { FilletCard } from "@/components/ui/fillet-card";
 import { TextureOverlay } from "@/components/ui/texture-overlay";
+import { useMyApps } from "@/features/apps/queries";
 import { useContractsToSign } from "@/features/contracts/queries";
 import { getPublicFeed } from "@/features/documents/api";
 import { useMyDocuments } from "@/features/documents/queries";
 import { useCurrentProfile } from "@/features/profile/queries";
-import { apiClient } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/useAuthStore";
-import type {
-  ApiResponse,
-  DocumentStatus,
-  DocumentSummary,
-  PlatformApp,
-} from "@/types/api.types";
-
-type MyApp = Pick<PlatformApp, "slug" | "name" | "description"> & {
-  id: string;
-};
+import type { DocumentStatus, DocumentSummary } from "@/types/api.types";
 
 const SHORT_DATE = { day: "2-digit", month: "short" } as const;
 const TODAY = { weekday: "long", day: "numeric", month: "long" } as const;
@@ -157,12 +148,8 @@ function Dashboard() {
   const user = useAuthStore((s) => s.user);
   const { data: profile } = useCurrentProfile(true);
   const docs = useMyDocuments({ limit: 8, excludeType: "contract" });
-  const apps = useQuery({
-    queryKey: ["platform-apps", "me"],
-    queryFn: async () =>
-      (await apiClient.get<ApiResponse<MyApp[]>>("/api/v1/platform-apps/me"))
-        .data.data,
-  });
+  const apps = useMyApps();
+  const usable = (apps.data ?? []).filter((app) => appMeta(app).available);
   const toSign = useContractsToSign();
   const feed = useQuery({
     queryKey: ["dashboard", "feed"],
@@ -199,7 +186,7 @@ function Dashboard() {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_18rem] gap-10">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_28rem] 2xl:grid-cols-[minmax(0,1fr)_32rem] gap-10">
         <div className="flex flex-col gap-10 min-w-0">
           {docs.isPending ? (
             <div className="min-h-56 rounded-xs bg-muted animate-pulse" />
@@ -284,9 +271,9 @@ function Dashboard() {
         <aside className="flex flex-col gap-10 min-w-0">
           <section aria-labelledby="apps">
             <SectionTitle id="apps">{t("yourApps")}</SectionTitle>
-            {apps.data && apps.data.length > 0 ? (
-              <ul className="grid grid-cols-2 gap-3">
-                {apps.data.map((app) => (
+            {usable.length > 0 ? (
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-2">
+                {usable.map((app) => (
                   <li key={app.id}>
                     <AppTile app={app} href={appMeta(app).href} />
                   </li>
