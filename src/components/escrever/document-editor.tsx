@@ -1,9 +1,15 @@
 "use client";
 
-import type { Content } from "@tiptap/core";
+import type { Content, Editor } from "@tiptap/core";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   CoverImageEditor,
   DEFAULT_COVER_SETTINGS,
@@ -140,8 +146,7 @@ export function DocumentEditor({
   const documentStatus: DocumentStatus = initialValues?.status ?? "draft";
   const [showLinkModal, setShowLinkModal] = useState(false);
   const [showCoverUrlInput, setShowCoverUrlInput] = useState(false);
-  const [wordCount, setWordCount] = useState(0);
-  const [charCount, setCharCount] = useState(0);
+  const [counts, setCounts] = useState({ words: 0, chars: 0 });
 
   const panels = useEditorPanels({ isContract, hasCover: !!coverImage });
   const {
@@ -158,19 +163,22 @@ export function DocumentEditor({
   } = panels;
   const isExercisesMode = sidePanel === "exercises";
 
+  const countText = useCallback((e: Editor) => {
+    const text = e.getText();
+    const words = text.split(/\s+/).filter(Boolean).length;
+    setCounts({ words, chars: text.length });
+  }, []);
+
   // --- TipTap Editor ---
-  // Seed the initial content only once (mounted instance is keyed by the id
-  // at the page level, so a fresh editor is created per document).
+  // Seeds the content only once: the page keys this component by the document id.
   const editor = useDocumentTiptap({
     content: initialValues?.content as Content | null | undefined,
     placeholder: tk(`${kind.type}.contentPlaceholder`),
     variant: isContract ? "contract" : "document",
     ...TIPTAP_BY_TYPE[docType],
     onUpdate: (e) => {
-      const text = e.getText();
       setValue("content", e.getJSON(), { shouldDirty: true });
-      setWordCount(text.split(/\s+/).filter(Boolean).length);
-      setCharCount(text.length);
+      countText(e);
     },
   });
 
@@ -194,14 +202,16 @@ export function DocumentEditor({
       .setMeta("addToHistory", false)
       .setContent(draftContent as Content, { emitUpdate: false })
       .run();
-    const text = editor.getText();
-    setWordCount(text.split(/\s+/).filter(Boolean).length);
-    setCharCount(text.length);
-  }, [draftContent, editor, initialValues]);
+    countText(editor);
+  }, [draftContent, editor, initialValues, countText]);
 
-  // Design mode shows the paper as it will look: the text is read-only.
   useEffect(() => {
-    editor?.setEditable(!isDesignMode);
+    if (editor) countText(editor);
+  }, [editor, countText]);
+
+  // Design mode is read-only. No update event: it would autosave a document that was only opened.
+  useEffect(() => {
+    editor?.setEditable(!isDesignMode, false);
   }, [editor, isDesignMode]);
 
   // Activity (cacheComponents) hides the page instead of unmounting it: close on hide.
@@ -280,7 +290,7 @@ export function DocumentEditor({
         author={letterheadContext.author}
         status={documentStatus}
         save={{ lastSaved, isSaving }}
-        wordCount={wordCount}
+        wordCount={counts.words}
         actions={actions}
       />
     );
@@ -445,8 +455,8 @@ export function DocumentEditor({
               </PaperSurface>
               {/* Paper status footer */}
               <DocumentPaperFooter
-                wordCount={wordCount}
-                charCount={charCount}
+                wordCount={counts.words}
+                charCount={counts.chars}
               />
             </motion.div>
           </div>
