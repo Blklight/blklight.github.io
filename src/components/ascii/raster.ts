@@ -6,6 +6,17 @@ export interface AsciiFrame {
   soft: string;
 }
 
+/**
+ * Draws one moment of a loop, in `cols` by `rows` characters. `time`
+ * goes from 0 to 1; `look` is where the pointer is, from -1 to 1 each way.
+ */
+export type AsciiScene = (
+  cols: number,
+  rows: number,
+  time: number,
+  look?: [number, number],
+) => AsciiFrame;
+
 /** Where the reader looks from: turned around the object, and how high above it, in radians. */
 export interface Camera {
   yaw: number;
@@ -89,4 +100,38 @@ export function createRaster(cols: number, rows: number, camera: Camera) {
       return { solid: solid.join("\n"), soft: soft.join("\n") };
     },
   };
+}
+
+/** A raster for a scene of this size, in its own units. `below` is how much of it falls under the center. */
+export function createStage(
+  cols: number,
+  rows: number,
+  [lookX, lookY]: [number, number],
+  size: { width: number; tall: number; below: number; height: number },
+) {
+  const scale = Math.min(cols / size.width, rows / CHAR_ASPECT / size.tall);
+  const raster = createRaster(cols, rows, {
+    yaw: -lookX * 0.4,
+    height: size.height + lookY * 0.22,
+    scale,
+    center: [cols / 2, rows - size.below * scale * CHAR_ASPECT],
+  });
+  return {
+    ...raster,
+    /** Rows of characters per unit. */
+    rowsPerUnit: scale * CHAR_ASPECT,
+    /** Visits a length from 0 to 1, with no holes. */
+    each(length: number, visit: (t: number) => void) {
+      const steps = Math.ceil(length * raster.density);
+      for (let i = 0; i <= steps; i++) visit(i / steps);
+    },
+  };
+}
+
+const clamp = (t: number) => Math.min(1, Math.max(0, t));
+
+/** How far `time` has gone from `start` to `end`, slow at both ends. */
+export function during(time: number, start: number, end: number): number {
+  const t = clamp((time - start) / (end - start));
+  return t * t * (3 - 2 * t);
 }

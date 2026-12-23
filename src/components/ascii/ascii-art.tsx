@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
-import type { AsciiScene } from "./notebook";
+import type { AsciiScene } from "./raster";
 
 /** Under this many rows a drawing is only noise. */
 const MIN_ROWS = 12;
