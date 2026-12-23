@@ -158,7 +158,7 @@ export default async function PublicDocumentPage({
   return (
     <>
       <Navbar />
-      <div className="reader-desk min-h-screen py-12">
+      <div className="min-h-screen py-12">
         {document.typeName === "tutorial" ? (
           <TutorialDocument
             {...reader}

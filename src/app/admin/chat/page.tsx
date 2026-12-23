@@ -12,7 +12,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { TextureOverlay } from "@/components/ui/texture-overlay";
 import { useAdminChatServers } from "@/features/admin/queries";
 
 export default function AdminChatPage() {
@@ -29,9 +28,7 @@ export default function AdminChatPage() {
     }) ?? [];
 
   return (
-    <section className="bg-light book:bg-sepia dark:bg-dark background-texture rounded-xs relative p-5 z-0">
-      <TextureOverlay texture={"grid"} className="mix-blend-overlay" />
-
+    <section className="relative p-5 z-0">
       <div className="flex items-center justify-between mb-8">
         <div className="text-[10px] md:text-xs uppercase tracking-[0.3em] text-muted-foreground">
           admin / chat

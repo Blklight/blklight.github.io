@@ -10,7 +10,6 @@ import {
   PrimaryArrow,
   useActionStatus,
 } from "@/components/page-actions";
-import { TextureOverlay } from "@/components/ui/texture-overlay";
 import { useHasApp } from "@/features/apps/queries";
 import { ContractRow } from "@/features/contracts/components/contract-row";
 import { useContracts, useContractsToSign } from "@/features/contracts/queries";
@@ -29,8 +28,7 @@ export function ContractsPage() {
   return (
     <>
       <Navbar />
-      <section className="bg-light book:bg-sepia dark:bg-dark background-texture relative z-0 min-h-[calc(100dvh-4.125rem)] rounded-xs">
-        <TextureOverlay texture="grid" className="mix-blend-overlay" />
+      <section className="relative z-0 min-h-[calc(100dvh-4.125rem)]">
         <div className="relative z-10 mx-auto max-w-5xl px-4 py-12">
           <PageHeader
             eyebrow={t("eyebrow")}

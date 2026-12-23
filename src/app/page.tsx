@@ -16,7 +16,6 @@ import { SiteFooter } from "@/components/site-footer";
 import { AuroraText } from "@/components/ui/aurora-text";
 import { buttonVariants } from "@/components/ui/button";
 import { TextAnimate } from "@/components/ui/text-animate";
-import { TextureOverlay } from "@/components/ui/texture-overlay";
 import {
   defaultDesignDocumentFooter,
   defaultDesignDocumentHeader,
@@ -92,8 +91,7 @@ export default function Home() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="bg-light book:bg-sepia dark:bg-dark relative background-texture rounded-xs">
-        <TextureOverlay texture="grid" className="mix-blend-overlay z-0" />
+      <div className="relative">
         <LandingNavbar />
 
         <section className="relative z-1 px-6 md:px-10 pt-10 pb-20 lg:min-h-[calc(100dvh-5.5rem)] flex items-center">

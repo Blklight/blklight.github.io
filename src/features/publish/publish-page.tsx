@@ -332,7 +332,7 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
   );
 
   return (
-    <div className="flex h-[calc(100dvh-4.125rem)] flex-col bg-light background-texture dark:bg-dark book:bg-sepia">
+    <div className="flex h-[calc(100dvh-4.125rem)] flex-col">
       <header className="relative flex shrink-0 items-center gap-4 bg-foreground px-4 py-3 text-background letterhead-grain-noise letterhead-grain-overlay md:px-6">
         <Link
           href={`/edit/${document.id}`}

@@ -14,7 +14,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { TextureOverlay } from "@/components/ui/texture-overlay";
 import {
   decideQuote,
   InvoiceApiError,
@@ -257,11 +256,7 @@ function PublicInvoice() {
 /** Reading-page backdrop (same as a published text), no navbar: the client is not a Blklight user. */
 function Paper({ children }: { children: React.ReactNode }) {
   return (
-    <section className="bg-light book:bg-sepia dark:bg-dark background-texture relative z-0 min-h-dvh print:![background:none]">
-      <TextureOverlay
-        texture="grid"
-        className="mix-blend-overlay print:hidden"
-      />
+    <section className="relative z-0 min-h-dvh">
       <div className="relative z-10 mx-auto flex max-w-[42rem] flex-col gap-4 px-4 py-12 print:max-w-none print:p-0">
         <style>
           {

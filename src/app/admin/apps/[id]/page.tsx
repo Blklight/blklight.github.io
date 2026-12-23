@@ -24,7 +24,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { TextureOverlay } from "@/components/ui/texture-overlay";
 import { useAdminApps, useUpdatePlatformApp } from "@/features/admin/queries";
 import {
   type UpdatePlatformAppFormData,
@@ -94,8 +93,7 @@ export default function AdminAppDetailPage() {
 
   if (appsPending) {
     return (
-      <section className="bg-light book:bg-sepia dark:bg-dark background-texture rounded-xs relative p-5 z-0">
-        <TextureOverlay texture={"grid"} className="mix-blend-overlay" />
+      <section className="relative p-5 z-0">
         <div className="text-xs uppercase tracking-widest text-muted-foreground animate-pulse">
           {t("loadingApp")}
         </div>
@@ -105,8 +103,7 @@ export default function AdminAppDetailPage() {
 
   if (appsError || !app) {
     return (
-      <section className="bg-light book:bg-sepia dark:bg-dark background-texture rounded-xs relative p-5 z-0">
-        <TextureOverlay texture={"grid"} className="mix-blend-overlay" />
+      <section className="relative p-5 z-0">
         <div className="border hairline p-8 max-w-md">
           <p className="text-xs uppercase tracking-widest text-muted-foreground mb-6">
             {t("appError")}
@@ -124,9 +121,7 @@ export default function AdminAppDetailPage() {
   }
 
   return (
-    <section className="bg-light book:bg-sepia dark:bg-dark background-texture rounded-xs relative p-5 z-0">
-      <TextureOverlay texture={"grid"} className="mix-blend-overlay" />
-
+    <section className="relative p-5 z-0">
       <div className="text-[10px] md:text-xs uppercase tracking-[0.3em] text-muted-foreground mb-8">
         {t("crumbAppDetail")}
       </div>

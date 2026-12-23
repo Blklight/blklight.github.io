@@ -11,7 +11,6 @@ import {
   usePrimaryEnter,
 } from "@/components/page-actions";
 import { RequireAuth } from "@/components/require-auth";
-import { TextureOverlay } from "@/components/ui/texture-overlay";
 import {
   Tooltip,
   TooltipContent,
@@ -88,11 +87,7 @@ export function InvoicesShell({ children }: { children: React.ReactNode }) {
       <div className="print:hidden">
         <Navbar />
       </div>
-      <section className="bg-light book:bg-sepia dark:bg-dark background-texture rounded-xs relative z-0 min-h-[calc(100dvh-4.125rem)] print:![background:none] print:min-h-0">
-        <TextureOverlay
-          texture="grid"
-          className="mix-blend-overlay print:hidden"
-        />
+      <section className="relative z-0 min-h-[calc(100dvh-4.125rem)] print:min-h-0">
         <div className="relative z-10">
           <AppGate slug="invoices" copy="invoices.app">
             {children}

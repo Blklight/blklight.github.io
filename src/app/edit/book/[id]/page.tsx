@@ -33,7 +33,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { TextureOverlay } from "@/components/ui/texture-overlay";
 import {
   addChapter,
   type BookFull,
@@ -63,8 +62,7 @@ export default function BookEditorPage() {
   return (
     <RequireAuth>
       <Navbar />
-      <section className="bg-light book:bg-sepia dark:bg-dark background-texture rounded-xs relative z-0 min-h-[calc(100dvh-4.125rem)]">
-        <TextureOverlay texture="grid" className="mix-blend-overlay" />
+      <section className="relative z-0 min-h-[calc(100dvh-4.125rem)]">
         <div className="relative z-10">
           <Suspense>
             <BookEditorLoader />

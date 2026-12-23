@@ -31,7 +31,7 @@ export function EditDocument({
 
   if (isPending) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="w-6 h-6 border-2 border-foreground border-t-transparent animate-spin" />
       </div>
     );
@@ -45,7 +45,7 @@ export function EditDocument({
       (error as { response?: { data?: { message?: string } } })?.response?.data
         ?.message ?? t("documentLoadError");
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4">
         <div className="w-6 h-6 border-2 border-foreground border-t-transparent" />
         <p className="text-xs font-mono uppercase tracking-widest text-foreground/60">
           {message}

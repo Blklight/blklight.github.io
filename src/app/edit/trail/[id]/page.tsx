@@ -8,7 +8,6 @@ import { useEffect, useState } from "react";
 import { Navbar } from "@/components/navbar";
 import { ActionStatus, useActionStatus } from "@/components/page-actions";
 import { RequireAuth } from "@/components/require-auth";
-import { TextureOverlay } from "@/components/ui/texture-overlay";
 import { getMyDocuments } from "@/features/documents/api";
 import { documentKeys, useCategories } from "@/features/documents/queries";
 import { useCategoryName } from "@/features/documents/use-category-name";
@@ -23,8 +22,7 @@ export default function TrailDeskPage() {
   return (
     <RequireAuth>
       <Navbar />
-      <section className="bg-light book:bg-sepia dark:bg-dark background-texture rounded-xs relative z-0 min-h-[calc(100dvh-4.125rem)]">
-        <TextureOverlay texture="grid" className="mix-blend-overlay" />
+      <section className="relative z-0 min-h-[calc(100dvh-4.125rem)]">
         <div className="relative z-10">
           <TrailLoader />
         </div>
