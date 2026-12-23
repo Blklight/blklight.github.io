@@ -12,8 +12,9 @@ Ordem combinada em 2026-12-01: rodada de a11y + feed (só front) → Faturas P2 
 - **Dashboard:** o card "Continuar escrevendo" usa o mesmo material dos cards de apps; as listas ficam numa folha opaca, e só o que não está publicado leva etiqueta. A seção de apps não mudou.
 - **Editorial (`/write`):** artigo, tutorial e projeto numa linha (sem nota: ela se escreve no Caderno, decisão do dono), trilhas como pastas e livros com a própria capa, lado a lado.
 - **Rodapé interno (`AppFooter`):** uma pasta na cor da tinta do tema, com os links do feed e da conta. Fica nas páginas de lista, perfil, conta e leitura; o rodapé grande (`SiteFooter`) é só da home. Editores, Caderno, leitores de trilha e de livro, publicar e páginas abertas por link (contrato, fatura, verificar) ficam sem rodapé.
-- Navbar a 768px: a busca fica por cima do menu e do perfil.
-- A conferir: abrir um rascunho no editor, sem mudar nada, parece atualizar a data "Editado em" (visto em 2026-12-23, já era assim).
+- Feito (2026-12-23, `fix/navbar-and-edited-date`): de 768px a 1024px a busca não cobre mais o menu nem o perfil; ela encolhe, e os lados mantêm a largura do conteúdo.
+- Feito (mesma branch): abrir um documento no editor, sem mudar nada, não salva mais nem atualiza "Editado em". Acontecia com texto gravado fora do editor (seed ou API), porque `setEditable` do TipTap avisa uma edição que não houve.
+- Botões da navbar (mesma branch): navegação, busca e tema usam o mesmo botão e o mesmo painel (`components/nav-button.ts`). O botão inverte a cor enquanto aberto, um segundo toque fecha e tocar em outro troca. No celular, os três painéis descem da navbar na largura da tela; a busca não cobre mais a navbar.
 
 ## Próximos passos (2026-12-21)
 

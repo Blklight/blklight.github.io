@@ -6,9 +6,19 @@ import { useTheme } from "next-themes";
 import { useRef } from "react";
 import { flushSync } from "react-dom";
 import {
+  NAV_BUTTON,
+  NAV_MENU,
+  NAV_MENU_LABEL,
+  NAV_MENU_OFFSET,
+  NAV_MENU_ROW,
+} from "@/components/nav-button";
+import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
@@ -23,7 +33,7 @@ const OPTIONS: { theme: Theme; Icon: typeof Sun }[] = [
 ];
 
 export const AnimatedThemeToggler = ({ className }: { className?: string }) => {
-  const { setTheme } = useTheme();
+  const { theme: current, setTheme } = useTheme();
   const t = useTranslations("theme");
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const label = t("toggle");
@@ -69,10 +79,7 @@ export const AnimatedThemeToggler = ({ className }: { className?: string }) => {
         ref={buttonRef}
         aria-label={label}
         suppressHydrationWarning
-        className={cn(
-          "flex h-10 w-12 cursor-pointer items-center justify-center gap-1 rounded-xs px-4 text-[#252525] outline-none hover:bg-[#252525] hover:text-[#eaeaea] dark:text-[#eaeaea] dark:hover:bg-[#eaeaea] dark:hover:text-[#252525]",
-          className,
-        )}
+        className={cn(NAV_BUTTON, className)}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -84,7 +91,7 @@ export const AnimatedThemeToggler = ({ className }: { className?: string }) => {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="size-4.5"
+          className="size-4"
           aria-hidden="true"
         >
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
@@ -97,18 +104,33 @@ export const AnimatedThemeToggler = ({ className }: { className?: string }) => {
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="w-auto rounded-xs border-[#252525] dark:border-[#eaeaea]"
+        sideOffset={NAV_MENU_OFFSET}
+        className={cn("w-44", NAV_MENU)}
       >
-        {OPTIONS.map(({ theme, Icon }) => (
-          <DropdownMenuItem
-            key={theme}
-            className="cursor-pointer rounded-xs"
-            onClick={() => handleChangeTheme(theme)}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className={NAV_MENU_LABEL}>
+            {t("label")}
+          </DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={current}
+            onValueChange={(theme: Theme) => handleChangeTheme(theme)}
           >
-            <Icon className="mr-1 h-4 w-4" />
-            {t(theme)}
-          </DropdownMenuItem>
-        ))}
+            {OPTIONS.map(({ theme, Icon }) => (
+              <DropdownMenuRadioItem
+                key={theme}
+                value={theme}
+                closeOnClick
+                className={cn(
+                  NAV_MENU_ROW,
+                  theme === current && "bg-foreground/[0.06]",
+                )}
+              >
+                <Icon />
+                {t(theme)}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

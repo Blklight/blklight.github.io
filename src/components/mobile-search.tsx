@@ -10,6 +10,7 @@ import {
   isSearchKey,
 } from "@/components/command-menu-parts";
 import { CommandResults } from "@/components/command-results";
+import { NAV_BUTTON } from "@/components/nav-button";
 import {
   Dialog,
   DialogClose,
@@ -23,11 +24,27 @@ import { cn } from "@/lib/utils";
 const ICON_BUTTON =
   "flex shrink-0 cursor-pointer items-center justify-center rounded-xs text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground";
 
-/** The command bar's search where the navbar has no room for it: a button that opens it full screen. */
+/** The command bar's search where the navbar has no room for it: a button that opens it below the navbar, over the rest of the screen. */
 export function MobileSearch({ className }: { className?: string }) {
   const t = useTranslations("commandBar");
   const [open, setOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  // The dialog only closes from its own backdrop, and the navbar is above it.
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      const target = e.target as Element;
+      if (
+        target.closest(".background-header") &&
+        !triggerRef.current?.contains(target)
+      )
+        setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -41,17 +58,19 @@ export function MobileSearch({ className }: { className?: string }) {
   }, []);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    // Not fully modal: the navbar stays in reach, so its buttons close this one or swap it for theirs.
+    <Dialog open={open} onOpenChange={setOpen} modal="trap-focus">
       <DialogTrigger
+        ref={triggerRef}
         aria-label={t("label")}
-        className={cn(ICON_BUTTON, "size-10", className)}
+        className={cn(NAV_BUTTON, className)}
       >
         <Search className="size-4" aria-hidden />
       </DialogTrigger>
       <DialogContent
         showCloseButton={false}
         initialFocus={inputRef}
-        className="inset-0 z-[120] block h-dvh max-w-none translate-x-0 translate-y-0 rounded-none p-0 ring-0 background-texture sm:max-w-none data-open:zoom-in-100 data-closed:zoom-out-100"
+        className="inset-x-[5px] top-13 bottom-[5px] block w-auto max-w-none origin-top translate-x-0 translate-y-0 overflow-hidden overscroll-contain rounded-xs border border-foreground p-0 ring-0 background-texture sm:max-w-none data-open:slide-in-from-top-2"
       >
         <DialogTitle className="sr-only">{t("label")}</DialogTitle>
         <Panel inputRef={inputRef} onClose={() => setOpen(false)} />
