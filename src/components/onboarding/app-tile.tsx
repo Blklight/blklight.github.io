@@ -4,18 +4,20 @@ import { Tilt, TiltContent } from "@animate-ui/react/primitives/effects/tilt";
 import Link from "next/link";
 import type { PlatformApp } from "@/types/api.types";
 import { useAppMeta } from "./app-meta";
+import { CornerBrackets } from "./corner-brackets";
 import { FichaFace, SelectMark } from "./simple-flip-card";
 
 interface Props {
   app: Pick<PlatformApp, "id" | "slug" | "name" | "description">;
-  /** Shows the checked mark beside the app icon. */
+  /** Shows the checked mark instead of the app icon. */
   selected?: boolean;
   href?: string;
 }
 
 /**
- * Small square ficha: only the app's icon and name, with the onboarding card's
- * paper and tilt. What the app does is told by the full card.
+ * Small square ficha: the onboarding card's cover at tile size (label and
+ * mark on top, name inside the brackets), with the same tilt. What the app
+ * does is told by the full card.
  */
 export const AppTile = ({ app, selected = false, href }: Props) => {
   const appMeta = useAppMeta();
@@ -34,17 +36,24 @@ export const AppTile = ({ app, selected = false, href }: Props) => {
           size="md"
           paper={meta.accent.paper}
           selected={selected}
-          className="flex flex-col p-3 sm:p-4"
+          className="p-3 sm:p-3.5"
         >
-          <div className="flex items-start justify-between gap-2">
-            {Icon && <Icon className="size-7 shrink-0" strokeWidth={1.5} />}
-            {selected && (
+          <div className="relative flex items-start justify-between gap-2">
+            <span className="text-[0.65rem] uppercase leading-tight">
+              {meta.tagline}
+            </span>
+            {selected ? (
               <SelectMark selected className="size-4 [&_svg]:size-2.5" />
+            ) : (
+              Icon && <Icon className="size-5 shrink-0" strokeWidth={1.75} />
             )}
           </div>
-          <p className="mt-auto font-mono text-sm sm:text-base font-medium leading-tight wrap-break-word group-hover:underline underline-offset-2">
-            {meta.name}
-          </p>
+          <div className="relative mt-3 px-2 py-2 sm:px-2.5">
+            <CornerBrackets size="size-2" className="opacity-80" />
+            <p className="font-mono text-xs min-[360px]:text-sm sm:text-base font-medium uppercase leading-tight wrap-break-word group-hover:underline underline-offset-2">
+              {meta.name}
+            </p>
+          </div>
         </FichaFace>
       </TiltContent>
       {href && (
