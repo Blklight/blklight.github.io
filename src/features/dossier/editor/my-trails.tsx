@@ -102,7 +102,7 @@ export function MyTrails() {
                 href={`/edit/trail/${trail.id}`}
                 className="flex h-full flex-col outline-none transition-transform duration-200 group-hover:-translate-y-1 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
               >
-                <span className="flex h-8 w-1/2 items-center gap-2 rounded-tl-xs bg-foreground pl-4 font-mono text-xs uppercase tracking-wider text-background [clip-path:polygon(0_0,calc(100%-1.5rem)_0,100%_100%,0_100%)]">
+                <span className="flex h-8 w-1/2 items-center gap-2 rounded-tl-xs bg-foreground pl-4 font-mono text-xs uppercase tracking-wider text-background background-texture [clip-path:polygon(0_0,calc(100%-1.5rem)_0,100%_100%,0_100%)]">
                   <FolderOpen aria-hidden className="size-4 shrink-0" />
                   {trail.code}
                 </span>
