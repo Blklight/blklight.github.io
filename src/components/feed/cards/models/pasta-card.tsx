@@ -15,7 +15,7 @@ export function PastaCard(props: CardProps) {
   return (
     <Shell
       card="pasta"
-      className="rounded-4xl border-4 border-dark bg-[#1b1b1b]"
+      className="rounded-4xl border-4 border-dark bg-[#1b1b1b] dark:border-2 dark:border-foreground"
     >
       <div className="flex h-full flex-col">
         <div

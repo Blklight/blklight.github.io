@@ -65,10 +65,10 @@ Tudo o que foi construído até aqui está em `main` (tutorial: front #64, API #
 
 - O link do autor tinha 79×16px na Ficha. A Ficha saiu, mas vale conferir que todo link de autor nos cards tenha pelo menos 24px de altura (WCAG 2.5.8).
 
-#### Tema escuro
+#### Temas escuro e livro
 
-- O fundo amarelo do card Texto fica oliva e turvo (`cyber-yellow-400/10`). O duotone amarelo em capa escura também fica oliva.
-- O Cover não tem contorno no escuro e perde a silhueta. A Manchete foi resolvida com um tom acima da página.
+- Feito em 2026-12-23 (`fix/card-themes`): no escuro, o fundo amarelo é um dourado escuro (era oliva), e Pasta e Pôster têm contorno; no livro, o Jornal usa o papel sépia.
+- Em aberto: o duotone amarelo em capa escura fica oliva, em todos os temas. Mudar isso altera a cor de todas as capas de artigo sem filtro escolhido.
 
 #### Manchete com filtro ativo
 

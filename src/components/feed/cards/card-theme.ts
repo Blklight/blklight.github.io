@@ -23,12 +23,15 @@ interface TypeTheme {
   rgb: [number, number, number];
 }
 
+// Yellow at low alpha turns olive over a dark page: the dark wash is a deep gold instead.
+const YELLOW_WASH = "bg-cyber-yellow-50 dark:bg-[oklch(0.37_0.06_82)]";
+
 export const TYPE_THEME: Record<DocumentType, TypeTheme> = {
   article: {
     icon: Newspaper,
     text: "text-cyber-yellow-700 dark:text-cyber-yellow-400",
     solid: "bg-cyber-yellow-400 text-dark",
-    wash: "bg-cyber-yellow-50 dark:bg-cyber-yellow-400/10",
+    wash: YELLOW_WASH,
     onDark: "text-cyber-yellow-400",
     rgb: [0.992, 0.973, 0],
   },
@@ -131,7 +134,7 @@ export const SURFACES: Surface[] = [
     id: "amarelo",
     dot: "text-cyber-yellow-400",
     solid: "bg-cyber-yellow-400 text-dark",
-    wash: "bg-cyber-yellow-50 dark:bg-cyber-yellow-400/10",
+    wash: YELLOW_WASH,
     text: "text-cyber-yellow-700 dark:text-cyber-yellow-300",
     onDark: "text-cyber-yellow-400",
     rgb: [0.992, 0.973, 0],
