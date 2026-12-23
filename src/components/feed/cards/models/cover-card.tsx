@@ -24,7 +24,10 @@ const POSTER_RATIO: Record<CardProps["size"], string> = {
 export function CoverCard(props: CardProps) {
   const { data, size } = props;
   return (
-    <Shell card="cover" className="rounded-4xl bg-dark text-light shadow-md">
+    <Shell
+      card="cover"
+      className="rounded-4xl bg-dark text-light shadow-md dark:border dark:border-light/40"
+    >
       <CardCover
         {...props}
         className="absolute inset-0 size-full transition-transform duration-500 ease-out group-hover/card:scale-110 motion-reduce:transition-none"
