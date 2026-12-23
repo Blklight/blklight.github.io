@@ -5,6 +5,7 @@ import { Tilt, TiltContent } from "@animate-ui/react/primitives/effects/tilt";
 import { Check, ChevronLeft } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
+import { appArt } from "@/components/ascii/app-art";
 import { ChamferButton } from "@/components/ui/chamfer-button";
 import type { Corner } from "@/components/ui/chamfer-utils";
 import { useFillet } from "@/components/ui/fillet-card";
@@ -23,8 +24,6 @@ interface Props {
   onToggle?: () => void;
   /** Names of the apps this one pairs with (`pairsWith` resolved against the catalog). */
   pairs?: string[];
-  /** Takes the place of the description, which the back has in full. */
-  art?: React.ReactNode;
 }
 
 /**
@@ -37,7 +36,6 @@ export const SimpleFlipCard = ({
   selected = false,
   onToggle,
   pairs = [],
-  art,
 }: Props) => {
   const t = useTranslations("onboarding");
   const format = useFormatter();
@@ -45,6 +43,8 @@ export const SimpleFlipCard = ({
   const [flipped, setFlipped] = useState(false);
   const meta = appMeta(app);
   const locked = !meta.available;
+  // It takes the place of the description, which the back has in full.
+  const art = appArt(app.slug, "-mx-4 -mt-14");
 
   const flip = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -89,12 +89,7 @@ export const SimpleFlipCard = ({
       style={FLAT}
       className="group relative"
     >
-      <TiltContent
-        className={cn(
-          "perspective-1000 relative",
-          art ? "h-[27.5rem]" : "h-96",
-        )}
-      >
+      <TiltContent className="perspective-1000 relative h-[27.5rem]">
         {/* biome-ignore lint/a11y/useSemanticElements: card 3D com conteúdo em bloco e botão interno não cabe em <button> */}
         <div
           role="button"

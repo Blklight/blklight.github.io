@@ -2,7 +2,7 @@
 
 import { Tilt, TiltContent } from "@animate-ui/react/primitives/effects/tilt";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { appArt } from "@/components/ascii/app-art";
 import type { PlatformApp } from "@/types/api.types";
 import { useAppMeta } from "./app-meta";
 import { CornerBrackets } from "./corner-brackets";
@@ -13,8 +13,6 @@ interface Props {
   /** Shows the checked mark instead of the app icon. */
   selected?: boolean;
   href?: string;
-  /** Fills what the name leaves free. */
-  art?: ReactNode;
 }
 
 /**
@@ -22,7 +20,7 @@ interface Props {
  * mark on top, name inside the brackets), with the same tilt. What the app
  * does is told by the full card.
  */
-export const AppTile = ({ app, selected = false, href, art }: Props) => {
+export const AppTile = ({ app, selected = false, href }: Props) => {
   const appMeta = useAppMeta();
   const meta = appMeta(app);
   const Icon = meta.icon;
@@ -57,7 +55,7 @@ export const AppTile = ({ app, selected = false, href, art }: Props) => {
               {meta.name}
             </p>
           </div>
-          {art}
+          {appArt(app.slug, "-mx-2 -mt-6 text-[0.3125rem]")}
         </FichaFace>
       </TiltContent>
       {href && (

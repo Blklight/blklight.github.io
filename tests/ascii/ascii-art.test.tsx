@@ -19,13 +19,6 @@ it("draws to the new size when its box changes", () => {
       disconnect() {}
     },
   );
-  vi.stubGlobal(
-    "IntersectionObserver",
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
   let width = 400;
   // As the browser does: the layers stretch each other, 5px a letter and 10px a line.
   const layers = (el: HTMLElement) =>
