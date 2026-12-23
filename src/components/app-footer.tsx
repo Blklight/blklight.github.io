@@ -59,7 +59,7 @@ export function AppFooter() {
         </Link>
       </div>
 
-      <div className="bg-foreground px-4 pt-5 pb-4 background-texture md:px-8">
+      <div className="bg-foreground px-4 pt-8 pb-5 background-texture md:px-8 md:pt-12 md:pb-6">
         <div className="flex flex-col gap-x-12 gap-y-4 lg:flex-row lg:items-start lg:justify-between">
           <nav aria-label={t("read")}>
             <ul className="flex flex-wrap gap-x-6 gap-y-1">
@@ -94,7 +94,7 @@ export function AppFooter() {
           </nav>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-dashed border-current/40 pt-3">
+        <div className="mt-8 md:mt-16 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-dashed border-current/40 pt-5">
           <span>© Blklight · {t("madeIn")}</span>
           <div className="flex flex-wrap gap-x-6">
             <Link href="/about" className={LINK}>
