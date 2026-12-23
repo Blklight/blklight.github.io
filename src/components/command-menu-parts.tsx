@@ -27,6 +27,12 @@ export function entryFilter(_id: string, search: string, words: string[] = []) {
     : 0;
 }
 
+/** Tailwind's `md`: from here the navbar has room for the bar; below it, `MobileSearch` answers ⌘K. */
+export const BAR_FITS = "(min-width: 48rem)";
+
+export const isSearchKey = (e: KeyboardEvent) =>
+  (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
+
 export const TILE_INK = "bg-foreground text-background";
 /** The notebook app's color (`app-meta`). */
 export const TILE_NOTEBOOK = "bg-bluesky-400 text-dark";
