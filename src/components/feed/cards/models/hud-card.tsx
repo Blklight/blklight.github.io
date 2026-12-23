@@ -46,6 +46,11 @@ export function HudCard({ data }: CardProps) {
             />
           )}
           {print && <PrintLayer {...print} />}
+          {/* The readout is white: keep it legible over a pale cover. */}
+          <div
+            aria-hidden
+            className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-dark/85 to-transparent"
+          />
           <div className="relative flex h-full flex-col justify-between p-6 font-mono text-[0.65rem] uppercase tracking-wider [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">
             <div className="flex justify-between gap-3">
               <TypeTab
