@@ -2,8 +2,9 @@
 
 import { hash } from "@/components/bento/bento-layout";
 import { cn } from "@/lib/utils";
+import { typeTheme } from "../card-theme";
 import { CARD_TITLE, CardMeta, CardTitle, cardFont, TypeTab } from "../parts";
-import { type CardProps, Shell, surfaceOf, tall, wide } from "../shell";
+import { type CardProps, Shell, tall, wide } from "../shell";
 import { CardCover } from "./allnew-parts";
 
 const STEPS = [0, 1, 2, 3, 4, 5, 6];
@@ -73,7 +74,7 @@ const Star = () => (
 /** Brand-system poster: the cover (or a line pattern) in a panel, an ink title block, a footer bar. */
 export function LinhasCard(props: CardProps) {
   const { data, size } = props;
-  const surface = surfaceOf(data.id);
+  const { solid } = typeTheme(data.typeName);
   const Pattern = (hash(data.id) >>> 4) % 2 ? Star : Chevrons;
   const side = wide(size);
   return (
@@ -85,7 +86,7 @@ export function LinhasCard(props: CardProps) {
         <div
           className={cn(
             "relative overflow-hidden rounded-md",
-            surface.solid,
+            solid,
             side ? "w-1/2" : "flex-1",
             !side && (tall(size) ? "min-h-56" : "min-h-32"),
           )}
@@ -129,7 +130,7 @@ export function LinhasCard(props: CardProps) {
           </div>
           <CardMeta
             doc={data}
-            className={cn("rounded-md px-3 py-2 text-dark", surface.solid)}
+            className={cn("rounded-md px-3 py-2", solid)}
             muted="text-dark/70"
           />
         </div>

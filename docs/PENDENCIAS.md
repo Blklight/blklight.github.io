@@ -50,8 +50,8 @@ Tudo o que foi construído até aqui está em `main` (tutorial: front #64, API #
 
 #### Modelos para documentos sem capa
 
-- **Problema:** a Ficha saiu, e documentos sem capa só usam Texto e Manchete (e Paper quando o autor muda o papel). A variedade nesse grupo caiu.
-- **2026-11-21:** ficha técnica, field report e jornal criados em `/lab/cards`, ainda fora do feed. Também ficaram só no lab: pasta, linhas e hud. Decidir quais entram no feed (`CARDS` em `src/app/feed/page.tsx` e `FeedCardType`).
+- Feito em 2026-12-23 (`feat/feed-cards`, escolha do dono): sem capa, o feed sorteia entre Texto, Manchete, Jornal e Linhas; com capa, entre Pôster, Mídia, Pasta, Linhas, Painel (hud) e Vertical (`src/features/documents/to-bento-item.ts`). O autor também pode escolher qualquer um ao publicar.
+- Continuam só no lab: ficha técnica, field report, postal e envelope.
 - Ideias descartadas: recorte de jornal, ingresso, planta técnica, polaroid, pôster de risografia e cartão-postal.
 
 #### Posição da aba de tipo escolhida pelo autor

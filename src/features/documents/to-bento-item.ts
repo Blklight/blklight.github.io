@@ -9,11 +9,21 @@ export type FeedCardType =
   | "headline"
   | "hud"
   | "vertical"
+  | "jornal"
+  | "pasta"
+  | "linhas"
   | "simple";
 
 // Model pools: a document's model comes from its id (see feedCardType).
-const WITH_COVER: FeedCardType[] = ["cover", "media"];
-const PLAIN: FeedCardType[] = ["text", "headline"];
+const WITH_COVER: FeedCardType[] = [
+  "cover",
+  "media",
+  "pasta",
+  "linhas",
+  "hud",
+  "vertical",
+];
+const PLAIN: FeedCardType[] = ["text", "headline", "jornal", "linhas"];
 
 const asRecord = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" ? (value as Record<string, unknown>) : {};
@@ -35,9 +45,7 @@ export function cardModelsFor(
   doc: Pick<DocumentCard, "coverImageUrl">,
 ): FeedCardType[] {
   const plain: FeedCardType[] = [...PLAIN, "paper", "simple"];
-  return doc.coverImageUrl
-    ? [...WITH_COVER, "hud", "vertical", ...plain]
-    : plain;
+  return doc.coverImageUrl ? [...new Set([...WITH_COVER, ...plain])] : plain;
 }
 
 /** What the feed draws when the author has not picked a model: by hash of the id, the same everywhere it shows. */

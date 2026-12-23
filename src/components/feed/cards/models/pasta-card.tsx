@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { CARD_TITLE, CardMeta, CardTitle, cardFont, TypeTab } from "../parts";
-import { type CardProps, Shell, surfaceOf, tall } from "../shell";
+import { type CardProps, Shell, tall, wide } from "../shell";
 import { CardCover } from "./allnew-parts";
 
 // Folder silhouette: a tab on the left, a slanted step, the full-width body.
@@ -12,17 +12,20 @@ const FOLDER =
 /** File folder: a large cover, a dark folder over its foot with the type on the folder's tab. */
 export function PastaCard(props: CardProps) {
   const { data, size } = props;
-  const surface = surfaceOf(data.id);
   return (
     <Shell
       card="pasta"
-      className={cn("rounded-4xl border-4 border-dark", surface.solid)}
+      className="rounded-4xl border-4 border-dark bg-[#1b1b1b]"
     >
       <div className="flex h-full flex-col">
         <div
           className={cn(
             "relative flex-1 overflow-hidden",
-            tall(size) ? "min-h-72" : "min-h-44",
+            wide(size)
+              ? "aspect-video"
+              : tall(size)
+                ? "aspect-[4/5]"
+                : "aspect-[4/3]",
           )}
         >
           <CardCover
