@@ -1,5 +1,11 @@
 import { glyphFor, SUB_COLS, SUB_ROWS } from "./glyphs";
 
+/** A drawing in two strengths of ink, one over the other: the shape, and what is printed or in the shade. */
+export interface AsciiFrame {
+  solid: string;
+  soft: string;
+}
+
 /** Where the reader looks from: turned around the object, and how high above it, in radians. */
 export interface Camera {
   yaw: number;
@@ -49,14 +55,17 @@ export function createRaster(cols: number, rows: number, camera: Camera) {
       parts[at] = part;
     },
 
-    toText(): string {
+    toFrame(): AsciiFrame {
       const edge = (at: number, other: number) =>
         parts[at] !== parts[other] && depths[at] >= depths[other];
-      const lines: string[] = [];
+      const solid: string[] = [];
+      const soft: string[] = [];
       const cell = new Array<number>(SUB_COLS * SUB_ROWS);
       for (let row = 0; row < rows; row++) {
-        let line = "";
+        let strong = "";
+        let weak = "";
         for (let col = 0; col < cols; col++) {
+          let shape = false;
           for (let i = 0; i < cell.length; i++) {
             const x = col * SUB_COLS + (i % SUB_COLS);
             const y = row * SUB_ROWS + Math.floor(i / SUB_COLS);
@@ -67,13 +76,17 @@ export function createRaster(cols: number, rows: number, camera: Camera) {
                 (x < width - 1 && edge(at, at + 1)) ||
                 (y > 0 && edge(at, at - width)) ||
                 (y < height - 1 && edge(at, at + width)));
+            shape ||= outlined || inks[at] > 0.7;
             cell[i] = outlined ? Math.max(0.8, inks[at]) : inks[at];
           }
-          line += glyphFor(cell);
+          const char = glyphFor(cell);
+          strong += shape ? char : " ";
+          weak += shape ? " " : char;
         }
-        lines.push(line);
+        solid.push(strong);
+        soft.push(weak);
       }
-      return lines.join("\n");
+      return { solid: solid.join("\n"), soft: soft.join("\n") };
     },
   };
 }

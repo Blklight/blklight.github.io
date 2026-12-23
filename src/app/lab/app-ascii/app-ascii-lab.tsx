@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AsciiArt } from "@/components/ascii/ascii-art";
-import { notebookScene } from "@/components/ascii/notebook";
+import { notebookScene, turnedNotebookScene } from "@/components/ascii/notebook";
 import { AppTile } from "@/components/onboarding/app-tile";
 import { SimpleFlipCard } from "@/components/onboarding/simple-flip-card";
 import type { PlatformApp } from "@/types/api.types";
@@ -13,6 +13,11 @@ const NOTEBOOK = {
   name: "Caderno",
   description: null,
 } as unknown as PlatformApp;
+
+const OPTIONS = [
+  { name: "A. De frente", scene: notebookScene },
+  { name: "B. De lado", scene: turnedNotebookScene },
+];
 
 export function AppAsciiLab() {
   const [selected, setSelected] = useState(false);
@@ -28,46 +33,35 @@ export function AppAsciiLab() {
           com Tab; no celular, uma vez ao aparecer.
         </p>
       </header>
-      <section>
-        <h2 className="mb-4 font-bold">Card grande: hoje e com a arte</h2>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <SimpleFlipCard
-            app={NOTEBOOK}
-            selected={selected}
-            onToggle={flip}
-          />
-          <SimpleFlipCard
-            app={NOTEBOOK}
-            selected={selected}
-            onToggle={flip}
-            art={<AsciiArt scene={notebookScene} className="mt-2 -mx-3 -mb-1" />}
-          />
-        </div>
-      </section>
-      <section>
-        <h2 className="mb-4 font-bold">
-          Card pequeno: hoje, com a arte, e nos tamanhos do celular
-        </h2>
-        <div className="flex flex-wrap items-start gap-5">
-          {[250, 250, 173, 138].map((width, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list
-            <div key={i} style={{ width }}>
-              <AppTile
+      {OPTIONS.map(({ name, scene }) => (
+        <section key={name}>
+          <h2 className="mb-4 font-bold">{name}</h2>
+          <div className="flex flex-wrap items-start gap-5">
+            <div className="w-full max-w-[26rem]">
+              <SimpleFlipCard
                 app={NOTEBOOK}
-                href="/lab/app-ascii"
-                art={
-                  i > 0 && (
-                    <AsciiArt
-                      scene={notebookScene}
-                      className="-mx-2 text-[0.3125rem]"
-                    />
-                  )
-                }
+                selected={selected}
+                onToggle={flip}
+                art={<AsciiArt scene={scene} className="-mx-4 -mt-14" />}
               />
             </div>
-          ))}
-        </div>
-      </section>
+            {[250, 173, 138].map((width) => (
+              <div key={width} style={{ width }}>
+                <AppTile
+                  app={NOTEBOOK}
+                  href="/lab/app-ascii"
+                  art={
+                    <AsciiArt
+                      scene={scene}
+                      className="-mx-2 -mt-6 text-[0.3125rem]"
+                    />
+                  }
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
     </main>
   );
 }

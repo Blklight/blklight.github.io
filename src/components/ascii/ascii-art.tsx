@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import type { AsciiScene } from "./notebook";
 
 /** Under this many rows a drawing is only noise. */
-const MIN_ROWS = 9;
+const MIN_ROWS = 12;
 const FRAME = 1000 / 24;
 
 interface Props {
@@ -23,12 +23,14 @@ interface Props {
  */
 export function AsciiArt({ scene, duration = 3200, className }: Props) {
   const box = useRef<HTMLDivElement>(null);
-  const text = useRef<HTMLPreElement>(null);
+  const solid = useRef<HTMLPreElement>(null);
+  const soft = useRef<HTMLPreElement>(null);
 
   useEffect(() => {
     const el = box.current;
-    const pre = text.current;
-    if (!el || !pre) return;
+    const pre = solid.current;
+    const under = soft.current;
+    if (!el || !pre || !under) return;
     const host = el.closest(".group") ?? el;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     let cols = 0;
@@ -41,7 +43,9 @@ export function AsciiArt({ scene, duration = 3200, className }: Props) {
     let look: [number, number] = [0, 0];
 
     const draw = () => {
-      pre.textContent = rows < MIN_ROWS ? "" : scene(cols, rows, time, look);
+      const frame = rows < MIN_ROWS ? null : scene(cols, rows, time, look);
+      pre.textContent = frame?.solid ?? "";
+      under.textContent = frame?.soft ?? "";
     };
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
@@ -131,14 +135,14 @@ export function AsciiArt({ scene, duration = 3200, className }: Props) {
       ref={box}
       aria-hidden
       className={cn(
-        "flex min-h-0 flex-1 select-none items-end justify-center overflow-hidden text-[0.4375rem]",
+        "flex min-h-0 flex-1 select-none items-end justify-center overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_12%,black_34%)] text-[0.4375rem]",
         className,
       )}
     >
-      <pre
-        ref={text}
-        className="shrink-0 font-mono font-bold leading-[1.12] [font-variant-ligatures:none]"
-      />
+      <div className="grid shrink-0 font-mono font-bold leading-[1.12] [font-variant-ligatures:none]">
+        <pre ref={soft} className="font-mono opacity-55 [grid-area:1/1]" />
+        <pre ref={solid} className="font-mono [grid-area:1/1]" />
+      </div>
     </div>
   );
 }
