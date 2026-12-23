@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { AppFooter } from "@/components/app-footer";
 import { Navbar } from "@/components/navbar";
 import { ProfileView } from "@/components/profile/profile-view";
 import { getPublicProfile } from "@/features/documents/public-api.server";
@@ -65,12 +66,13 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
   return (
     <>
       <Navbar />
-      <main className="background-texture min-h-[calc(100dvh-4.125rem)] w-full bg-light px-4 py-4 md:px-10 md:py-6 dark:bg-dark book:bg-sepia">
+      <main className="min-h-[calc(100dvh-4.125rem)] w-full px-4 py-4 md:px-10 md:py-6">
         {/* The tabs read ?tab= from the URL, which needs a Suspense boundary. */}
         <Suspense>
           <ProfileView username={username} initialProfile={profile} />
         </Suspense>
       </main>
+      <AppFooter />
     </>
   );
 }

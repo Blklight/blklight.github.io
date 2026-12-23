@@ -30,6 +30,8 @@
     "hidePassword": "Ocultar contraseña"
   },
   "footer": {
+    "verify": "Verificar firma",
+    "toTop": "Arriba",
     "tagline": "Escribe, dale forma al papel y publica en tu perfil.",
     "read": "Leer",
     "account": "Cuenta",
@@ -378,7 +380,6 @@
   "write": {
     "title": "¿Qué vas a escribir?",
     "lead": "Cada tipo abre el mismo editor, preparado para él. Artículos, tutoriales y proyectos van al feed.",
-    "outsideFeed": "Fuera del feed",
     "trails": "Rutas",
     "books": "Libros"
   },

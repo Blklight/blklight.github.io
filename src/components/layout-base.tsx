@@ -1,7 +1,14 @@
+import { TextureOverlay } from "@/components/ui/texture-overlay";
+
 export const LayoutBase = ({ children }: { children: React.ReactNode }) => {
   return (
     <>
-      <div className="w-full min-h-screen lg:p-2.25 flex flex-col relative rounded-b-lg main-background bg-light book:bg-sepia dark:bg-dark">
+      <div className="w-full min-h-screen lg:p-2.25 flex flex-col relative rounded-b-lg main-background background-texture print:bg-none! bg-light book:bg-sepia dark:bg-dark">
+        {/* The site's ground: grain and grid. Pages sit on it and don't paint their own. */}
+        <TextureOverlay
+          texture="grid"
+          className="z-0 mix-blend-overlay print:hidden"
+        />
         <main className="w-full relative flex flex-col grow">{children} </main>
       </div>
       <div

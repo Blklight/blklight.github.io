@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AppFooter } from "@/components/app-footer";
 import { Navbar } from "@/components/navbar";
 import { RequireAuth } from "@/components/require-auth";
 import { ProfileEditPage } from "@/features/profile/components/profile-edit-page";
@@ -13,6 +14,7 @@ export default function Page() {
       <Suspense>
         <ProfileEditPage />
       </Suspense>
+      <AppFooter />
     </RequireAuth>
   );
 }

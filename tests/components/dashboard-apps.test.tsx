@@ -35,3 +35,42 @@ it("lists only the active apps that have screens, without what they do", async (
   expect(items).toHaveLength(1);
   expect(items[0]).not.toHaveTextContent(messages.apps.publisher.description);
 });
+
+it("opens on the newest draft and marks only what is not published", async () => {
+  const doc = (id: string, status: string) => ({
+    id,
+    slug: id,
+    title: id,
+    status,
+    typeName: "article",
+    updatedAt: "2026-12-01T12:00:00.000Z",
+  });
+  vi.mocked(apiClient.get).mockImplementation(async (url) => {
+    if (!url.startsWith("/api/v1/documents/me")) throw new Error("offline");
+    return {
+      data: {
+        data: [
+          doc("Um", "draft"),
+          doc("Dois", "published"),
+          doc("Três", "draft"),
+        ],
+      },
+    };
+  });
+  renderWithIntl(
+    <QueryProvider>
+      <DashboardPage />
+    </QueryProvider>,
+  );
+  expect(
+    await screen.findByRole("heading", { level: 2, name: "Um" }),
+  ).toBeInTheDocument();
+  const texts = within(screen.getByRole("region", { name: "Seus textos" }));
+  expect(texts.getByRole("link", { name: /Dois/ })).not.toHaveTextContent(
+    "Publicado",
+  );
+  expect(texts.getByRole("link", { name: /Três/ })).toHaveTextContent(
+    "Rascunho",
+  );
+  expect(texts.queryByRole("link", { name: /^Um/ })).toBeNull();
+});

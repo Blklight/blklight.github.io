@@ -3,6 +3,7 @@
 import { Info } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { AppFooter } from "@/components/app-footer";
 import { Navbar } from "@/components/navbar";
 import {
   EYEBROW,
@@ -11,7 +12,6 @@ import {
   usePrimaryEnter,
 } from "@/components/page-actions";
 import { RequireAuth } from "@/components/require-auth";
-import { TextureOverlay } from "@/components/ui/texture-overlay";
 import {
   Tooltip,
   TooltipContent,
@@ -81,24 +81,28 @@ export function AppActivate({
 }
 
 /** Same shell as /dashboard and /account: textured grid paper under the navbar. */
-export function InvoicesShell({ children }: { children: React.ReactNode }) {
+export function InvoicesShell({
+  children,
+  footer = true,
+}: {
+  children: React.ReactNode;
+  /** Off in the editor. */
+  footer?: boolean;
+}) {
   usePrimaryEnter();
   return (
     <RequireAuth>
       <div className="print:hidden">
         <Navbar />
       </div>
-      <section className="bg-light book:bg-sepia dark:bg-dark background-texture rounded-xs relative z-0 min-h-[calc(100dvh-4.125rem)] print:![background:none] print:min-h-0">
-        <TextureOverlay
-          texture="grid"
-          className="mix-blend-overlay print:hidden"
-        />
+      <section className="relative z-0 min-h-[calc(100dvh-4.125rem)] print:min-h-0">
         <div className="relative z-10">
           <AppGate slug="invoices" copy="invoices.app">
             {children}
           </AppGate>
         </div>
       </section>
+      {footer && <AppFooter />}
     </RequireAuth>
   );
 }

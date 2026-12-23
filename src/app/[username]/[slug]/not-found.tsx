@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 export default function DocumentNotFound() {
   const t = useTranslations("notFound");
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 px-6 text-center">
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
       <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
         {t("documentKicker")}
       </p>

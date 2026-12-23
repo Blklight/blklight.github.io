@@ -6,6 +6,15 @@ Relatórios do Impeccable: `.impeccable/critique/` e `.impeccable/audit/` (feed:
 
 Ordem combinada em 2026-12-01: rodada de a11y + feed (só front) → Faturas P2 → plano Dossiê/Leitura (mexe na API).
 
+## Fundo, dashboard e Editorial (2026-12-23, branch `feat/ground-and-desk`)
+
+- **Fundo geral:** a textura e o quadriculado da home ficam no `LayoutBase` e valem para todas as páginas. Uma página nova não pinta fundo próprio; papéis e listas usam `bg-background` por cima. A leitura, o editor e o Caderno também entraram, no lugar da mesa cinza (`.reader-desk` continua nos painéis).
+- **Dashboard:** o card "Continuar escrevendo" usa o mesmo material dos cards de apps; as listas ficam numa folha opaca, e só o que não está publicado leva etiqueta. A seção de apps não mudou.
+- **Editorial (`/write`):** artigo, tutorial e projeto numa linha (sem nota: ela se escreve no Caderno, decisão do dono), trilhas como pastas e livros com a própria capa, lado a lado.
+- **Rodapé interno (`AppFooter`):** uma pasta na cor da tinta do tema, com os links do feed e da conta. Fica nas páginas de lista, perfil, conta e leitura; o rodapé grande (`SiteFooter`) é só da home. Editores, Caderno, leitores de trilha e de livro, publicar e páginas abertas por link (contrato, fatura, verificar) ficam sem rodapé.
+- Navbar a 768px: a busca fica por cima do menu e do perfil.
+- A conferir: abrir um rascunho no editor, sem mudar nada, parece atualizar a data "Editado em" (visto em 2026-12-23, já era assim).
+
 ## Próximos passos (2026-12-21)
 
 Tudo o que foi construído até aqui está em `main` (tutorial: front #64, API #32; projeto: front #65, API #33). Nada foi publicado em produção. Ordem sugerida, do menor ao maior:
@@ -557,6 +566,7 @@ Referência de aparência para estudo: https://un.ms/research.
 
 ### Crachás
 
+- Feito em 2026-12-23 (`feat/ground-and-desk`): o crachá classic usa o papel de cada tema (claro, escuro e sépia), e o bloco das iniciais muda junto.
 - **Foto:** o classic mostra as iniciais com "foto em breve"; os demais usam `avatarUrl` quando existe. A API já tem upload de imagens; falta ligar ao avatar.
 - **Número de membro:** hoje são os 6 primeiros caracteres do id do usuário (`src/app/onboarding/page.tsx`). Não há número sequencial na API.
 - **Redes sociais:** `BadgeData.socials` existe, mas a API não tem esse campo; só aparecem no `/lab/badge`. O holo-card não mostra redes.

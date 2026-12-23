@@ -246,7 +246,7 @@ export function DocumentEditor({
   // --- Loading state ---
   if (!mounted || !editor) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="w-6 h-6 border-2 border-foreground border-t-transparent animate-spin" />
       </div>
     );
@@ -298,21 +298,11 @@ export function DocumentEditor({
     <>
       <Navbar />
       <div className={`min-h-screen ${fontClass}`}>
-        {/* Background dots */}
-        <div
-          className="fixed inset-0 opacity-40 pointer-events-none"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle, hsl(var(--foreground) / 0.15) 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
-          }}
-        />
-
         {/* Editor Styles */}
         <EditorStyles />
         <main
           className={cn(
-            "relative z-10 py-12 bg-background rounded-xs",
+            "relative z-10 py-12",
             isExercisesMode && "lg:pr-[50%]",
           )}
         >
@@ -373,7 +363,7 @@ export function DocumentEditor({
                 grains={paperGrains}
                 grainSettings={paperStyle.grainSettings}
                 className={cn(
-                  "shadow-[0_28px_56px_-28px_rgb(0_0_0/0.45),0_2px_8px_-2px_rgb(0_0_0/0.12)]",
+                  "bg-background shadow-[0_28px_56px_-28px_rgb(0_0_0/0.45),0_2px_8px_-2px_rgb(0_0_0/0.12)]",
                   isDesignMode &&
                     "outline-2 outline-dashed outline-offset-4 outline-foreground/40",
                 )}

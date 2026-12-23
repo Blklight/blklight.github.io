@@ -100,7 +100,7 @@ export function DesignLayout({
   };
 
   return (
-    <div className={`min-h-screen bg-background ${design.fontClass}`}>
+    <div className={`min-h-screen ${design.fontClass}`}>
       <EditorStyles />
 
       <header className="sticky top-0 z-20 border-b border-foreground/10 bg-background/80 backdrop-blur-sm">

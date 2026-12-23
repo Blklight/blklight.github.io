@@ -75,7 +75,7 @@ import { cn } from "@/lib/utils";
 
 export function InvoiceEditorPage() {
   return (
-    <InvoicesShell>
+    <InvoicesShell footer={false}>
       <InvoiceEditorLoader />
     </InvoicesShell>
   );

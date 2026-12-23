@@ -10,7 +10,6 @@ import { ConfirmStep } from "@/components/onboarding/confirm-step";
 import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
 import { WelcomeStep } from "@/components/onboarding/welcome-step";
 import { Button } from "@/components/ui/button";
-import { TextureOverlay } from "@/components/ui/texture-overlay";
 import { apiClient } from "@/lib/api-client";
 import type {
   ApiResponse,
@@ -84,8 +83,7 @@ export function OnboardingPage() {
   };
 
   return (
-    <section className="bg-light book:bg-sepia dark:bg-dark background-texture rounded-xs relative z-0">
-      <TextureOverlay texture={"grid"} className="mix-blend-overlay" />
+    <section className="relative z-0">
       <OnboardingShell step={step} onStepClick={locked ? undefined : setStep}>
         {statusQuery.isPending && (
           <div className="flex-1 flex items-center justify-center px-6 py-16">

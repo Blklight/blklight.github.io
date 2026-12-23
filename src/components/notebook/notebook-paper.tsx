@@ -298,7 +298,7 @@ export function NotebookPaper({
     lastShown.current = shownId;
   }, [shownId]);
   return (
-    <div className="background-texture relative min-h-[60svh] rounded-b-2xl border border-foreground bg-light px-5 py-8 dark:bg-dark book:bg-sepia md:px-12 md:py-12">
+    <div className="relative min-h-[60svh] rounded-b-2xl border border-foreground bg-background px-5 py-8 md:px-12 md:py-12">
       {isPending ? (
         <output
           aria-label={t("loading")}

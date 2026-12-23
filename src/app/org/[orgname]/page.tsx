@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { AppFooter } from "@/components/app-footer";
 import { Navbar } from "@/components/navbar";
 import { OrganizationView } from "@/components/organization/organization-view";
 import { getPublicOrganization } from "@/features/organizations/public-api.server";
@@ -62,6 +63,7 @@ export default async function OrganizationPage({
           initialOrganization={organization}
         />
       </main>
+      <AppFooter />
     </>
   );
 }

@@ -147,7 +147,7 @@ export default function DesignPage() {
   );
 
   if (!mounted) {
-    return <div className="min-h-screen bg-background" />;
+    return <div className="min-h-screen" />;
   }
 
   if (view === "gallery" || !selectedTemplate) {

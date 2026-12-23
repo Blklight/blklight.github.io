@@ -30,6 +30,8 @@
     "hidePassword": "Hide password"
   },
   "footer": {
+    "verify": "Verify a signature",
+    "toTop": "Top",
     "tagline": "Write, shape the paper and publish on your profile.",
     "read": "Read",
     "account": "Account",
@@ -378,7 +380,6 @@
   "write": {
     "title": "What are you going to write?",
     "lead": "Each type opens the same editor, set up for it. Articles, tutorials and projects go to the feed.",
-    "outsideFeed": "Outside the feed",
     "trails": "Trails",
     "books": "Books"
   },

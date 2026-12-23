@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Navbar } from "@/components/navbar";
-import { TextureOverlay } from "@/components/ui/texture-overlay";
 import type { TrailFull } from "@/features/dossier/api";
 import { TrailDesk } from "@/features/dossier/desk/trail-desk";
 import { ARTICLES } from "@/features/dossier/mock";
@@ -101,8 +100,7 @@ export function TrailDeskLab() {
   return (
     <>
       <Navbar />
-      <section className="bg-light book:bg-sepia dark:bg-dark background-texture rounded-xs relative z-0 min-h-[calc(100dvh-4.125rem)]">
-        <TextureOverlay texture="grid" className="mix-blend-overlay" />
+      <section className="relative z-0 min-h-[calc(100dvh-4.125rem)]">
         <div className="relative z-10">
           <nav aria-label="Exemplos" className="flex flex-wrap gap-4 px-4 pt-4 font-mono text-xs uppercase tracking-widest md:px-8">
             {SAMPLES.map((s, i) => (

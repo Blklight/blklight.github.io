@@ -68,7 +68,7 @@ export const ClassicBadge = ({ data, status, className }: BadgeModelProps) => {
           >
             <Face hidden={flipped}>
               <div className="flex items-center justify-between font-mono text-[0.7rem] uppercase tracking-wider">
-                <span className="font-semibold">Membro</span>
+                <span className="font-semibold">{t("member")}</span>
                 <span className="opacity-70">Nº {memberId}</span>
               </div>
 
@@ -82,7 +82,7 @@ export const ClassicBadge = ({ data, status, className }: BadgeModelProps) => {
                     className="size-full object-cover"
                   />
                 ) : (
-                  <span className="flex size-full flex-col items-center justify-center bg-blklight-300 text-dark background-texture">
+                  <span className="flex size-full flex-col items-center justify-center bg-blklight-300 text-dark background-texture dark:bg-blklight-600 dark:text-light book:bg-dark book:text-sepia">
                     <span className="font-mono text-4xl font-medium">
                       {initials(name)}
                     </span>
@@ -118,7 +118,7 @@ export const ClassicBadge = ({ data, status, className }: BadgeModelProps) => {
                   />
                 )
               )}
-              <div className="mt-auto flex items-center justify-between border-t-2 border-dashed border-dark/40 dark:border-light/40 pt-3">
+              <div className="mt-auto flex items-center justify-between border-t-2 border-dashed border-current/40 pt-3">
                 <span className="flex items-center gap-1.5">
                   <Image
                     src="/blklight-black.svg"
@@ -177,7 +177,7 @@ export const ClassicBadge = ({ data, status, className }: BadgeModelProps) => {
                     {[0, 1, 2].map((slot) => (
                       <li
                         key={slot}
-                        className="h-6 rounded-xs border border-dashed border-dark/50 dark:border-light/50"
+                        className="h-6 rounded-xs border border-dashed border-current/50"
                       />
                     ))}
                     <li className="mt-1 font-mono text-[0.65rem] opacity-70">
@@ -187,7 +187,7 @@ export const ClassicBadge = ({ data, status, className }: BadgeModelProps) => {
                 )}
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t-2 border-dashed border-dark/40 dark:border-light/40 pt-3 font-mono text-[0.65rem] uppercase tracking-wider opacity-70">
+              <div className="mt-4 flex items-center justify-between border-t-2 border-dashed border-current/40 pt-3 font-mono text-[0.65rem] uppercase tracking-wider opacity-70">
                 <span>{t("front")} ↻</span>
                 <span>
                   {draft
@@ -221,7 +221,7 @@ export const Row = ({
 );
 
 // Rounded plastic card with an ink rim and a lanyard slot, like a real badge.
-// In the dark theme it inverts: dark stock, light rim and ink.
+// The stock is the theme's own paper: light, dark (light rim and ink) or sepia.
 const Face = ({
   back,
   hidden,
@@ -234,15 +234,15 @@ const Face = ({
   <div
     inert={hidden}
     className={cn(
-      "absolute inset-0 block rounded-[1.4rem] bg-dark p-[3px] backface-hidden dark:bg-light/85",
+      "absolute inset-0 block rounded-[1.4rem] bg-foreground p-[3px] backface-hidden dark:bg-light/85",
       back && "rotate-y-180",
       hidden && "pointer-events-none",
     )}
   >
-    <div className="relative flex h-full flex-col rounded-[1.25rem] bg-light p-6 pt-4 text-dark background-texture dark:bg-dark dark:text-light">
+    <div className="relative flex h-full flex-col rounded-[1.25rem] bg-background p-6 pt-4 text-foreground background-texture">
       <span
         aria-hidden
-        className="mx-auto mb-4 block h-2.5 w-14 shrink-0 rounded-full bg-dark/80 shadow-[inset_0_1px_2px_rgb(0_0_0/0.5)] dark:bg-light/70"
+        className="mx-auto mb-4 block h-2.5 w-14 shrink-0 rounded-full bg-foreground/80 shadow-[inset_0_1px_2px_rgb(0_0_0/0.5)]"
       />
       {children}
     </div>

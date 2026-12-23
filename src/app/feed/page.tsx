@@ -4,6 +4,7 @@ import { FileSearch, Search, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { AppFooter } from "@/components/app-footer";
 import { BentoGrid } from "@/components/bento/bento-grid";
 import { FEED_TYPES, TYPE_THEME } from "@/components/feed/cards/card-theme";
 import { FeaturedCard } from "@/components/feed/cards/featured-card";
@@ -309,6 +310,7 @@ export default function FeedPage() {
           </>
         )}
       </main>
+      <AppFooter />
     </>
   );
 }
