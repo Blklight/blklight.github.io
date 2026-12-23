@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentProps } from "react";
+import type { ExerciseBlock } from "@/features/tutorial/blocks";
 import { useTutorialExercises } from "@/features/tutorial/use-tutorial-exercises";
 import type { ExerciseSummary } from "@/types/api/exercises";
 import { TutorialReader } from "./tutorial-reader";
@@ -11,17 +12,16 @@ export function TutorialDocument({
   path,
   exercises,
   isAssessment,
-  placed,
+  blocks,
   ...reader
 }: Omit<
   ComponentProps<typeof TutorialReader>,
-  "exercises" | "onSubmit" | "onClear" | "signInHref" | "assessment"
+  "exercises" | "blocks" | "onSubmit" | "onClear" | "signInHref" | "assessment"
 > & {
   path: string;
   exercises: ExerciseSummary[] | undefined;
   isAssessment?: boolean;
-  /** The exercises with a block in the text, in its order. */
-  placed: string[];
+  blocks: ExerciseBlock[];
 }) {
   return (
     <TutorialReader
@@ -31,7 +31,7 @@ export function TutorialDocument({
         path,
         exercises,
         isAssessment,
-        placed,
+        blocks,
       )}
       documentId={documentId}
     />

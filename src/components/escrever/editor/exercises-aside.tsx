@@ -12,11 +12,15 @@ import { GradingSwitch } from "@/components/tutorial/grading-switch";
 import { Button } from "@/components/ui/button";
 import { useSetAssessment } from "@/features/assessment/queries";
 import { useMyDocument } from "@/features/documents/queries";
+import { inTextOrder } from "@/features/tutorial/blocks";
 import {
-  placedExercises,
-  placeExercises,
+  moveExercise,
+  orderBlock,
+  placeBlock,
+  placedBlocks,
+  removeBlock,
+  renameBlock,
 } from "@/features/tutorial/exercises-node";
-import { inTextOrder } from "@/features/tutorial/order";
 import { useExerciseActions, useExercises } from "@/features/tutorial/queries";
 import type { AuthorExercise, ExerciseSummary } from "@/types/api/exercises";
 
@@ -84,9 +88,9 @@ function SavedExercises({
   const t = useTranslations("exercises.editor");
   const tc = useTranslations("common");
   const { data, isError, refetch } = useExercises(documentId);
-  const placed = useEditorState({
+  const blocks = useEditorState({
     editor,
-    selector: ({ editor }) => placedExercises(editor.state.doc),
+    selector: ({ editor }) => placedBlocks(editor.state.doc),
   });
   const { data: document } = useMyDocument(documentId);
   const setAssessment = useSetAssessment(documentId);
@@ -109,23 +113,33 @@ function SavedExercises({
     );
 
   const graded = document?.isAssessment ?? false;
-  const exercises = inTextOrder(data.filter(isAuthored), placed, graded);
+  const exercises = inTextOrder(data.filter(isAuthored), blocks);
   const quizzes = exercises.filter((e) => e.type === "quiz").length;
 
   return (
     <ExercisesAuthorPanel
       exercises={exercises}
-      placed={placed}
+      blocks={blocks}
       graded={graded}
-      onPlace={(id) => {
-        placeExercises(editor, id);
+      onUnplace={(key) => removeBlock(editor, key)}
+      onRename={(key, title) => renameBlock(editor, key, title)}
+      onOrder={(key, ids) => orderBlock(editor, key, ids)}
+      onMoveTo={(id, key) => moveExercise(editor, id, key)}
+      onPlace={(key, exerciseId) => {
+        placeBlock(editor, key, exerciseId);
         // Narrow, the panel covers the text: get out of the way to show where the block went.
         if (!window.matchMedia("(min-width: 64rem)").matches) onClose();
       }}
       onDirty={onDirty}
-      onCreate={(input) => create.mutateAsync(input)}
+      onCreate={async (input, key) => {
+        const { id } = await create.mutateAsync(input);
+        moveExercise(editor, id, key);
+      }}
       onUpdate={(id, input) => update.mutateAsync({ id, input })}
-      onDelete={(id) => remove.mutateAsync(id)}
+      onDelete={async (id) => {
+        await remove.mutateAsync(id);
+        moveExercise(editor, id, null);
+      }}
       onReorder={(ids) =>
         // The API wants every exercise of the document, also those of a type without a form here.
         reorder.mutateAsync([

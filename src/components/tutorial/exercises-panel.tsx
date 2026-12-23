@@ -14,9 +14,10 @@ import { ExercisesFrame } from "./exercises-frame";
 export const STEP =
   "h-11 px-4 font-mono text-xs uppercase tracking-widest sm:h-9";
 
-/** A tutorial's exercises for its reader, one at a time and in any order. */
+/** One block of a tutorial's exercises for its reader, one at a time and in any order. */
 export function ExercisesPanel({
   exercises,
+  title,
   current,
   onGo,
   onSubmit,
@@ -25,6 +26,8 @@ export function ExercisesPanel({
   onClose,
 }: {
   exercises: PlayableExercise[];
+  /** The name of the block they are in. */
+  title?: string;
   /** The open exercise's id. */
   current: string | null;
   onGo: (id: string) => void;
@@ -49,6 +52,8 @@ export function ExercisesPanel({
 
   return (
     <ExercisesFrame
+      title={title}
+      asWritten={!!title}
       meta={t("solvedCount", { solved, total: exercises.length })}
       onClose={onClose}
       footer={
@@ -62,15 +67,22 @@ export function ExercisesPanel({
             <ChevronLeft aria-hidden />
             {t("previous")}
           </Button>
-          <Button
-            variant="outline"
-            disabled={index === exercises.length - 1}
-            onClick={() => onGo(exercises[index + 1].id)}
-            className={STEP}
-          >
-            {t("next")}
-            <ChevronRight aria-hidden />
-          </Button>
+          {/* Solved, the sheet itself has the way on. */}
+          {index === exercises.length - 1 && !exercise.solved ? (
+            <Button variant="outline" onClick={onClose} className={STEP}>
+              {t("backToText")}
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              disabled={index === exercises.length - 1}
+              onClick={() => onGo(exercises[index + 1].id)}
+              className={STEP}
+            >
+              {t("next")}
+              <ChevronRight aria-hidden />
+            </Button>
+          )}
         </nav>
       }
     >

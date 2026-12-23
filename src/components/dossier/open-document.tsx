@@ -12,12 +12,11 @@ import {
   ReadingMeta,
   ReadingTopics,
 } from "@/components/reader/reading-context";
-import { PracticeBlock } from "@/components/tutorial/practice-entry";
+import { PracticeEnd } from "@/components/tutorial/practice-entry";
 import { WithExercises } from "@/components/tutorial/with-exercises";
 import {
   deriveReadDesign,
   documentParts,
-  exercisesPlaced,
 } from "@/features/documents/document-read";
 import { cn } from "@/lib/utils";
 import type { DocumentFull } from "@/types/api.types";
@@ -46,9 +45,7 @@ export function OpenDocument({ document }: { document: DocumentFull }) {
         meta={<ReadingMeta document={document} paper={paperColors} />}
         topics={
           <>
-            {!exercisesPlaced(parts, document) && (
-              <PracticeBlock exerciseId={null} />
-            )}
+            <PracticeEnd />
             <ReadingTopics document={document} paper={paperColors} />
           </>
         }

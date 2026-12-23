@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useEffectEvent, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { placedInContent } from "@/features/tutorial/order";
+import { blocksInContent } from "@/features/tutorial/blocks";
 import { useTutorialExercises } from "@/features/tutorial/use-tutorial-exercises";
 import type { DocumentFull } from "@/types/api.types";
 import { PracticeContext } from "./practice-entry";
@@ -31,8 +31,8 @@ export function WithExercises(props: Props) {
 }
 
 function Exercises({ document, path, slot, onOpenChange, children }: Props) {
-  const placed = useMemo(
-    () => placedInContent(document.content),
+  const inText = useMemo(
+    () => blocksInContent(document.content),
     [document.content],
   );
   const answers = useTutorialExercises(
@@ -40,26 +40,26 @@ function Exercises({ document, path, slot, onOpenChange, children }: Props) {
     path,
     document.exercises,
     document.isAssessment,
-    placed,
+    inText,
   );
-  const { exercises, assessment } = answers;
-  const { current, go, toggle, close, paper } = useExercisesColumn(
-    exercises,
-    onOpenChange,
-  );
+  const { exercises, blocks, assessment } = answers;
+  const { current, shown, title, go, toggle, close, paper } =
+    useExercisesColumn(exercises, blocks, onOpenChange);
   // Another document may take this one's place with the exercises still open.
   const left = useEffectEvent(() => onOpenChange(false));
   useEffect(() => () => left(), []);
 
   return (
-    <PracticeContext value={{ exercises, current, toggle, assessment }}>
+    <PracticeContext value={{ exercises, blocks, current, toggle, assessment }}>
       <div ref={paper}>{children}</div>
       {slot &&
         current !== null &&
-        exercises.length > 0 &&
+        shown.length > 0 &&
         createPortal(
           <TutorialPanel
             {...answers}
+            exercises={shown}
+            title={title}
             current={current}
             onGo={go}
             onClose={close}

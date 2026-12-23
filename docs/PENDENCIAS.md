@@ -508,9 +508,9 @@ Referência de aparência para estudo: https://un.ms/research.
 - Depois que alguém responde, o autor não pode mais ligar nem desligar "Vale nota".
 - O resultado mostra os pontos de melhoria da melhor tentativa. Se a nova for pior, o leitor vê só a porcentagem dela.
 - As respostas ainda não entregues ficam só no aparelho em que foram dadas.
-- O texto manda na ordem dos exercícios (`src/features/tutorial/order.ts`): número, "Próximo" e lista do autor seguem as caixas do texto; os que não têm caixa vêm depois, na ordem da lista. A API guarda a ordem da lista e não lê o texto.
-- Numa avaliação, o leitor vê uma caixa só (a de todos; sem ela no texto, no fim). As caixas de cada questão ficam só no editor e marcam a ordem.
-- Sem caixa no texto, o editor mostra no fim a mesma caixa que o leitor recebe.
+- **Caixas de exercícios (2026-12-22, `feat/exercise-groups`):** cada caixa no texto é um grupo, com nome opcional, e abre só os exercícios dela. O nó guarda `blockId`, `exerciseIds` e `title`; o formato antigo (`exerciseId`) é lido como grupo de um (`src/features/tutorial/blocks.ts`). Sem mudança na API.
+- Os exercícios em nenhuma caixa ficam em "Mais exercícios", no fim do texto ou onde o autor puser essa caixa.
+- Numa avaliação, o leitor vê uma caixa só, com todas as questões. As outras ficam no editor e dão a ordem.
 - O dono escolhe o que aparece no perfil em `/profile/edit?tab=passport` ou no próprio item do Passaporte.
 - Falta conferir: o Safari.
 - Ficou fora: correção pelo autor, cronômetro, sorteio de questões, certificado em PDF, credencial, estatísticas para o autor e avaliação de outros tipos de documento.

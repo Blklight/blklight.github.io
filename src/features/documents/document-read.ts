@@ -41,6 +41,7 @@ import {
   pollReady,
 } from "@/features/polls/poll-node";
 import { PROJECT_NODES } from "@/features/project/project-nodes";
+import { type ExerciseBlock, exerciseBlock } from "@/features/tutorial/blocks";
 import { ExercisesNode } from "@/features/tutorial/exercises-node";
 import type {
   DocumentFull,
@@ -129,7 +130,7 @@ export type DocumentPart =
       options: CodeBlockOptions;
     }
   | ({ kind: "signature" } & SignatureAreaAttrs)
-  | { kind: "exercises"; exerciseId: string | null }
+  | { kind: "exercises"; block: ExerciseBlock }
   | { kind: "poll"; poll: Poll };
 
 /**
@@ -176,11 +177,7 @@ export function documentParts(content: unknown): DocumentPart[] {
       parts.push({ kind: "signature", ...signatureAreaAttrs(node.attrs) });
     } else if (node.type === ExercisesNode.name) {
       flush();
-      const id = node.attrs?.exerciseId;
-      parts.push({
-        kind: "exercises",
-        exerciseId: typeof id === "string" ? id : null,
-      });
+      parts.push({ kind: "exercises", block: exerciseBlock(node.attrs) });
     } else if (node.type === PollNode.name) {
       flush();
       const poll = pollAttrs(node.attrs);
@@ -196,24 +193,6 @@ export function documentParts(content: unknown): DocumentPart[] {
   flush();
   return parts;
 }
-
-/**
- * Whether the author put a block of these exercises in the text; without one, a block for all comes after it.
- * An assessment is one thing, handed in at once: only the block for all counts.
- */
-export const exercisesPlaced = (
-  parts: DocumentPart[],
-  {
-    exercises,
-    isAssessment,
-  }: { exercises?: { id: string }[]; isAssessment?: boolean },
-) =>
-  parts.some(
-    (part) =>
-      part.kind === "exercises" &&
-      (part.exerciseId === null ||
-        (!isAssessment && exercises?.some((e) => e.id === part.exerciseId))),
-  );
 
 export type ReadCoverSettings = CoverLook;
 

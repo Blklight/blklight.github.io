@@ -15,12 +15,11 @@ import {
 } from "@/components/notes/use-text-highlights";
 import { PollScope } from "@/components/polls/poll-block";
 import { ClientDocumentParts } from "@/components/reader/client-code";
-import { PracticeBlock } from "@/components/tutorial/practice-entry";
+import { PracticeEnd } from "@/components/tutorial/practice-entry";
 import { WithExercises } from "@/components/tutorial/with-exercises";
 import {
   deriveReadDesign,
   documentParts,
-  exercisesPlaced,
 } from "@/features/documents/document-read";
 import { getDocumentRef } from "@/features/notebook/api";
 import type { SourceAttrs } from "@/features/notebook/source-node";
@@ -207,11 +206,7 @@ export function SideReader({
                   design={design}
                   typeLabel={tk(`${typeKey(doc.data.typeName)}.label`)}
                   titleAs="h2"
-                  topics={
-                    !exercisesPlaced(parts, doc.data) && (
-                      <PracticeBlock exerciseId={null} />
-                    )
-                  }
+                  topics={<PracticeEnd />}
                   meta={
                     <p
                       className={cn(LABEL, "mb-4 text-muted-foreground")}

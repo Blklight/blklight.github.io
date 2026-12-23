@@ -3008,7 +3008,6 @@
     "close": "Close exercises",
     "previous": "Previous",
     "next": "Next",
-    "goTo": "Exercise {n}",
     "position": "Exercise {n} of {total}",
     "types": {
       "quiz": "Quiz",
@@ -3096,22 +3095,34 @@
       "moveHint": "Already in the text. Click to move it to the cursor",
       "placeNamed": "Put in text: {title}",
       "movePlaced": "Move to the cursor: {title}",
-      "allBlock": "Block for all exercises",
-      "allBlockHint": "Opens at the first one the reader has not solved.",
-      "unplacedHint": "With no block in the text, this one shows at the end.",
       "unplace": "Take out of the text",
-      "blockGone": "This exercise was deleted. Readers do not see this block.",
-      "blockEmpty": "Create an exercise for readers to see this block.",
+      "blockEmpty": "Empty box. Readers only see it once it has exercises.",
       "loading": "Loading exercises…",
       "topic": "Topic (optional)",
       "topicPlaceholder": "Effects",
       "topicHint": "If the tutorial is graded, readers see this topic among what to improve.",
-      "automaticBlock": "Readers see this box here, at the end. It goes away once you place one in the text from the panel.",
-      "blockHidden": "Readers do not see this block: only quizzes are part of an assessment.",
-      "orderHint": "The order follows the text: the first box is exercise 1. The ones not in the text come after.",
-      "gradedBlockHint": "In an assessment, readers see only this box. Outside the text, it goes at the end.",
-      "questionHidden": "Readers do not see this box: in an assessment, it only sets the order of the question.",
-      "automaticGraded": "Readers see this box here, at the end. To move it, place the block for all exercises in the text."
+      "automaticBlock": "Readers see this box here, at the end, with the exercises that are in no other.",
+      "blockHidden": "Readers do not see this box: only quizzes are part of an assessment.",
+      "gradedBlockHint": "In an assessment, readers see only this box, with every question. Outside the text, it goes at the end.",
+      "questionHidden": "Readers do not see this box: in an assessment, it only sets the order of the questions.",
+      "automaticGraded": "Readers see this box here, at the end, with every question. To move it, use “Put in text” in “More exercises”.",
+      "box": "Box {n}",
+      "boxName": "Name of box {n}",
+      "boxPlaceholder": "Box {n}: give it a name (optional)",
+      "newBox": "New box in the text",
+      "newBoxHere": "New box, where the cursor is",
+      "boxesHint": "Each box opens only its own exercises. Place one after each passage.",
+      "boxesHintGraded": "Boxes group the questions and set their order. Readers see a single one, with all of them.",
+      "moveTo": "Move to another box",
+      "moveToNamed": "Move to another box: {title}",
+      "rest": "More exercises",
+      "restHint": "The ones in no box appear together, at the end of the text.",
+      "restPlacedHint": "The ones in no box appear where you placed this one.",
+      "unplaceHint": "Take out of the text. The exercises are not deleted.",
+      "unplaceNamed": "Take out of the text: {title}",
+      "restEmpty": "Every exercise is already in a box. Readers do not see this one.",
+      "fill": "Create exercises",
+      "questions": "{count, plural, one {Question {from}} other {Questions {from} to {to}}}"
     },
     "level": "Level",
     "levelRange": "{from} to {to}",
@@ -3124,7 +3135,9 @@
     "redo": "Redo",
     "nextExercise": "Next exercise",
     "backToText": "Back to the text",
-    "allSolved": "You solved every exercise."
+    "allSolved": "You solved every exercise.",
+    "blockTitle": "Practice what you just read.",
+    "restTitle": "More exercises"
   },
   "project": {
     "label": "Project",
@@ -3331,7 +3344,6 @@
       "locked": "Readers have already answered this tutorial, so this can no longer change.",
       "failed": "The change was not saved. Try again."
     },
-    "count": "{count, plural, one {# question} other {# questions}}",
-    "goTo": "Question {n}"
+    "count": "{count, plural, one {# question} other {# questions}}"
   }
 }
