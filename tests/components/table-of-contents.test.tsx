@@ -37,4 +37,19 @@ describe("TableOfContents", () => {
 
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
+
+  it("says which lines are exercises", () => {
+    renderToc([
+      { id: "exercises-a", level: 1, text: "useState", kind: "exercises" },
+      { id: "exercises-rest", level: 1, text: "", kind: "exercises" },
+    ]);
+
+    expect(
+      screen.getByRole("link", { name: "Exercícios: useState" }),
+    ).toHaveAttribute("href", "#exercises-a");
+    expect(screen.getByRole("link", { name: "Exercícios" })).toHaveAttribute(
+      "href",
+      "#exercises-rest",
+    );
+  });
 });

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { gradeOf } from "@/features/assessment/grade";
 import { NOT_QUOTED } from "@/features/notes/anchor";
 import {
+  blockAnchor,
   type ExerciseBlock,
   exercisesOf,
   needsRest,
@@ -43,9 +44,12 @@ export const blockTab = ({ title }: ExerciseBlock) =>
 
 /** The orange block: filed as the notebook's notes are, in the tutorial's own color. */
 export function ExercisesFiled({
+  id,
   tab,
   children,
 }: {
+  /** Where the contents lead to. */
+  id?: string;
   tab?: ReactNode;
   children: ReactNode;
 }) {
@@ -53,7 +57,8 @@ export function ExercisesFiled({
   return (
     <div
       {...NOT_QUOTED}
-      className="not-prose my-5 text-left font-mono indent-0 hyphens-none"
+      id={id}
+      className="not-prose my-5 scroll-mt-4 text-left font-mono indent-0 hyphens-none"
     >
       <Filed
         color={EXERCISE_PAPER}
@@ -118,7 +123,10 @@ export function PracticeBlock({ block }: { block: ExerciseBlock }) {
         );
 
   return (
-    <ExercisesFiled tab={assessment ? ta("title") : blockTab(block)}>
+    <ExercisesFiled
+      id={blockAnchor(block)}
+      tab={assessment ? ta("title") : blockTab(block)}
+    >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="line-clamp-3 text-pretty text-lg font-bold leading-snug">

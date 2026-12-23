@@ -517,6 +517,7 @@ Referência de aparência para estudo: https://un.ms/research.
 - O resultado mostra os pontos de melhoria da melhor tentativa. Se a nova for pior, o leitor vê só a porcentagem dela.
 - As respostas ainda não entregues ficam só no aparelho em que foram dadas.
 - **Caixas de exercícios (2026-12-22, `feat/exercise-groups`):** cada caixa no texto é um grupo, com nome opcional, e abre só os exercícios dela. O nó guarda `blockId`, `exerciseIds` e `title`; o formato antigo (`exerciseId`) é lido como grupo de um (`src/features/tutorial/blocks.ts`). Sem mudança na API.
+- **Caixas no sumário (2026-12-23, `feat/toc-exercises`):** o sumário do tutorial lista os títulos e as caixas de exercícios, na ordem do texto (`features/tutorial/outline.ts`). A caixa sem nome aparece como "Exercícios"; numa avaliação há uma linha só, "Avaliação". Com menos de duas linhas, o sumário não aparece. Com os exercícios abertos ao lado, a coluna do sumário continua escondida.
 - Os exercícios em nenhuma caixa ficam em "Mais exercícios", no fim do texto ou onde o autor puser essa caixa.
 - Numa avaliação, o leitor vê uma caixa só, com todas as questões. As outras ficam no editor e dão a ordem.
 - O dono escolhe o que aparece no perfil em `/profile/edit?tab=passport` ou no próprio item do Passaporte.

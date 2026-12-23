@@ -1,9 +1,11 @@
 "use client";
 
+import { PencilRuler } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ContentsPanel } from "@/components/reader/contents-panel";
 import { RailToc } from "@/components/ui/rail-toc";
 import type { DocumentHeading } from "@/features/documents/document-read";
+import type { OutlineEntry } from "@/features/tutorial/outline";
 
 const INDENT = { 0: "pl-0", 1: "pl-3", 2: "pl-6" } as const;
 
@@ -13,16 +15,33 @@ function depths(headings: DocumentHeading[]) {
   return headings.map((h) => (h.level - top) as 0 | 1 | 2);
 }
 
+/** A line's text; exercises carry the icon of their block, and say what they are to who cannot see it. */
+function EntryLabel({ entry }: { entry: OutlineEntry }) {
+  const t = useTranslations("exercises");
+  const ta = useTranslations("assessment");
+  if (!entry.kind) return entry.text;
+  const kind = entry.kind === "assessment" ? ta("title") : t("title");
+  return (
+    <span className="inline-flex max-w-full items-start gap-1.5">
+      <PencilRuler aria-hidden className="mt-[0.2em] size-3.5 shrink-0" />
+      <span className="min-w-0 break-words">
+        {entry.text && <span className="sr-only">{kind}: </span>}
+        {entry.text || kind}
+      </span>
+    </span>
+  );
+}
+
 /**
  * Document outline: the rail (Rare UI) in the reader's left column on wide
- * screens, a collapsed list above the paper otherwise. Hidden under two headings.
+ * screens, a collapsed list above the paper otherwise. Hidden under two entries.
  */
 export function TableOfContents({
   headings,
   variant,
   minutes,
 }: {
-  headings: DocumentHeading[];
+  headings: OutlineEntry[];
   variant: "aside" | "inline";
   /** Reading time, for the panel's meta line. */
   minutes?: number;
@@ -30,13 +49,14 @@ export function TableOfContents({
   const t = useTranslations("reader");
   if (headings.length < 2) return null;
   const depth = depths(headings);
+  const sections = headings.filter((h) => !h.kind).length;
 
   if (variant === "aside") {
     return (
       <ContentsPanel
         title={t("contents")}
         meta={[
-          t("sections", { count: headings.length }),
+          sections ? t("sections", { count: sections }) : null,
           minutes ? t("readingTime", { minutes }) : null,
         ]
           .filter(Boolean)
@@ -47,7 +67,7 @@ export function TableOfContents({
           title={t("contents")}
           items={headings.map((h, i) => ({
             id: h.id,
-            label: h.text,
+            label: <EntryLabel entry={h} />,
             depth: depth[i],
           }))}
           className="w-full [&_[data-slot=rail-toc-title]]:hidden"
@@ -69,7 +89,7 @@ export function TableOfContents({
                 href={`#${h.id}`}
                 className="block leading-snug text-muted-foreground hover:text-foreground focus-visible:outline-solid"
               >
-                {h.text}
+                <EntryLabel entry={h} />
               </a>
             </li>
           ))}

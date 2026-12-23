@@ -27,6 +27,7 @@ import {
 } from "@/features/documents/document-read";
 import { getPublicDocument } from "@/features/documents/public-api.server";
 import { blocksInContent } from "@/features/tutorial/blocks";
+import { tutorialOutline } from "@/features/tutorial/outline";
 import { readingMinutes } from "@/lib/reading-time";
 import type { DocumentFull } from "@/types/api.types";
 
@@ -81,7 +82,14 @@ export default async function PublicDocumentPage({
 
   const design = deriveReadDesign(document);
   const { paperColors, fontClass } = design;
-  const headings = documentHeadings(document.content);
+  const headings =
+    document.typeName === "tutorial"
+      ? tutorialOutline(
+          document.content,
+          document.exercises,
+          document.isAssessment,
+        )
+      : documentHeadings(document.content);
   const proseStyle = getPaperProseStyle(paperColors);
   // Server render has no reader locale: the printed letterhead uses the default one.
   const tk = await getTranslations("kinds");
