@@ -24,8 +24,8 @@ export function AppAsciiLab() {
           Arte ASCII nos cards de apps
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Passe o mouse ou foque com Tab: a página vira. No celular, vira uma
-          vez ao aparecer.
+          Passe o mouse: as páginas viram e o caderno acompanha o ponteiro. Também
+          com Tab; no celular, uma vez ao aparecer.
         </p>
       </header>
       <section>
@@ -40,7 +40,7 @@ export function AppAsciiLab() {
             app={NOTEBOOK}
             selected={selected}
             onToggle={flip}
-            art={<AsciiArt scene={notebookScene} className="mt-3" />}
+            art={<AsciiArt scene={notebookScene} className="mt-2 -mx-3 -mb-1" />}
           />
         </div>
       </section>
@@ -59,7 +59,7 @@ export function AppAsciiLab() {
                   i > 0 && (
                     <AsciiArt
                       scene={notebookScene}
-                      className="mt-2 text-[0.375rem]"
+                      className="-mx-2 text-[0.3125rem]"
                     />
                   )
                 }

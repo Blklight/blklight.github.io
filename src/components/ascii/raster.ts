@@ -1,0 +1,79 @@
+import { glyphFor, SUB_COLS, SUB_ROWS } from "./glyphs";
+
+/** Where the reader looks from: turned around the object, and how high above it, in radians. */
+export interface Camera {
+  yaw: number;
+  height: number;
+  /** Characters of width per unit of the scene, at its center. */
+  scale: number;
+  /** Where the center of the scene falls, in characters. */
+  center: [number, number];
+}
+
+/** A character's width over its height, as `glyphs` measured it. */
+export const CHAR_ASPECT = 60 / 112;
+const DISTANCE = 6;
+
+/** A small z-buffer whose dots are parts of a character. */
+export function createRaster(cols: number, rows: number, camera: Camera) {
+  const width = cols * SUB_COLS;
+  const height = rows * SUB_ROWS;
+  const inks = new Float32Array(width * height);
+  const parts = new Uint8Array(width * height);
+  const depths = new Float32Array(width * height).fill(-Infinity);
+  const sinYaw = Math.sin(camera.yaw);
+  const cosYaw = Math.cos(camera.yaw);
+  const sinUp = Math.sin(camera.height);
+  const cosUp = Math.cos(camera.height);
+
+  return {
+    /** Samples per unit that leave no holes. */
+    density: camera.scale * SUB_COLS * 1.5,
+
+    /** Puts a point of a surface. `ink` goes from 0, the paper, to 1; `part` tells surfaces apart. */
+    plot(x: number, y: number, z: number, ink: number, part: number) {
+      const across = x * cosYaw - y * sinYaw;
+      const away = x * sinYaw + y * cosYaw;
+      const near = z * sinUp - away * cosUp;
+      const zoom = (DISTANCE / (DISTANCE - near)) * camera.scale;
+      const col = Math.floor((camera.center[0] + across * zoom) * SUB_COLS);
+      const row = Math.floor(
+        (camera.center[1] - (away * sinUp + z * cosUp) * zoom * CHAR_ASPECT) *
+          SUB_ROWS,
+      );
+      if (col < 0 || col >= width || row < 0 || row >= height) return;
+      const at = row * width + col;
+      if (near <= depths[at]) return;
+      depths[at] = near;
+      inks[at] = ink;
+      parts[at] = part;
+    },
+
+    toText(): string {
+      const edge = (at: number, other: number) =>
+        parts[at] !== parts[other] && depths[at] >= depths[other];
+      const lines: string[] = [];
+      const cell = new Array<number>(SUB_COLS * SUB_ROWS);
+      for (let row = 0; row < rows; row++) {
+        let line = "";
+        for (let col = 0; col < cols; col++) {
+          for (let i = 0; i < cell.length; i++) {
+            const x = col * SUB_COLS + (i % SUB_COLS);
+            const y = row * SUB_ROWS + Math.floor(i / SUB_COLS);
+            const at = y * width + x;
+            const outlined =
+              parts[at] > 0 &&
+              ((x > 0 && edge(at, at - 1)) ||
+                (x < width - 1 && edge(at, at + 1)) ||
+                (y > 0 && edge(at, at - width)) ||
+                (y < height - 1 && edge(at, at + width)));
+            cell[i] = outlined ? Math.max(0.8, inks[at]) : inks[at];
+          }
+          line += glyphFor(cell);
+        }
+        lines.push(line);
+      }
+      return lines.join("\n");
+    },
+  };
+}

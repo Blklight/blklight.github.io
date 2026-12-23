@@ -10,25 +10,18 @@ const FRAME = 1000 / 24;
 
 interface Props {
   scene: AsciiScene;
-  /** One turn, in ms. */
+  /** One loop, in ms. */
   duration?: number;
-  /** Rest between turns, in ms. */
-  pause?: number;
   /** The text size sets how fine the drawing is. */
   className?: string;
 }
 
 /**
  * A drawing made of characters that fills its box. It stands still until the
- * card around it (`.group`) is hovered or focused; where nothing hovers, it
- * moves once when it comes into view. Reduced motion keeps it still.
+ * card around it (`.group`) is hovered or focused, and leans with the pointer;
+ * where nothing hovers, it moves once when it comes into view. Reduced motion keeps it still.
  */
-export function AsciiArt({
-  scene,
-  duration = 1600,
-  pause = 700,
-  className,
-}: Props) {
+export function AsciiArt({ scene, duration = 3200, className }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLPreElement>(null);
 
@@ -41,35 +34,39 @@ export function AsciiArt({
     let cols = 0;
     let rows = 0;
     let raf = 0;
-    let start = 0;
     let last = 0;
+    let time = 0;
     let wanted = false;
+    let target: [number, number] = [0, 0];
+    let look: [number, number] = [0, 0];
 
-    const draw = (turn: number) => {
-      pre.textContent = rows < MIN_ROWS ? "" : scene(cols, rows, turn);
+    const draw = () => {
+      pre.textContent = rows < MIN_ROWS ? "" : scene(cols, rows, time, look);
     };
     const tick = (now: number) => {
-      start ||= now;
-      const time = now - start;
-      if (time >= duration) {
-        if (last) draw(0);
-        last = 0;
-        // It never stops halfway: the pointer that leaves waits for the turn.
-        if (!wanted) {
-          raf = 0;
-          return;
-        }
-        if (time >= duration + pause) start = now;
-      } else if (now - last >= FRAME) {
-        last = now;
-        const t = time / duration;
-        draw(t * t * (3 - 2 * t));
-      }
       raf = requestAnimationFrame(tick);
+      const passed = now - last;
+      if (passed < FRAME) return;
+      last = now;
+      // A tab that was hidden goes on from where it was.
+      time += Math.min(passed, 100) / duration;
+      const lag = target.map((to, i) => to - look[i]);
+      look = [look[0] + lag[0] * 0.18, look[1] + lag[1] * 0.18];
+      if (time >= 1) {
+        time = wanted ? time % 1 : 1;
+        // It never stops halfway: the pointer that leaves waits for the turn.
+        if (!wanted && Math.hypot(...lag) < 0.01) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+          time = 0;
+          look = [0, 0];
+        }
+      }
+      draw();
     };
     const play = () => {
       if (raf || reduce.matches) return;
-      start = 0;
+      last = performance.now();
       raf = requestAnimationFrame(tick);
     };
 
@@ -79,10 +76,21 @@ export function AsciiArt({
       wanted = true;
       play();
     };
+    const move = (event: Event) => {
+      if (!(event instanceof PointerEvent) || event.pointerType === "touch")
+        return;
+      const { left, top, width, height } = host.getBoundingClientRect();
+      target = [
+        ((event.clientX - left) / width) * 2 - 1,
+        ((event.clientY - top) / height) * 2 - 1,
+      ];
+    };
     const leave = () => {
       wanted = false;
+      target = [0, 0];
     };
     host.addEventListener("pointerenter", enter);
+    host.addEventListener("pointermove", move);
     host.addEventListener("pointerleave", leave);
     host.addEventListener("focusin", enter);
     host.addEventListener("focusout", leave);
@@ -92,7 +100,7 @@ export function AsciiArt({
       pre.textContent = "0".repeat(100);
       cols = Math.floor(el.clientWidth / (pre.offsetWidth / 100));
       rows = Math.floor(el.clientHeight / pre.offsetHeight);
-      if (!raf) draw(0);
+      if (!raf) draw();
     });
     size.observe(el);
 
@@ -111,24 +119,25 @@ export function AsciiArt({
       size.disconnect();
       seen.disconnect();
       host.removeEventListener("pointerenter", enter);
+      host.removeEventListener("pointermove", move);
       host.removeEventListener("pointerleave", leave);
       host.removeEventListener("focusin", enter);
       host.removeEventListener("focusout", leave);
     };
-  }, [scene, duration, pause]);
+  }, [scene, duration]);
 
   return (
     <div
       ref={box}
       aria-hidden
       className={cn(
-        "flex min-h-0 flex-1 select-none items-end justify-center overflow-hidden text-[0.5rem]",
+        "flex min-h-0 flex-1 select-none items-end justify-center overflow-hidden text-[0.4375rem]",
         className,
       )}
     >
       <pre
         ref={text}
-        className="shrink-0 font-mono font-bold leading-[1.1] [font-variant-ligatures:none]"
+        className="shrink-0 font-mono font-bold leading-[1.12] [font-variant-ligatures:none]"
       />
     </div>
   );
