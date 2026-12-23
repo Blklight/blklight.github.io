@@ -4,15 +4,16 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, FileText, PenLine } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { typeKey, typeTheme } from "@/components/feed/cards/card-theme";
 import { Navbar } from "@/components/navbar";
 import { useAppMeta } from "@/components/onboarding/app-meta";
 import { AppTile } from "@/components/onboarding/app-tile";
-import { DitherSpotlight } from "@/components/onboarding/dither-spotlight";
+import { CornerBrackets } from "@/components/onboarding/corner-brackets";
 import { RequireAuth } from "@/components/require-auth";
+import { SectionTitle } from "@/components/section-title";
 import { buttonVariants } from "@/components/ui/button";
 import { FilletCard } from "@/components/ui/fillet-card";
-import { TextureOverlay } from "@/components/ui/texture-overlay";
 import { useMyApps } from "@/features/apps/queries";
 import { useContractsToSign } from "@/features/contracts/queries";
 import { getPublicFeed } from "@/features/documents/api";
@@ -20,80 +21,106 @@ import { useMyDocuments } from "@/features/documents/queries";
 import { useCurrentProfile } from "@/features/profile/queries";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/useAuthStore";
-import type { DocumentStatus, DocumentSummary } from "@/types/api.types";
+import type { DocumentSummary } from "@/types/api.types";
 
 const SHORT_DATE = { day: "2-digit", month: "short" } as const;
 const TODAY = { weekday: "long", day: "numeric", month: "long" } as const;
 
 const CTA = "group font-mono text-xs uppercase tracking-wider rounded-xs";
 
-function SectionTitle({ id, children }: { id: string; children: string }) {
+const HEADING_LINK =
+  "inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider hover:underline underline-offset-4";
+
+/** Opaque sheet for the lists, so their lines don't fight the ground's grid. */
+const SHEET = "divide-y divide-border border border-foreground bg-background";
+
+/** One document on a sheet: the type's icon on its color, the title, and what matters about it on the right. */
+function DocRow({
+  href,
+  typeName,
+  title,
+  detail,
+  aside,
+}: {
+  href: string;
+  typeName: string;
+  title: string;
+  detail: string;
+  aside?: ReactNode;
+}) {
+  const { icon: Icon, solid } = typeTheme(typeName);
   return (
-    <h2
-      id={id}
-      className="font-sans text-xl font-bold tracking-tight pb-2 mb-4 border-b-2 border-foreground"
-    >
-      {children}
-    </h2>
+    <li>
+      <Link
+        href={href}
+        className="group flex items-center gap-3 p-3 outline-none hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+      >
+        <span
+          aria-hidden
+          className={cn("grid size-9 shrink-0 place-items-center", solid)}
+        >
+          <Icon className="size-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-sans font-semibold tracking-tight">
+            {title}
+          </span>
+          <span className="block truncate text-xs text-muted-foreground">
+            {detail}
+          </span>
+        </span>
+        {aside}
+      </Link>
+    </li>
   );
 }
 
-function StatusChip({ status }: { status: DocumentStatus }) {
-  const t = useTranslations("documentStatus");
-  return (
-    <span
-      className={cn(
-        "shrink-0 px-2 py-0.5 rounded-xs font-mono text-[0.7rem] uppercase tracking-wider border",
-        status === "published"
-          ? "bg-foreground text-background border-foreground"
-          : "border-dashed border-foreground/50 text-muted-foreground",
-      )}
-    >
-      {t(status)}
-    </span>
-  );
-}
-
-/** The newest draft, big, so the next session starts where the last one ended. */
+/** The newest draft, big, so the next session starts where the last one ended. Same stock as the app tiles. */
 function ContinueCard({ doc }: { doc: DocumentSummary }) {
   const t = useTranslations("dashboard");
   const tc = useTranslations("common");
   const tk = useTranslations("kinds");
   const format = useFormatter();
-  const theme = typeTheme(doc.typeName);
+  const { icon: Icon, solid } = typeTheme(doc.typeName);
   return (
     <FilletCard
-      corners={["tr", "bl"]}
+      corners={["br"]}
       size="lg"
       radius={6}
-      rounded={2}
-      className={cn("group/card relative overflow-hidden min-h-56", theme.wash)}
+      rounded={20}
+      bordered={false}
+      className={cn("group/card relative background-texture", solid)}
     >
-      <DitherSpotlight radius={180} className={theme.text} />
-      <div className="relative h-full min-h-[inherit] flex flex-col p-6 md:p-8 pointer-events-none">
-        <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-          {t("keepWriting")} · {tk(`${typeKey(doc.typeName)}.label`)}
-        </p>
-        <h3 className="mt-3 font-sans text-3xl md:text-4xl font-bold tracking-tight leading-[1.05] text-balance">
-          <Link
-            href={`/edit/${doc.id}`}
-            className="pointer-events-auto outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-current hover:underline underline-offset-4 decoration-2"
-          >
-            {doc.title || tc("untitled")}
-          </Link>
-        </h3>
-        {doc.abstract && (
-          <p className="mt-3 max-w-2xl text-muted-foreground line-clamp-2">
-            {doc.abstract}
-          </p>
-        )}
-        <div className="mt-auto pt-6 flex items-center justify-between gap-4">
-          <span className="text-xs text-muted-foreground">
+      <div className="flex min-h-64 flex-col p-5 md:p-6">
+        <div className="flex items-start justify-between gap-4 font-mono text-xs uppercase">
+          <span>
+            {t("keepWriting")} · {tk(`${typeKey(doc.typeName)}.label`)}
+          </span>
+          <Icon aria-hidden className="size-6 shrink-0" strokeWidth={1.75} />
+        </div>
+        <div className="relative mt-5 px-4 py-4 md:px-5">
+          <CornerBrackets size="size-3" className="opacity-80" />
+          <h2 className="font-sans text-2xl font-bold leading-tight tracking-tight text-balance wrap-anywhere md:text-4xl">
+            <Link
+              href={`/edit/${doc.id}`}
+              className="outline-none after:absolute after:-inset-x-6 after:-inset-y-24 decoration-2 underline-offset-4 group-hover/card:underline focus-visible:underline"
+            >
+              {doc.title || tc("untitled")}
+            </Link>
+          </h2>
+          {doc.abstract && (
+            <p className="mt-2 line-clamp-2 max-w-2xl text-sm">
+              {doc.abstract}
+            </p>
+          )}
+        </div>
+        <div className="mt-auto flex items-center justify-between gap-4 pt-5 pr-4 font-mono text-xs uppercase">
+          <span>
             {t("editedOn", {
               date: format.dateTime(new Date(doc.updatedAt), SHORT_DATE),
             })}
           </span>
-          <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider">
+          <span className="inline-flex items-center gap-2 bg-dark px-3 py-2 tracking-wider text-light">
             {t("continue")}
             <ArrowRight className="size-4 transition-transform group-hover/card:translate-x-1" />
           </span>
@@ -107,14 +134,14 @@ function StartCard() {
   const t = useTranslations("dashboard");
   return (
     <FilletCard
-      corners={["tr", "bl"]}
+      corners={["br"]}
       size="lg"
       radius={6}
-      rounded={2}
+      rounded={20}
       bordered={false}
-      className="relative overflow-hidden min-h-56 bg-dark text-light"
+      className="bg-dark text-light"
     >
-      <div className="h-full min-h-[inherit] flex flex-col p-6 md:p-8">
+      <div className="flex min-h-64 flex-col p-6 md:p-8">
         <p className="font-mono text-xs uppercase tracking-wider text-light/60">
           {t("blankPage")}
         </p>
@@ -144,6 +171,7 @@ function Dashboard() {
   const appMeta = useAppMeta();
   const tk = useTranslations("kinds");
   const tc = useTranslations("common");
+  const ts = useTranslations("documentStatus");
   const format = useFormatter();
   const user = useAuthStore((s) => s.user);
   const { data: profile } = useCurrentProfile(true);
@@ -162,34 +190,28 @@ function Dashboard() {
 
   return (
     <div className="px-4 md:px-8 py-10 animate-fade-in">
-      <header className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end mb-10">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground first-letter:uppercase">
+      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
             {format.dateTime(new Date(), TODAY)}
           </p>
-          <h1 className="mt-2 font-sans text-5xl md:text-7xl font-bold tracking-tighter leading-[0.95] wrap-anywhere">
-            {t("hello")}{" "}
-            <span className="text-blklight-500 dark:text-blklight-400">
-              {name}
-            </span>
-            .
+          <h1 className="mt-1 font-sans text-4xl font-bold leading-none tracking-tighter wrap-anywhere md:text-5xl">
+            {t("hello")} {name}.
           </h1>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href="/write"
-            className={cn(buttonVariants({ size: "lg" }), CTA, "h-10")}
-          >
-            <PenLine className="size-4" />
-            {t("newText")}
-          </Link>
-        </div>
+        <Link
+          href="/write"
+          className={cn(buttonVariants({ size: "lg" }), CTA, "h-10")}
+        >
+          <PenLine className="size-4" />
+          {t("newText")}
+        </Link>
       </header>
 
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_28rem] 2xl:grid-cols-[minmax(0,1fr)_32rem] gap-10">
         <div className="flex flex-col gap-10 min-w-0">
           {docs.isPending ? (
-            <div className="min-h-56 rounded-xs bg-muted animate-pulse" />
+            <div className="min-h-64 rounded-[1.25rem] bg-muted animate-pulse" />
           ) : draft ? (
             <ContinueCard doc={draft} />
           ) : (
@@ -197,9 +219,19 @@ function Dashboard() {
           )}
 
           <section aria-labelledby="textos">
-            <div className="flex items-baseline justify-between gap-4">
-              <SectionTitle id="textos">{t("yourTexts")}</SectionTitle>
-            </div>
+            <SectionTitle
+              id="textos"
+              action={
+                user?.username && (
+                  <Link href={`/${user.username}`} className={HEADING_LINK}>
+                    {t("viewProfile")}
+                    <ArrowRight className="size-3.5" />
+                  </Link>
+                )
+              }
+            >
+              {t("yourTexts")}
+            </SectionTitle>
             {docs.isError ? (
               <div className="flex items-center gap-4">
                 <p className="text-sm text-muted-foreground">
@@ -222,48 +254,33 @@ function Dashboard() {
                 {draft ? t("noOtherTexts") : t("noTexts")}
               </p>
             ) : (
-              <ul className="divide-y divide-border">
+              <ul className={SHEET}>
                 {rest.map((doc) => (
-                  <li key={doc.id}>
-                    <Link
-                      href={`/edit/${doc.id}`}
-                      className="group flex items-center gap-4 py-3.5 rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground"
-                    >
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "h-9 w-1.5 shrink-0 rounded-[1px]",
-                          typeTheme(doc.typeName).solid,
-                        )}
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium group-hover:underline underline-offset-4">
-                          {doc.title || tc("untitled")}
+                  <DocRow
+                    key={doc.id}
+                    href={`/edit/${doc.id}`}
+                    typeName={doc.typeName}
+                    title={doc.title || tc("untitled")}
+                    detail={`${tk(`${typeKey(doc.typeName)}.label`)} · ${t(
+                      "editedOnLower",
+                      {
+                        date: format.dateTime(
+                          new Date(doc.updatedAt),
+                          SHORT_DATE,
+                        ),
+                      },
+                    )}`}
+                    aside={
+                      // Published is the rule on this list; only the exception is marked.
+                      doc.status !== "published" && (
+                        <span className="shrink-0 border border-dashed border-foreground/50 px-2 py-0.5 font-mono text-[0.7rem] uppercase tracking-wider">
+                          {ts(doc.status)}
                         </span>
-                        <span className="block text-xs text-muted-foreground">
-                          {tk(`${typeKey(doc.typeName)}.label`)} ·{" "}
-                          {t("editedOnLower", {
-                            date: format.dateTime(
-                              new Date(doc.updatedAt),
-                              SHORT_DATE,
-                            ),
-                          })}
-                        </span>
-                      </span>
-                      <StatusChip status={doc.status} />
-                    </Link>
-                  </li>
+                      )
+                    }
+                  />
                 ))}
               </ul>
-            )}
-            {user?.username && (
-              <Link
-                href={`/${user.username}`}
-                className="mt-4 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
-              >
-                {t("viewProfile")}
-                <ArrowRight className="size-3.5" />
-              </Link>
             )}
           </section>
         </div>
@@ -303,38 +320,30 @@ function Dashboard() {
           </section>
 
           <section aria-labelledby="do-feed">
-            <SectionTitle id="do-feed">{t("fromFeed")}</SectionTitle>
-            <ul className="flex flex-col gap-1">
-              {feed.data?.items.map((doc) => (
-                <li key={doc.id}>
-                  <Link
-                    href={`/${doc.author.username}/${doc.slug}`}
-                    className="group flex items-center gap-3 py-2 rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground"
-                  >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "size-2.5 shrink-0 border border-dark/40",
-                        typeTheme(doc.typeName).solid,
-                      )}
-                    />
-                    <span className="min-w-0 flex-1 truncate text-sm group-hover:underline underline-offset-4">
-                      {doc.title}
-                    </span>
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                      {doc.author.displayName || doc.author.username}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/feed"
-              className="mt-3 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider hover:underline underline-offset-4"
+            <SectionTitle
+              id="do-feed"
+              action={
+                <Link href="/feed" className={HEADING_LINK}>
+                  {t("openFeed")}
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              }
             >
-              {t("openFeed")}
-              <ArrowRight className="size-3.5" />
-            </Link>
+              {t("fromFeed")}
+            </SectionTitle>
+            {feed.data && feed.data.items.length > 0 && (
+              <ul className={SHEET}>
+                {feed.data.items.map((doc) => (
+                  <DocRow
+                    key={doc.id}
+                    href={`/${doc.author.username}/${doc.slug}`}
+                    typeName={doc.typeName}
+                    title={doc.title}
+                    detail={doc.author.displayName || doc.author.username}
+                  />
+                ))}
+              </ul>
+            )}
           </section>
         </aside>
       </div>
@@ -346,12 +355,7 @@ export default function DashboardPage() {
   return (
     <RequireAuth>
       <Navbar />
-      <section className="bg-light book:bg-sepia dark:bg-dark background-texture rounded-xs relative z-0 min-h-[calc(100dvh-4.125rem)]">
-        <TextureOverlay texture="grid" className="mix-blend-overlay" />
-        <div className="relative z-10">
-          <Dashboard />
-        </div>
-      </section>
+      <Dashboard />
     </RequireAuth>
   );
 }
