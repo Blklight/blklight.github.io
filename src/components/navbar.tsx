@@ -14,6 +14,13 @@ import { useEditorOverlaysStore } from "@/store/useEditorOverlaysStore";
 import { AuthLinks } from "./auth-links";
 import { CommandBar } from "./command-menu";
 import { MobileSearch } from "./mobile-search";
+import {
+  NAV_BUTTON,
+  NAV_MENU,
+  NAV_MENU_LABEL,
+  NAV_MENU_OFFSET,
+  NAV_MENU_ROW,
+} from "./nav-button";
 import { ProfileMenu } from "./profile-menu";
 import {
   DropdownMenu,
@@ -94,10 +101,10 @@ export const Navbar = () => {
           <span className="sr-only sm:hidden">Blklight</span>
         </Link>
 
-        <DropdownMenu>
+        <DropdownMenu modal={false}>
           <DropdownMenuTrigger
             aria-label={t("navigation")}
-            className="flex h-8 items-center gap-1.5 rounded-xs border border-transparent px-2 text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground data-popup-open:border-border data-popup-open:bg-muted/60 data-popup-open:text-foreground outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground cursor-pointer"
+            className={NAV_BUTTON}
           >
             <LayoutGrid className="size-4" />
             {current && (
@@ -106,9 +113,13 @@ export const Navbar = () => {
               </span>
             )}
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-60 rounded-xs">
+          <DropdownMenuContent
+            align="start"
+            sideOffset={NAV_MENU_OFFSET}
+            className={cn("w-60", NAV_MENU)}
+          >
             <DropdownMenuGroup>
-              <DropdownMenuLabel className="font-mono text-xs uppercase tracking-wider">
+              <DropdownMenuLabel className={NAV_MENU_LABEL}>
                 {t("navigation")}
               </DropdownMenuLabel>
               {links.map((l) => (
@@ -117,7 +128,7 @@ export const Navbar = () => {
                   onClick={() => router.push(l.href)}
                   aria-current={isActive(l.href) ? "page" : undefined}
                   className={cn(
-                    "gap-3 py-2",
+                    NAV_MENU_ROW,
                     isActive(l.href) && "bg-foreground/[0.06]",
                   )}
                 >
@@ -140,7 +151,7 @@ export const Navbar = () => {
       </div>
 
       <div className="relative z-2 flex items-center gap-1 justify-end pr-1">
-        <MobileSearch className="text-foreground md:hidden" />
+        <MobileSearch className="md:hidden" />
         <AnimatedThemeToggler />
         {isAuthenticated ? (
           <ProfileMenu

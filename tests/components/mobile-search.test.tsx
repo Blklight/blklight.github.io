@@ -15,7 +15,10 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
   renderWithIntl(
     <QueryClientProvider client={new QueryClient()}>
-      <MobileSearch />
+      <div className="background-header">
+        <MobileSearch />
+        <button type="button">Outro</button>
+      </div>
     </QueryClientProvider>,
   );
 });
@@ -33,4 +36,11 @@ it("opens from the button, filters, goes to the chosen row and closes", async ()
 it("opens with ⌘K where the navbar has no room for the bar", async () => {
   fireEvent.keyDown(window, { key: "k", metaKey: true });
   expect(await screen.findByRole("dialog")).toBeInTheDocument();
+});
+
+it("gives way to another button of the navbar", async () => {
+  fireEvent.click(screen.getByRole("button", { name: "Buscar ou ir para" }));
+  await screen.findByRole("dialog");
+  fireEvent.pointerDown(screen.getByText("Outro"));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
