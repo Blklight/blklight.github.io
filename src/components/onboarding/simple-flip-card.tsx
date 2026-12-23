@@ -23,6 +23,8 @@ interface Props {
   onToggle?: () => void;
   /** Names of the apps this one pairs with (`pairsWith` resolved against the catalog). */
   pairs?: string[];
+  /** Takes the place of the description, which the back has in full. */
+  art?: React.ReactNode;
 }
 
 /**
@@ -35,6 +37,7 @@ export const SimpleFlipCard = ({
   selected = false,
   onToggle,
   pairs = [],
+  art,
 }: Props) => {
   const t = useTranslations("onboarding");
   const format = useFormatter();
@@ -65,14 +68,16 @@ export const SimpleFlipCard = ({
         {locked ? <SoonStamp /> : <SelectMark selected={selected} />}
       </div>
 
-      <div className="relative mt-8 p-3">
+      <div className={cn("relative p-3", art ? "mt-4" : "mt-8")}>
         <CornerBrackets size="size-3" className="opacity-80" />
         <h3 className="font-mono text-3xl font-medium uppercase wrap-break-word">
           {meta.name}
         </h3>
-        <p className="mt-1 text-sm opacity-80 line-clamp-2">
-          {meta.description}
-        </p>
+        {!art && (
+          <p className="mt-1 text-sm opacity-80 line-clamp-2">
+            {meta.description}
+          </p>
+        )}
       </div>
     </>
   );
@@ -108,14 +113,17 @@ export const SimpleFlipCard = ({
           >
             {cover}
 
-            <div className="flex-1" />
+            {art ?? <div className="flex-1" />}
 
             <ChamferButton
               onClick={flip}
               onKeyDown={(e) => e.stopPropagation()}
               aria-label={t("aboutApp", { name: meta.name })}
               corner="br"
-              className="mt-6 w-full bg-dark text-light hover:bg-dark/85"
+              className={cn(
+                "w-full bg-dark text-light hover:bg-dark/85",
+                art ? "mt-4" : "mt-6",
+              )}
             >
               {t("aboutTheApp")}
             </ChamferButton>
