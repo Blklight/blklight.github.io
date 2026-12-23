@@ -31,7 +31,7 @@ export const AppTile = ({ app, selected = false, href, art }: Props) => {
     <Tilt
       maxTilt={8}
       perspective={800}
-      className="group relative aspect-square"
+      className="group @container relative aspect-square"
     >
       <TiltContent className="relative size-full">
         <FichaFace
@@ -39,7 +39,7 @@ export const AppTile = ({ app, selected = false, href, art }: Props) => {
           size="md"
           paper={meta.accent.paper}
           selected={selected}
-          className="p-3 sm:p-3.5"
+          className="p-3 @min-[11rem]:p-3.5"
         >
           <div className="relative flex items-start justify-between gap-2">
             <span className="text-[0.65rem] uppercase leading-tight">
@@ -51,9 +51,9 @@ export const AppTile = ({ app, selected = false, href, art }: Props) => {
               Icon && <Icon className="size-5 shrink-0" strokeWidth={1.75} />
             )}
           </div>
-          <div className="relative mt-3 px-2 py-2 sm:px-2.5">
+          <div className="relative mt-3 px-2 py-2 @min-[11rem]:px-2.5">
             <CornerBrackets size="size-2" className="opacity-80" />
-            <p className="font-mono text-xs min-[360px]:text-sm sm:text-base font-medium uppercase leading-tight wrap-break-word group-hover:underline underline-offset-2">
+            <p className="font-mono text-xs @min-[9.75rem]:text-sm @min-[11rem]:text-base font-medium uppercase leading-tight wrap-break-word group-hover:underline underline-offset-2">
               {meta.name}
             </p>
           </div>

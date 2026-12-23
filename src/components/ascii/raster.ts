@@ -102,6 +102,10 @@ export function createRaster(cols: number, rows: number, camera: Camera) {
   };
 }
 
+/** How much an object is turned on the table; less when there are few rows to draw it with. */
+const turned = (rows: number) =>
+  -0.34 * Math.min(1, Math.max(0.35, (rows - 10) / 14));
+
 /** A raster for a scene of this size, in its own units. `below` is how much of it falls under the center. */
 export function createStage(
   cols: number,
@@ -109,12 +113,16 @@ export function createStage(
   [lookX, lookY]: [number, number],
   size: { width: number; tall: number; below: number; height: number },
 ) {
-  const scale = Math.min(cols / size.width, rows / CHAR_ASPECT / size.tall);
+  const turn = turned(rows);
+  const scale = Math.min(
+    cols / (size.width - turn * 0.6),
+    rows / CHAR_ASPECT / (size.tall - turn * 0.8),
+  );
   const raster = createRaster(cols, rows, {
-    yaw: -lookX * 0.4,
+    yaw: turn - lookX * 0.4,
     height: size.height + lookY * 0.22,
     scale,
-    center: [cols / 2, rows - size.below * scale * CHAR_ASPECT],
+    center: [cols / 2, rows - (size.below - turn * 0.45) * scale * CHAR_ASPECT],
   });
   return {
     ...raster,
