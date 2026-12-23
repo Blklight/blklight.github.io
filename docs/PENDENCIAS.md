@@ -10,7 +10,7 @@ Ordem combinada em 2026-12-01: rodada de a11y + feed (só front) → Faturas P2 
 
 - **Fundo geral:** a textura e o quadriculado da home ficam no `LayoutBase` e valem para todas as páginas. Uma página nova não pinta fundo próprio; papéis e listas usam `bg-background` por cima. A leitura, o editor e o Caderno também entraram, no lugar da mesa cinza (`.reader-desk` continua nos painéis).
 - **Dashboard:** o card "Continuar escrevendo" usa o mesmo material dos cards de apps; as listas ficam numa folha opaca, e só o que não está publicado leva etiqueta. A seção de apps não mudou.
-- **Editorial (`/write`):** os quatro tipos numa linha (a nota saiu de "Fora do feed"), trilhas como pastas e livros com a própria capa, lado a lado.
+- **Editorial (`/write`):** artigo, tutorial e projeto numa linha (sem nota: ela se escreve no Caderno, decisão do dono), trilhas como pastas e livros com a própria capa, lado a lado.
 - A conferir: abrir um rascunho no editor, sem mudar nada, parece atualizar a data "Editado em" (visto em 2026-12-23, já era assim).
 
 ## Próximos passos (2026-12-21)

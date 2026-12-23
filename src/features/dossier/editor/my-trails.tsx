@@ -96,13 +96,13 @@ export function MyTrails() {
       {trails.data && trails.data.length > 0 && (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {trails.data.map((trail) => (
-            <li key={trail.id}>
+            <li key={trail.id} className="group">
               {/* A folder: the code on its tab, the title on the board. */}
               <Link
                 href={`/edit/trail/${trail.id}`}
-                className="group flex h-full flex-col outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
+                className="flex h-full flex-col outline-none transition-transform duration-200 group-hover:-translate-y-1 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground"
               >
-                <span className="flex h-8 w-1/2 items-center gap-2 rounded-tl-xs bg-foreground pl-4 font-mono text-xs uppercase tracking-wider text-background transition-[height,margin] duration-200 [clip-path:polygon(0_0,calc(100%-1.5rem)_0,100%_100%,0_100%)] group-hover:-mt-1 group-hover:h-9 motion-reduce:transition-none">
+                <span className="flex h-8 w-1/2 items-center gap-2 rounded-tl-xs bg-foreground pl-4 font-mono text-xs uppercase tracking-wider text-background [clip-path:polygon(0_0,calc(100%-1.5rem)_0,100%_100%,0_100%)]">
                   <FolderOpen aria-hidden className="size-4 shrink-0" />
                   {trail.code}
                 </span>
