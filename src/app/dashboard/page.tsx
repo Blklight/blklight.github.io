@@ -186,7 +186,7 @@ function Dashboard() {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_24rem] gap-10">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_28rem] 2xl:grid-cols-[minmax(0,1fr)_32rem] gap-10">
         <div className="flex flex-col gap-10 min-w-0">
           {docs.isPending ? (
             <div className="min-h-56 rounded-xs bg-muted animate-pulse" />
