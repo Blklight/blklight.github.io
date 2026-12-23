@@ -520,6 +520,7 @@
     "backHome": "Voltar ao início"
   },
   "feedCard": {
+    "newspaperOf": "Diário de {name}",
     "likes": "curtidas",
     "read": "Ler {type}",
     "featured": "Em destaque",
@@ -931,6 +932,9 @@
       "media": "Mídia",
       "hud": "Painel",
       "vertical": "Vertical",
+      "jornal": "Jornal",
+      "pasta": "Pasta",
+      "linhas": "Linhas",
       "simple": "Simples"
     },
     "back": "Voltar ao editor",

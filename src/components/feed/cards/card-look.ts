@@ -59,7 +59,7 @@ export function modelDuotone(
   model: FeedCardType,
   doc: Pick<DocumentCard, "id" | "typeName">,
 ): string | undefined {
-  if (model === "cover" || model === "vertical")
+  if (["cover", "vertical", "pasta", "linhas"].includes(model))
     return `duo-${typeKey(doc.typeName)}`;
   return undefined;
 }

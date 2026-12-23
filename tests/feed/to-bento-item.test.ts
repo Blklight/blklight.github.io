@@ -8,6 +8,9 @@ import {
 } from "@/features/documents/to-bento-item";
 import type { DocumentCard } from "@/types/api.types";
 
+const WITH_COVER = ["cover", "media", "pasta", "linhas", "hud", "vertical"];
+const PLAIN = ["text", "headline", "jornal", "linhas"];
+
 const doc = (over: Partial<DocumentCard> = {}): DocumentCard => ({
   id: "doc-1",
   title: "Título",
@@ -30,7 +33,7 @@ const style = (paperStyle: unknown, paperTexture: unknown) =>
 
 describe("feed card type", () => {
   it("uses an image model when there is a cover", () => {
-    expect(["cover", "media"]).toContain(
+    expect(WITH_COVER).toContain(
       feedCardType(doc({ coverImageUrl: "https://x/y.jpg" })),
     );
   });
@@ -48,7 +51,7 @@ describe("feed card type", () => {
     expect(
       hasCustomPaper(style({ mode: "default", bg: null }, { type: "none" })),
     ).toBe(false);
-    expect(["text", "headline"]).toContain(feedCardType(doc()));
+    expect(PLAIN).toContain(feedCardType(doc()));
   });
 
   it("keeps a document's model when the list is filtered", () => {
@@ -83,6 +86,16 @@ describe("feed card type", () => {
   });
 });
 
+it.each([
+  ["https://x/y.jpg", WITH_COVER],
+  [null, PLAIN],
+])("draws every model of the pool (cover: %s)", (coverImageUrl, pool) => {
+  const drawn = Array.from({ length: 200 }, (_, i) =>
+    feedCardType(doc({ id: `m-${i}`, coverImageUrl })),
+  );
+  expect(new Set(drawn)).toEqual(new Set(pool));
+});
+
 describe("author-picked card model", () => {
   const picked = (model: string, over: Partial<DocumentCard> = {}) =>
     doc({
@@ -109,8 +122,8 @@ describe("author-picked card model", () => {
   });
 
   it("ignores image models without a cover and unknown models", () => {
-    expect(["text", "headline"]).toContain(feedCardType(picked("media")));
-    expect(["text", "headline"]).toContain(feedCardType(picked("bogus")));
+    expect(PLAIN).toContain(feedCardType(picked("media")));
+    expect(PLAIN).toContain(feedCardType(picked("bogus")));
   });
 
   it("offers image models only with a cover", () => {

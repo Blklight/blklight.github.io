@@ -46,7 +46,7 @@ export function HudCard({ data }: CardProps) {
             />
           )}
           {print && <PrintLayer {...print} />}
-          <div className="relative flex h-full flex-col justify-between p-4 font-mono text-[0.65rem] uppercase tracking-wider [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">
+          <div className="relative flex h-full flex-col justify-between p-6 font-mono text-[0.65rem] uppercase tracking-wider [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">
             <div className="flex justify-between gap-3">
               <TypeTab
                 type={data.typeName}

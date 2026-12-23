@@ -520,6 +520,7 @@
     "backHome": "Back to home"
   },
   "feedCard": {
+    "newspaperOf": "The {name} Journal",
     "likes": "likes",
     "read": "Read {type}",
     "featured": "Featured",
@@ -931,6 +932,9 @@
       "media": "Media",
       "hud": "Panel",
       "vertical": "Vertical",
+      "jornal": "Newspaper",
+      "pasta": "Folder",
+      "linhas": "Lines",
       "simple": "Simple"
     },
     "back": "Back to editor",

@@ -16,6 +16,7 @@ const CHECKER =
 export function JornalCard({ data, size }: CardProps) {
   const categoryName = useCategoryName();
   const tk = useTranslations("kinds");
+  const t = useTranslations("feedCard");
   const formatDate = useFormatDate();
   return (
     <Shell
@@ -36,7 +37,9 @@ export function JornalCard({ data, size }: CardProps) {
             aria-hidden
             className="mt-2 text-center font-serif text-2xl font-bold italic tracking-tight @md:text-3xl"
           >
-            Diário de {data.author.displayName || data.author.username}
+            {t("newspaperOf", {
+              name: data.author.displayName || data.author.username,
+            })}
           </p>
         )}
         <div
@@ -46,7 +49,7 @@ export function JornalCard({ data, size }: CardProps) {
           <CardTitle
             doc={data}
             className={cn(
-              "font-normal leading-[1.3] tracking-tight line-clamp-3",
+              "font-normal leading-[1.3] tracking-tight",
               size === "2x2"
                 ? "text-4xl"
                 : size === "1x1"
