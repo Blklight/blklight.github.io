@@ -1364,6 +1364,7 @@ export interface paths {
                                         name?: string;
                                     } | null;
                                     exerciseLevels?: string[];
+                                    isAssessment?: boolean;
                                     style?: {
                                         typography?: string;
                                         paperStyle?: {
@@ -1477,6 +1478,7 @@ export interface paths {
                                 projectSheet?: {
                                     [key: string]: unknown;
                                 } | null;
+                                isAssessment?: boolean;
                                 slug?: string;
                                 authorship?: {
                                     authorName?: string;
@@ -1571,6 +1573,7 @@ export interface paths {
                                 projectSheet?: {
                                     [key: string]: unknown;
                                 } | null;
+                                isAssessment?: boolean;
                                 slug?: string;
                                 publishedAt?: string;
                                 updatedAt?: string;
@@ -1767,6 +1770,7 @@ export interface paths {
                                 projectSheet?: {
                                     [key: string]: unknown;
                                 } | null;
+                                isAssessment?: boolean;
                                 slug?: string;
                                 authorship?: {
                                     authorName?: string;
@@ -1949,6 +1953,7 @@ export interface paths {
                                 projectSheet?: {
                                     [key: string]: unknown;
                                 } | null;
+                                isAssessment?: boolean;
                                 slug?: string;
                                 authorship?: {
                                     authorName?: string;
@@ -2048,6 +2053,7 @@ export interface paths {
                                 projectSheet?: {
                                     [key: string]: unknown;
                                 } | null;
+                                isAssessment?: boolean;
                                 slug?: string;
                                 authorship?: {
                                     authorName?: string;
@@ -2324,6 +2330,7 @@ export interface paths {
                             options: string[];
                             correctIndex: number;
                             explanations: string[];
+                            topic?: string | null;
                             code?: {
                                 language: string | null;
                                 text: string;
@@ -2497,6 +2504,7 @@ export interface paths {
                             options?: string[];
                             correctIndex?: number;
                             explanations?: string[];
+                            topic?: string | null;
                             code?: {
                                 language: string | null;
                                 text: string;
@@ -2846,6 +2854,345 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{id}/assessment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where the current profile stands in a graded tutorial */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data?: {
+                                isAuthor?: boolean;
+                                questions?: number;
+                                minQuestions?: number;
+                                retryAt?: string | null;
+                                result?: {
+                                    documentId?: string;
+                                    title?: string;
+                                    abstract?: string | null;
+                                    publishedAt?: string | null;
+                                    author?: {
+                                        username?: string;
+                                        displayName?: string | null;
+                                    } | null;
+                                    slug?: string | null;
+                                    percent?: number;
+                                    submittedAt?: string;
+                                    attempts?: number;
+                                    levels?: string[];
+                                    questions?: {
+                                        right?: number;
+                                        total?: number;
+                                    };
+                                    own?: {
+                                        isPublic?: boolean;
+                                        byLevel?: {
+                                            level?: string;
+                                            right?: number;
+                                            total?: number;
+                                        }[];
+                                        improve?: {
+                                            topic?: string | null;
+                                            questions?: {
+                                                question?: string;
+                                                explanation?: string | null;
+                                            }[];
+                                        }[];
+                                        retryAt?: string | null;
+                                    } | null;
+                                } | null;
+                            };
+                            /** @enum {object|null} */
+                            error?: never | null;
+                            message?: string;
+                        };
+                    };
+                };
+            };
+        };
+        /** Make a tutorial graded, or turn it back into practice */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        enabled: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {object|null} */
+                            data?: never | null;
+                            /** @enum {object|null} */
+                            error?: never | null;
+                            message?: string;
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{id}/assessment/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hand in the answers of a graded tutorial */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        answers: {
+                            exerciseId: string;
+                            answer: string | null;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data?: {
+                                isAuthor?: boolean;
+                                questions?: number;
+                                minQuestions?: number;
+                                retryAt?: string | null;
+                                result?: {
+                                    documentId?: string;
+                                    title?: string;
+                                    abstract?: string | null;
+                                    publishedAt?: string | null;
+                                    author?: {
+                                        username?: string;
+                                        displayName?: string | null;
+                                    } | null;
+                                    slug?: string | null;
+                                    percent?: number;
+                                    submittedAt?: string;
+                                    attempts?: number;
+                                    levels?: string[];
+                                    questions?: {
+                                        right?: number;
+                                        total?: number;
+                                    };
+                                    own?: {
+                                        isPublic?: boolean;
+                                        byLevel?: {
+                                            level?: string;
+                                            right?: number;
+                                            total?: number;
+                                        }[];
+                                        improve?: {
+                                            topic?: string | null;
+                                            questions?: {
+                                                question?: string;
+                                                explanation?: string | null;
+                                            }[];
+                                        }[];
+                                        retryAt?: string | null;
+                                    } | null;
+                                } | null;
+                                attempt?: {
+                                    percent?: number;
+                                };
+                            };
+                            /** @enum {object|null} */
+                            error?: never | null;
+                            message?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/{username}/passport": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Someone's graded tutorials: all of them for their owner, the public ones for anyone else */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    username: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data?: {
+                                documentId?: string;
+                                title?: string;
+                                abstract?: string | null;
+                                publishedAt?: string | null;
+                                author?: {
+                                    username?: string;
+                                    displayName?: string | null;
+                                } | null;
+                                slug?: string | null;
+                                percent?: number;
+                                submittedAt?: string;
+                                attempts?: number;
+                                levels?: string[];
+                                questions?: {
+                                    right?: number;
+                                    total?: number;
+                                };
+                                own?: {
+                                    isPublic?: boolean;
+                                    byLevel?: {
+                                        level?: string;
+                                        right?: number;
+                                        total?: number;
+                                    }[];
+                                    improve?: {
+                                        topic?: string | null;
+                                        questions?: {
+                                            question?: string;
+                                            explanation?: string | null;
+                                        }[];
+                                    }[];
+                                    retryAt?: string | null;
+                                } | null;
+                            }[];
+                            /** @enum {object|null} */
+                            error?: never | null;
+                            message?: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/passport/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Show a result on the public profile, or take it back */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    documentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        isPublic: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {object|null} */
+                            data?: never | null;
+                            /** @enum {object|null} */
+                            error?: never | null;
+                            message?: string;
+                        };
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/api/v1/documents/{id}/bookmark": {
@@ -8086,6 +8433,7 @@ export interface paths {
                                         name?: string;
                                     } | null;
                                     exerciseLevels?: string[];
+                                    isAssessment?: boolean;
                                     style?: {
                                         typography?: string;
                                         paperStyle?: {

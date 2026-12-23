@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { usePassport } from "@/features/assessment/queries";
 import { getBookShelf } from "@/features/books/api";
 import { getShelf } from "@/features/dossier/api";
 import {
@@ -22,10 +23,12 @@ export function useTabCounts(username: string, experiences?: number) {
     queryFn: () => getShelf(username),
     retry: false,
   });
+  const passport = usePassport(username);
   return {
     documents: docs.data?.pages[0]?.total,
     books: books.data?.books.length,
     trails: trails.data?.trails.length,
+    passport: passport.data?.length,
     experience: experiences,
   };
 }

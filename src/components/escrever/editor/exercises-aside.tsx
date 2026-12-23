@@ -8,11 +8,15 @@ import {
   ExercisePaper,
   ExercisesFrame,
 } from "@/components/tutorial/exercises-frame";
+import { GradingSwitch } from "@/components/tutorial/grading-switch";
 import { Button } from "@/components/ui/button";
+import { useSetAssessment } from "@/features/assessment/queries";
+import { useMyDocument } from "@/features/documents/queries";
 import {
   placedExercises,
   placeExercises,
 } from "@/features/tutorial/exercises-node";
+import { inTextOrder } from "@/features/tutorial/order";
 import { useExerciseActions, useExercises } from "@/features/tutorial/queries";
 import type { AuthorExercise, ExerciseSummary } from "@/types/api/exercises";
 
@@ -84,6 +88,8 @@ function SavedExercises({
     editor,
     selector: ({ editor }) => placedExercises(editor.state.doc),
   });
+  const { data: document } = useMyDocument(documentId);
+  const setAssessment = useSetAssessment(documentId);
   const { create, update, remove, reorder } = useExerciseActions(documentId);
 
   if (!data)
@@ -102,10 +108,15 @@ function SavedExercises({
       </ExercisesFrame>
     );
 
+  const graded = document?.isAssessment ?? false;
+  const exercises = inTextOrder(data.filter(isAuthored), placed, graded);
+  const quizzes = exercises.filter((e) => e.type === "quiz").length;
+
   return (
     <ExercisesAuthorPanel
-      exercises={data.filter(isAuthored)}
+      exercises={exercises}
       placed={placed}
+      graded={graded}
       onPlace={(id) => {
         placeExercises(editor, id);
         // Narrow, the panel covers the text: get out of the way to show where the block went.
@@ -123,6 +134,15 @@ function SavedExercises({
         ])
       }
       onClose={onClose}
-    />
+    >
+      {document && (
+        <GradingSwitch
+          enabled={graded}
+          quizzes={quizzes}
+          practices={exercises.length - quizzes}
+          onChange={(enabled) => setAssessment.mutateAsync(enabled)}
+        />
+      )}
+    </ExercisesAuthorPanel>
   );
 }

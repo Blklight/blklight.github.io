@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
 import { Badge } from "@/components/badge";
 import { BadgeStage } from "@/components/onboarding/badge-stage";
 import { Button } from "@/components/ui/button";
@@ -19,8 +20,15 @@ import { CoverSection } from "./cover-section";
 import { EditBlock } from "./edit-block";
 import { ExperiencePanel } from "./experience-panel";
 import { LinksFields } from "./links-fields";
+import { PassportPanel } from "./passport-panel";
 
-export const EDIT_TABS = ["images", "about", "links", "experience"] as const;
+export const EDIT_TABS = [
+  "images",
+  "about",
+  "links",
+  "experience",
+  "passport",
+] as const;
 export type EditTab = (typeof EDIT_TABS)[number];
 
 /** /profile/edit: the public profile's editor, apart from the account's sensitive settings. */
@@ -43,6 +51,16 @@ function Editor({ profile }: { profile: ProfileMe }) {
   const tab: EditTab = EDIT_TABS.includes(fromUrl as EditTab)
     ? (fromUrl as EditTab)
     : "images";
+  const tabsRef = useRef<HTMLDivElement>(null);
+  // On a narrow screen the open tab may be past the edge of the row.
+  useEffect(() => {
+    const row = tabsRef.current;
+    const open = row?.children[EDIT_TABS.indexOf(tab)];
+    if (!row || !open) return;
+    const { left, width } = open.getBoundingClientRect();
+    const box = row.getBoundingClientRect();
+    row.scrollLeft += left - box.left - (box.width - width) / 2;
+  }, [tab]);
   const { form, submit } = useProfileForm(profile);
   const { isDirty, isSubmitting, isSubmitSuccessful, errors } = form.formState;
   const name = form.watch("displayName").trim() || profile.username;
@@ -95,9 +113,10 @@ function Editor({ profile }: { profile: ProfileMe }) {
       </header>
 
       <div
+        ref={tabsRef}
         role="tablist"
         aria-label={t("parts")}
-        className="mb-10 flex overflow-x-auto border-2 border-foreground"
+        className="mb-10 flex overflow-x-auto border-2 [scrollbar-width:none] border-foreground"
       >
         {EDIT_TABS.map((id, i) => (
           <button
@@ -132,7 +151,7 @@ function Editor({ profile }: { profile: ProfileMe }) {
         ))}
       </div>
 
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_25rem]">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_25rem]">
         <div role="tabpanel" aria-label={t(`tabs.${tab}`)} className="min-w-0">
           {tab === "images" && (
             <div className="flex flex-col">
@@ -154,6 +173,7 @@ function Editor({ profile }: { profile: ProfileMe }) {
             </form>
           )}
           {tab === "experience" && <ExperiencePanel />}
+          {tab === "passport" && <PassportPanel username={profile.username} />}
         </div>
         <div className="lg:sticky lg:top-20 lg:self-start">
           <BadgeStage>

@@ -7,6 +7,7 @@ import { CardLevel } from "@/components/feed/cards/parts";
 import { I18nProvider } from "@/components/i18n-provider";
 import { SideReader } from "@/components/notebook/side-reader";
 import { QueryProvider } from "@/components/query-provider";
+import { getQueryClient } from "@/lib/query-client";
 import type { DocumentCard, DocumentFull } from "@/types/api.types";
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
@@ -65,6 +66,7 @@ const wrap = (ui: React.ReactNode) =>
 const panel = () => screen.queryByRole("region", { name: "Exercícios" });
 
 beforeEach(() => {
+  getQueryClient().clear();
   get.mockReset();
   get.mockImplementation(async (url: string) => ({
     data: {
@@ -153,6 +155,48 @@ describe("a tutorial read beside the notebook", () => {
     expect(practice).toHaveFocus();
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it("opens a graded tutorial as an assessment", async () => {
+    get.mockImplementation(async (url: string) => ({
+      data: {
+        data: url.includes("/notebook/")
+          ? { username: "ana", slug: "redes" }
+          : {
+              ...TUTORIAL,
+              isAssessment: true,
+              exercises: [
+                {
+                  id: "q",
+                  type: "quiz",
+                  level: "beginner",
+                  data: { question: "Qual?", options: ["a", "b"] },
+                },
+              ],
+            },
+      },
+    }));
+    wrap(
+      <SideReader
+        source={{
+          documentId: "d",
+          title: "Redes",
+          username: "ana",
+          slug: "redes",
+          author: "Ana",
+          typeName: "tutorial",
+          quote: "A teoria",
+          prefix: "",
+          suffix: "",
+        }}
+        onClose={vi.fn()}
+      />,
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Fazer avaliação" }),
+    );
+    expect(screen.getByRole("region", { name: "Avaliação" })).toHaveFocus();
+    expect(screen.getByText("Entrar para fazer")).toBeInTheDocument();
+  });
 });
 
 describe("CardLevel", () => {
@@ -170,5 +214,9 @@ describe("CardLevel", () => {
   it("says nothing without exercises", () => {
     wrap(<CardLevel doc={card([])} />);
     expect(screen.queryByText(/nível/i)).toBeNull();
+  });
+  it("marks a graded tutorial", () => {
+    wrap(<CardLevel doc={{ isAssessment: true } as DocumentCard} />);
+    expect(screen.getByText("Avaliação")).toBeVisible();
   });
 });

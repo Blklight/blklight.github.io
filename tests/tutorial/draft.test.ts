@@ -11,6 +11,7 @@ import {
 const quiz = {
   ...emptyDraft("quiz"),
   text: "Qual?",
+  topic: "Efeitos",
   options: ["a", "b", "c"],
   correct: 2,
   explanations: ["x", "y", "z"],

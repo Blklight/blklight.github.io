@@ -17,7 +17,8 @@ import {
   updateExercise,
 } from "./api";
 
-const exercisesKey = (documentId: string) => ["exercises", documentId] as const;
+export const exercisesKey = (documentId: string) =>
+  ["exercises", documentId] as const;
 
 /** Needs a session; a visitor reads the list that came with the public document. */
 export const useExercises = (documentId: string, enabled = true) =>

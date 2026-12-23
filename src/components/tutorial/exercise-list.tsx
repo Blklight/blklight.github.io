@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { canSwap } from "@/features/tutorial/order";
 import { cn } from "@/lib/utils";
 import type { AuthorExercise, ExerciseInput } from "@/types/api/exercises";
 import { LevelMark } from "./exercise-level";
@@ -53,6 +54,7 @@ export function ExerciseList({
   onMove,
   onDelete,
   placed,
+  graded,
   onPlace,
 }: {
   exercises: AuthorExercise[];
@@ -62,6 +64,7 @@ export function ExerciseList({
   onMove: (index: number, dir: -1 | 1) => void;
   onDelete: (id: string) => void;
   placed: (string | null)[];
+  graded?: boolean;
   onPlace: (id: string | null) => void;
 }) {
   const t = useTranslations("exercises");
@@ -107,26 +110,36 @@ export function ExerciseList({
                     title={title}
                     onClick={() => onPlace(exercise.id)}
                   />
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className={ICON}
-                    aria-label={te("moveUp", { title })}
-                    disabled={busy || i === 0}
-                    onClick={() => onMove(i, -1)}
-                  >
-                    <ChevronUp aria-hidden />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className={ICON}
-                    aria-label={te("moveDown", { title })}
-                    disabled={busy || i === exercises.length - 1}
-                    onClick={() => onMove(i, 1)}
-                  >
-                    <ChevronDown aria-hidden />
-                  </Button>
+                  {!placed.includes(exercise.id) && (
+                    <>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className={ICON}
+                        aria-label={te("moveUp", { title })}
+                        disabled={
+                          busy ||
+                          !canSwap(exercise, exercises[i - 1], placed, graded)
+                        }
+                        onClick={() => onMove(i, -1)}
+                      >
+                        <ChevronUp aria-hidden />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className={ICON}
+                        aria-label={te("moveDown", { title })}
+                        disabled={
+                          busy ||
+                          !canSwap(exercise, exercises[i + 1], placed, graded)
+                        }
+                        onClick={() => onMove(i, 1)}
+                      >
+                        <ChevronDown aria-hidden />
+                      </Button>
+                    </>
+                  )}
                   <Button
                     variant="ghost"
                     size="icon-sm"
@@ -143,12 +156,23 @@ export function ExerciseList({
           })}
         </ol>
       )}
+      {exercises.some((e) => placed.includes(e.id)) && (
+        <p className="border-t border-foreground/20 px-4 py-3 text-xs text-muted-foreground">
+          {te("orderHint")}
+        </p>
+      )}
       {exercises.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-foreground/20 py-3 pr-2 pl-4">
           <p className="min-w-0 flex-1 basis-60 text-sm">
             <span className="block font-medium">{te("allBlock")}</span>
             <span className="text-xs text-muted-foreground">
-              {te(placed.length > 0 ? "allBlockHint" : "unplacedHint")}
+              {te(
+                graded
+                  ? "gradedBlockHint"
+                  : placed.length > 0
+                    ? "allBlockHint"
+                    : "unplacedHint",
+              )}
             </span>
           </p>
           <PlaceButton

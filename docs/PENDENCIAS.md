@@ -27,7 +27,7 @@ Tudo o que foi construído até aqui está em `main` (tutorial: front #64, API #
    - Falta: Safari (precisa de um aparelho), o quadro de anotações da trilha no celular e o Caderno com muitas páginas e notas.
    - Código no claro e no livro: tema `github-light-high-contrast` do Shiki, com os comentários um tom mais escuros; no escuro, `github-dark` com os comentários mais claros (decisão do dono, 2026-12-21).
 4. **Próxima funcionalidade, a escolher pelo dono** (cada uma pede desenho antes):
-   - **Tutorial como avaliação:** respostas com peso. Decisões em aberto na seção "Tutoriais e projetos".
+   - Feito: **tutorial como avaliação e Passaporte** (2026-12-22), ver "Avaliação e Passaporte".
    - **Sandbox executável:** bloco "Exemplo executável" só em tutoriais e projetos (seção "Sandbox executável").
    - **Votação de novidades:** componentes do Cult UI já avaliados (seção "Tutoriais e projetos").
    - Feito: **enquete num artigo** (2026-12-21), ver "Enquete num artigo".
@@ -495,17 +495,25 @@ Referência de aparência para estudo: https://un.ms/research.
   - Alternativas separadas; a escolhida salta com `shadow-pop` (em teste pelo dono). A explicação fica num quadro abaixo das alternativas, uma por vez.
   - Com a coluna aberta, o papel não passa da largura que tem sozinho (48rem).
   - Tentativas livres no quiz, sem revelar a resposta após o erro. A questão resolvida tem "Refazer", que não tira o "Resolvido".
-- Ideia do dono para depois (2026-12-18): **tutorial como avaliação**, uma versão em que as respostas têm outro peso. Ainda sem desenho. O tutorial comum continua como treino, com tentativas livres e "Refazer". A decidir:
-  - o que é o "peso": nota, mínimo para passar, pontos por exercício ou por nível;
-  - tentativas: uma só ou limitadas, e se há "Refazer";
-  - quando mostrar o acerto e a explicação: na hora ou só no fim;
-  - a prática, que hoje o próprio leitor marca como feita: entra na nota, e quem corrige;
-  - quem vê o resultado: só o leitor, ou também o autor.
 - Fechamento (2026-12-21): o rótulo "Publicar" segue a largura do papel, não a da janela; com três abas (tutorial e contrato), as abas do cabeçalho mostram só o ícone. No celular, a lista de exercícios desce os botões para baixo do título, e "Pôr no texto" fecha o painel para mostrar o bloco. Envio da imagem da prática conferido no navegador.
 - Comportamento conhecido: o visitante sem login vê mudanças do autor (texto e exercícios) com até um minuto de atraso, pelo cache da página pública (`public-api.server.ts`, `cacheLife("minutes")`). Quem está logado busca os exercícios direto da API. Publicar e "Salvar alterações" na página de publicação já limpam a tag `doc:<user>/<slug>` (`refreshPublicDocument`, 2026-12-21); salvar pelo editor e mudar os exercícios também (`refreshIfPublished`). O atraso vale só para mudanças feitas por outros caminhos (perfil do autor, por exemplo).
 - Componentes do Cult UI (MIT) avaliados e não instalados. São de votação e pedem `@radix-ui/react-use-controllable-state`. Servem a ideias futuras:
   - Enquete dentro de um artigo: feita em 2026-12-21 sem o Cult UI, sobre o `Questionnaire` do projeto.
   - Votação de novidades da plataforma: https://www.cult-ui.com/docs/components/feature-voting. O https://www.cult-ui.com/docs/components/vote-tally é parecido; escolher um.
+
+### Avaliação e Passaporte (2026-12-22, `feat/assessment` nos dois repos)
+
+- Desenho em `docs/superpowers/specs/2026-12-22-assessment-passport-design.md`; estados do accordion em `/lab/assessment`. O autor liga "Vale nota" no painel de exercícios. As notas ficam na tabela `assessment_results` da API (migração 0057, pendente fora do banco local).
+- A resposta certa nunca é enviada ao leitor numa avaliação. Cada tentativa guarda uma cópia das questões, então editar o tutorial não muda notas dadas.
+- Depois que alguém responde, o autor não pode mais ligar nem desligar "Vale nota".
+- O resultado mostra os pontos de melhoria da melhor tentativa. Se a nova for pior, o leitor vê só a porcentagem dela.
+- As respostas ainda não entregues ficam só no aparelho em que foram dadas.
+- O texto manda na ordem dos exercícios (`src/features/tutorial/order.ts`): número, "Próximo" e lista do autor seguem as caixas do texto; os que não têm caixa vêm depois, na ordem da lista. A API guarda a ordem da lista e não lê o texto.
+- Numa avaliação, o leitor vê uma caixa só (a de todos; sem ela no texto, no fim). As caixas de cada questão ficam só no editor e marcam a ordem.
+- Sem caixa no texto, o editor mostra no fim a mesma caixa que o leitor recebe.
+- O dono escolhe o que aparece no perfil em `/profile/edit?tab=passport` ou no próprio item do Passaporte.
+- Falta conferir: o Safari.
+- Ficou fora: correção pelo autor, cronômetro, sorteio de questões, certificado em PDF, credencial, estatísticas para o autor e avaliação de outros tipos de documento.
 
 ## Editor
 

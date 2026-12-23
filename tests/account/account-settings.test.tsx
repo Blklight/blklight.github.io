@@ -15,6 +15,8 @@ const api = vi.hoisted(() => ({
   acceptFollowRequest: vi.fn(),
   rejectFollowRequest: vi.fn(),
   getFollowRequests: vi.fn(),
+  getPassport: vi.fn(),
+  setResultPublic: vi.fn(),
 }));
 
 const nav = vi.hoisted(() => ({ search: "" }));
@@ -33,6 +35,10 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/features/profile/api", () => ({
   updateMyProfile: api.updateMyProfile,
   getCurrentProfile: () => Promise.resolve(profile),
+}));
+vi.mock("@/features/assessment/api", () => ({
+  getPassport: api.getPassport,
+  setResultPublic: api.setResultPublic,
 }));
 vi.mock("@/features/account/api", () => ({
   deleteAccount: api.deleteAccount,
@@ -136,6 +142,30 @@ describe("account settings", () => {
 
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(api.updateMyProfile).not.toHaveBeenCalled();
+  });
+
+  it("shows a graded tutorial on the profile from its own tab", async () => {
+    nav.search = "tab=passport";
+    api.getPassport.mockResolvedValue([
+      {
+        documentId: "d",
+        title: "React",
+        percent: 88,
+        submittedAt: "2026-12-22T15:00:00Z",
+        own: { isPublic: false },
+      },
+    ]);
+    api.setResultPublic.mockResolvedValue({});
+    renderWithQuery(<ProfileEditPage />);
+
+    const toggle = await screen.findByRole("switch", {
+      name: "Mostrar no perfil: React",
+    });
+    fireEvent.click(toggle);
+    await waitFor(() =>
+      expect(api.setResultPublic).toHaveBeenCalledWith("d", true),
+    );
+    await waitFor(() => expect(toggle).toBeChecked());
   });
 
   it("only deletes the account after the username is typed back", async () => {

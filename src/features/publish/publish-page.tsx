@@ -116,7 +116,10 @@ function PublishForm({ document }: { document: MyDocumentDetail }) {
         : null,
       tags: tags.map((name) => ({ id: name, name, slug: name })),
       organization: null,
-      exerciseLevels: exercises?.map((e) => e.level),
+      isAssessment: document.isAssessment,
+      exerciseLevels: exercises
+        ?.filter((e) => !document.isAssessment || e.type === "quiz")
+        .map((e) => e.level),
       style: {
         typography: document.style.typography,
         paperStyle: document.style.paperStyle,

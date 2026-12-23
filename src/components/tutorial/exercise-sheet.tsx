@@ -66,17 +66,19 @@ export function WayOn({
   );
 }
 
-/** One exercise on its sheet: a slim orange head with its number, and the part the reader works on. */
-export function ExerciseSheet({
-  exercise,
+/** The sheet: a slim orange head with its number, and the part the reader works on. */
+export function Sheet({
   number,
   total,
-  ...props
-}: {
-  exercise: PlayableExercise;
+  type,
+  level,
+  solved,
+  children,
+}: Pick<PlayableExercise, "type" | "level" | "solved"> & {
   number: number;
   total: number;
-} & Omit<ExerciseProps<"quiz">, "exercise">) {
+  children: ReactNode;
+}) {
   const t = useTranslations("exercises");
   return (
     <article className="flex min-h-full flex-col border border-foreground bg-background">
@@ -91,22 +93,44 @@ export function ExerciseSheet({
           {number}/{total}
         </span>
         <span className="sr-only">{t("position", { n: number, total })}</span>
-        <span className="font-bold">{t(`types.${exercise.type}`)}</span>
-        <LevelMark level={exercise.level} />
-        {exercise.solved && (
+        <span className="font-bold">{t(`types.${type}`)}</span>
+        <LevelMark level={level} />
+        {solved && (
           <span className="ml-auto inline-flex items-center gap-1 font-bold">
             <Check aria-hidden className="size-3.5" />
             {t("solved")}
           </span>
         )}
       </header>
-      <div className="flex-1 px-5 py-6 md:px-7 md:py-8">
-        {exercise.type === "quiz" ? (
-          <QuizExercise exercise={exercise} {...props} />
-        ) : (
-          <PracticeExercise exercise={exercise} {...props} />
-        )}
-      </div>
+      <div className="flex-1 px-5 py-6 md:px-7 md:py-8">{children}</div>
     </article>
+  );
+}
+
+/** One exercise on its sheet. */
+export function ExerciseSheet({
+  exercise,
+  number,
+  total,
+  ...props
+}: {
+  exercise: PlayableExercise;
+  number: number;
+  total: number;
+} & Omit<ExerciseProps<"quiz">, "exercise">) {
+  return (
+    <Sheet
+      number={number}
+      total={total}
+      type={exercise.type}
+      level={exercise.level}
+      solved={exercise.solved}
+    >
+      {exercise.type === "quiz" ? (
+        <QuizExercise exercise={exercise} {...props} />
+      ) : (
+        <PracticeExercise exercise={exercise} {...props} />
+      )}
+    </Sheet>
   );
 }

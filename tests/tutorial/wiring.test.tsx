@@ -1,12 +1,14 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ExercisesAside } from "@/components/escrever/editor/exercises-aside";
+import { ExercisesInText } from "@/components/escrever/editor/exercises-in-text";
 import { QueryProvider } from "@/components/query-provider";
 import { PracticeBlock } from "@/components/tutorial/practice-entry";
 import { TutorialDocument } from "@/components/tutorial/tutorial-document";
+import { getMyDocumentById } from "@/features/documents/api";
 import * as api from "@/features/tutorial/api";
 import {
   ExercisesNode,
@@ -19,6 +21,10 @@ import type { ExerciseSummary } from "@/types/api/exercises";
 import { renderWithIntl } from "../utils/render";
 
 vi.mock("@/features/tutorial/api");
+vi.mock("@/features/documents/api", async (original) => ({
+  ...(await original<typeof import("@/features/documents/api")>()),
+  getMyDocumentById: vi.fn(),
+}));
 
 const QUIZ: ExerciseSummary = {
   id: "q",
@@ -36,7 +42,12 @@ describe("TutorialDocument", () => {
   const show = (exercises: ExerciseSummary[]) =>
     renderWithIntl(
       <QueryProvider>
-        <TutorialDocument documentId="d" path="/ana/x" exercises={exercises}>
+        <TutorialDocument
+          placed={[]}
+          documentId="d"
+          path="/ana/x"
+          exercises={exercises}
+        >
           <p>Teoria</p>
           <PracticeBlock exerciseId={null} />
         </TutorialDocument>
@@ -163,5 +174,40 @@ describe("ExercisesAside", () => {
     await waitFor(() =>
       expect(screen.getByLabelText("O que fazer")).toHaveValue("Monte"),
     );
+  });
+});
+
+describe("ExercisesInText", () => {
+  it("shows the author the block readers get at the end, until one is in the text", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    vi.mocked(getMyDocumentById).mockResolvedValue({
+      isAssessment: true,
+    } as never);
+    const practice: ExerciseSummary = {
+      id: "p",
+      type: "practice",
+      level: "beginner",
+      data: { prompt: "Monte" },
+    };
+    vi.mocked(api.getExercises).mockResolvedValue([QUIZ, practice]);
+    const editor = textEditor();
+    renderWithIntl(
+      <QueryProvider>
+        <ExercisesInText
+          editor={editor}
+          documentId="d"
+          open={false}
+          onOpen={() => {}}
+        >
+          <p>Texto</p>
+        </ExercisesInText>
+      </QueryProvider>,
+    );
+    expect(await screen.findByText("1 questão")).toBeInTheDocument();
+    // An assessment has one block for all: the one of a question only sets its order.
+    act(() => placeExercises(editor, "q"));
+    expect(screen.getByText("1 questão")).toBeInTheDocument();
+    act(() => placeExercises(editor, null));
+    await waitFor(() => expect(screen.queryByText("1 questão")).toBeNull());
   });
 });

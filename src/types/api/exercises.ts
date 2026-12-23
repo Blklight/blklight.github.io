@@ -21,6 +21,8 @@ export interface ExerciseCode {
 export interface QuizData {
   question: string;
   options: string[];
+  /** What it is about. */
+  topic?: string | null;
   code?: ExerciseCode | null;
   /** Only once solved, or for the author. */
   correctIndex?: number;

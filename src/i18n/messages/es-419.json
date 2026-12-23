@@ -76,7 +76,8 @@
       "documents": "Documentos",
       "books": "Libros",
       "trails": "Rutas",
-      "experience": "Experiencia"
+      "experience": "Experiencia",
+      "passport": "Pasaporte"
     },
     "about": "Sobre mí",
     "links": "Enlaces",
@@ -2737,7 +2738,8 @@
       "images": "Imágenes",
       "about": "Sobre mí",
       "links": "Enlaces",
-      "experience": "Experiencia"
+      "experience": "Experiencia",
+      "passport": "Pasaporte"
     },
     "photoLead": "Aparece en tu credencial, tus textos y tus comentarios.",
     "coverImage": "Imagen",
@@ -2770,7 +2772,8 @@
     "newJobLead": "Entra en la lista por su fecha de inicio.",
     "jobKind": "Trabajo",
     "badgeCaption": "Tu credencial, como la ven los demás.",
-    "badgeSoon": "Modelos pronto"
+    "badgeSoon": "Modelos pronto",
+    "passportLead": "Elige qué evaluaciones ven los visitantes. Cada cambio se guarda al instante. Tu nombre y tu foto vienen de tu perfil."
   },
   "notebook": {
     "app": {
@@ -3099,7 +3102,16 @@
       "unplace": "Quitar del texto",
       "blockGone": "Este ejercicio fue eliminado. El lector no ve este bloque.",
       "blockEmpty": "Crea un ejercicio para que el lector vea este bloque.",
-      "loading": "Cargando ejercicios…"
+      "loading": "Cargando ejercicios…",
+      "topic": "Tema (opcional)",
+      "topicPlaceholder": "Efectos",
+      "topicHint": "Si el tutorial lleva nota, el lector ve este tema entre los puntos a mejorar.",
+      "automaticBlock": "El lector ve esta caja aquí, al final. Al poner una en el texto desde el panel, esta desaparece.",
+      "blockHidden": "El lector no ve este bloque: en una evaluación solo entran los quizzes.",
+      "orderHint": "El orden sigue el texto: la primera caja es el ejercicio 1. Los que no están en el texto van después.",
+      "gradedBlockHint": "En una evaluación, el lector ve solo esta caja. Fuera del texto, aparece al final.",
+      "questionHidden": "El lector no ve esta caja: en una evaluación, solo marca el orden de la pregunta.",
+      "automaticGraded": "El lector ve esta caja aquí, al final. Para cambiarla de lugar, pon en el texto el bloque de todos los ejercicios."
     },
     "level": "Nivel",
     "levelRange": "{from} a {to}",
@@ -3242,5 +3254,84 @@
       "remove": "Quitar la encuesta del texto"
     },
     "back": "Volver al resultado"
+  },
+  "assessment": {
+    "passport": "Pasaporte",
+    "grade": "Nota",
+    "material": "Sobre el material",
+    "gone": "Este tutorial ya no está disponible.",
+    "byLevel": "Aciertos por nivel",
+    "improve": "Puntos por mejorar",
+    "nothingToImprove": "Nada que mejorar: acertaste todo.",
+    "retry": "Volver a hacer la evaluación",
+    "retryAt": "Puedes volver a hacerla a partir del {date}",
+    "showOnProfile": "Mostrar en el perfil",
+    "empty": "No hay evaluaciones para mostrar.",
+    "emptySelf": "Tus evaluaciones aparecerán aquí. Haz un tutorial con nota para recibir la primera.",
+    "fields": {
+      "username": "Usuario",
+      "since": "Desde",
+      "count": "Evaluaciones",
+      "last": "Última entrega"
+    },
+    "item": {
+      "submitted": "Entregado el",
+      "attempts": "Intentos"
+    },
+    "open": "Ver resultado",
+    "close": "Cerrar",
+    "right": "{right} de {total} preguntas",
+    "openTutorial": "Abrir el tutorial",
+    "by": "por {name}",
+    "aboutGrade": "{percent}%: entiende la nota",
+    "weight": "Las preguntas más difíciles valen más puntos, así que el porcentaje puede no coincidir con esta cuenta.",
+    "signedBy": "Tutorial firmado por {name}: abrir perfil",
+    "passportOf": "Pasaporte de {name}",
+    "subtitle": "Registro de evaluaciones",
+    "identity": "Identificación",
+    "signature": "Firma del tutorial",
+    "title": "Evaluación",
+    "worth": "Este tutorial lleva nota.",
+    "yourGrade": "Tu nota: {grade}, {percent}%",
+    "take": "Hacer la evaluación",
+    "signIn": "Entrar para hacerla",
+    "start": "Empezar",
+    "rules": {
+      "count": "Son {count} preguntas, en el orden que quieras.",
+      "once": "Las entregas todas a la vez y recibes la nota al instante.",
+      "open": "Puedes consultar el texto. No hay límite de tiempo.",
+      "again": "Después de entregar, solo puedes repetirla en 7 días. Cuenta la mejor nota.",
+      "private": "El resultado es solo tuyo, hasta que elijas mostrarlo en el perfil."
+    },
+    "loading": "Cargando evaluación…",
+    "loadError": "No se pudo cargar la evaluación.",
+    "isAuthor": "Este tutorial es tuyo, así que no haces la evaluación. Los lectores responden las preguntas aquí.",
+    "tooFew": "Esta evaluación aún no está lista: faltan preguntas.",
+    "answered": "{answered} de {total} respondidas",
+    "handIn": "Entregar",
+    "handingIn": "Entregando…",
+    "changed": "Las preguntas cambiaron mientras respondías. Revísalas y entrega de nuevo.",
+    "failed": "No se pudo entregar. Tus respuestas están guardadas: inténtalo de nuevo.",
+    "thisAttempt": "En este intento sacaste {percent}%. Abajo está tu mejor nota, que es la que cuenta.",
+    "confirm": {
+      "title": "¿Entregar la evaluación?",
+      "blank": "{count, plural, =0 {Respondiste todas las preguntas.} one {# pregunta está en blanco y cuenta como error.} other {# preguntas están en blanco y cuentan como error.}}",
+      "body": "Después de entregar, solo puedes repetirla en 7 días.",
+      "cancel": "Seguir respondiendo",
+      "toBlank": "Ir a la pregunta en blanco"
+    },
+    "passportError": "No se pudo cargar el pasaporte.",
+    "publicError": "El cambio no se guardó. Inténtalo de nuevo.",
+    "author": {
+      "switch": "Lleva nota",
+      "off": "Los lectores practican libremente. Actívalo para darles una nota.",
+      "on": "Los lectores responden los quizzes, entregan todo a la vez y reciben una nota.",
+      "missing": "{count, plural, one {Falta # quiz} other {Faltan # quizzes}} para que los lectores puedan hacerla. El mínimo es {min}.",
+      "practices": "{count, plural, one {La práctica no aparece} other {Las # prácticas no aparecen}} a los lectores: solo los quizzes llevan nota.",
+      "locked": "Los lectores ya respondieron este tutorial, así que ya no se puede cambiar.",
+      "failed": "El cambio no se guardó. Inténtalo de nuevo."
+    },
+    "count": "{count, plural, one {# pregunta} other {# preguntas}}",
+    "goTo": "Pregunta {n}"
   }
 }

@@ -387,8 +387,8 @@ const HoldToSignOut = ({
     if (start.current) return;
     setHint(false);
     start.current = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start.current) / HOLD_MS);
+    const tick = () => {
+      const p = Math.min(1, (performance.now() - start.current) / HOLD_MS);
       setProgress(p);
       if (p >= 1) {
         start.current = 0;

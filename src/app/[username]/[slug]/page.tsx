@@ -26,6 +26,7 @@ import {
   exercisesPlaced,
 } from "@/features/documents/document-read";
 import { getPublicDocument } from "@/features/documents/public-api.server";
+import { placedInContent } from "@/features/tutorial/order";
 import { readingMinutes } from "@/lib/reading-time";
 import type { DocumentFull } from "@/types/api.types";
 
@@ -126,7 +127,7 @@ export default async function PublicDocumentPage({
     ),
   };
   const parts = documentParts(document.content);
-  const placed = exercisesPlaced(parts, document.exercises);
+  const placed = exercisesPlaced(parts, document);
   const paper = (
     <DocumentPaper
       document={document}
@@ -165,6 +166,8 @@ export default async function PublicDocumentPage({
             {...reader}
             path={`/${username}/${slug}`}
             exercises={document.exercises}
+            isAssessment={document.isAssessment}
+            placed={placedInContent(document.content)}
           >
             {paper}
           </TutorialDocument>

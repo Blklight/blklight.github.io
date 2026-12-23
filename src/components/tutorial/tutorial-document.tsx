@@ -10,18 +10,29 @@ export function TutorialDocument({
   documentId,
   path,
   exercises,
+  isAssessment,
+  placed,
   ...reader
 }: Omit<
   ComponentProps<typeof TutorialReader>,
-  "exercises" | "onSubmit" | "onClear" | "signInHref"
+  "exercises" | "onSubmit" | "onClear" | "signInHref" | "assessment"
 > & {
   path: string;
   exercises: ExerciseSummary[] | undefined;
+  isAssessment?: boolean;
+  /** The exercises with a block in the text, in its order. */
+  placed: string[];
 }) {
   return (
     <TutorialReader
       {...reader}
-      {...useTutorialExercises(documentId, path, exercises)}
+      {...useTutorialExercises(
+        documentId,
+        path,
+        exercises,
+        isAssessment,
+        placed,
+      )}
       documentId={documentId}
     />
   );

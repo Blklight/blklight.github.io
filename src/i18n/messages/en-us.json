@@ -76,7 +76,8 @@
       "documents": "Documents",
       "books": "Books",
       "trails": "Trails",
-      "experience": "Experience"
+      "experience": "Experience",
+      "passport": "Passport"
     },
     "about": "About",
     "links": "Links",
@@ -2737,7 +2738,8 @@
       "images": "Images",
       "about": "About",
       "links": "Links",
-      "experience": "Experience"
+      "experience": "Experience",
+      "passport": "Passport"
     },
     "photoLead": "Shown on your badge, your writing and your comments.",
     "coverImage": "Image",
@@ -2770,7 +2772,8 @@
     "newJobLead": "It joins the list by its start date.",
     "jobKind": "Job",
     "badgeCaption": "Your badge, as others see it.",
-    "badgeSoon": "More models soon"
+    "badgeSoon": "More models soon",
+    "passportLead": "Choose which assessments visitors see. Each change is saved right away. Your name and photo come from your profile."
   },
   "notebook": {
     "app": {
@@ -3099,7 +3102,16 @@
       "unplace": "Take out of the text",
       "blockGone": "This exercise was deleted. Readers do not see this block.",
       "blockEmpty": "Create an exercise for readers to see this block.",
-      "loading": "Loading exercises…"
+      "loading": "Loading exercises…",
+      "topic": "Topic (optional)",
+      "topicPlaceholder": "Effects",
+      "topicHint": "If the tutorial is graded, readers see this topic among what to improve.",
+      "automaticBlock": "Readers see this box here, at the end. It goes away once you place one in the text from the panel.",
+      "blockHidden": "Readers do not see this block: only quizzes are part of an assessment.",
+      "orderHint": "The order follows the text: the first box is exercise 1. The ones not in the text come after.",
+      "gradedBlockHint": "In an assessment, readers see only this box. Outside the text, it goes at the end.",
+      "questionHidden": "Readers do not see this box: in an assessment, it only sets the order of the question.",
+      "automaticGraded": "Readers see this box here, at the end. To move it, place the block for all exercises in the text."
     },
     "level": "Level",
     "levelRange": "{from} to {to}",
@@ -3242,5 +3254,84 @@
       "remove": "Take the poll out of the text"
     },
     "back": "Back to the result"
+  },
+  "assessment": {
+    "passport": "Passport",
+    "grade": "Grade",
+    "material": "About the material",
+    "gone": "This tutorial is no longer available.",
+    "byLevel": "Right answers by level",
+    "improve": "What to improve",
+    "nothingToImprove": "Nothing to improve: you got everything right.",
+    "retry": "Take it again",
+    "retryAt": "You can take it again from {date}",
+    "showOnProfile": "Show on profile",
+    "empty": "No assessments to show.",
+    "emptySelf": "Your assessments will show here. Take a graded tutorial to get the first one.",
+    "fields": {
+      "username": "Username",
+      "since": "Since",
+      "count": "Assessments",
+      "last": "Last handed in"
+    },
+    "item": {
+      "submitted": "Handed in",
+      "attempts": "Attempts"
+    },
+    "open": "See result",
+    "close": "Close",
+    "right": "{right} of {total} questions",
+    "openTutorial": "Open the tutorial",
+    "by": "by {name}",
+    "aboutGrade": "{percent}%: about this grade",
+    "weight": "Harder questions are worth more points, so the percentage may differ from this count.",
+    "signedBy": "Tutorial signed by {name}: open profile",
+    "passportOf": "{name}’s passport",
+    "subtitle": "Assessment record",
+    "identity": "Identification",
+    "signature": "Tutorial signature",
+    "title": "Assessment",
+    "worth": "This tutorial is graded.",
+    "yourGrade": "Your grade: {grade}, {percent}%",
+    "take": "Take the assessment",
+    "signIn": "Sign in to take it",
+    "start": "Start",
+    "rules": {
+      "count": "There are {count} questions, in any order you like.",
+      "once": "You hand them all in at once and get your grade right away.",
+      "open": "You may look at the text. There is no time limit.",
+      "again": "After handing in, you can only retake it in 7 days. Your best grade counts.",
+      "private": "Only you see the result, until you choose to show it on your profile."
+    },
+    "loading": "Loading assessment…",
+    "loadError": "The assessment could not be loaded.",
+    "isAuthor": "This tutorial is yours, so you do not take the assessment. Readers answer the questions here.",
+    "tooFew": "This assessment is not ready yet: it needs more questions.",
+    "answered": "{answered} of {total} answered",
+    "handIn": "Hand in",
+    "handingIn": "Handing in…",
+    "changed": "The questions changed while you were answering. Check them and hand in again.",
+    "failed": "It could not be handed in. Your answers are saved: try again.",
+    "thisAttempt": "You got {percent}% this time. Below is your best grade, the one that counts.",
+    "confirm": {
+      "title": "Hand in the assessment?",
+      "blank": "{count, plural, =0 {You answered every question.} one {# question is blank and counts as wrong.} other {# questions are blank and count as wrong.}}",
+      "body": "After handing in, you can only retake it in 7 days.",
+      "cancel": "Keep answering",
+      "toBlank": "Go to the blank question"
+    },
+    "passportError": "The passport could not be loaded.",
+    "publicError": "The change was not saved. Try again.",
+    "author": {
+      "switch": "Graded",
+      "off": "Readers practice freely. Turn on to give them a grade.",
+      "on": "Readers answer the quizzes, hand them in at once and get a grade.",
+      "missing": "{count, plural, one {# more quiz is} other {# more quizzes are}} needed before readers can take it. The minimum is {min}.",
+      "practices": "{count, plural, one {The practice is not shown} other {The # practices are not shown}} to readers: only quizzes are graded.",
+      "locked": "Readers have already answered this tutorial, so this can no longer change.",
+      "failed": "The change was not saved. Try again."
+    },
+    "count": "{count, plural, one {# question} other {# questions}}",
+    "goTo": "Question {n}"
   }
 }

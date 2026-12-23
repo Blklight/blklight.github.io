@@ -185,6 +185,8 @@ describe("code output", () => {
     );
     openOutput(editor, first);
     expect(output()).toBe("79.0");
+    // Its late focus must not outlive the test.
+    editor.destroy();
   });
 
   it("travels with its code, in a move and through HTML", () => {
