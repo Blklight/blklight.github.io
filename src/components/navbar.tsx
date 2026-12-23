@@ -13,6 +13,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { useEditorOverlaysStore } from "@/store/useEditorOverlaysStore";
 import { AuthLinks } from "./auth-links";
 import { CommandBar } from "./command-menu";
+import { MobileSearch } from "./mobile-search";
 import { ProfileMenu } from "./profile-menu";
 import {
   DropdownMenu,
@@ -139,6 +140,7 @@ export const Navbar = () => {
       </div>
 
       <div className="relative z-2 flex items-center gap-1 justify-end pr-1">
+        <MobileSearch className="text-foreground md:hidden" />
         <AnimatedThemeToggler />
         {isAuthenticated ? (
           <ProfileMenu

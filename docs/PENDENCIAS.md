@@ -120,9 +120,8 @@ Tudo o que foi construído até aqui está em `main` (tutorial: front #64, API #
 
 #### Navegação e busca no celular
 
-- **Problema:** abaixo de `md` a barra de comando fica escondida, então não há busca nem ⌘K em telas pequenas. O dropdown de navegação aparece, mas só tem Feed e Escrever.
-- **Onde:** `src/components/navbar.tsx` (`hidden md:flex` na coluna central) e `src/components/command-menu.tsx`.
-- **Caminho:** resolver junto com a reforma da navegação interna (botão de busca que abre a barra em tela cheia, por exemplo).
+- Feito em 2026-12-23 (`feat/mobile-search`): abaixo de `md`, uma lupa na navbar abre a busca em tela cheia (`src/components/mobile-search.tsx`), com os mesmos resultados da barra do desktop. `⌘K` também abre.
+- Falta conferir num celular real: se o teclado sobe sozinho ao abrir (o iPhone pode pedir um toque no campo) e se arrastar a lista o recolhe.
 
 ### Prioridade média
 
