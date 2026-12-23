@@ -5,6 +5,7 @@ import { Tilt, TiltContent } from "@animate-ui/react/primitives/effects/tilt";
 import { Check, ChevronLeft } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
+import { appArt } from "@/components/ascii/app-art";
 import { ChamferButton } from "@/components/ui/chamfer-button";
 import type { Corner } from "@/components/ui/chamfer-utils";
 import { useFillet } from "@/components/ui/fillet-card";
@@ -42,6 +43,8 @@ export const SimpleFlipCard = ({
   const [flipped, setFlipped] = useState(false);
   const meta = appMeta(app);
   const locked = !meta.available;
+  // It takes the place of the description, which the back has in full.
+  const art = appArt(app.slug, "-mx-4 -mt-14");
 
   const flip = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -65,14 +68,16 @@ export const SimpleFlipCard = ({
         {locked ? <SoonStamp /> : <SelectMark selected={selected} />}
       </div>
 
-      <div className="relative mt-8 p-3">
+      <div className={cn("relative p-3", art ? "mt-4" : "mt-8")}>
         <CornerBrackets size="size-3" className="opacity-80" />
         <h3 className="font-mono text-3xl font-medium uppercase wrap-break-word">
           {meta.name}
         </h3>
-        <p className="mt-1 text-sm opacity-80 line-clamp-2">
-          {meta.description}
-        </p>
+        {!art && (
+          <p className="mt-1 text-sm opacity-80 line-clamp-2">
+            {meta.description}
+          </p>
+        )}
       </div>
     </>
   );
@@ -84,7 +89,7 @@ export const SimpleFlipCard = ({
       style={FLAT}
       className="group relative"
     >
-      <TiltContent className="perspective-1000 h-96 relative">
+      <TiltContent className="perspective-1000 relative h-[27.5rem]">
         {/* biome-ignore lint/a11y/useSemanticElements: card 3D com conteúdo em bloco e botão interno não cabe em <button> */}
         <div
           role="button"
@@ -108,14 +113,17 @@ export const SimpleFlipCard = ({
           >
             {cover}
 
-            <div className="flex-1" />
+            {art ?? <div className="flex-1" />}
 
             <ChamferButton
               onClick={flip}
               onKeyDown={(e) => e.stopPropagation()}
               aria-label={t("aboutApp", { name: meta.name })}
               corner="br"
-              className="mt-6 w-full bg-dark text-light hover:bg-dark/85"
+              className={cn(
+                "w-full bg-dark text-light hover:bg-dark/85",
+                art ? "mt-4" : "mt-6",
+              )}
             >
               {t("aboutTheApp")}
             </ChamferButton>

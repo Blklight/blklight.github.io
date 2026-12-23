@@ -45,3 +45,12 @@ if (!("ResizeObserver" in globalThis)) {
     disconnect() {}
   };
 }
+
+if (!("IntersectionObserver" in globalThis)) {
+  // @ts-expect-error only what the components call
+  globalThis.IntersectionObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}

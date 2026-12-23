@@ -32,7 +32,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <div className="grid w-full gap-8 px-4 py-10 md:grid-cols-[15rem_minmax(0,1fr)] md:px-10 lg:gap-16">
+    <div className="grid w-full grid-cols-1 gap-8 px-4 py-10 md:grid-cols-[15rem_minmax(0,1fr)] md:px-10 lg:gap-16">
       <nav
         aria-label={t("label")}
         className="flex flex-col gap-6 md:sticky md:top-24 md:self-start"
